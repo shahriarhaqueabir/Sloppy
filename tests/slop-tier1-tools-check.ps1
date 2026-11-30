@@ -89,3 +89,36 @@ Describe 'Invoke-SlopFileTool executors' {
         @($out.entries).Count | Should -BeGreaterThan 0
     }
 }
+
+Describe 'Read-SlopSseStream tool-call stitching' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..' 'src' 'Slop.Lifecycle.ps1')
+    }
+    It 'accumulates fragmented tool_calls across frames and reports them' {
+        $q = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
+        $frames = @(
+            'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","function":{"name":"search_","arguments":""}}]}}]}'
+            'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"name":"files","arguments":"{\"root\":\"X\""}}]}}]}'
+            'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":",\"name_pattern\":\"*\"}"}}]}}]}'
+            'data: [DONE]'
+        )
+        $reader = [IO.StringReader]::new(($frames -join "`n"))
+        $stats = Read-SlopSseStream -Reader $reader -Queue $q
+        @($stats.ToolCalls).Count | Should -Be 1
+        $stats.ToolCalls[0].id | Should -Be 'call_1'
+        $stats.ToolCalls[0].name | Should -Be 'search_files'
+        $stats.ToolCalls[0].arguments | Should -Be '{"root":"X","name_pattern":"*"}'
+    }
+    It 'keeps content streaming and full text separate from tool calls' {
+        $q = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
+        $frames = @(
+            'data: {"choices":[{"delta":{"content":"he"}}]}'
+            'data: {"choices":[{"delta":{"content":"llo"}}]}'
+            'data: [DONE]'
+        )
+        $reader = [IO.StringReader]::new(($frames -join "`n"))
+        $stats = Read-SlopSseStream -Reader $reader -Queue $q
+        $stats.FullText | Should -Be 'hello'
+        @($stats.ToolCalls).Count | Should -Be 0
+    }
+}
