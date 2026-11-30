@@ -762,6 +762,9 @@ function Update-SlopDeckModelUi {
         $tiers = @(Get-SlopTierCatalog)
         $labels = @($tiers | ForEach-Object { [string]$_.Label })
         $tierId = Resolve-SlopTierFromConfig -Config $cfg
+        $uiTierId = ''
+        if ($script:DeckTierCombo -and (Get-Command Get-SlopDeckTierIdFromUi -ErrorAction SilentlyContinue)) { $uiTierId = Get-SlopDeckTierIdFromUi }
+        if (-not [string]::IsNullOrWhiteSpace($uiTierId)) { $tierId = $uiTierId }
         $selectedTier = ''
         foreach ($tier in $tiers) {
             if ([string]$tier.Id -ceq $tierId) { $selectedTier = [string]$tier.Label }
@@ -819,7 +822,12 @@ function Invoke-SlopModelCatalogRefresh {
     }
     # Tier 1 is the bundled GGUF served on loopback by llama.cpp. It performs
     # no OpenCode call, so no catalog fetch and no credential are involved.
-    if ((Resolve-SlopTierFromConfig -Config $cfg) -cne 'tier-2') { return $false }
+    $refreshTierId = Resolve-SlopTierFromConfig -Config $cfg
+    if ($script:DeckTierCombo -and (Get-Command Get-SlopDeckTierIdFromUi -ErrorAction SilentlyContinue)) {
+        $uiTierId = Get-SlopDeckTierIdFromUi
+        if (-not [string]::IsNullOrWhiteSpace($uiTierId)) { $refreshTierId = $uiTierId }
+    }
+    if ($refreshTierId -cne 'tier-2') { return $false }
     if (-not $Force -and @($script:DeckModelCatalog).Count -gt 0) { return $true }
     try {
         $baseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $cfg
