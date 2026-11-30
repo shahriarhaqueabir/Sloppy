@@ -588,6 +588,24 @@ $script:ChatDeckSection = 'Overview'
 # never leave the model catalog module.
 $script:DeckModelCatalog = @()
 $script:DeckModelUiUpdating = $false
+# Tier 1 conversation memory: the last turns resent to the builtin brain.
+# Errors, cancellations and empty bubbles never enter it; conversation
+# deletion clears it. Capped at 24 entries to match New-SlopChatRequestBody.
+$script:ConversationLog = [Collections.Generic.List[object]]::new()
+
+function Add-SlopConversationTurn {
+    param(
+        [Parameter(Mandatory)][ValidateSet('user', 'assistant')][string]$Role,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Text
+    )
+    if ([string]::IsNullOrWhiteSpace($Text)) { return }
+    $content = $Text
+    # The request builder rejects history over its limit; trim before storing.
+    if ($content.Length -gt 7800) { $content = $content.Substring(0, 7800) }
+    $script:ConversationLog.Add(@{ role = $Role; content = $content }) | Out-Null
+    $excess = $script:ConversationLog.Count - 24
+    if ($excess -gt 0) { $script:ConversationLog.RemoveRange(0, $excess) }
+}
 $script:DeckExpandedHeight = $null
 $script:DeckExpandedMode = $null
 $script:PetControls = @{}
@@ -2077,6 +2095,7 @@ function Invoke-SlopDeletion {
     switch ($Action) {
         'conversation' {
             $ChatStack.Children.Clear()
+            $script:ConversationLog.Clear()
             Set-SlopDestinationStatus -Name Privacy -Text 'Conversation cleared on this device.' -Tone 'success'
         }
         'session' {
@@ -2377,6 +2396,7 @@ function Start-Stream {
     }
     $streamPlan = Get-SlopStreamPlan `
         -Config $config -UserText $UserText -PersonaText $agentPack.Text `
+        -History $script:ConversationLog `
         -Attachments $Attachments `
         -LocalModelProcess $script:LocalModelProcess `
         -ScriptRootPath $PSScriptRoot -RepoRootPath (Split-Path $PSScriptRoot -Parent)
@@ -2418,6 +2438,7 @@ function Start-Stream {
 
     Expand-Chat
     Add-Bubble -Text $UserText -IsUser $true
+    Add-SlopConversationTurn -Role 'user' -Text $UserText
 
     $assistantBorder = Add-Bubble -Text '' -IsUser $false
     $script:CurrentAssistantBlock = $assistantBorder
@@ -2572,6 +2593,7 @@ function Start-Stream {
                                 -Status 'Request returned no response' -DurationSeconds 2.0
                         }
                         else {
+                            Add-SlopConversationTurn -Role 'assistant' -Text $script:CurrentAssistantText
                             Set-SlopSignalEvent -State $script:Motion -Id "completion:$gen" -Kind success `
                                 -Status 'Request complete' -DurationSeconds 1.5
                         }
