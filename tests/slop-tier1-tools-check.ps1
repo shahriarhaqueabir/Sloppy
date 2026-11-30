@@ -122,3 +122,62 @@ Describe 'Read-SlopSseStream tool-call stitching' {
         @($stats.ToolCalls).Count | Should -Be 0
     }
 }
+
+Describe 'Invoke-SlopToolLoop' {
+    BeforeAll { . (Join-Path $PSScriptRoot '..' 'src' 'Slop.Tools.ps1') }
+
+    It 'returns immediately when the model answers with text' {
+        $script:passes = 0
+        $rf = { param($Messages, $Tools) $script:passes++; @{ Content = 'done!'; ToolCalls = @() } }
+        $r = Invoke-SlopToolLoop -Messages @(@{ role = 'user'; content = 'hi' }) `
+            -Tools @(Get-SlopTier1ToolDefinitions) -RequestFn $rf
+        $r.Ok | Should -BeTrue
+        $r.Text | Should -Be 'done!'
+        $script:passes | Should -Be 1
+    }
+
+    It 'executes tool calls, feeds results back, ends on text' {
+        $script:calls = 0
+        $rf = { param($Messages, $Tools)
+            $script:calls++
+            if ($script:calls -eq 1) {
+                return @{ Content = ''; ToolCalls = @(@{ id = 'c1'; name = 'list_dir'
+                    arguments = '{"path": "' + ($env:TEMP -replace '\\','\\') + '"}' }) }
+            }
+            $hasToolMsg = @($Messages | Where-Object { $_.role -eq 'tool' }).Count -gt 0
+            if (-not $hasToolMsg) { throw 'tool result missing from messages' }
+            return @{ Content = 'found it'; ToolCalls = @() }
+        }
+        $r = Invoke-SlopToolLoop -Messages @(@{ role = 'user'; content = 'ls' }) `
+            -Tools @(Get-SlopTier1ToolDefinitions) -RequestFn $rf
+        $r.Text | Should -Be 'found it'
+        $script:calls | Should -Be 2
+    }
+
+    It 'caps tool calls per turn and forces a final answer without tools' {
+        $script:calls = 0; $script:sawEmptyTools = $false
+        $rf = { param($Messages, $Tools)
+            $script:calls++
+            if (@($Tools).Count -eq 0) { $script:sawEmptyTools = $true; return @{ Content = 'final'; ToolCalls = @() } }
+            return @{ Content = ''; ToolCalls = @(1..3 | ForEach-Object {
+                @{ id = "c$_"; name = 'list_dir'; arguments = '{"path": "' + ($env:TEMP -replace '\\','\\') + '"}' } }) }
+        }
+        $r = Invoke-SlopToolLoop -Messages @(@{ role = 'user'; content = 'ls' }) `
+            -Tools @(Get-SlopTier1ToolDefinitions) -RequestFn $rf -MaxToolCalls 6
+        $script:sawEmptyTools | Should -BeTrue
+        $r.Text | Should -Be 'final'
+        $r.StoppedOnCap | Should -BeTrue
+    }
+
+    It 'respects the deadline and still forces the final pass' {
+        $rf = { param($Messages, $Tools)
+            if (@($Tools).Count -eq 0) { return @{ Content = 'late'; ToolCalls = @() } }
+            return @{ Content = ''; ToolCalls = @(@{ id = 'c1'; name = 'list_dir'
+                arguments = '{"path": "' + ($env:TEMP -replace '\\','\\') + '"}' }) }
+        }
+        $r = Invoke-SlopToolLoop -Messages @(@{ role = 'user'; content = 'ls' }) `
+            -Tools @(Get-SlopTier1ToolDefinitions) -RequestFn $rf -LoopSeconds 0
+        $r.Text | Should -Be 'late'
+        $r.StoppedOnDeadline | Should -BeTrue
+    }
+}
