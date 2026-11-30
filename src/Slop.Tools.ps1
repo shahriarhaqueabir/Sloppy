@@ -121,3 +121,55 @@ function Invoke-SlopFileTool {
         default        { return "error: unknown tool '$Name'" }
     }
 }
+
+function Invoke-SlopToolLoop {
+    param(
+        [Parameter(Mandatory)][AllowEmptyCollection()][array]$Messages,
+        [Parameter(Mandatory)][AllowEmptyCollection()][array]$Tools,
+        # RequestFn param($Messages, $Tools) -> @{ Content; ToolCalls }.
+        # The caller owns transport and streaming; the loop owns the policy:
+        # at most MaxToolCalls tool calls per turn, hard LoopSeconds deadline,
+        # and a forced final pass with tools withdrawn once either bites.
+        [Parameter(Mandatory)][scriptblock]$RequestFn,
+        [scriptblock]$OnTool = $null,
+        [int]$MaxToolCalls = 6,
+        [int]$LoopSeconds = 60
+    )
+    $msgs = [Collections.Generic.List[object]]::new([object[]]$Messages)
+    $executed = @()
+    $callsUsed = 0
+    $deadline = (Get-Date).AddSeconds($LoopSeconds)
+    $stoppedOnCap = $false
+    $stoppedOnDeadline = $false
+    while ($true) {
+        $pastDeadline = $LoopSeconds -ge 0 -and (Get-Date) -gt $deadline
+        $activeTools = @($Tools)
+        if ($callsUsed -ge $MaxToolCalls -or $pastDeadline -or @($Tools).Count -eq 0) {
+            $activeTools = @()
+            if ($callsUsed -ge $MaxToolCalls) { $stoppedOnCap = $true }
+            if ($pastDeadline -and @($Tools).Count -gt 0) { $stoppedOnDeadline = $true }
+        }
+        $resp = & $RequestFn $msgs.ToArray() $activeTools
+        $content = if ($null -ne $resp) { [string]$resp.Content } else { '' }
+        $tcs = if ($null -ne $resp) { @($resp.ToolCalls) } else { @() }
+        if (@($activeTools).Count -eq 0 -or $tcs.Count -eq 0) {
+            return @{
+                Ok = $true; Text = $content; Executed = $executed
+                StoppedOnCap = $stoppedOnCap; StoppedOnDeadline = $stoppedOnDeadline
+            }
+        }
+        $assistantToolCalls = @($tcs | ForEach-Object {
+            @{ id = [string]$_.id; type = 'function'
+               function = @{ name = [string]$_.name; arguments = [string]$_.arguments } }
+        })
+        $msgs.Add(@{ role = 'assistant'; content = $content; tool_calls = $assistantToolCalls }) | Out-Null
+        foreach ($tc in $tcs) {
+            $result = Invoke-SlopFileTool -Name ([string]$tc.name) -Arguments ([string]$tc.arguments)
+            if ($result.Length -gt 12000) { $result = $result.Substring(0, 12000) }
+            $msgs.Add(@{ role = 'tool'; tool_call_id = [string]$tc.id; content = $result }) | Out-Null
+            $executed += [string]$tc.name
+            if ($OnTool) { & $OnTool ([string]$tc.name) }
+        }
+        $callsUsed += $tcs.Count
+    }
+}
