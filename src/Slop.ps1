@@ -2489,6 +2489,18 @@ function Start-Stream {
                 if ($modelProc) { $script:LocalModelProcess = $modelProc }
                 continue
             }
+            if ($tok.StartsWith('__TOOL__')) {
+                $toolName = $tok.Substring(8)
+                $cue = switch ($toolName) {
+                    'search_files' { 'Searching files' }
+                    'read_file' { 'Reading a file' }
+                    'list_dir' { 'Looking around' }
+                    default { 'Using a tool' }
+                }
+                Set-SlopSignalEvent -State $script:Motion -Id "request:${gen}:tool" `
+                    -Kind thinking -Status $cue -Sticky
+                continue
+            }
             if ($tok.StartsWith('__OC')) {
                 if ($tok.StartsWith('__OCSESSION__')) {
                     $script:OpenCodeSessionId = $tok.Substring(13)

@@ -1,5 +1,8 @@
 # OpenAI-compatible streaming adapter for the built-in model and custom endpoints.
 # Enqueues only the control markers understood by Resolve-SlopStreamToken.
+# When the request body carries `tools`, the builtin brain runs a bounded
+# tool loop: intermediate passes buffer their text, tool results feed back to
+# the model, and only the final no-tools pass streams to the visible queue.
 $ErrorActionPreference = 'Stop'
 
 function Invoke-SlopAdapter {
@@ -12,8 +15,64 @@ function Invoke-SlopAdapter {
         [int]$TimeoutSeconds = 300
     )
     . $LifecyclePath
+    $parsedBody = $null
+    try { $parsedBody = $RequestBody | ConvertFrom-Json } catch { $parsedBody = $null }
+    $hasTools = $null -ne $parsedBody -and
+        $null -ne $parsedBody.PSObject.Properties['tools'] -and @($parsedBody.tools).Count -gt 0
     $client = $null; $resp = $null; $stream = $null; $reader = $null
     try {
+        if ($hasTools) {
+            . (Join-Path (Split-Path -Parent $PSCommandPath) 'Slop.Tools.ps1')
+            $messages = @($parsedBody.messages)
+            $tools = @($parsedBody.tools)
+            $maxTokens = [int]$parsedBody.max_tokens
+            $state = @{ FinalEmitted = $false }
+            $requestFn = {
+                param($Msgs, $ToolDefs)
+                $body = @{ model = $parsedBody.model; messages = $Msgs; stream = $true
+                           temperature = $parsedBody.temperature; max_tokens = $maxTokens }
+                if (@($ToolDefs).Count -gt 0) { $body.tools = $ToolDefs }
+                if ($null -ne $parsedBody.chat_template_kwargs) {
+                    $body.chat_template_kwargs = $parsedBody.chat_template_kwargs
+                }
+                $json = $body | ConvertTo-Json -Depth 12 -Compress
+                $localResp = $null
+                try {
+                    $localReq = [Net.Http.HttpRequestMessage]::new('POST', "$BaseUrl/v1/chat/completions")
+                    $localReq.Content = [Net.Http.StringContent]::new($json, [Text.Encoding]::UTF8, 'application/json')
+                    $localResp = $client.SendAsync($localReq,
+                        [Net.Http.HttpCompletionOption]::ResponseHeadersRead, $Token).GetAwaiter().GetResult()
+                    if (-not $localResp.IsSuccessStatusCode) { throw "HTTP $([int]$localResp.StatusCode)" }
+                    $localStream = $localResp.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
+                    $localReader = [IO.StreamReader]::new($localStream)
+                    try {
+                        # Intermediate passes (tools still offered) buffer into a
+                        # throwaway queue so pre-tool chatter never reaches the
+                        # transcript; the final no-tools pass streams visible.
+                        $finalPass = (@($ToolDefs).Count -eq 0)
+                        $sink = if ($finalPass) { $Queue } else {
+                            [System.Collections.Concurrent.ConcurrentQueue[string]]::new() }
+                        if ($finalPass) { $state.FinalEmitted = $true }
+                        $stats = Read-SlopSseStream -Reader $localReader -Queue $sink -Token $Token
+                        return @{ Content = $stats.FullText; ToolCalls = @($stats.ToolCalls) }
+                    } finally { $localReader.Dispose(); $localStream.Dispose() }
+                } finally { if ($localResp) { $localResp.Dispose() } }
+            }
+            $client = [Net.Http.HttpClient]::new()
+            $client.Timeout = [TimeSpan]::FromSeconds($TimeoutSeconds)
+            $Queue.Enqueue('__CONNECTED__')
+            # OnTool surfaces a status cue; Invoke-SlopToolLoop owns the
+            # cap (6) and deadline (60 s) and forces a no-tools final pass.
+            $loop = Invoke-SlopToolLoop -Messages $messages -Tools $tools `
+                -RequestFn $requestFn -MaxToolCalls 6 -LoopSeconds 60 `
+                -OnTool { param($n) $Queue.Enqueue("__TOOL__$n") }
+            if ($Token.IsCancellationRequested) { $Queue.Enqueue('__ERR__Cancelled'); return }
+            if ($null -eq $loop -or -not $loop.Ok) { $Queue.Enqueue('__ERR__Tool loop failed'); return }
+            # Guarantee visible text: a no-tool-call first turn was answered on
+            # a buffered pass, so replay the settled text once at the end.
+            if (-not $state.FinalEmitted -and $loop.Text) { $Queue.Enqueue($loop.Text) }
+            return
+        }
         $client = [Net.Http.HttpClient]::new()
         $client.Timeout = [TimeSpan]::FromSeconds($TimeoutSeconds)
         $req = [Net.Http.HttpRequestMessage]::new('POST', "$BaseUrl/v1/chat/completions")
