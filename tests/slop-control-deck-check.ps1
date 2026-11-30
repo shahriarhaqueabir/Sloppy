@@ -334,3 +334,29 @@ Describe 'Slop control deck' {
         $tierHandler | Should -Match 'if \(\$script:DeckModelUiUpdating\) \{ return \}'
     }
 }
+
+Describe 'Tier 2 picker resilience' {
+    BeforeAll { $script:shell = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..' 'src' 'Slop.ps1') -Raw }
+
+    It 'falls back to the seed list when the catalog is empty' {
+        $shell = $script:shell
+        $uiBlock = [regex]::Match($shell,
+            'function Update-SlopDeckModelUi[\s\S]{0,3600}(?=\r?\nfunction )').Value
+        $uiBlock | Should -Match 'Get-SlopTier2SeedModels'
+    }
+
+    It 'surfaces a curated reason when the catalog fetch throws' {
+        $shell = $script:shell
+        $refreshBlock = [regex]::Match($shell,
+            'function Invoke-SlopModelCatalogRefresh[\s\S]{0,2600}(?=\r?\nfunction )').Value
+        $refreshBlock | Should -Match 'Model catalog unavailable: '
+        $refreshBlock | Should -Match 'password'
+    }
+
+    It 'saves the canonical provider/id ref for tier 2' {
+        $shell = $script:shell
+        $saveBlock = [regex]::Match($shell,
+            'function Save-SlopDeckModel[\s\S]{0,2400}(?=\r?\nfunction )').Value
+        $saveBlock | Should -Match 'Canonical'
+    }
+}
