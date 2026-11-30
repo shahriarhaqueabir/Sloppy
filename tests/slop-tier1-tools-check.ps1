@@ -209,3 +209,31 @@ Describe 'Dispatcher tool cue' {
         $ocIdx | Should -BeGreaterThan $toolIdx
     }
 }
+
+Describe 'Tier 1 conversation history wiring' {
+    BeforeAll { $script:shell = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..' 'src' 'Slop.ps1') -Raw }
+    It 'maintains a capped conversation log' {
+        $shell = $script:shell
+        $shell | Should -Match '\$script:ConversationLog'
+        $shell | Should -Match 'ConversationLog\.RemoveRange'
+    }
+    It 'Start-Stream passes history into the stream plan' {
+        $shell = $script:shell
+        $planBlock = $shell.Substring($shell.IndexOf('function Start-Stream'), 3400)
+        $planBlock | Should -Match '-History \$script:ConversationLog'
+    }
+    It 'records assistant answers only on clean completion' {
+        $shell = $script:shell
+        $doneIdx = $shell.IndexOf("'done' {")
+        $doneIdx | Should -BeGreaterThan 0
+        $doneBlock = $shell.Substring($doneIdx, 1300)
+        $doneBlock | Should -Match "Add-SlopConversationTurn -Role 'assistant'"
+    }
+    It 'conversation deletion clears the log too' {
+        $shell = $script:shell
+        $delIdx = $shell.IndexOf("Conversation cleared on this device")
+        $delIdx | Should -BeGreaterThan 0
+        $delBlock = $shell.Substring($delIdx - 1200, 1400)
+        $delBlock | Should -Match 'ConversationLog\.Clear\(\)'
+    }
+}
