@@ -165,25 +165,29 @@ function Read-SlopSseStream {
     $malformed = 0
     $tokens = 0
     $thinking = ''
+    $fullText = ''
+    # NOTE: a plain hashtable, not [ordered]. OrderedDictionary treats integer
+    # indexing as positional, not key-based, which throws on tool-call indices.
+    $toolCalls = @{}
     while ($true) {
         if ($Token.IsCancellationRequested) {
-            return @{ Malformed = $malformed; Tokens = $tokens; Cancelled = $true; Thinking = $thinking }
+            return @{ Malformed = $malformed; Tokens = $tokens; Cancelled = $true; Thinking = $thinking; ToolCalls = @($toolCalls.Keys | Sort-Object | ForEach-Object { $toolCalls[$_] }); FullText = $fullText }
         }
         try {
             $line = $Reader.ReadLineAsync($Token).GetAwaiter().GetResult()
         }
         catch [System.OperationCanceledException] {
-            return @{ Malformed = $malformed; Tokens = $tokens; Cancelled = $true; Thinking = $thinking }
+            return @{ Malformed = $malformed; Tokens = $tokens; Cancelled = $true; Thinking = $thinking; ToolCalls = @($toolCalls.Keys | Sort-Object | ForEach-Object { $toolCalls[$_] }); FullText = $fullText }
         }
         catch [System.ObjectDisposedException] {
             if ($Token.IsCancellationRequested) {
-                return @{ Malformed = $malformed; Tokens = $tokens; Cancelled = $true; Thinking = $thinking }
+                return @{ Malformed = $malformed; Tokens = $tokens; Cancelled = $true; Thinking = $thinking; ToolCalls = @($toolCalls.Keys | Sort-Object | ForEach-Object { $toolCalls[$_] }); FullText = $fullText }
             }
             throw
         }
         if ($null -eq $line) {
             if ($Token.IsCancellationRequested) {
-                return @{ Malformed = $malformed; Tokens = $tokens; Cancelled = $true; Thinking = $thinking }
+                return @{ Malformed = $malformed; Tokens = $tokens; Cancelled = $true; Thinking = $thinking; ToolCalls = @($toolCalls.Keys | Sort-Object | ForEach-Object { $toolCalls[$_] }); FullText = $fullText }
             }
             break
         }
@@ -196,20 +200,34 @@ function Read-SlopSseStream {
             $delta = $obj.choices[0].delta.content
             if ($delta) {
                 $Queue.Enqueue([string]$delta)
+                $fullText += [string]$delta
                 $tokens++
             }
             $reasoning = $obj.choices[0].delta.reasoning_content
             if ($reasoning) { $thinking += [string]$reasoning }
+            $tcList = $obj.choices[0].delta.tool_calls
+            if ($tcList) {
+                foreach ($tc in @($tcList)) {
+                    $idx = if ($null -ne $tc.index) { [int]$tc.index } else { 0 }
+                    if (-not $toolCalls.Contains($idx)) { $toolCalls[$idx] = @{ id = ''; name = ''; arguments = '' } }
+                    if ($tc.id) { $toolCalls[$idx].id = [string]$tc.id }
+                    if ($tc.function) {
+                        if ($tc.function.name) { $toolCalls[$idx].name += [string]$tc.function.name }
+                        if ($tc.function.arguments) { $toolCalls[$idx].arguments += [string]$tc.function.arguments }
+                    }
+                }
+            }
         } catch {
             $malformed++
         }
     }
     # Only surface thinking when the model produced no visible answer. A real
-    # answer must never be replaced or prefixed by its hidden reasoning.
-    if ($tokens -eq 0 -and -not [string]::IsNullOrWhiteSpace($thinking)) {
+    # answer must never be replaced or prefixed by its hidden reasoning. When a
+    # tool call is pending the turn is not over, so reasoning stays hidden too.
+    if ($tokens -eq 0 -and @($toolCalls.Keys).Count -eq 0 -and -not [string]::IsNullOrWhiteSpace($thinking)) {
         $Queue.Enqueue('__THINK__' + $thinking)
     }
-    return @{ Malformed = $malformed; Tokens = $tokens; Cancelled = $false; Thinking = $thinking }
+    return @{ Malformed = $malformed; Tokens = $tokens; Cancelled = $false; Thinking = $thinking; ToolCalls = @($toolCalls.Keys | Sort-Object | ForEach-Object { $toolCalls[$_] }); FullText = $fullText }
 }
 
 function Resolve-SlopStreamToken {
