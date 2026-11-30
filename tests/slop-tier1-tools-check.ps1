@@ -181,3 +181,31 @@ Describe 'Invoke-SlopToolLoop' {
         $r.StoppedOnDeadline | Should -BeTrue
     }
 }
+
+Describe 'OpenAI adapter tool-loop branch' {
+    BeforeAll {
+        $script:adapter = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..' 'src' 'Slop.Adapter.OpenAi.ps1') -Raw
+    }
+    It 'detects tools in the request body and loads the tools module' {
+        $script:adapter | Should -Match 'Invoke-SlopToolLoop'
+        $script:adapter | Should -Match 'Slop\.Tools\.ps1'
+    }
+    It 'buffers intermediate passes and streams only the final pass' {
+        $script:adapter | Should -Match 'finalPass'
+        $script:adapter | Should -Match '__TOOL__'
+        $script:adapter | Should -Match 'FinalEmitted'
+    }
+    It 'cancellation stays honoured inside the loop' {
+        $script:adapter | Should -Match 'IsCancellationRequested'
+    }
+}
+
+Describe 'Dispatcher tool cue' {
+    It 'intercepts __TOOL__ before the OpenCode bridge markers' {
+        $shell = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..' 'src' 'Slop.ps1') -Raw
+        $toolIdx = $shell.IndexOf('__TOOL__')
+        $ocIdx = $shell.IndexOf("StartsWith('__OC')")
+        $toolIdx | Should -BeGreaterThan 0
+        $ocIdx | Should -BeGreaterThan $toolIdx
+    }
+}
