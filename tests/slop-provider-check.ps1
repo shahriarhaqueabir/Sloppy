@@ -53,6 +53,19 @@ Describe 'Slop.Provider' {
         { New-SlopChatRequestBody -SystemPrompt '' -UserText ('x' * 8001) } | Should -Throw
     }
 
+    It 'attaches tools and raises max_tokens when asked' {
+        $body = New-SlopChatRequestBody -SystemPrompt 'sp' -UserText 'u' `
+            -Tools @(@{ type = 'function'; function = @{ name = 'search_files' } }) -MaxTokens 2048 | ConvertFrom-Json
+        $body.max_tokens | Should -Be 2048
+        @($body.tools).Count | Should -Be 1
+        $body.tools[0].function.name | Should -Be 'search_files'
+    }
+    It 'keeps the default body shape when no tools are supplied' {
+        $body = New-SlopChatRequestBody -SystemPrompt 'sp' -UserText 'u' | ConvertFrom-Json
+        $body.PSObject.Properties['tools'] | Should -BeNullOrEmpty
+        $body.max_tokens | Should -Be 512
+    }
+
     It 'includes audio attachment as OpenAI-compatible input_audio content part when enabled' {
         $audio = @{
             type = 'audio'

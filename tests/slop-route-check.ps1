@@ -130,6 +130,28 @@ Describe 'Slop.Route' {
         }
     }
 
+    It 'attaches file tools and a 2048 token budget to the builtin plan' {
+        $root = Join-Path ([IO.Path]::GetTempPath()) ('slop-route-tools-' + [guid]::NewGuid().ToString('N'))
+        try {
+            New-Item -ItemType Directory -Path $root -Force | Out-Null
+            $paths = Get-SlopRuntimePaths -InstallRoot $root
+            New-Item -ItemType Directory -Path (Split-Path -Parent $paths.ServerExe) -Force | Out-Null
+            New-Item -ItemType Directory -Path (Split-Path -Parent $paths.ModelFile) -Force | Out-Null
+            Set-Content -LiteralPath $paths.ServerExe -Value ('x' * 2048) -NoNewline
+            Set-Content -LiteralPath $paths.ModelFile -Value ('x' * 2048) -NoNewline
+            $plan = Get-SlopRoutePlan -Config @{ brain='builtin'; localModelName='Qwen3.5-2B Q4_K_M' } `
+                -UserText 'where is document-A in downloads' -PersonaText 'p' `
+                -ScriptRootPath (Join-Path $PSScriptRoot '../src') -RepoRootPath $root
+            $plan.Ok | Should -BeTrue
+            $body = $plan.AdapterArgs.RequestBody | ConvertFrom-Json
+            $names = @($body.tools | ForEach-Object { $_.function.name })
+            $names -join ',' | Should -Be 'search_files,read_file,list_dir'
+            $body.max_tokens | Should -Be 2048
+        } finally {
+            if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+        }
+    }
+
     It 'fails closed for local-bundled route when runtime files are missing' {
         $root = Join-Path ([IO.Path]::GetTempPath()) ('slop-route-miss-' + [guid]::NewGuid().ToString('N'))
         try {
