@@ -1,9 +1,11 @@
 # Sloppy Tier 2 model catalog filter. Pure headless helpers; no WPF dependency.
 # The shell dot-sources Slop.Config.ps1 first so Test-SlopLoopbackHttpUrl exists.
-# Only Id and Name leave this boundary; raw payload, headers, exception text,
-# service identifiers and credentials are never returned or logged here.
+# Tier 2 is a thin front for OpenCode: every active, enabled chat model is
+# offered regardless of provider or price. Only Id, Name, ProviderId and the
+# canonical provider/id ref leave this boundary; raw payload, headers, exception
+# text, service identifiers and credentials are never returned or logged here.
 
-function Get-SlopFreeChatModels {
+function Get-SlopChatModels {
     param([Parameter(Mandatory)][AllowNull()]$CatalogData)
 
     $items = @()
@@ -13,49 +15,51 @@ function Get-SlopFreeChatModels {
         $items = @($CatalogData)
     }
 
-    $byId = [ordered]@{}
-    $preferred = @{}
+    $byKey = [ordered]@{}
+    $rankByKey = @{}
     foreach ($item in $items) {
         if ([string]$item.type -cne 'chat') { continue }
         if ($null -ne $item.enabled -and [bool]$item.enabled -eq $false) { continue }
         if ([string]$item.status -cne 'active') { continue }
 
-        $costEntries = @()
-        if ($null -ne $item.cost) { $costEntries = @($item.cost) }
-        if ($costEntries.Count -eq 0) { continue }
-        $free = $true
-        foreach ($entry in $costEntries) {
-            $inputCost = 0.0
-            $outputCost = 0.0
-            if ($null -ne $entry) {
-                [void][double]::TryParse([string]$entry.input, [ref]$inputCost)
-                [void][double]::TryParse([string]$entry.output, [ref]$outputCost)
-            }
-            if ($inputCost -ne 0 -or $outputCost -ne 0) { $free = $false; break }
-        }
-        if (-not $free) { continue }
-
         $id = [string]$item.id
         if ([string]::IsNullOrWhiteSpace($id)) { continue }
+        $providerId = [string]$item.providerID
         $name = [string]$item.name
         if ([string]::IsNullOrWhiteSpace($name)) { $name = $id }
-        $isPreferred = ([string]$item.providerID -ceq 'opencode')
+        $key = "$providerId/$id"
+        # Duplicate model ids across providers keep one entry: preference order
+        # opencode, then opencode-go, then arrival order. Cost is not a filter.
+        $rank = switch ($providerId) { 'opencode' { 0 } 'opencode-go' { 1 } default { 2 } }
+        $entry = @{ Id = $id; Name = $name; ProviderId = $providerId; Canonical = $key }
 
-        if ($byId.Contains($id)) {
-            if ($isPreferred -and -not [bool]$preferred[$id]) {
-                $byId[$id] = @{ Id = $id; Name = $name }
-                $preferred[$id] = $true
+        $existingForId = @($byKey.Keys | Where-Object { $_ -like "*/$id" })
+        foreach ($existing in $existingForId) {
+            if ($rank -lt [int]$rankByKey[$existing]) {
+                $byKey.Remove($existing) | Out-Null
+                $rankByKey.Remove($existing) | Out-Null
             }
-            continue
         }
-        $byId[$id] = @{ Id = $id; Name = $name }
-        $preferred[$id] = $isPreferred
+        if (-not $byKey.Contains($key) -and -not $byKey.Keys.Where({ $_ -like "*/$id" }, 'First')) {
+            $byKey[$key] = $entry
+            $rankByKey[$key] = $rank
+        }
     }
 
-    $all = @($byId.Values)
+    $all = @($byKey.Values)
     $pinned = @($all | Where-Object { $_.Id -ceq 'big-pickle' })
     $rest = @($all | Where-Object { $_.Id -cne 'big-pickle' } | Sort-Object -Property Name -CaseSensitive)
     return @($pinned + $rest)
+}
+
+function Get-SlopTier2SeedModels {
+    # Shown when no live catalog exists yet; replaced wholesale by the first
+    # successful fetch. Follows the pinned model shortlist naming.
+    return @(
+        @{ Id = 'big-pickle';          Name = 'big-pickle';        ProviderId = 'opencode';     Canonical = 'opencode/big-pickle' }
+        @{ Id = 'glm-5.3-flash';       Name = 'glm-5.3-flash';     ProviderId = 'opencode-go'; Canonical = 'opencode-go/glm-5.3-flash' }
+        @{ Id = 'deepseek-v4.1-flash'; Name = 'deepseek-v4.1-flash'; ProviderId = 'opencode';   Canonical = 'opencode/deepseek-v4.1-flash' }
+    )
 }
 
 function Get-SlopModelCatalogResult {
@@ -74,7 +78,7 @@ function Get-SlopModelCatalogResult {
             return @{ Ok = $false; Models = @(); Error = 'OpenCode model catalog could not be read.' }
         }
         $payload = $response.Content | ConvertFrom-Json
-        $models = @(Get-SlopFreeChatModels -CatalogData $payload)
+        $models = @(Get-SlopChatModels -CatalogData $payload)
         return @{ Ok = $true; Models = $models; Error = '' }
     } catch {
         return @{ Ok = $false; Models = @(); Error = 'OpenCode model catalog could not be read.' }
@@ -85,6 +89,6 @@ function Get-SlopModelCatalogStatusText {
     param([Parameter(Mandatory)][hashtable]$Result)
     if (-not [bool]$Result.Ok) { return [string]$Result.Error }
     $count = @($Result.Models).Count
-    if ($count -eq 0) { return 'No free chat models returned.' }
-    return "$count free chat models available."
+    if ($count -eq 0) { return 'No models returned.' }
+    return "$count models available."
 }
