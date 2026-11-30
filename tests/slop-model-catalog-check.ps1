@@ -7,12 +7,12 @@ Describe 'Slop.ModelCatalog' {
 
         $fixtureData = @{
             data = @(
-                @{ id = 'big-pickle'; name = 'Big Pickle'; type = 'chat'; status = 'active'; enabled = $true; providerID = 'opencode'; cost = @(@{ input = '0'; output = '0' }) }
+                @{ id = 'big-pickle'; name = 'Big Pickle'; type = 'chat'; status = 'active'; enabled = $true; providerID = 'opencode'; cost = @(@{ input = '0.30'; output = '1.20' }) }
                 @{ id = 'z-free'; name = 'Z Free'; type = 'chat'; status = 'active'; enabled = $true; providerID = 'other'; cost = @(@{ input = '0'; output = '0' }) }
                 @{ id = 'a-free'; name = 'A Free'; type = 'chat'; status = 'active'; enabled = $true; providerID = 'other'; cost = @(@{ input = '0'; output = '0' }) }
                 @{ id = 'dup'; name = 'Wrong'; type = 'chat'; status = 'active'; enabled = $true; providerID = 'other'; cost = @(@{ input = '0'; output = '0' }) }
                 @{ id = 'dup'; name = 'Right'; type = 'chat'; status = 'active'; enabled = $true; providerID = 'opencode'; cost = @(@{ input = '0'; output = '0' }) }
-                @{ id = 'paid'; name = 'Paid'; type = 'chat'; status = 'active'; enabled = $true; providerID = 'other'; cost = @(@{ input = '1'; output = '2' }) }
+                @{ id = 'paid'; name = 'Paid'; type = 'chat'; status = 'active'; enabled = $true; providerID = 'opencode-go'; cost = @(@{ input = '1'; output = '2' }) }
                 @{ id = 'off'; name = 'Off'; type = 'chat'; status = 'active'; enabled = $false; providerID = 'other'; cost = @(@{ input = '0'; output = '0' }) }
                 @{ id = 'idle'; name = 'Idle'; type = 'chat'; status = 'inactive'; enabled = $true; providerID = 'other'; cost = @(@{ input = '0'; output = '0' }) }
                 @{ id = 'tool'; name = 'Tool'; type = 'tool'; status = 'active'; enabled = $true; providerID = 'other'; cost = @(@{ input = '0'; output = '0' }) }
@@ -21,36 +21,48 @@ Describe 'Slop.ModelCatalog' {
         $script:Fixture = ($fixtureData | ConvertTo-Json -Depth 8) | ConvertFrom-Json
     }
 
-    It 'keeps only active, enabled, zero-cost chat models' {
-        $models = @(Get-SlopFreeChatModels -CatalogData $script:Fixture)
-        $models.Count | Should -Be 4
-        $models.Id | Should -Be @('big-pickle', 'a-free', 'dup', 'z-free')
+    It 'keeps every active, enabled chat model regardless of cost or provider' {
+        $models = @(Get-SlopChatModels -CatalogData $script:Fixture)
+        $models.Count | Should -Be 5
+        $models.Id | Should -Be @('big-pickle', 'a-free', 'paid', 'dup', 'z-free')
+    }
+
+    It 'still drops non-chat, inactive and disabled entries' {
+        $ids = @(Get-SlopChatModels -CatalogData $script:Fixture).Id
+        $ids | Should -Not -Contain 'tool'
+        $ids | Should -Not -Contain 'idle'
+        $ids | Should -Not -Contain 'off'
     }
 
     It 'deduplicates by id and prefers the opencode provider entry' {
-        $models = @(Get-SlopFreeChatModels -CatalogData $script:Fixture)
+        $models = @(Get-SlopChatModels -CatalogData $script:Fixture)
         @($models | Where-Object { $_.Id -eq 'dup' }).Count | Should -Be 1
-        ($models | Where-Object { $_.Id -eq 'dup' }).Name | Should -Be 'Right'
+        ($models | Where-Object { $_.Id -eq 'dup' }).ProviderId | Should -Be 'opencode'
+    }
+
+    It 'exposes ProviderId and the canonical provider/id ref' {
+        $models = @(Get-SlopChatModels -CatalogData $script:Fixture)
+        $paid = @($models | Where-Object { $_.Id -eq 'paid' })[0]
+        $paid.ProviderId | Should -Be 'opencode-go'
+        $paid.Canonical | Should -Be 'opencode-go/paid'
     }
 
     It 'pins big-pickle first and sorts the remaining models by name' {
-        $models = @(Get-SlopFreeChatModels -CatalogData $script:Fixture)
+        $models = @(Get-SlopChatModels -CatalogData $script:Fixture)
         $models[0].Id | Should -Be 'big-pickle'
-        $models[1].Name | Should -Be 'A Free'
-        $models[2].Name | Should -Be 'Right'
-        $models[3].Name | Should -Be 'Z Free'
+        $rest = @($models | Select-Object -Skip 1 | ForEach-Object { $_.Name })
+        $rest | Should -Be @($rest | Sort-Object -CaseSensitive)
     }
 
-    It 'exposes only Id and Name from the filter' {
-        $models = @(Get-SlopFreeChatModels -CatalogData $script:Fixture)
-        foreach ($model in $models) {
-            @($model.Keys | Sort-Object) | Should -Be @('Id', 'Name')
+    It 'exposes only Id, Name, ProviderId and Canonical from the filter' {
+        foreach ($model in @(Get-SlopChatModels -CatalogData $script:Fixture)) {
+            @($model.Keys | Sort-Object) | Should -Be @('Canonical', 'Id', 'Name', 'ProviderId')
         }
     }
 
     It 'accepts a bare decoded data array' {
-        $models = @(Get-SlopFreeChatModels -CatalogData @($script:Fixture.data))
-        $models.Count | Should -Be 4
+        $models = @(Get-SlopChatModels -CatalogData @($script:Fixture.data))
+        $models.Count | Should -Be 5
         $models[0].Id | Should -Be 'big-pickle'
     }
 
@@ -63,13 +75,24 @@ Describe 'Slop.ModelCatalog' {
 
     It 'renders short status copy for failure, empty and populated results' {
         Get-SlopModelCatalogStatusText -Result @{ Ok = $false; Models = @(); Error = 'Offline.' } | Should -Be 'Offline.'
-        Get-SlopModelCatalogStatusText -Result @{ Ok = $true; Models = @() } | Should -Be 'No free chat models returned.'
-        Get-SlopModelCatalogStatusText -Result @{ Ok = $true; Models = @(@{ Id = 'a'; Name = 'A' }) } | Should -Be '1 free chat models available.'
+        Get-SlopModelCatalogStatusText -Result @{ Ok = $true; Models = @() } | Should -Be 'No models returned.'
+        Get-SlopModelCatalogStatusText -Result @{ Ok = $true; Models = @(@{ Id = 'a'; Name = 'A' }) } | Should -Be '1 models available.'
+    }
+
+    It 'seeds tier 2 with big-pickle first and an opencode-go entry' {
+        $seed = @(Get-SlopTier2SeedModels)
+        $seed.Count | Should -BeGreaterOrEqual 3
+        $seed[0].Canonical | Should -Be 'opencode/big-pickle'
+        @($seed | Where-Object { $_.Canonical -like 'opencode-go/*' }).Count | Should -BeGreaterThan 0
+        foreach ($entry in $seed) {
+            @($entry.Keys | Sort-Object) | Should -Be @('Canonical', 'Id', 'Name', 'ProviderId')
+        }
     }
 
     It 'keeps the catalog module free of machine paths and service identifiers' {
         $src = Get-Content (Join-Path $script:Src 'Slop.ModelCatalog.ps1') -Raw
         $src | Should -Not -Match 'C:\\[A-Za-z0-9._-]+\\[A-Za-z0-9._-]+'
         $src | Should -Not -Match 'x-[a-z]+-[a-z-]+'
+        $src | Should -Not -Match 'Get-SlopFreeChatModels'
     }
 }
