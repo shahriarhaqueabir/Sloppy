@@ -94,6 +94,13 @@ Describe 'Slop.LocalModel' {
         $args[$idx + 1] | Should -Be '8192'
     }
 
+    It 'grants the local brain a 2048 token generation budget' {
+        $paths = Get-SlopRuntimePaths -InstallRoot $script:TestRoot
+        $llamaArgs = @(New-SlopLlamaArguments -Paths $paths)
+        $idx = [array]::IndexOf($llamaArgs, '--n-predict')
+        $llamaArgs[$idx + 1] | Should -Be '2048'
+    }
+
     It 'accepts all allowed context sizes and exposes the contract' {
         @(Get-SlopAllowedContextSizes) | Should -Be @(8192, 16384, 32768)
         foreach ($size in 8192,16384,32768) {

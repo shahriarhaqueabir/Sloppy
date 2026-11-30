@@ -91,6 +91,8 @@ function New-SlopChatRequestBody {
         [object[]]$History = @(),
         [object[]]$Attachments = @(),
         [int]$MaxLength = 8000,
+        [object[]]$Tools = @(),
+        [int]$MaxTokens = 512,
         [switch]$DisableThinking
     )
     if ($UserText.Length -gt $MaxLength) { throw "prompt exceeds $MaxLength characters" }
@@ -123,12 +125,13 @@ function New-SlopChatRequestBody {
         messages    = $messages.ToArray()
         stream      = $true
         temperature = 0.8
-        max_tokens  = 512
+        max_tokens  = $MaxTokens
     }
+    if (@($Tools).Count -gt 0) { $result.tools = @($Tools) }
     if ($DisableThinking) {
         $result.chat_template_kwargs = @{ enable_thinking = $false }
     }
-    return $result | ConvertTo-Json -Depth 8 -Compress
+    return $result | ConvertTo-Json -Depth 12 -Compress
 }
 
 # Part B supersedes the original SLOP_ADAPTER escape hatch: route selection now

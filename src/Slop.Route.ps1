@@ -155,7 +155,19 @@ function Get-SlopRoutePlan {
     }
 
     $lifecyclePath = Join-Path $ScriptRootPath 'Slop.Lifecycle.ps1'
-    $body = New-SlopChatRequestBody -SystemPrompt $PersonaText -UserText $UserText -History $History -Attachments $Attachments -DisableThinking
+    # Load the tool schemas from the caller's module directory, falling back to
+    # this module's own directory so a relocated ScriptRootPath never strands
+    # the builtin route without its read-only tools.
+    if (-not (Get-Command Get-SlopTier1ToolDefinitions -ErrorAction SilentlyContinue)) {
+        $toolsPath = Join-Path $ScriptRootPath 'Slop.Tools.ps1'
+        if (-not (Test-Path -LiteralPath $toolsPath)) {
+            $toolsPath = Join-Path (Split-Path -Parent $PSCommandPath) 'Slop.Tools.ps1'
+        }
+        . $toolsPath
+    }
+    $body = New-SlopChatRequestBody -SystemPrompt $PersonaText -UserText $UserText -History $History `
+        -Attachments $Attachments -Tools @(Get-SlopTier1ToolDefinitions) -MaxTokens 2048 `
+        -DisableThinking
     # The bundled runtime lives under the app root the caller passed in, not
     # a hard-coded install directory. This is the same root used when Sloppy is
     # installed under LOCALAPPDATA and when it is launched straight from a clone.

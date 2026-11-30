@@ -86,7 +86,7 @@ function New-SlopLlamaArguments {
         [Parameter(Mandatory)][hashtable]$Paths,
         [int]$Threads = 0,
         [int]$ContextSize = 8192,
-        [int]$MaxTokens = 512
+        [int]$MaxTokens = 2048
     )
     if ($Threads -le 0) { $Threads = [Environment]::ProcessorCount - 2 }
     $Threads = [Math]::Max(2, [Math]::Min(8, $Threads))
