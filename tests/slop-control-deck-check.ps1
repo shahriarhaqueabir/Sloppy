@@ -299,7 +299,7 @@ Describe 'Slop control deck' {
 
     It 'does not recurse when the tier combo raises selection changes during a programmatic update' {
         $modelUi = [regex]::Match($script:ShellSrc,
-            'function Update-SlopDeckModelUi[\s\S]{0,3000}(?=\r?\nfunction )').Value
+            'function Update-SlopDeckModelUi[\s\S]{0,4600}(?=\r?\nfunction )').Value
         . ([scriptblock]::Create($modelUi))
 
         function Get-SlopTierCatalog { @(@{ Id = 'tier-1'; Label = 'Tier 1 local' }) }
@@ -341,7 +341,7 @@ Describe 'Tier 2 picker resilience' {
     It 'falls back to the seed list when the catalog is empty' {
         $shell = $script:shell
         $uiBlock = [regex]::Match($shell,
-            'function Update-SlopDeckModelUi[\s\S]{0,3600}(?=\r?\nfunction )').Value
+            'function Update-SlopDeckModelUi[\s\S]{0,4600}(?=\r?\nfunction )').Value
         $uiBlock | Should -Match 'Get-SlopTier2SeedModels'
     }
 

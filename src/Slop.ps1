@@ -811,6 +811,19 @@ function Update-SlopDeckModelUi {
                 $name = [string]$entry.Name
                 if (-not [string]::IsNullOrWhiteSpace($name) -and $items -notcontains $name) { $items += $name }
             }
+            # A never-fetched catalog must still offer a selectable list.
+            if ($items.Count -eq 0) {
+                foreach ($entry in @(Get-SlopTier2SeedModels)) {
+                    $name = [string]$entry.Name
+                    if (-not [string]::IsNullOrWhiteSpace($name) -and $items -notcontains $name) { $items += $name }
+                }
+            }
+            # A saved canonical provider/id ref is displayed as its model name.
+            if (-not [string]::IsNullOrWhiteSpace($selected)) {
+                foreach ($entry in (@($script:DeckModelCatalog) + @(Get-SlopTier2SeedModels))) {
+                    if ([string]$entry.Canonical -ceq $selected) { $selected = [string]$entry.Name; break }
+                }
+            }
             if (-not [string]::IsNullOrWhiteSpace($selected) -and $items -notcontains $selected) {
                 $items = @($selected) + $items
             }
@@ -852,7 +865,15 @@ function Invoke-SlopModelCatalogRefresh {
         $headers = New-SlopOpenCodeAuthHeader -ServiceConfigPath ([string]$cfg.serviceConfigPath) -BaseUrl $baseUrl
         $result = Get-SlopModelCatalogResult -BaseUrl $baseUrl -Headers $headers
     } catch {
-        Set-SlopDeckStatus -Text 'Model catalog unavailable.'
+        $msg = [string]$_.Exception.Message
+        $reason = if ($msg -match 'OPENCODE_PASSWORD') {
+            'password not set - start Sloppy via Start-Slop or set serviceConfigPath'
+        } elseif ($msg -match 'loopback') {
+            'OpenCode URL must be loopback'
+        } else {
+            'the OpenCode service did not answer'
+        }
+        Set-SlopDeckStatus -Text "Model catalog unavailable: $reason"
         return $false
     }
     if (-not [bool]$result.Ok) {
@@ -863,7 +884,7 @@ function Invoke-SlopModelCatalogRefresh {
     $status = Get-SlopModelCatalogStatusText -Result $result
     $saved = [string]$cfg.model
     if ([string]::IsNullOrWhiteSpace($saved)) { $saved = [string]$cfg.modelName }
-    $names = @($script:DeckModelCatalog | ForEach-Object { [string]$_.Name })
+    $names = @($script:DeckModelCatalog | ForEach-Object { @([string]$_.Name, [string]$_.Canonical) })
     if (-not [string]::IsNullOrWhiteSpace($saved) -and $names -notcontains $saved) {
         $status += ' Saved model kept.'
     }
@@ -921,7 +942,16 @@ function Save-SlopDeckModel {
     $model = if ($tierId -ceq 'tier-1') {
         Get-SlopTierDefaultModel -TierId 'tier-1'
     } else {
-        [string]$script:DeckModelCombo.SelectedItem
+        $picked = [string]$script:DeckModelCombo.SelectedItem
+        $canonical = $picked
+        foreach ($entry in (@($script:DeckModelCatalog) + @(Get-SlopTier2SeedModels))) {
+            if (([string]$entry.Name -ceq $picked -or [string]$entry.Canonical -ceq $picked) -and
+                -not [string]::IsNullOrWhiteSpace([string]$entry.Canonical)) {
+                $canonical = [string]$entry.Canonical
+                break
+            }
+        }
+        $canonical
     }
     if ([string]::IsNullOrWhiteSpace($model)) {
         Set-SlopDeckStatus -Text 'Choose a model before saving.'
