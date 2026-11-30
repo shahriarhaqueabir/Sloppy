@@ -11,6 +11,7 @@ Describe 'Sloppy identity assets' {
             'agent/abilities/workspace-helper.md'
             'agent/abilities/research-on-demand.md'
             'agent/abilities/shutdown-safety.md'
+            'agent/abilities/file-search.md'
         )
     }
 
@@ -42,6 +43,14 @@ Describe 'Sloppy identity assets' {
             $text.Length | Should -BeGreaterThan 80
             $text.Length | Should -BeLessThan 1600
         }
+    }
+
+    It 'includes the file-search ability card teaching the three tools' {
+        $raw = Get-Content -LiteralPath (Join-Path $script:root 'agent/abilities/file-search.md') -Raw
+        $raw | Should -Match 'search_files'
+        $raw | Should -Match 'read_file'
+        $raw | Should -Match 'list_dir'
+        $raw | Should -Match '(?i)read-only|never invent'
     }
 }
 Describe 'Sloppy agent pack resolver' {
