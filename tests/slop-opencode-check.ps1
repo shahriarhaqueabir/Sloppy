@@ -228,3 +228,26 @@ Describe 'Slop OpenCode bridge' {
         It $name $sb
     }
 }
+
+Describe 'Resolve-SlopOpenCodeServiceConfigPath' {
+    BeforeAll { . (Join-Path $PSScriptRoot '../src/Slop.OpenCode.ps1') }
+    It 'prefers the explicit config value' {
+        $r = Resolve-SlopOpenCodeServiceConfigPath -Config @{ serviceConfigPath = 'X:\custom\service.json' }
+        $r | Should -Be 'X:\custom\service.json'
+    }
+    It 'falls back to the default OpenCode location when the file exists' {
+        $default = Join-Path $env:USERPROFILE '.config/opencode/service.json'
+        $r = Resolve-SlopOpenCodeServiceConfigPath -Config @{ serviceConfigPath = '' }
+        if (Test-Path -LiteralPath $default) { $r | Should -Be $default } else { $r | Should -Be '' }
+    }
+    It 'New-SlopOpenCodeAuthHeader reads the resolved default without an env password' {
+        if (-not (Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.config/opencode/service.json'))) {
+            Set-ItResult -Skipped -Because 'no OpenCode service on this machine'
+        }
+        $saved = $env:OPENCODE_PASSWORD; $env:OPENCODE_PASSWORD = ''
+        try {
+            $h = New-SlopOpenCodeAuthHeader -ServiceConfigPath '' -BaseUrl 'http://127.0.0.1:28894'
+            $h.Keys | Should -Contain 'Authorization'
+        } finally { $env:OPENCODE_PASSWORD = $saved }
+    }
+}
