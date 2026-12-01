@@ -79,13 +79,16 @@ Describe 'Sloppy agent pack resolver' {
         @($r.Errors).Count | Should -Be 0
         @($r.Sources)[0] | Should -Be 'agent/SLOPPY.md'
         @($r.Sources)[1] | Should -BeLike 'agent/abilities/*.md'
-        @($r.Sources)[-3] | Should -Be 'agent/BRAND.md'
-        @($r.Sources)[-2] | Should -Be 'identity:config'
+        @($r.Sources)[-4] | Should -Be 'agent/BRAND.md'
+        @($r.Sources)[-3] | Should -Be 'identity:config'
+        @($r.Sources)[-2] | Should -Be 'runtime:environment'
         @($r.Sources)[-1] | Should -Be 'user:persona.md'
         $r.Text | Should -Match 'You are Sloppy'
         $r.Text | Should -Match 'Sloppy brand voice'
         $r.Text | Should -Match 'Runtime identity'
         $r.Text | Should -Match 'Owner: Hawk'
+        $r.Text | Should -Match 'Environment anchors'
+        $r.Text | Should -Match ([regex]::Escape((Join-Path $env:USERPROFILE 'Downloads')))
         $r.Text | Should -Match 'Keep it short\.'
         $r.Text.IndexOf('You are Sloppy') | Should -BeLessThan $r.Text.IndexOf('Sloppy brand voice')
         $r.Text.IndexOf('Sloppy brand voice') | Should -BeLessThan $r.Text.IndexOf('Runtime identity')
