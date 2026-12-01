@@ -38,10 +38,22 @@ function Get-SlopBrainProcesses {
         ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })
 }
 
+function Resolve-SlopServiceUrl {
+    param([string]$Url)
+    # OpenCode v2.4.3 'service status' prints its bind address (0.0.0.0 / [::])
+    # instead of a reachable loopback URL; .NET clients cannot connect to the
+    # unspecified address. Normalize to loopback, leave everything else alone.
+    if ($Url -match '^https?://(0\.0\.0\.0|\[::\])(?::\d+)?(/.*)?$') {
+        $rest = $Url -replace '^https?://(0\.0\.0\.0|\[::\])', 'http://127.0.0.1'
+        return $rest
+    }
+    return $Url
+}
+
 function Get-OpenCodeBaseUrl {
     try {
         $line = @(& opencode service status 2>$null | Where-Object { $_ -match '^https?://' })[0]
-        if ($line) { return [string]$line }
+        if ($line) { return Resolve-SlopServiceUrl ([string]$line) }
     } catch { }
     return $null
 }
