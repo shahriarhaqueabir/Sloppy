@@ -84,3 +84,24 @@ Describe 'Slop control config precedence' {
         $script:ControlSource | Should -Match 'if \(-not \(Test-Path \$configPath\)\) \{ return \$false \}'
     }
 }
+
+Describe 'Slop control service URL normalization' {
+    BeforeAll {
+        $script:ScriptPath = Join-Path $PSScriptRoot '../tools/slop-control.ps1'
+        . $script:ScriptPath -Action Status | Out-Null
+    }
+    It 'rewrites the v2.4.3 bind-address 0.0.0.0 to reachable loopback' {
+        Resolve-SlopServiceUrl 'http://0.0.0.0:28894' | Should -Be 'http://127.0.0.1:28894'
+    }
+    It 'rewrites the IPv6 unspecified form too' {
+        Resolve-SlopServiceUrl 'http://[::]:28894' | Should -Be 'http://127.0.0.1:28894'
+    }
+    It 'leaves reachable hosts untouched' {
+        Resolve-SlopServiceUrl 'http://127.0.0.1:28894' | Should -Be 'http://127.0.0.1:28894'
+        Resolve-SlopServiceUrl 'http://localhost:28894' | Should -Be 'http://localhost:28894'
+    }
+    It 'passes empty and malformed input through unchanged' {
+        Resolve-SlopServiceUrl '' | Should -Be ''
+        Resolve-SlopServiceUrl 'not a url' | Should -Be 'not a url'
+    }
+}
