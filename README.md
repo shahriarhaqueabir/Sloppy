@@ -48,7 +48,7 @@ You --> Sloppy UI --> OpenCode service (loopback HTTP)
 ```
 
 1. **You talk to Sloppy.** The UI forwards your message to a local OpenCode service over loopback HTTP. Nothing leaves your machine unless your OpenCode provider is configured to send it.
-2. **OpenCode does the work.** Sessions, tools, providers and permissions all belong to OpenCode. Sloppy does not build a second agent or a second permission engine.
+2. **OpenCode does the work.** Sessions, tools, providers and permissions all belong to OpenCode. Sloppy does not build a second agent or a second permission engine; Tier 2 forwards your exact message and the model picker offers every enabled chat model the local service exposes, across providers and prices. On Tier 1 the bundled Qwen brain has three read-only file tools — it can search, list and read on this machine, and nothing else.
 3. **Events become one signal.** Incoming events are stored with an identity, priority and lifetime. The resolver combines them with the base state, using priority and recency to pick a single effective signal - lower priority wins, newest breaks ties.
 4. **The signal becomes movement.** Only that resolved signal drives the companion's colour, shape, face, particles and pulse. The pea cannot disagree with the agent it represents.
 5. **Decisions stay in the chat.** When OpenCode asks for permission, the request becomes an Allow / Allow once / Reject card. Each decision carries a generation number, so a late click on an old card cannot approve a newer turn.
@@ -69,6 +69,7 @@ Everything above is wired in the WPF / PowerShell frontend; the capability and t
 - Watch the pea react to your agent in real time — thinking, working, stalled, asking permission, finishing
 - Teach it to play digital hide-and-seek: it follows your cursor, hides, peeks
 - Turn on System Sense and it leaves thought bubbles when your CPU, RAM, or disk misbehaves
+- Ask Tier 1 "where is that PDF I downloaded last week?" and it searches your folders, reads the file, and answers in its own voice — read-only, never leaving the machine
 
 ## 🧰 Stack
 

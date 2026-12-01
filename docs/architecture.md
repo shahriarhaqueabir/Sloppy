@@ -122,11 +122,17 @@ opencode serve --port 28894 (Basic auth; password from ~/.config/opencode/servic
 
 Tier 1 runs locally through `runtime/llama-b12676-bin-win-cuda-13.5-x64/llama-server.exe` and the LFS-tracked `runtime/models/Qwen3.5-2B-Q4_K_M.gguf` (1.3 GB, Apache-2.0); `--jinja` uses the GGUF's embedded chat template. An mmproj is optional and unused by default. HF download cache under `runtime/models/.cache/` is ignored. Text requests use the existing llama.cpp adapter. Opt-in voice input records a short WAV with WinMM; the Whisper CLI and DLLs are bundled under `runtime/whisper/`. `ggml-small.bin` is downloaded and checksum-verified during setup, so the bundled Whisper small setup is complete. `src/Slop.Audio.ps1` transcribes locally and sends the transcript through the same text path. No audio leaves the machine, and there is no TTS or VAD. `mmproj` and `localVisionReady` stay unused readiness hooks; Tier 1 makes no image claim.
 
-The model picker exposes exactly two UI tiers. Tier 1 is the bundled app-root GGUF in `runtime/models/`, served by local llama.cpp loopback with no OpenCode call. Tier 2 is the loopback OpenCode service and its sloppy agent; it defaults to `big-pickle` and fills the model list from active, enabled, zero-cost chat models returned by that local service. `custom` remains valid in config and runtime but has no picker entry.
+Tier 1 also runs a bounded, read-only **file tool loop**. `src/Slop.Tools.ps1` defines exactly three tools the local brain can call — `search_files`, `read_file` and `list_dir` — with hard caps (50 hits, 4k-character reads, 2 MB file ceiling, 200 list entries, 6 calls and 60 seconds per turn). There is deliberately no write, delete or exec tool, so the read-only promise is structural, not prompt-based; results never leave the machine. `Read-SlopSseStream` stitches fragmented tool calls and the OpenAI adapter streams only the final answer, surfacing an in-place status cue while a tool runs. The `agent/abilities/file-search.md` card teaches the brain to answer "where is X" with the real path in the Sloppy voice. Recent turns are now resent on the builtin route so follow-ups like "read it" resolve.
+
+The model picker exposes exactly two UI tiers. Tier 1 is the bundled app-root GGUF in `runtime/models/`, served by local llama.cpp loopback with no OpenCode call. Tier 2 is the loopback OpenCode service and its sloppy agent; it defaults to `big-pickle` and offers every active, enabled chat model the local service returns, any provider and any price, as canonical provider-and-id references. When no live catalog exists yet the picker falls back to a seed list and never renders empty; a failed refresh shows a curated reason rather than swallowing the error. Sloppy stores no credential of its own and auto-resolves the OpenCode service file so a direct launch authenticates. `custom` remains valid in config and runtime but has no picker entry.
 
 The bridge creates **one OpenCode session per Slop conversation** and sends only new
 user text on each turn. Slop must stop resending its 12-message history — OpenCode
-already owns that context.
+already owns that context. Since the thin-front change the bridge relays exactly what
+the human typed: the Tier 2 persona and voice live solely in the OpenCode `sloppy`
+agent definition, and Sloppy no longer runs its own permission-evidence check before
+sending — what the service allows, the service enforces, and OpenCode's own
+`permission.asked` events still surface as approval cards.
 
 Connection options:
 
@@ -241,8 +247,8 @@ A headless `opencode serve` has no TUI, so a dangling `ask` would hang until the
 request timeout. The bridge subscribes to `permission.asked`, renders the card,
 and replies with `once` or `reject` only — never `always`, which would persist an
 approval. Collapse, Stop, generation change, or window close rejects all pending
-requests. The tripwire validates the config before accepting a prompt and fails
-closed on a missing password, a missing/invalid `sloppy` agent, a restored
+requests. The config-invariant contract (`Test-SlopOpenCodeConfig`) is enforced by the
+test suite and the control tooling rather than per send: it fails closed on a restored
 blanket deny, re-enabled repo-wide policies, or a changed approvable set.
 
 `startslop` syncs the repo config into the service's `OPENCODE_CONFIG_CONTENT`
