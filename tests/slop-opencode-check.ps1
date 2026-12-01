@@ -155,16 +155,25 @@ foreach ($bad in @('always','ALWAYS','')) {
 
 # --- auth header ---------------------------------------------------------
 $old = $env:OPENCODE_PASSWORD
+$oldProfile = $env:USERPROFILE
 try {
     Remove-Item Env:OPENCODE_PASSWORD -ErrorAction SilentlyContinue
+    # Point USERPROFILE at an empty dir so the default service.json fallback
+    # cannot find a real credential: with no env password either, fail closed.
+    $emptyProfile = Join-Path ([IO.Path]::GetTempPath()) ('slop-noauth-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $emptyProfile -Force | Out-Null
+    $env:USERPROFILE = $emptyProfile
     $threw = $false; try { New-SlopOpenCodeAuthHeader | Out-Null } catch { $threw = $true }
     Assert-True $threw 'missing OPENCODE_PASSWORD throws (fail closed)'
+    Remove-Item -LiteralPath $emptyProfile -Recurse -Force -ErrorAction SilentlyContinue
+    $env:USERPROFILE = $oldProfile
     $env:OPENCODE_PASSWORD = 'hunter2-not-a-real-password'
     $h = New-SlopOpenCodeAuthHeader
     $plain = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($h.Authorization.Substring(6)))
     Assert-True ($plain -ceq 'opencode:hunter2-not-a-real-password') 'Basic auth header decodes to opencode:<password>'
 } finally {
     if ($null -eq $old) { Remove-Item Env:OPENCODE_PASSWORD -ErrorAction SilentlyContinue } else { $env:OPENCODE_PASSWORD = $old }
+    $env:USERPROFILE = $oldProfile
 }
 
 # --- event classifier ----------------------------------------------------

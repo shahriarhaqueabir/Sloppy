@@ -142,6 +142,17 @@ function Test-SlopOpenCodeServiceUrl {
     return $true
 }
 
+function Resolve-SlopOpenCodeServiceConfigPath {
+    # Sloppy never stores the service password. This only locates OpenCode's
+    # own service.json: explicit config first, then the documented default.
+    param([Parameter(Mandatory)][AllowNull()]$Config)
+    $explicit = if ($null -ne $Config) { [string]$Config.serviceConfigPath } else { '' }
+    if (-not [string]::IsNullOrWhiteSpace($explicit)) { return $explicit }
+    $default = Join-Path $env:USERPROFILE '.config/opencode/service.json'
+    if (Test-Path -LiteralPath $default) { return $default }
+    return ''
+}
+
 function New-SlopOpenCodeAuthHeader {
     param(
         # Optional path to the OpenCode service credential file. Credentials are
@@ -149,6 +160,9 @@ function New-SlopOpenCodeAuthHeader {
         [string]$ServiceConfigPath,
         [string]$BaseUrl = $(if ($env:OPENCODE_BASE_URL) { $env:OPENCODE_BASE_URL } else { 'http://127.0.0.1:28894' })
     )
+    if ([string]::IsNullOrWhiteSpace($ServiceConfigPath)) {
+        $ServiceConfigPath = Resolve-SlopOpenCodeServiceConfigPath -Config $null
+    }
     if (-not (Test-SlopOpenCodeServiceUrl -BaseUrl $BaseUrl)) {
         throw 'OpenCode service URL must be loopback http; refusing to attach its credential'
     }

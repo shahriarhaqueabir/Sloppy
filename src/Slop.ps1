@@ -862,7 +862,7 @@ function Invoke-SlopModelCatalogRefresh {
     if (-not $Force -and @($script:DeckModelCatalog).Count -gt 0) { return $true }
     try {
         $baseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $cfg
-        $headers = New-SlopOpenCodeAuthHeader -ServiceConfigPath ([string]$cfg.serviceConfigPath) -BaseUrl $baseUrl
+        $headers = New-SlopOpenCodeAuthHeader -ServiceConfigPath (Resolve-SlopOpenCodeServiceConfigPath -Config $cfg) -BaseUrl $baseUrl
         $result = Get-SlopModelCatalogResult -BaseUrl $baseUrl -Headers $headers
     } catch {
         $msg = [string]$_.Exception.Message

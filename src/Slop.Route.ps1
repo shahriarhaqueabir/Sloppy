@@ -126,7 +126,7 @@ function Get-SlopRoutePlan {
         $lifecycle = Join-Path $ScriptRootPath 'Slop.Lifecycle.ps1'
         $auth = @{}
         if ($profileResult.Verified) {
-            $auth = New-SlopOpenCodeAuthHeader -ServiceConfigPath $Config.serviceConfigPath -BaseUrl $baseUrl
+            $auth = New-SlopOpenCodeAuthHeader -ServiceConfigPath (Resolve-SlopOpenCodeServiceConfigPath -Config $Config) -BaseUrl $baseUrl
         }
         return @{
             Ok=$true; Kind=$kind; StatusText=$(if ($profileResult.Verified) { 'Using OpenCode' } else { 'OpenCode permissions need verification' })
