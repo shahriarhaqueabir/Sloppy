@@ -49,10 +49,14 @@ function Invoke-SlopAdapter {
                         # Intermediate passes (tools still offered) buffer into a
                         # throwaway queue so pre-tool chatter never reaches the
                         # transcript; the final no-tools pass streams visible.
-                        $finalPass = (@($ToolDefs).Count -eq 0)
-                        $sink = if ($finalPass) { $Queue } else {
-                            [System.Collections.Concurrent.ConcurrentQueue[string]]::new() }
-                        if ($finalPass) { $state.FinalEmitted = $true }
+                        # NOTE: statement-form branches - an empty collection in
+                        # `$x = if {}{}` output flattens to $null in PowerShell.
+                        if (@($ToolDefs).Count -eq 0) {
+                            $sink = $Queue
+                            $state.FinalEmitted = $true
+                        } else {
+                            $sink = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
+                        }
                         $stats = Read-SlopSseStream -Reader $localReader -Queue $sink -Token $Token
                         return @{ Content = $stats.FullText; ToolCalls = @($stats.ToolCalls) }
                     } finally { $localReader.Dispose(); $localStream.Dispose() }

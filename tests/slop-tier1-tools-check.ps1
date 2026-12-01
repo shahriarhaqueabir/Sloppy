@@ -84,6 +84,10 @@ Describe 'Invoke-SlopFileTool executors' {
         $out = Invoke-SlopFileTool -Name 'delete_file' -Arguments @{}
         $out | Should -Match 'unknown tool'
     }
+    It 'malformed arguments JSON returns recoverable error text' {
+        $out = Invoke-SlopFileTool -Name 'read_file' -Arguments '{"path": "C:\Users\bad"}'
+        $out | Should -Match 'malformed'
+    }
     It 'accepts JSON string arguments' {
         $out = Invoke-SlopFileTool -Name 'list_dir' -Arguments ('{"path": "' + ($script:Root -replace '\\','\\') + '"}') | ConvertFrom-Json
         @($out.entries).Count | Should -BeGreaterThan 0
@@ -191,9 +195,11 @@ Describe 'OpenAI adapter tool-loop branch' {
         $script:adapter | Should -Match 'Slop\.Tools\.ps1'
     }
     It 'buffers intermediate passes and streams only the final pass' {
-        $script:adapter | Should -Match 'finalPass'
         $script:adapter | Should -Match '__TOOL__'
+        $script:adapter | Should -Match 'sink = \$Queue'
         $script:adapter | Should -Match 'FinalEmitted'
+        # regression: never `$x = if {} {}` with an empty collection - it flattens to null
+        $script:adapter | Should -Not -Match 'sink = if'
     }
     It 'cancellation stays honoured inside the loop' {
         $script:adapter | Should -Match 'IsCancellationRequested'
@@ -235,5 +241,98 @@ Describe 'Tier 1 conversation history wiring' {
         $delIdx | Should -BeGreaterThan 0
         $delBlock = $shell.Substring($delIdx - 1200, 1400)
         $delBlock | Should -Match 'ConversationLog\.Clear\(\)'
+    }
+}
+
+Describe 'Adapter tool loop end-to-end (loopback listener)' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..' 'src' 'Slop.Lifecycle.ps1')
+        . (Join-Path $PSScriptRoot '..' 'src' 'Slop.Tools.ps1')
+        . (Join-Path $PSScriptRoot '..' 'src' 'Slop.Adapter.OpenAi.ps1')
+        $fixture = Join-Path ([IO.Path]::GetTempPath()) ('slop-loop-' + [Guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $fixture -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $fixture 'document-A.md') -Value 'here I am'
+        $script:FixtureDir = $fixture
+        # arguments is JSON-inside-JSON: build the tool args with ConvertTo-Json,
+        # then JSON-encode that string again for embedding in the SSE frame.
+        $argJson = @{ path = $fixture } | ConvertTo-Json -Compress
+        $argJsonInFrame = $argJson | ConvertTo-Json -Compress
+        $script:Req1 = 'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","function":{"name":"list_dir","arguments":' +
+            $argJsonInFrame + '}}]}}]}' + "`n`ndata: [DONE]`n`n"
+        $script:Req2 = 'data: {"choices":[{"delta":{"content":"found it!"}}]}' + "`n`ndata: [DONE]`n`n"
+        $script:ListenerJob = $null
+        foreach ($port in 39180..39199) {
+            $job = Start-ThreadJob -ScriptBlock {
+                param($p, $r1, $r2)
+                $l = [System.Net.HttpListener]::new()
+                $l.Prefixes.Add("http://localhost:$p/")
+                try { $l.Start() } catch { return }
+                $served = 0
+                foreach ($body in @($r1, $r2)) {
+                    if (-not $l.IsListening) { break }
+                    $task = $l.GetContextAsync()
+                    # bounded: the whole listener lives at most 25 s, never hangs the suite
+                    $left = 25 - $served * 12
+                    if (-not $task.Wait($left * 1000)) { break }
+                    $ctx = $task.Result
+                    $drain = [IO.StreamReader]::new($ctx.Request.InputStream); [void]$drain.ReadToEnd(); $drain.Dispose()
+                    $bytes = [Text.Encoding]::UTF8.GetBytes($body)
+                    $ctx.Response.ContentType = 'text/event-stream'
+                    $ctx.Response.StatusCode = 200
+                    $os = $ctx.Response.OutputStream
+                    $os.Write($bytes, 0, $bytes.Length)
+                    $os.Flush()
+                    $ctx.Response.Close()
+                    $served++
+                }
+                $l.Stop(); $l.Close()
+                "served=$served"
+            } -ArgumentList $port, $script:Req1, $script:Req2
+            Start-Sleep -Milliseconds 300
+            if ($job.State -eq 'Running') { $script:ListenerJob = $job; $script:ListenerPort = $port; break }
+            Remove-Job -Job $job -Force
+        }
+    }
+    AfterAll {
+        if ($script:ListenerJob) {
+            Wait-Job -Job $script:ListenerJob -Timeout 15 | Out-Null
+            Remove-Job -Job $script:ListenerJob -Force -ErrorAction SilentlyContinue
+        }
+        if ($script:FixtureDir -and (Test-Path -LiteralPath $script:FixtureDir)) {
+            Remove-Item -LiteralPath $script:FixtureDir -Recurse -Force
+        }
+    }
+    It 'executes the real tool call and delivers the final answer to the queue' {
+        if (-not $script:ListenerJob) { Set-ItResult -Skipped -Because 'no localhost listener port available' }
+        $body = @{
+            model = 'sloppy'; stream = $true; temperature = 0.8; max_tokens = 2048
+            messages = @(@{ role = 'user'; content = 'where is document-A' })
+            tools = @(Get-SlopTier1ToolDefinitions)
+        } | ConvertTo-Json -Depth 12 -Compress
+        $q = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
+        $cts = [System.Threading.CancellationTokenSource]::new()
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        Invoke-SlopAdapter -BaseUrl "http://localhost:$script:ListenerPort" -RequestBody $body `
+            -LifecyclePath (Join-Path $PSScriptRoot '..' 'src' 'Slop.Lifecycle.ps1') `
+            -Queue $q -Token $cts.Token -TimeoutSeconds 30
+        $sw.Stop(); $script:AdapterSeconds = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
+        $toks = @(); $t = $null
+        while ($q.TryDequeue([ref]$t)) { $toks += $t; $t = $null }
+        $script:AdapterToks = $toks
+        $errs = @($toks | Where-Object { $_ -like '__ERR__*' })
+        ($errs -join ' | ') | Should -Be ''
+        $toks | Should -Contain '__CONNECTED__'
+        $toks | Should -Contain '__TOOL__list_dir'
+        ($toks -join '') | Should -Match 'found it!'
+    }
+
+    It 'completes the whole loop quickly with both responses served' {
+        if (-not $script:ListenerJob) { Set-ItResult -Skipped -Because 'no localhost listener port available' }
+        if (-not $script:ListenerReport) {
+            Wait-Job -Job $script:ListenerJob -Timeout 30 | Out-Null
+            $script:ListenerReport = (Receive-Job -Job $script:ListenerJob -ErrorAction SilentlyContinue) -join ';'
+        }
+        $script:AdapterSeconds | Should -BeLessThan 25
+        $script:ListenerReport | Should -Match 'served=2'
     }
 }

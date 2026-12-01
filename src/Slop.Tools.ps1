@@ -113,7 +113,9 @@ function Invoke-SlopFileTool {
         [AllowNull()]$Arguments = @{}
     )
     $caps = Get-SlopTier1ToolCaps
-    $toolArgs = ConvertFrom-SlopToolArguments -Arguments $Arguments
+    $toolArgs = @{}
+    try { $toolArgs = ConvertFrom-SlopToolArguments -Arguments $Arguments }
+    catch { return 'error: malformed arguments JSON; retry with valid JSON' }
     switch ([string]$Name) {
         'search_files' { return Search-SlopFiles -Arguments $toolArgs -Caps $caps }
         'read_file'    { return Read-SlopToolFile -Arguments $toolArgs -Caps $caps }
@@ -151,7 +153,9 @@ function Invoke-SlopToolLoop {
         }
         $resp = & $RequestFn $msgs.ToArray() $activeTools
         $content = if ($null -ne $resp) { [string]$resp.Content } else { '' }
-        $tcs = if ($null -ne $resp) { @($resp.ToolCalls) } else { @() }
+        # @() wraps the whole statement: an empty if/else output would flatten
+        # to $null and $null-tool-call handling would then rely on luck.
+        $tcs = @(if ($null -ne $resp) { $resp.ToolCalls })
         if (@($activeTools).Count -eq 0 -or $tcs.Count -eq 0) {
             return @{
                 Ok = $true; Text = $content; Executed = $executed
