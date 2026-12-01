@@ -258,6 +258,8 @@ Describe 'New-SlopOpenCodeModelBody (v2.4.3 schema)' {
         $b.model.PSObject.Properties['variant'] | Should -BeNullOrEmpty
     }
 }
+
+Describe 'Resolve-SlopOpenCodeServiceConfigPath' {
     BeforeAll { . (Join-Path $PSScriptRoot '../src/Slop.OpenCode.ps1') }
     It 'prefers the explicit config value' {
         $r = Resolve-SlopOpenCodeServiceConfigPath -Config @{ serviceConfigPath = 'X:\custom\service.json' }
