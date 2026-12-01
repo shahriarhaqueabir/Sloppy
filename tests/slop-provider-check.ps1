@@ -245,7 +245,7 @@ Describe 'Slop.Provider' {
         }
     }
 
-    It 'sends the resolved identity pack on both custom and OpenCode routes' {
+    It 'sends the identity pack on custom routes and relays text only on OpenCode' {
         $root = Split-Path $PSScriptRoot -Parent
         $pack = Get-SlopResolvedAgentPack -AppRoot $root `
             -Identity @{ name='Mochi' } -PersonaText 'Remember the underscore key.'
@@ -269,8 +269,7 @@ Describe 'Slop.Provider' {
                 -ObservedProviderEndpointUrl 'http://127.0.0.1:11434' `
                 -ScriptRootPath (Join-Path $root 'fake/src') -RepoRootPath $root
             $ocBody = $oc.AdapterArgs.PromptBody | ConvertFrom-Json
-            $ocBody.text | Should -Match 'You are Sloppy'
-            $ocBody.text | Should -Match 'Remember the underscore key\.'
+            $ocBody.text | Should -Be 'hello'
         }
         finally { $env:OPENCODE_PASSWORD = $savedPassword }
     }

@@ -176,3 +176,45 @@ Describe 'Slop.Route' {
         $cat['opencode-remote'].Locality | Should -Be 'Remote'
     }
 }
+
+Describe 'Tier 2 route plan (thin front)' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '../src/Slop.Config.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.OpenCodeProfile.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.OpenCode.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.ModelCatalog.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.Provider.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.Route.ps1')
+        $ocCfg = @{ brain = 'opencode'; provider = 'opencode'; providerLocality = ''; endpointUrl = ''
+            model = 'big-pickle'; agentId = 'sloppy'; capabilityProfile = 'companion'
+            openCodeBaseUrl = 'http://127.0.0.1:28894'; serviceConfigPath = ''; agent = @{}
+            instructions = ''; name = 'Sloppy'; ownerName = 'H'; openCodeSessionId = '' }
+    }
+    It 'ReadyToSend is true with no permission evidence supplied' {
+        $saved = $env:OPENCODE_PASSWORD; $env:OPENCODE_PASSWORD = 'plan-test'
+        try {
+            $plan = Get-SlopRoutePlan -Config $ocCfg -UserText 'hi' `
+                -ScriptRootPath (Join-Path $PSScriptRoot '../src') -RepoRootPath (Join-Path $PSScriptRoot '..')
+            $plan.Ok | Should -BeTrue
+            $plan.ReadyToSend | Should -BeTrue
+            $plan.PermissionCheck | Should -BeNullOrEmpty
+        } finally { $env:OPENCODE_PASSWORD = $saved }
+    }
+    It 'prompt body carries only text' {
+        $saved = $env:OPENCODE_PASSWORD; $env:OPENCODE_PASSWORD = 'plan-test'
+        try {
+            $plan = Get-SlopRoutePlan -Config $ocCfg -UserText 'hi there' -PersonaText 'ignored' `
+                -ScriptRootPath (Join-Path $PSScriptRoot '../src') -RepoRootPath (Join-Path $PSScriptRoot '..')
+            $body = $plan.AdapterArgs.PromptBody | ConvertFrom-Json
+            $body.text | Should -Be 'hi there'
+        } finally { $env:OPENCODE_PASSWORD = $saved }
+    }
+    It 'route and adapter sources no longer reference the evidence gate' {
+        $raw = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../src/Slop.Route.ps1') -Raw
+        $raw | Should -Not -Match 'Test-SlopEffectivePermissions'
+        $raw | Should -Not -Match 'OpenCodePermissionEvidence'
+        $raw | Should -Not -Match 'New-SlopControlledConfig'
+        $adapter = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../src/Slop.Adapter.OpenCode.ps1') -Raw
+        $adapter | Should -Not -Match 'PermissionProfileVerified'
+    }
+}
