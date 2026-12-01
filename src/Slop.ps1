@@ -866,7 +866,7 @@ function Invoke-SlopModelCatalogRefresh {
         $result = Get-SlopModelCatalogResult -BaseUrl $baseUrl -Headers $headers
     } catch {
         $msg = [string]$_.Exception.Message
-        $reason = if ($msg -match 'OPENCODE_PASSWORD') {
+        $reason = if ($msg -match '(?i)password') {
             'password not set - start Sloppy via Start-Slop or set serviceConfigPath'
         } elseif ($msg -match 'loopback') {
             'OpenCode URL must be loopback'
