@@ -144,14 +144,12 @@ function Get-SlopStreamPlan {
         [object[]]$History = @(),
         [object[]]$Attachments = @(),
         [string]$ObservedProviderEndpointUrl = '',
-        [hashtable]$OpenCodePermissionEvidence,
         [System.Diagnostics.Process]$LocalModelProcess,
         [Parameter(Mandatory)][string]$ScriptRootPath,
         [Parameter(Mandatory)][string]$RepoRootPath
     )
     return Get-SlopRoutePlan -Config $Config -UserText $UserText -PersonaText $PersonaText `
         -History $History -Attachments $Attachments -ObservedProviderEndpointUrl $ObservedProviderEndpointUrl `
-        -OpenCodePermissionEvidence $OpenCodePermissionEvidence `
         -LocalModelProcess $LocalModelProcess `
         -ScriptRootPath $ScriptRootPath -RepoRootPath $RepoRootPath
 }

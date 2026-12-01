@@ -15,16 +15,11 @@ function Invoke-SlopAdapter {
         [string]$AgentId = 'sloppy',
         [string]$ProviderId,
         [string]$Model,
-        [bool]$PermissionProfileVerified = $false,
         [Parameter(Mandatory)][System.Collections.Concurrent.ConcurrentQueue[string]]$Queue,
         [Parameter(Mandatory)][System.Threading.CancellationToken]$Token
     )
     . $LifecyclePath
     . $BridgePath
-    if (-not $PermissionProfileVerified) {
-        $Queue.Enqueue('__ERR__OpenCode permissions have not been verified against the active service')
-        return
-    }
     if ([string]::IsNullOrWhiteSpace($AgentId) -or [string]::IsNullOrWhiteSpace($ProviderId) -or
         [string]::IsNullOrWhiteSpace($Model)) {
         $Queue.Enqueue('__ERR__OpenCode agent and model must be selected before sending')

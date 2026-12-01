@@ -48,7 +48,6 @@ function Get-SlopRoutePlan {
         [object[]]$History = @(),
         [object[]]$Attachments = @(),
         [string]$ObservedProviderEndpointUrl = '',
-        [hashtable]$OpenCodePermissionEvidence,
         [System.Diagnostics.Process]$LocalModelProcess,
         [Parameter(Mandatory)][string]$ScriptRootPath,
         [Parameter(Mandatory)][string]$RepoRootPath
@@ -88,9 +87,9 @@ function Get-SlopRoutePlan {
     }
 
     if ($kind -like 'opencode-*') {
-        # Permission evidence is ephemeral output of a read-only API probe. It
-        # must name this service, agent, provider, model, provider endpoint, and
-        # include the active rules, saved grants, and effective policies.
+        # Thin front: Sloppy forwards to OpenCode and stops second-guessing it.
+        # The service enforces its own permissions; permission asks relay to the
+        # UI as approval cards. Credential stays loopback-gated.
         $baseUrl = if ($Config.openCodeBaseUrl) { [string]$Config.openCodeBaseUrl } else { 'http://127.0.0.1:28894' }
         if (-not (Test-SlopOpenCodeServiceUrl -BaseUrl $baseUrl)) {
             return @{ Ok=$false; Kind=$kind; Reason='OpenCode service must be on this PC over loopback http.' }
@@ -99,58 +98,31 @@ function Get-SlopRoutePlan {
             [string]::IsNullOrWhiteSpace([string]$Config.agentId)) {
             return @{ Ok=$false; Kind=$kind; Reason='Choose an available OpenCode agent, provider, and model before sending.' }
         }
-        $observedAt = [DateTimeOffset]::MinValue
-        $evidenceMatchesService = $null -ne $OpenCodePermissionEvidence -and
-            [string]$OpenCodePermissionEvidence.Source -ceq 'live-api' -and
-            ([string]$OpenCodePermissionEvidence.BaseUrl).TrimEnd('/') -ceq $baseUrl.TrimEnd('/') -and
-            [string]$OpenCodePermissionEvidence.AgentId -ceq [string]$Config.agentId -and
-            [string]$OpenCodePermissionEvidence.ProviderId -ceq $provider -and
-            [string]$OpenCodePermissionEvidence.Model -ceq $model -and
-            ([string]$OpenCodePermissionEvidence.ProviderEndpointUrl).TrimEnd('/') -ceq $ObservedProviderEndpointUrl.TrimEnd('/') -and
-            [DateTimeOffset]::TryParse([string]$OpenCodePermissionEvidence.ObservedAtUtc,
-                [Globalization.CultureInfo]::InvariantCulture,
-                [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$observedAt)
-        $age = [DateTimeOffset]::UtcNow - $observedAt
-        $liveVerified = $evidenceMatchesService -and $age.TotalSeconds -ge 0 -and $age.TotalSeconds -le 30
-        $profileArgs = @{}
-        if ($Config.ContainsKey('capabilityToggles')) { $profileArgs.CapabilityToggles = $Config.capabilityToggles }
-        $generatedConfig = New-SlopControlledConfig -Profile ([string]$Config.capabilityProfile) `
-            -AgentId ([string]$Config.agentId) -Model $model @profileArgs
-        $evidence = $OpenCodePermissionEvidence
-        $profileResult = Test-SlopEffectivePermissions -GeneratedConfig $generatedConfig `
-            -LiveRules $(if ($liveVerified) { @($evidence.LiveRules) } else { @() }) `
-            -SavedGrants $(if ($liveVerified) { @($evidence.SavedGrants) } else { @() }) `
-            -EffectivePolicies $(if ($liveVerified) { @($evidence.EffectivePolicies) } else { @() }) `
-            -LiveVerified $liveVerified
         $bridge = Join-Path $ScriptRootPath 'Slop.OpenCode.ps1'
         $lifecycle = Join-Path $ScriptRootPath 'Slop.Lifecycle.ps1'
         $auth = @{}
-        if ($profileResult.Verified) {
-            $auth = New-SlopOpenCodeAuthHeader -ServiceConfigPath (Resolve-SlopOpenCodeServiceConfigPath -Config $Config) -BaseUrl $baseUrl
+        try {
+            $auth = New-SlopOpenCodeAuthHeader `
+                -ServiceConfigPath (Resolve-SlopOpenCodeServiceConfigPath -Config $Config) -BaseUrl $baseUrl
+        } catch {
+            return @{ Ok=$false; Kind=$kind; Reason='OpenCode credential unavailable - start OpenCode or set serviceConfigPath' }
         }
         return @{
-            Ok=$true; Kind=$kind; StatusText=$(if ($profileResult.Verified) { 'Using OpenCode' } else { 'OpenCode permissions need verification' })
-            ReadyToSend=[bool]$profileResult.Verified
+            Ok=$true; Kind=$kind; StatusText='Using OpenCode'
+            ReadyToSend=$true
             AdapterPath=(Join-Path $ScriptRootPath 'Slop.Adapter.OpenCode.ps1')
             AdapterArgs=@{
-                BaseUrl=$baseUrl; PromptBody=(New-SlopPromptBody -Text $UserText `
-                    -Instructions ([string]$Config.instructions) `
-                    -Persona $PersonaText `
-                    -Name ([string]$Config.name) `
-                    -OwnerName ([string]$Config.ownerName))
+                BaseUrl=$baseUrl; PromptBody=(New-SlopPromptBody -Text $UserText)
                 LifecyclePath=$lifecycle; BridgePath=$bridge
                 Auth=$auth
                 EventTypes=@(Get-SlopOpenCodeEventTypes); TimeoutSeconds=300
                 SessionId=$Config.openCodeSessionId; AgentId=[string]$Config.agentId
                 ProviderId=$provider; Model=$model
-                PermissionProfileVerified=[bool]$profileResult.Verified
             }
             Badge=(Get-SlopRouteBadge -Kind $kind -Provider $provider -Model $model)
             RouteKind=$kind
             RequiresDisclosure=[bool]$catalog[$kind].TermsRequired
             PermissionProfile=[string]$Config.capabilityProfile
-            PermissionProfileVerified=[bool]$profileResult.Verified
-            PermissionCheck=$profileResult
         }
     }
 
