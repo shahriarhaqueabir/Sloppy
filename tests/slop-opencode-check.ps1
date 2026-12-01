@@ -235,7 +235,29 @@ Describe 'Slop OpenCode bridge' {
     }
 }
 
-Describe 'Resolve-SlopOpenCodeServiceConfigPath' {
+Describe 'New-SlopOpenCodeModelBody (v2.4.3 schema)' {
+    BeforeAll { . (Join-Path $PSScriptRoot '../src/Slop.OpenCode.ps1') }
+    It 'wraps provider and id under a model object using id (not modelID)' {
+        $b = New-SlopOpenCodeModelBody -Model 'big-pickle' -ProviderId 'opencode' | ConvertFrom-Json
+        $b.model.providerID | Should -Be 'opencode'
+        $b.model.id | Should -Be 'big-pickle'
+        $b.model.PSObject.Properties['modelID'] | Should -BeNullOrEmpty
+    }
+    It 'splits canonical provider/id refs' {
+        $b = New-SlopOpenCodeModelBody -Model 'opencode-go/deepseek-v4.1-flash' -ProviderId 'opencode' | ConvertFrom-Json
+        $b.model.providerID | Should -Be 'opencode-go'
+        $b.model.id | Should -Be 'deepseek-v4.1-flash'
+    }
+    It 'extracts a #variant suffix' {
+        $b = New-SlopOpenCodeModelBody -Model 'opencode/qwen3.8-flash#high' -ProviderId 'opencode' | ConvertFrom-Json
+        $b.model.id | Should -Be 'qwen3.8-flash'
+        $b.model.variant | Should -Be 'high'
+    }
+    It 'omits variant when absent' {
+        $b = New-SlopOpenCodeModelBody -Model 'opencode/big-pickle' -ProviderId 'opencode' | ConvertFrom-Json
+        $b.model.PSObject.Properties['variant'] | Should -BeNullOrEmpty
+    }
+}
     BeforeAll { . (Join-Path $PSScriptRoot '../src/Slop.OpenCode.ps1') }
     It 'prefers the explicit config value' {
         $r = Resolve-SlopOpenCodeServiceConfigPath -Config @{ serviceConfigPath = 'X:\custom\service.json' }
