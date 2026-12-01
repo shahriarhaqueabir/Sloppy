@@ -133,6 +133,25 @@ function Get-SlopResolvedAgentPack {
         $sources.Add('identity:config')
     }
 
+    # Environment anchors: computed at runtime only, never committed. Small
+    # local models cannot map folder names like "Downloads" onto absolute paths,
+    # so give them the real roots for the file tools.
+    $envLines = [Collections.Generic.List[string]]::new()
+    $homeDir = [string]$env:USERPROFILE
+    if (-not [string]::IsNullOrWhiteSpace($homeDir) -and (Test-Path -LiteralPath $homeDir)) {
+        $envLines.Add("Home: $homeDir")
+        foreach ($folderName in @('Downloads', 'Documents', 'Desktop')) {
+            $folderPath = Join-Path $homeDir $folderName
+            if (Test-Path -LiteralPath $folderPath) { $envLines.Add("$folderName`: $folderPath") }
+        }
+    }
+    if (Test-Path -LiteralPath $AppRoot) { $envLines.Add("Workspace: $AppRoot") }
+    if ($envLines.Count -gt 0) {
+        $envLines.Add('When the human names one of these folders, use the exact path shown here as the tool root.') | Out-Null
+        $sections.Add("Environment anchors`n" + ($envLines -join "`n"))
+        $sources.Add('runtime:environment')
+    }
+
     $overlayText = [string]$PersonaText
     $overlayCheck = Test-SlopAgentOverlay -Text $overlayText
     if (-not $overlayCheck.Ok) {
