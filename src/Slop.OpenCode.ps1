@@ -112,6 +112,34 @@ function New-SlopPromptBody {
     return @{ text = $text } | ConvertTo-Json -Depth 4 -Compress
 }
 
+function New-SlopOpenCodeModelBody {
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Model,
+        [AllowEmptyString()][string]$ProviderId = ''
+    )
+    # OpenCode v2.4.3 model switch takes a nested Model.Ref: { model =
+    # { id, providerID, variant? } }. Model may arrive as a bare id, the
+    # canonical provider/id form, or provider/id#variant. ProviderId is the
+    # fallback when the model reference carries no provider prefix.
+    $provider = [string]$ProviderId
+    $ref = [string]$Model
+    $variant = ''
+    if ($ref -match '#') {
+        $variant = $ref.Substring($ref.IndexOf('#') + 1)
+        $ref = $ref.Substring(0, $ref.IndexOf('#'))
+    }
+    if ($ref -match '^([^/]+)/(.+)$') {
+        $provider = $Matches[1]
+        $ref = $Matches[2]
+    }
+    # NOTE: $modelRef, never $model: PowerShell variables are case-insensitive,
+    # so $model would collide with the type-constrained [string]$Model param
+    # and silently stringify any hashtable assigned to it.
+    $modelRef = @{ id = $ref; providerID = $provider }
+    if (-not [string]::IsNullOrWhiteSpace($variant)) { $modelRef.variant = $variant }
+    return @{ model = $modelRef } | ConvertTo-Json -Depth 6 -Compress
+}
+
 function New-SlopPermissionReply {
     param([Parameter(Mandatory)][ValidateSet('once','reject')][string]$Decision)
     return @{ decision = $Decision } | ConvertTo-Json -Depth 4 -Compress

@@ -61,15 +61,9 @@ function Invoke-SlopAdapter {
         $resp.Dispose(); $resp = $null
 
         # 2b. apply the provider/model used by the route badge on this session.
-        # OpenCode takes providerID and modelID separately; model references may
-        # also arrive in the canonical provider/model form.
-        $modelProviderId = $ProviderId
-        $modelId = $Model
-        if ($Model -match '^([^/]+)/(.+)$') {
-            $modelProviderId = $Matches[1]
-            $modelId = $Matches[2]
-        }
-        $modelBody = @{ providerID = $modelProviderId; modelID = $modelId } | ConvertTo-Json -Depth 4 -Compress
+        # v2.4.3 schema: nested Model.Ref { id, providerID, variant? } built by
+        # the bridge (canonical provider/id and #variant refs supported).
+        $modelBody = New-SlopOpenCodeModelBody -Model $Model -ProviderId $ProviderId
         $req = [Net.Http.HttpRequestMessage]::new('POST', "$BaseUrl/api/session/$([uri]::EscapeDataString($sessionId))/model")
         $req.Content = [Net.Http.StringContent]::new($modelBody, [Text.Encoding]::UTF8, 'application/json')
         foreach ($h in $Auth.GetEnumerator()) { $req.Headers.TryAddWithoutValidation($h.Key, $h.Value) | Out-Null }
