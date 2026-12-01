@@ -111,7 +111,14 @@ function Get-SlopBrainModelOptions {
     param([Parameter(Mandatory)][AllowEmptyString()][string]$Brain)
     switch ([string]$Brain) {
         'builtin'  { return @('Qwen3.5-2B Q4_K_M') }
-        'opencode' { return @('big-pickle', 'beam-free') }
+        'opencode' {
+            # Single source of truth with the deck picker: the tier-2 seed list,
+            # as canonical provider/id refs the OpenCode adapter understands.
+            if (-not (Get-Command Get-SlopTier2SeedModels -ErrorAction SilentlyContinue)) {
+                . (Join-Path $PSScriptRoot 'Slop.ModelCatalog.ps1')
+            }
+            return @(Get-SlopTier2SeedModels | ForEach-Object { [string]$_.Canonical })
+        }
         default    { return @() }
     }
 }
@@ -308,6 +315,11 @@ function Read-SlopConfig {
     if ([string]::IsNullOrWhiteSpace([string]$cfg.localModelName)) { $cfg.localModelName = $defaults.localModelName }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.localModelFile)) { $cfg.localModelFile = $defaults.localModelFile }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.localMmprojFile)) { $cfg.localMmprojFile = $defaults.localMmprojFile }
+    # Tier 2 with a blank model is observed real-world drift: coerce to the tier
+    # default so the deck fallback and the route preflight both have a value.
+    if ([string]$cfg.brain -eq 'opencode' -and [string]::IsNullOrWhiteSpace([string]$cfg.model)) {
+        $cfg.model = Get-SlopTierDefaultModel -TierId 'tier-2'
+    }
     # Voice keys are new in version 2. Existing values win; malformed values fall
     # back to the safe default rather than locking the user out of the app.
     if ($cfg.voiceEnabled -isnot [bool]) { $cfg.voiceEnabled = $defaults.voiceEnabled }
