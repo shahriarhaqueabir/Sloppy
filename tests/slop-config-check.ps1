@@ -370,7 +370,8 @@ Describe 'Slop.Config' {
 
     It 'maps tier 1 and tier 2 to different model option sets' {
         @(Get-SlopBrainModelOptions -Brain 'builtin') | Should -Be @('Qwen3.5-2B Q4_K_M')
-        @(Get-SlopBrainModelOptions -Brain 'opencode') | Should -Be @('big-pickle','beam-free')
+        @(Get-SlopBrainModelOptions -Brain 'opencode') | Should -Be @(
+            'opencode/big-pickle', 'opencode-go/glm-5.3-flash', 'opencode/deepseek-v4.1-flash')
         @(Get-SlopBrainModelOptions -Brain 'custom') | Should -Be @()
         Resolve-SlopTier -Brain 'builtin' | Should -Be 1
         Resolve-SlopTier -Brain 'opencode' | Should -Be 2
@@ -491,5 +492,25 @@ Describe 'Slop.Config' {
     It 'keeps the config source free of hardcoded user paths' {
         $src = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Config.ps1') -Raw
         $src | Should -Not -Match 'C:\\[A-Za-z0-9._-]+\\[A-Za-z0-9._-]+'
+    }
+}
+
+Describe 'Tier 2 config drift guards' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '../src/Slop.Config.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.CapabilityToggles.ps1')
+    }
+    It 'Read-SlopConfig coerces an empty tier-2 model to the tier default' {
+        $dir = Join-Path ([IO.Path]::GetTempPath()) ('slopcfg-' + [Guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        try {
+            $cfgPath = Join-Path $dir 'config.json'
+            $base = New-SlopDefaultConfig
+            $base.brain = 'opencode'; $base.model = ''; $base.modelName = ''
+            $base | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $cfgPath -Encoding utf8
+            $r = Read-SlopConfig -ConfigPath $cfgPath
+            $r.Ok | Should -BeTrue
+            $r.Config.model | Should -Be 'big-pickle'
+        } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
     }
 }
