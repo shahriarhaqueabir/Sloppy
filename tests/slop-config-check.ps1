@@ -371,7 +371,7 @@ Describe 'Slop.Config' {
     It 'maps tier 1 and tier 2 to different model option sets' {
         @(Get-SlopBrainModelOptions -Brain 'builtin') | Should -Be @('Qwen3.5-2B Q4_K_M')
         @(Get-SlopBrainModelOptions -Brain 'opencode') | Should -Be @(
-            'opencode/big-pickle', 'opencode-go/glm-5.3-flash', 'opencode/deepseek-v4.1-flash')
+            'opencode/big-pickle', 'opencode/glm-5.3-flash', 'opencode-go/deepseek-v4.1-flash')
         @(Get-SlopBrainModelOptions -Brain 'custom') | Should -Be @()
         Resolve-SlopTier -Brain 'builtin' | Should -Be 1
         Resolve-SlopTier -Brain 'opencode' | Should -Be 2

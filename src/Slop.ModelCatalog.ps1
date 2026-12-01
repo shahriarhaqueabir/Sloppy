@@ -54,11 +54,12 @@ function Get-SlopChatModels {
 
 function Get-SlopTier2SeedModels {
     # Shown when no live catalog exists yet; replaced wholesale by the first
-    # successful fetch. Follows the pinned model shortlist naming.
+    # successful fetch. These canonical refs match real OpenCode service model
+    # ids, so a seed chosen while offline still switches cleanly once it's up.
     return @(
         @{ Id = 'big-pickle';          Name = 'big-pickle';        ProviderId = 'opencode';     Canonical = 'opencode/big-pickle' }
-        @{ Id = 'glm-5.3-flash';       Name = 'glm-5.3-flash';     ProviderId = 'opencode-go'; Canonical = 'opencode-go/glm-5.3-flash' }
-        @{ Id = 'deepseek-v4.1-flash'; Name = 'deepseek-v4.1-flash'; ProviderId = 'opencode';   Canonical = 'opencode/deepseek-v4.1-flash' }
+        @{ Id = 'glm-5.3-flash';       Name = 'glm-5.3-flash';     ProviderId = 'opencode';     Canonical = 'opencode/glm-5.3-flash' }
+        @{ Id = 'deepseek-v4.1-flash'; Name = 'deepseek-v4.1-flash'; ProviderId = 'opencode-go'; Canonical = 'opencode-go/deepseek-v4.1-flash' }
     )
 }
 
