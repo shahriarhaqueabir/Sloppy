@@ -1082,6 +1082,9 @@ function Set-SlopDeckExpandedState {
 
 function Initialize-SlopControlDeckToggles {
     if (-not $script:ChatWindow -or -not $script:SlopConfigResult.Config.ContainsKey('capabilityToggles')) { return }
+    $cfg = $script:SlopConfigResult.Config
+    $tierId = Resolve-SlopTierFromConfig -Config $cfg
+    $tier2 = ($tierId -ceq 'tier-2')
     $toggles = $script:SlopConfigResult.Config.capabilityToggles
     foreach ($entry in (Get-SlopCapabilityToggleMap).GetEnumerator()) {
         $controlName = switch ($entry.Key) {
@@ -1094,6 +1097,22 @@ function Initialize-SlopControlDeckToggles {
         }
         $control = $script:ChatWindow.FindName($controlName)
         if ($null -ne $control) { $control.IsChecked = [bool]$toggles[$entry.Key] }
+    }
+    foreach ($entry in (Get-SlopCapabilityToggleMap).GetEnumerator()) {
+        $controlName = switch ($entry.Key) {
+            'workspaceFiles'  { 'WorkspaceFilesToggle' }
+            'webAccess'       { 'WebAccessToggle' }
+            'shellCommands'   { 'ShellCommandsToggle' }
+            'skillsPlugins'   { 'SkillsPluginsToggle' }
+            'subagentsTasks'  { 'SubagentsTasksToggle' }
+            'externalFolders' { 'ExternalFoldersToggle' }
+        }
+        $control = $script:ChatWindow.FindName($controlName)
+        if ($null -ne $control) { $control.IsEnabled = -not $tier2 }
+    }
+    if ($script:DeckStatusText) {
+        if ($tier2) { $script:DeckStatusText.Text = 'Tier 2: permissions owned by OpenCode. Configure them in opencode.jsonc.' }
+        else { $script:DeckStatusText.Text = 'Tier 1: local capability toggles.' }
     }
     $disclosures = Get-SlopCapabilityDisclosure
     $web = $script:ChatWindow.FindName('WebAccessDisclosureText')
