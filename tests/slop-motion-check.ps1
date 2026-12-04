@@ -217,16 +217,16 @@ function Invoke-TrickWindow {
 $jump = Invoke-TrickWindow -Trick 'jump'
 Assert-True (($jump.Samples | Where-Object { $_.Phase -eq 'airborne' }).Count -gt 0) 'jump trick leaves the ground'
 $jumpPeak = ($jump.Samples | Measure-Object -Property Y -Minimum).Minimum
-Assert-True ($jumpPeak -lt -10.0) "jump trick clears a visible height (min y=$([Math]::Round($jumpPeak,1)))"
+Assert-True ($jumpPeak -lt -60.0) "jump trick gives a dramatic lift (min y=$([Math]::Round($jumpPeak,1)))"
 Assert-True (($jump.Samples | Where-Object { $_.Active }).Count -gt 0) 'jump trick keeps the motion timer hot'
 $jumpIdle = ($jump.Samples | Where-Object { $_.Phase -eq 'idle' } | Select-Object -First 1)
-Assert-True ($null -ne $jumpIdle -and $jumpIdle.T -lt 1.2) 'jump trick lands and releases idle quickly'
+Assert-True ($null -ne $jumpIdle -and $jumpIdle.T -lt 2.5) 'jump trick lands and releases idle'
 Assert-True (-not $jump.State.Trick) 'jump trick clears itself'
 
 $dance = Invoke-TrickWindow -Trick 'dance'
 $danceLean = ($dance.Samples | Measure-Object -Property Lean -Minimum).Minimum
-Assert-True ([Math]::Abs($danceLean) -ge 4.0) "dance trick leans visibly (min lean=$([Math]::Round($danceLean,1)))"
-Assert-True (($dance.Samples | Where-Object { $_.Wobble -gt 0.05 }).Count -gt 0) 'dance trick adds body wobble'
+Assert-True ([Math]::Abs($danceLean) -ge 10.0) "dance trick leans dramatically (min lean=$([Math]::Round($danceLean,1)))"
+Assert-True (($dance.Samples | Where-Object { $_.Wobble -gt 0.12 }).Count -gt 0) 'dance trick adds pronounced body wobble'
 Assert-True (($dance.Samples | Where-Object { $_.Mood -eq 'success' }).Count -gt 0) 'dance trick celebrates'
 Assert-True ($dance.State.Mood -eq 'idle') "dance trick restores the mood (mood=$($dance.State.Mood))"
 Assert-True (-not $dance.State.Trick) 'dance trick clears itself'
@@ -245,7 +245,7 @@ Assert-True ([Math]::Abs($spin.State.Wobble.Value) -lt 0.03) "spin trick settles
 
 $wave = Invoke-TrickWindow -Trick 'wave'
 $waveLean = ($wave.Samples | Measure-Object -Property Lean -Minimum).Minimum
-Assert-True ([Math]::Abs($waveLean) -ge 5.0) "wave trick leans visibly (min lean=$([Math]::Round($waveLean,1)))"
+Assert-True ([Math]::Abs($waveLean) -ge 12.0) "wave trick leans dramatically (min lean=$([Math]::Round($waveLean,1)))"
 Assert-True (($wave.Samples | Where-Object { $_.Face -eq 'spiral' }).Count -gt 0) 'wave trick shows a spiral face'
 Assert-True ([Math]::Abs($wave.State.Lean.Value) -lt 2.0) "wave trick settles its lean (lean=$([Math]::Round($wave.State.Lean.Value,1)))"
 Assert-True ($wave.Cleared.Face -eq 'scattered') "wave trick restores the resting face (cleared face=$($wave.Cleared.Face))"
@@ -282,3 +282,4 @@ Describe 'Slop motion math' {
         It $name $sb
     }
 }
+
