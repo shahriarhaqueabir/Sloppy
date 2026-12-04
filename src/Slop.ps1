@@ -752,7 +752,12 @@ function Update-SlopDeckSettingsUi {
     $cfg = $script:SlopConfigResult.Config
     $route = if ($cfg) { Resolve-SlopRouteKind -Config $cfg } else { '' }
     $ready = if ($cfg) { Get-SlopVoiceReadinessText -Config $cfg -InstallRoot $script:VoiceInstallRoot } else { '' }
-    $snapshot = Get-SlopDeckSettingsSnapshot -Config $cfg -ConfigPath (Get-SlopConfigPath) `
+    $configPath = Get-SlopConfigPath
+    if ($cfg -and (Resolve-SlopTierFromConfig -Config $cfg) -ceq 'tier-2') {
+        $ocPath = Resolve-SlopOpenCodeServiceConfigPath -Config $cfg
+        if (-not [string]::IsNullOrWhiteSpace($ocPath)) { $configPath = $ocPath }
+    }
+    $snapshot = Get-SlopDeckSettingsSnapshot -Config $cfg -ConfigPath $configPath `
         -Route $route -Readiness $ready
     if ($script:DeckVoiceEnabledCheck) { $script:DeckVoiceEnabledCheck.IsChecked = $snapshot.VoiceEnabled }
     if ($script:DeckVoiceLanguageCombo) { $script:DeckVoiceLanguageCombo.Text = $snapshot.VoiceLanguage }
