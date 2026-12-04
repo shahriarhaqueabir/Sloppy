@@ -8,18 +8,18 @@
       "file": "docs/architecture.md",
       "line": 3,
       "title": "North Star: what Slop actually is",
-      "description": "**Situation:** current-state truth for the whole product (accepted 2026-11-22, refreshed 2026-11-23). **Mechanism:** records the five target capabilities and the pivotal decision to delegate tools, permissions and sessions to local OpenCode instead of rebuilding them in PowerShell. **Implication:** every layer in this tour exists to make a thin WPF shell a good front end for that harness. **Gotcha:** Phase 3 (MCP) and Phase 4 (workflows/reminders/settings) are still planned — the capability list is not shipped code; the companion-life slice is what is real today."
+      "description": "**Situation:** current-state truth for the whole product (accepted 2026-11-22, refreshed 2026-11-23). **Mechanism:** records the five target capabilities and the pivotal decision to delegate tools, permissions and sessions to local OpenCode instead of rebuilding them in PowerShell. **Implication:** every layer in this tour exists to make a thin WPF shell a good front end for that harness. **Gotcha:** Phase 3 (MCP) and Phase 4 (workflows/reminders/settings) are still planned \u2014 the capability list is not shipped code; the companion-life slice is what is real today."
     },
     {
       "directory": "src",
       "title": "Module Map: six math/state modules, one impure shell",
-      "description": "**Situation:** `src/` is split by testability, not by feature. **Mechanism:** Motion, Frame, Silhouette, Face, Lifecycle and OpenCode are mostly math/state, but they are not strictly pure — Sense reads the OS and `%APPDATA%`, Face builds WPF controls, Motion probes system parameters, and OpenCode reads config and HTTP streams; `Slop.ps1` owns the window, dispatcher and network. **Implication:** geometry, idle timing and the request state machine are still headlessly testable without a display. **Gotcha:** adding more WPF or I/O to a math/state module breaks that test lane — keep the boundary."
+      "description": "**Situation:** `src/` is split by testability, not by feature. **Mechanism:** Motion, Frame, Silhouette, Face, Lifecycle and OpenCode are mostly math/state, but they are not strictly pure \u2014 Sense reads the OS and `%APPDATA%`, Face builds WPF controls, Motion probes system parameters, and OpenCode reads config and HTTP streams; `Slop.ps1` owns the window, dispatcher and network. **Implication:** geometry, idle timing and the request state machine are still headlessly testable without a display. **Gotcha:** adding more WPF or I/O to a math/state module breaks that test lane \u2014 keep the boundary."
     },
     {
       "file": "src/Slop.ps1",
       "line": 6,
       "title": "Composition Root: dot-source, then bind the visual tree",
-      "description": "**Situation:** the shell loads WPF assemblies and dotsources the six modules into script scope, then binds named elements from the XAML tree. **Mechanism:** the shell owns both the XAML and the mirroring of every downstream layer onto those elements. **Implication:** all layers converge here, so visual bugs surface here. **Gotcha:** the control dots are misnamed — SettingsDot maximizes, PinDot collapses to the pea, and CloseDot minimizes to tray."
+      "description": "**Situation:** the shell loads WPF assemblies and dotsources the six modules into script scope, then binds named elements from the XAML tree. **Mechanism:** the shell owns both the XAML and the mirroring of every downstream layer onto those elements. **Implication:** all layers converge here, so visual bugs surface here. **Gotcha:** the control dots are misnamed \u2014 SettingsDot maximizes, PinDot collapses to the pea, and CloseDot minimizes to tray."
     },
     {
       "file": "src/Slop.Motion.ps1",
@@ -37,13 +37,13 @@
       "file": "src/Slop.Frame.ps1",
       "line": 19,
       "title": "Membrane Layer: a 48-point spring ring in C#",
-      "description": "**Situation:** SlopFrame is embedded C# compiled at dot-source time. **Mechanism:** N=48 points ride a rounded rectangle; each point has a spring offset coupled to its neighbours, so Kick or Poke travels as a ripple and settles in Step. A seeded static cos(th) field adds per-instance asymmetry at rest. The engine emits only Path and Highlight strings. **Implication:** the organic body is pure geometry — no WPF types, safe to assert headlessly. **Gotcha:** coordinates are in window space, including an 18px margin; the signal stack selects a mood but never transforms the content layer."
+      "description": "**Situation:** SlopFrame is embedded C# compiled at dot-source time. **Mechanism:** N=48 points ride a rounded rectangle; each point has a spring offset coupled to its neighbours, so Kick or Poke travels as a ripple and settles in Step. A seeded static cos(th) field adds per-instance asymmetry at rest. The engine emits only Path and Highlight strings. **Implication:** the organic body is pure geometry \u2014 no WPF types, safe to assert headlessly. **Gotcha:** coordinates are in window space, including an 18px margin; the signal stack selects a mood but never transforms the content layer."
     },
     {
       "file": "src/Slop.Frame.ps1",
       "line": 199,
       "title": "Frame by Frame: Build() morphs blob into frame",
-      "description": "**Situation:** Build runs on every membrane update at a fixed 1/120s substep. **Mechanism:** open eases the corner radius from near-circle to rounded rectangle, amplitude ramps with the opening, and each point is offset along its normal then hard-clamped inside the window. Bézier control points are clamped too, so the sampled curve cannot escape by the convex-hull property. Near-critically damped springs grow the body, while ContentOpacity delays chat until the body covers the content rect. **Implication:** the pea grows into the chat frame without clipped goo or flashing content. **Gotcha:** Slop.Silhouette.ps1 stores outline data but is not used at runtime; the live path comes from SlopFrame."
+      "description": "**Situation:** Build runs on every membrane update at a fixed 1/120s substep. **Mechanism:** open eases the corner radius from near-circle to rounded rectangle, amplitude ramps with the opening, and each point is offset along its normal then hard-clamped inside the window. B\u00e9zier control points are clamped too, so the sampled curve cannot escape by the convex-hull property. Near-critically damped springs grow the body, while ContentOpacity delays chat until the body covers the content rect. **Implication:** the pea grows into the chat frame without clipped goo or flashing content. **Gotcha:** Slop.Silhouette.ps1 stores outline data but is not used at runtime; the live path comes from SlopFrame."
     },
     {
       "file": "src/Slop.Face.ps1",
@@ -59,9 +59,9 @@
     },
     {
       "file": "src/Slop.OpenCode.ps1",
-      "line": 17,
+      "line": 18,
       "title": "Delegation Boundary: tripwire and event bridge",
-      "description": "**Situation:** this module is the contract with local OpenCode, not a client. **Mechanism:** `Test-SlopOpenCodeConfig` fails closed on Sloppy's own invariants (the global config is the permission model, not an override); `Get-SlopOpenCodeEventTypes` (line 15) and `Read-SlopOpenCodeSse` (line 142) normalize the event stream. **Implication:** tools, permissions, MCP and sessions stay in OpenCode where they are maintained. **Gotcha:** the terminal event on rejection is `session.execution.interrupted` — v2.3.2 emits no `session.idle` — so every terminal event must finalize the stream."
+      "description": "**Situation:** this module is the contract with local OpenCode, not a client. **Mechanism:** `Test-SlopOpenCodeConfig` fails closed on Sloppy's own invariants (the global config is the permission model, not an override); `Get-SlopOpenCodeEventTypes` (line 15) and `Read-SlopOpenCodeSse` (line 142) normalize the event stream. **Implication:** tools, permissions, MCP and sessions stay in OpenCode where they are maintained. **Gotcha:** the terminal event on rejection is `session.execution.interrupted` \u2014 v2.3.2 emits no `session.idle` \u2014 so every terminal event must finalize the stream."
     },
     {
       "file": "src/Slop.ps1",
@@ -107,7 +107,7 @@
     },
     {
       "title": "Next Steps",
-      "description": "**Situation:** you now hold the whole path end to end. **Mechanism:** trace a send from `Start-Stream` to lifecycle to OpenCode SSE to bubbles to `Finish-Stream`, then watch the same turn drive signal to springs to membrane to `Apply-SlopMotion`. **Implication:** you can add an idle action, a Sense alert or an approval branch without guessing which layer owns it. **Gotcha:** verify with the headless suites plus `tools/verify-motion.ps1` — green unit tests alone have repeatedly missed live-only defects."
+      "description": "**Situation:** you now hold the whole path end to end. **Mechanism:** trace a send from `Start-Stream` to lifecycle to OpenCode SSE to bubbles to `Finish-Stream`, then watch the same turn drive signal to springs to membrane to `Apply-SlopMotion`. **Implication:** you can add an idle action, a Sense alert or an approval branch without guessing which layer owns it. **Gotcha:** verify with the headless suites plus `tools/verify-motion.ps1` \u2014 green unit tests alone have repeatedly missed live-only defects."
     }
   ]
 }
