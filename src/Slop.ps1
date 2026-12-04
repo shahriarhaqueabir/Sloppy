@@ -2728,15 +2728,16 @@ $script:SlopSendAction = {
     if ([string]::IsNullOrWhiteSpace($text)) { return }
     $script:InputBox.Text = ''
     if (Invoke-SlopShutdownRequest -Text $text) { return }
-    $trick = $null
-    $lower = $text.ToLowerInvariant()
-    if ($lower -match '\bjump\b') { $trick = 'jump' }
-    elseif ($lower -match '\bdance\b') { $trick = 'dance' }
-    elseif ($lower -match '\bspin\b') { $trick = 'spin' }
-    elseif ($lower -match '\bwave\b') { $trick = 'wave' }
+    $trick = Resolve-SlopTrickCommand -Text $text
     if ($trick) {
         if ($script:Motion) { Invoke-SlopTrick -State $script:Motion -Trick $trick }
-        Add-Bubble -Text "*does a $trick*" -IsUser $false
+        $verb = switch ($trick) {
+            'jump'  { 'hops' }
+            'dance' { 'dances' }
+            'spin'  { 'spins around' }
+            'wave'  { 'waves' }
+        }
+        Add-Bubble -Text "*$verb*" -IsUser $false
         return
     }
     Start-Stream -UserText $text

@@ -92,6 +92,9 @@ function New-SlopMotionState {
         FaceExpression = 'scattered'
         TargetShape = 0
         Mood        = 'idle'
+        Trick       = $null   # active command-driven performance, see Invoke-SlopTrick
+        TrickTime   = 0.0
+        TrickMood   = $null   # mood to restore when the trick ends
         Signal      = @{
             Color          = 'idle'
             Shape          = 'circle'
@@ -408,6 +411,17 @@ function Update-SlopMotionState {
         foreach ($w in $State.Weights) { $w.Snap($w.Target) }
         $State.Y = 0.0
         $State.VY = 0.0
+        if ($State.Trick) {
+            $State.Trick = $null
+            $State.TrickTime = 0.0
+            $State.Mood = if ($State.TrickMood) { $State.TrickMood } else { 'idle' }
+            $State.TrickMood = $null
+            $State.FaceExpression = 'scattered'
+            $State.Phase = 'idle'
+            $State.PhaseTime = 0.0
+            $State.Y = 0.0
+            $State.VY = 0.0
+        }
         return
     }
 
@@ -512,6 +526,57 @@ function Update-SlopMotionState {
         $State.OpenPulse.Target = 0.0
     }
 
+    # Command tricks run last so the idle phase's ambient lean/face writes cannot
+    # erase them on the next frame. Each trick owns a bounded window and then
+    # restores a resting pet.
+    if ($State.Trick) {
+        $State.TrickTime += $Dt
+        switch ($State.Trick) {
+            'dance' {
+                $State.FaceExpression = 'ring'
+                $State.Lean.Target = 9.0 * [Math]::Sin($State.TrickTime * 10.0)
+                $State.Wobble.Target = 0.10
+                $State.Puff.Target = 1.0 + 0.05 * [Math]::Sin($State.TrickTime * 16.0)
+                if ($State.TrickTime -gt 0.2 -and $State.Phase -eq 'idle') {
+                    $State.Phase = 'anticipate'
+                    $State.PhaseTime = 0.0
+                    $State.Squash.Target = 0.80
+                    $State.ShadowScale.Target = 0.82
+                }
+            }
+            'spin' {
+                $State.FaceExpression = 'spiral'
+                $State.Lean.Target = 14.0 * [Math]::Sin($State.TrickTime * 9.0)
+                $State.Wobble.Target = 0.15
+            }
+            'wave' {
+                $State.FaceExpression = 'spiral'
+                $State.Lean.Target = -8.0 + 2.5 * [Math]::Sin($State.TrickTime * 14.0)
+                $State.Wobble.Target = 0.05
+            }
+        }
+        $trickDuration = switch ($State.Trick) {
+            'jump'  { 0.9 }
+            'dance' { 1.8 }
+            'spin'  { 1.2 }
+            'wave'  { 1.4 }
+            default { 1.0 }
+        }
+        if ($State.TrickTime -ge $trickDuration) {
+            $State.Trick = $null
+            $State.TrickTime = 0.0
+            $State.Mood = if ($State.TrickMood) { $State.TrickMood } else { 'idle' }
+            $State.TrickMood = $null
+            $State.FaceExpression = 'scattered'
+            $State.Lean.Target = 0.0
+            $State.Wobble.Target = 0.0
+            $State.Puff.Target = 1.0
+            # The trick parked the idle timer far out to suppress random actions;
+            # hand the pet its normal 1-3s idle rhythm back.
+            $State.NextHopIn = 1.0 + (Get-Random -Minimum 0 -Maximum 200) / 100.0
+        }
+    }
+
     foreach ($s in $allSprings) { $s.Step($Dt) }
     foreach ($w in $State.Weights) { $w.Step($Dt) }
 }
@@ -541,6 +606,7 @@ function Test-SlopMotionActive {
     $sig = $State.Signal
     if ($sig.Streaming) { return $true }
     if ($sig.HoldRemaining -gt 0.0) { return $true }
+    if ($State.Trick) { return $true }
     foreach ($event in $sig.Events.Values) {
         if ($event.Sticky -or $event.Priority -le 3) { return $true }
     }
@@ -572,6 +638,15 @@ function Invoke-SlopTrick {
         [Parameter(Mandatory)][hashtable]$State,
         [Parameter(Mandatory)][ValidateSet('jump','dance','spin','wave')][string]$Trick
     )
+    # Capture the mood the pet was in so the trick can hand it back. A trick is
+    # a bounded performance, not a new base state.
+    $State.TrickMood = $State.Mood
+    $State.Trick = $Trick
+    $State.TrickTime = 0.0
+    $State.NextHopIn = 1000.0
+    $State.MoodPulse.Value = 1.0
+    $State.MoodPulse.Velocity = 0.0
+    $State.MoodPulse.Target = 0.0
     switch ($Trick) {
         'jump' {
             $State.Phase = 'anticipate'
@@ -581,24 +656,27 @@ function Invoke-SlopTrick {
             $State.FaceExpression = 'ring'
         }
         'dance' {
-            $State.Mood = 'success'
-            $State.MoodPulse.Value = 1.0
-            $State.Wobble.Target = 0.12
-            $State.Lean.Target = 6.0
-            $State.Phase = 'anticipate'
-            $State.PhaseTime = 0.0
-            $State.Squash.Target = 0.80
-            $State.ShadowScale.Target = 0.82
+            Set-SlopMotionMood -State $State -Mood 'success'
+            $State.FaceExpression = 'ring'
+            $State.Squash.Target = 0.85
         }
         'spin' {
-            $State.Lean.Target = 12.0
-            $State.Wobble.Target = 0.18
-            $State.MoodPulse.Value = 1.0
+            $State.FaceExpression = 'spiral'
         }
         'wave' {
             $State.Lean.Target = -8.0
             $State.FaceExpression = 'spiral'
-            $State.MoodPulse.Value = 0.6
         }
     }
+}
+
+# Only a directive performs a trick. Ordinary prose that happens to contain
+# "jump" or "wave" must reach the brain, not be swallowed by the pet.
+function Resolve-SlopTrickCommand {
+    param([AllowEmptyString()][string]$Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
+    $pattern = '^(?:(?:hey|ok|okay)\s+)?(?:sloppy\b[,:\s]*)?(?:(?:can|could|would)\s+you\s+)?(?:please\s+)?(?:do\s+(?:a|the)\s+)?(jump|dance|spin|wave)(?:\s+trick)?\s*(?:please)?[!.?]*$'
+    $match = [regex]::Match($Text.Trim().ToLowerInvariant(), $pattern)
+    if ($match.Success) { return $match.Groups[1].Value }
+    return $null
 }

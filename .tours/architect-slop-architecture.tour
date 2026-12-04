@@ -29,7 +29,7 @@
     },
     {
       "file": "src/Slop.Motion.ps1",
-      "line": 356,
+      "line": 359,
       "title": "Idle Workflow: the nine-phase life",
       "description": "**Situation:** when idle and compact, the state machine rolls a weighted action every 1-3 seconds. **Mechanism:** Get-SlopIdleAction maps a 0-100 roll to anticipate/sit/stretch/wander/blink/tilt/bounce/peek/yawn; Update-SlopMotionState drives each phase's spring targets and gravity hop, while breathing and sway continue in eligible phases. **Implication:** the companion feels alive with no backend traffic. **Gotcha:** the forced-hop threshold is deliberate; lowering it made forced hops swallow most random variety."
     },
@@ -95,7 +95,7 @@
     },
     {
       "file": "src/Slop.ps1",
-      "line": 3019,
+      "line": 3020,
       "title": "The Heartbeat: one 33ms dispatcher clock",
       "description": "**Situation:** one MotionTimer drives the frame-by-frame story. **Mechanism:** each tick computes a capped dt, accumulates time, runs fixed 1/120s physics substeps, then renders once; it also samples Sense once per minute and fades old bubbles. **Implication:** physics is framerate-independent while rendering stays adaptive. **Gotcha:** the timer cannot see function locals, so state must be published to script scope."
     },

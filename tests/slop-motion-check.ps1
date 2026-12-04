@@ -179,6 +179,102 @@ Complete-SlopIdleAction -State $m2
 Assert-True ($m2.NextHopIn -ge 1.0 -and $m2.NextHopIn -le 3.0) "idle gap is 1-3s (got $([Math]::Round($m2.NextHopIn,2)))"
 Assert-True ($m2.FaceExpression -eq 'scattered') 'settle resets the face expression'
 
+# 11. command-driven tricks
+# A trick is a bounded performance: it must be visible (the idle phase keeps
+# rewriting Lean/Face every frame, so any trick that only sets targets once is
+# erased on the next frame) and it must settle back to a plain idle pet.
+function Invoke-TrickWindow {
+    param([string]$Trick, [double]$Seconds = 3.0, [double]$Dt = 1.0 / 30.0)
+    $t = New-SlopMotionState
+    $t.NextHopIn = 1000.0
+    Update-SlopMotionState -State $t -Dt $Dt
+    Invoke-SlopTrick -State $t -Trick $Trick
+    $samples = [System.Collections.Generic.List[object]]::new()
+    $cleared = $null
+    $elapsed = 0.0
+    while ($elapsed -lt $Seconds) {
+        $wasTricking = [bool]$t.Trick
+        Update-SlopMotionState -State $t -Dt $Dt
+        if ($wasTricking -and -not $t.Trick) {
+            $cleared = [pscustomobject]@{
+                Phase = $t.Phase; Lean = $t.Lean.Value; Wobble = $t.Wobble.Value
+                Face = $t.FaceExpression; Mood = $t.Mood; NextHopIn = $t.NextHopIn
+            }
+        }
+        # Keep randomness out of the settle window so assertions stay stable;
+        # the value captured at clear proves the idle rhythm was restored.
+        if ($t.Trick -or $cleared) { $t.NextHopIn = 1000.0 }
+        $elapsed += $Dt
+        $samples.Add([pscustomobject]@{
+            T = $elapsed; Phase = $t.Phase; Y = $t.Y; Lean = $t.Lean.Value
+            Wobble = $t.Wobble.Value; Face = $t.FaceExpression; Mood = $t.Mood
+            Active = (Test-SlopMotionActive -State $t)
+        })
+    }
+    return @{ State = $t; Samples = $samples; Cleared = $cleared }
+}
+
+$jump = Invoke-TrickWindow -Trick 'jump'
+Assert-True (($jump.Samples | Where-Object { $_.Phase -eq 'airborne' }).Count -gt 0) 'jump trick leaves the ground'
+$jumpPeak = ($jump.Samples | Measure-Object -Property Y -Minimum).Minimum
+Assert-True ($jumpPeak -lt -10.0) "jump trick clears a visible height (min y=$([Math]::Round($jumpPeak,1)))"
+Assert-True (($jump.Samples | Where-Object { $_.Active }).Count -gt 0) 'jump trick keeps the motion timer hot'
+$jumpIdle = ($jump.Samples | Where-Object { $_.Phase -eq 'idle' } | Select-Object -First 1)
+Assert-True ($null -ne $jumpIdle -and $jumpIdle.T -lt 1.2) 'jump trick lands and releases idle quickly'
+Assert-True (-not $jump.State.Trick) 'jump trick clears itself'
+
+$dance = Invoke-TrickWindow -Trick 'dance'
+$danceLean = ($dance.Samples | Measure-Object -Property Lean -Minimum).Minimum
+Assert-True ([Math]::Abs($danceLean) -ge 4.0) "dance trick leans visibly (min lean=$([Math]::Round($danceLean,1)))"
+Assert-True (($dance.Samples | Where-Object { $_.Wobble -gt 0.05 }).Count -gt 0) 'dance trick adds body wobble'
+Assert-True (($dance.Samples | Where-Object { $_.Mood -eq 'success' }).Count -gt 0) 'dance trick celebrates'
+Assert-True ($dance.State.Mood -eq 'idle') "dance trick restores the mood (mood=$($dance.State.Mood))"
+Assert-True (-not $dance.State.Trick) 'dance trick clears itself'
+Assert-True ($dance.Cleared.NextHopIn -ge 1.0 -and $dance.Cleared.NextHopIn -le 3.0) `
+    "dance trick restores the idle rhythm (next hop in $([Math]::Round($dance.Cleared.NextHopIn,2))s)"
+
+$spin = Invoke-TrickWindow -Trick 'spin'
+$spinLean = ($spin.Samples | Measure-Object -Property Lean -Minimum).Minimum
+$spinLeanMax = ($spin.Samples | Measure-Object -Property Lean -Maximum).Maximum
+Assert-True ([Math]::Max([Math]::Abs($spinLean), [Math]::Abs($spinLeanMax)) -ge 8.0) `
+    "spin trick swings wide (lean $([Math]::Round($spinLean,1))..$([Math]::Round($spinLeanMax,1)))"
+Assert-True (($spin.Samples | Where-Object { $_.Face -eq 'spiral' }).Count -gt 0) 'spin trick shows a spiral face'
+Assert-True (($spin.Samples | Where-Object { $_.Active }).Count -gt 0) 'spin trick keeps the motion timer hot'
+Assert-True ([Math]::Abs($spin.State.Lean.Value) -lt 2.0) "spin trick settles its lean (lean=$([Math]::Round($spin.State.Lean.Value,1)))"
+Assert-True ([Math]::Abs($spin.State.Wobble.Value) -lt 0.03) "spin trick settles its wobble (wobble=$([Math]::Round($spin.State.Wobble.Value,3)))"
+
+$wave = Invoke-TrickWindow -Trick 'wave'
+$waveLean = ($wave.Samples | Measure-Object -Property Lean -Minimum).Minimum
+Assert-True ([Math]::Abs($waveLean) -ge 5.0) "wave trick leans visibly (min lean=$([Math]::Round($waveLean,1)))"
+Assert-True (($wave.Samples | Where-Object { $_.Face -eq 'spiral' }).Count -gt 0) 'wave trick shows a spiral face'
+Assert-True ([Math]::Abs($wave.State.Lean.Value) -lt 2.0) "wave trick settles its lean (lean=$([Math]::Round($wave.State.Lean.Value,1)))"
+Assert-True ($wave.Cleared.Face -eq 'scattered') "wave trick restores the resting face (cleared face=$($wave.Cleared.Face))"
+
+$reduced = New-SlopMotionState
+Invoke-SlopTrick -State $reduced -Trick 'jump'
+Update-SlopMotionState -State $reduced -Dt (1.0 / 30.0) -ReducedMotion
+Assert-True (-not $reduced.Trick -and $reduced.Phase -eq 'idle' -and $reduced.Y -eq 0.0) `
+    'reduced motion cancels a trick instead of freezing it'
+
+# Trick command resolution: only a directive performs a trick; ordinary prose
+# that happens to contain the word must still reach the model.
+$cases = @(
+    @{ Text = 'jump'; Trick = 'jump' }
+    @{ Text = 'sloppy, jump'; Trick = 'jump' }
+    @{ Text = 'Sloppy do a dance!'; Trick = 'dance' }
+    @{ Text = 'please spin'; Trick = 'spin' }
+    @{ Text = 'hey sloppy wave'; Trick = 'wave' }
+    @{ Text = 'why did the build jump to 3.0?'; Trick = $null }
+    @{ Text = 'jump to line 20'; Trick = $null }
+    @{ Text = 'explain the wave function'; Trick = $null }
+    @{ Text = 'list folders in my downloads folder'; Trick = $null }
+)
+foreach ($case in $cases) {
+    $got = Resolve-SlopTrickCommand -Text $case.Text
+    $label = if ($case.Trick) { $case.Trick } else { 'none' }
+    Assert-True ($got -eq $case.Trick) "trick command '$($case.Text)' resolves to $label (got '$got')"
+}
+
 Describe 'Slop motion math' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name
