@@ -256,6 +256,78 @@ Update-SlopMotionState -State $reduced -Dt (1.0 / 30.0) -ReducedMotion
 Assert-True (-not $reduced.Trick -and $reduced.Phase -eq 'idle' -and $reduced.Y -eq 0.0) `
     'reduced motion cancels a trick instead of freezing it'
 
+# Trick mood restoration (F-03/F-04): preserve original baseline across
+# replacement, and don't clobber an external mood change that happened mid-trick.
+$replace = New-SlopMotionState
+Invoke-SlopTrick -State $replace -Trick 'dance'   # captures idle, sets success
+Invoke-SlopTrick -State $replace -Trick 'jump'    # replaces dance
+for ($i = 0; $i -lt 400; $i++) { Update-SlopMotionState -State $replace -Dt (1.0 / 30.0); if (-not $replace.Trick) { break } }
+Assert-True ($replace.Mood -eq 'idle') "replacing a trick restores original baseline mood (mood=$($replace.Mood))"
+
+$externalMood = New-SlopMotionState
+Invoke-SlopTrick -State $externalMood -Trick 'wave'
+Set-SlopMotionMood -State $externalMood -Mood 'error'
+for ($i = 0; $i -lt 400; $i++) { Update-SlopMotionState -State $externalMood -Dt (1.0 / 30.0); if (-not $externalMood.Trick) { break } }
+Assert-True ($externalMood.Mood -eq 'error') "external mood change during trick is preserved on completion (mood=$($externalMood.Mood))"
+
+$thinkingRestore = New-SlopMotionState
+Set-SlopMotionMood -State $thinkingRestore -Mood 'thinking'
+Invoke-SlopTrick -State $thinkingRestore -Trick 'jump'
+for ($i = 0; $i -lt 400; $i++) { Update-SlopMotionState -State $thinkingRestore -Dt (1.0 / 30.0); if (-not $thinkingRestore.Trick) { break } }
+Assert-True ($thinkingRestore.Mood -eq 'thinking') "trick completion restores pre-trick mood (mood=$($thinkingRestore.Mood))"
+
+# Spin should still launch its pop hop when invoked mid-ambient-action (F-05).
+$spinTilt = New-SlopMotionState
+$spinTilt.NextHopIn = 1000.0
+$spinTilt.Phase = 'tilt'
+$spinTilt.PhaseTime = 0.1
+Invoke-SlopTrick -State $spinTilt -Trick 'spin'
+$spinTiltHopped = $false
+for ($i = 0; $i -lt 120; $i++) {
+    Update-SlopMotionState -State $spinTilt -Dt (1.0 / 30.0)
+    if ($spinTilt.Phase -eq 'airborne' -or $spinTilt.Y -lt -5) { $spinTiltHopped = $true }
+}
+Assert-True $spinTiltHopped "spin launches its pop hop when started mid-ambient-action (phase=$($spinTilt.Phase) y=$([Math]::Round($spinTilt.Y,1)))"
+
+# Activity detector must keep ticking while visible springs are still settling (F-07).
+$movingSpring = New-SlopMotionState
+$movingSpring.NextHopIn = 1000.0
+Update-SlopMotionState -State $movingSpring -Dt (1.0 / 30.0)
+$movingSpring.Squash.Target = 1.2
+$movingSpring.Squash.Value = 1.0
+$movingSpring.Squash.Velocity = 0.5
+Assert-True (Test-SlopMotionActive -State $movingSpring) 'moving squash spring keeps motion active'
+$movingLean = New-SlopMotionState
+$movingLean.NextHopIn = 1000.0
+Update-SlopMotionState -State $movingLean -Dt (1.0 / 30.0)
+$movingLean.Lean.Target = 10.0
+$movingLean.Lean.Value = 0.0
+$movingLean.Lean.Velocity = 0.0
+Assert-True (Test-SlopMotionActive -State $movingLean) 'lean spring target mismatch keeps motion active'
+
+# Reduced-motion cancel must leave a neutral, schedulable resting pose (F-01/F-02).
+$reducedDance = New-SlopMotionState
+$reducedDance.NextHopIn = 1000.0
+Invoke-SlopTrick -State $reducedDance -Trick 'dance'
+for ($i = 0; $i -lt 10; $i++) { Update-SlopMotionState -State $reducedDance -Dt (1.0 / 30.0) }
+Update-SlopMotionState -State $reducedDance -Dt (1.0 / 30.0) -ReducedMotion
+Assert-True ($reducedDance.Lean.Target -eq 0.0 -and $reducedDance.Lean.Value -eq 0.0) `
+    "reduced motion cancels trick to neutral lean (target=$($reducedDance.Lean.Target) value=$($reducedDance.Lean.Value))"
+Assert-True ($reducedDance.Wobble.Target -eq 0.0 -and $reducedDance.Wobble.Value -eq 0.0) `
+    "reduced motion cancels trick to neutral wobble (target=$($reducedDance.Wobble.Target))"
+Assert-True ($reducedDance.Squash.Target -eq 1.0 -and $reducedDance.Squash.Value -eq 1.0) `
+    "reduced motion cancels trick to neutral squash (target=$($reducedDance.Squash.Target))"
+Assert-True ([Math]::Abs($reducedDance.Puff.Target - 1.0) -lt 0.001 -and [Math]::Abs($reducedDance.Puff.Value - 1.0) -lt 0.001) `
+    "reduced motion cancels trick to neutral puff (target=$($reducedDance.Puff.Target))"
+Assert-True ($reducedDance.ShadowScale.Target -eq 1.0 -and $reducedDance.ShadowAlpha.Target -eq 0.4) `
+    "reduced motion cancels trick to neutral shadow (scale=$($reducedDance.ShadowScale.Target) alpha=$($reducedDance.ShadowAlpha.Target))"
+Assert-True ($reducedDance.NextHopIn -ge 1.0 -and $reducedDance.NextHopIn -le 3.0) `
+    "reduced motion restores idle schedule after trick cancel (nextHopIn=$([Math]::Round($reducedDance.NextHopIn,2)))"
+# After reduced motion is turned off, the pet should resume normal idle life.
+for ($i = 0; $i -lt 30; $i++) { Update-SlopMotionState -State $reducedDance -Dt (1.0 / 30.0) }
+Assert-True ($reducedDance.NextHopIn -lt 3.5) `
+    "resuming after reduced motion keeps idle scheduler alive (nextHopIn=$([Math]::Round($reducedDance.NextHopIn,2)))"
+
 # Trick command resolution: only a directive performs a trick; ordinary prose
 # that happens to contain the word must still reach the model.
 $cases = @(

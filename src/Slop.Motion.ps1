@@ -95,6 +95,7 @@ function New-SlopMotionState {
         Trick       = $null   # active command-driven performance, see Invoke-SlopTrick
         TrickTime   = 0.0
         TrickMood   = $null   # mood to restore when the trick ends
+        TrickHopFired = $false
         Signal      = @{
             Color          = 'idle'
             Shape          = 'circle'
@@ -415,15 +416,28 @@ function Update-SlopMotionState {
         $State.Y = 0.0
         $State.VY = 0.0
         if ($State.Trick) {
+            $baseline = if ($State.TrickMood) { $State.TrickMood } else { 'idle' }
+            $trickOwnMood = if ($State.Trick -eq 'dance') { 'success' } else { $null }
+            $moodExternallyChanged = ($State.Mood -ne $baseline) -and ($null -eq $trickOwnMood -or $State.Mood -ne $trickOwnMood)
+            $restoreMood = if ($moodExternallyChanged) { $State.Mood } else { $baseline }
             $State.Trick = $null
             $State.TrickTime = 0.0
-            $State.Mood = if ($State.TrickMood) { $State.TrickMood } else { 'idle' }
             $State.TrickMood = $null
+            Set-SlopMotionMood -State $State -Mood $restoreMood
             $State.FaceExpression = 'scattered'
             $State.Phase = 'idle'
             $State.PhaseTime = 0.0
             $State.Y = 0.0
             $State.VY = 0.0
+            # Neutralize targets so the pet does not freeze in a trick pose and the
+            # idle scheduler does not remain parked far in the future.
+            $State.Lean.Snap(0.0)
+            $State.Wobble.Snap(0.0)
+            $State.Squash.Snap(1.0)
+            $State.Puff.Snap(1.0)
+            $State.ShadowScale.Snap(1.0)
+            $State.ShadowAlpha.Snap(0.4)
+            $State.NextHopIn = 1.0 + (Get-Random -Minimum 0 -Maximum 200) / 100.0
         }
         return
     }
@@ -596,8 +610,11 @@ function Update-SlopMotionState {
                     $State.Squash.Target = 1.0 + 0.12 * [Math]::Sin($spin * 2.0)
                     $State.Puff.Target = 1.0 + 0.08 * [Math]::Sin($spin)
                 }
-                # One dramatic pop gives the spin a lift-off moment.
-                if ($State.TrickTime -gt 0.12 -and $State.TrickTime -lt 0.25 -and $State.Phase -eq 'idle') {
+                # One dramatic pop gives the spin a lift-off moment. If the pet is
+                # mid-ambient action when the command arrives, launch once it returns
+                # to idle instead of missing a narrow time window.
+                if (-not $State.TrickHopFired -and $State.Phase -eq 'idle' -and $State.TrickTime -gt 0.12) {
+                    $State.TrickHopFired = $true
                     $State.Phase = 'anticipate'
                     $State.PhaseTime = 0.0
                     $State.Squash.Target = 0.62
@@ -622,10 +639,14 @@ function Update-SlopMotionState {
             default { 1.0 }
         }
         if ($State.TrickTime -ge $trickDuration) {
+            $baseline = if ($State.TrickMood) { $State.TrickMood } else { 'idle' }
+            $trickOwnMood = if ($State.Trick -eq 'dance') { 'success' } else { $null }
+            $moodExternallyChanged = ($State.Mood -ne $baseline) -and ($null -eq $trickOwnMood -or $State.Mood -ne $trickOwnMood)
+            $restoreMood = if ($moodExternallyChanged) { $State.Mood } else { $baseline }
             $State.Trick = $null
             $State.TrickTime = 0.0
-            $State.Mood = if ($State.TrickMood) { $State.TrickMood } else { 'idle' }
             $State.TrickMood = $null
+            Set-SlopMotionMood -State $State -Mood $restoreMood
             $State.FaceExpression = 'scattered'
             $State.Lean.Target = 0.0
             $State.Wobble.Target = 0.0
@@ -671,10 +692,19 @@ function Test-SlopMotionActive {
     }
     if ($State.Mood -ne 'idle') { return $true }
     if ($State.Phase -ne 'idle') { return $true }
-    if ([Math]::Abs($State.Open.Target - $State.Open.Value) -gt 0.01) { return $true }
-    if ([Math]::Abs($State.Open.Velocity) -gt 0.01) { return $true }
+    foreach ($spring in @($State.Open, $State.FrameScale, $State.FrameAlpha, $State.MoodPulse, $State.OpenPulse)) {
+        if ([Math]::Abs($spring.Target - $spring.Value) -gt 0.01) { return $true }
+        if ([Math]::Abs($spring.Velocity) -gt 0.01) { return $true }
+    }
+    # Body springs: use a slightly wider threshold so ambient breathing (tiny
+    # sinusoidal tracking) does not force 30fps, but real settling does.
+    foreach ($spring in @($State.Squash, $State.Lean, $State.Puff, $State.Wobble, $State.ShadowScale, $State.ShadowAlpha)) {
+        if ([Math]::Abs($spring.Target - $spring.Value) -gt 0.04) { return $true }
+        if ([Math]::Abs($spring.Velocity) -gt 0.04) { return $true }
+    }
     foreach ($w in $State.Weights) {
         if ([Math]::Abs($w.Target - $w.Value) -gt 0.01) { return $true }
+        if ([Math]::Abs($w.Velocity) -gt 0.01) { return $true }
     }
     if ($WindowMoving) { return $true }
     return $false
@@ -698,10 +728,17 @@ function Invoke-SlopTrick {
         [Parameter(Mandatory)][ValidateSet('jump','dance','spin','wave')][string]$Trick
     )
     # Capture the mood the pet was in so the trick can hand it back. A trick is
-    # a bounded performance, not a new base state.
-    $State.TrickMood = $State.Mood
+    # a bounded performance, not a new base state. Preserve the original baseline
+    # when one trick replaces another; only clear an outgoing trick's own
+    # performance mood, not an external mood override.
+    if (-not $State.Trick) {
+        $State.TrickMood = $State.Mood
+    } elseif ($State.Trick -eq 'dance' -and $State.Mood -eq 'success') {
+        Set-SlopMotionMood -State $State -Mood $(if ($State.TrickMood) { $State.TrickMood } else { 'idle' })
+    }
     $State.Trick = $Trick
     $State.TrickTime = 0.0
+    $State.TrickHopFired = $false
     $State.NextHopIn = 1000.0
     $State.MoodPulse.Value = 1.0
     $State.MoodPulse.Velocity = 0.0
