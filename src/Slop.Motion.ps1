@@ -565,3 +565,40 @@ function Get-SlopMotionIntervalMs {
     if ($Large) { return 100 }
     return 66
 }
+
+
+function Invoke-SlopTrick {
+    param(
+        [Parameter(Mandatory)][hashtable]$State,
+        [Parameter(Mandatory)][ValidateSet('jump','dance','spin','wave')][string]$Trick
+    )
+    switch ($Trick) {
+        'jump' {
+            $State.Phase = 'anticipate'
+            $State.PhaseTime = 0.0
+            $State.Squash.Target = 0.80
+            $State.ShadowScale.Target = 0.82
+            $State.FaceExpression = 'ring'
+        }
+        'dance' {
+            $State.Mood = 'success'
+            $State.MoodPulse.Value = 1.0
+            $State.Wobble.Target = 0.12
+            $State.Lean.Target = 6.0
+            $State.Phase = 'anticipate'
+            $State.PhaseTime = 0.0
+            $State.Squash.Target = 0.80
+            $State.ShadowScale.Target = 0.82
+        }
+        'spin' {
+            $State.Lean.Target = 12.0
+            $State.Wobble.Target = 0.18
+            $State.MoodPulse.Value = 1.0
+        }
+        'wave' {
+            $State.Lean.Target = -8.0
+            $State.FaceExpression = 'spiral'
+            $State.MoodPulse.Value = 0.6
+        }
+    }
+}
