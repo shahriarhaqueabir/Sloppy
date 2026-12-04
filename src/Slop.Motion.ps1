@@ -417,7 +417,7 @@ function Update-SlopMotionState {
         $State.VY = 0.0
         if ($State.Trick) {
             $baseline = if ($State.TrickMood) { $State.TrickMood } else { 'idle' }
-            $trickOwnMood = if ($State.Trick -eq 'dance') { 'success' } else { $null }
+            $trickOwnMood = if ($State.Trick -in @('dance','excited','celebrate')) { 'success' } else { $null }
             $moodExternallyChanged = ($State.Mood -ne $baseline) -and ($null -eq $trickOwnMood -or $State.Mood -ne $trickOwnMood)
             $restoreMood = if ($moodExternallyChanged) { $State.Mood } else { $baseline }
             $State.Trick = $null
@@ -471,8 +471,8 @@ function Update-SlopMotionState {
             }
         }
         'anticipate' {
-            $trickJump = ($State.Trick -eq 'jump')
-            $trickHop = ($State.Trick -in @('jump','dance','spin'))
+            $trickJump = ($State.Trick -in @('jump','flip'))
+            $trickHop = ($State.Trick -in @('jump','dance','spin','excited','celebrate','startle','peekaboo','flip'))
             $anticipateFor = if ($trickHop) { 0.14 } else { 0.12 }
             if ($trickHop) {
                 $State.Squash.Target = if ($trickJump) { 0.52 } else { 0.60 }
@@ -484,7 +484,7 @@ function Update-SlopMotionState {
                 $State.Phase = 'airborne'
                 $State.PhaseTime = 0.0
                 $State.Y = 0.0
-                $State.VY = if ($trickJump) { -460.0 } elseif ($State.Trick -in @('dance','spin')) { -300.0 } else { -165.0 }
+                $State.VY = if ($trickJump) { -460.0 } elseif ($State.Trick -in @('dance','spin','excited','celebrate','startle','peekaboo')) { -300.0 } else { -165.0 }
                 $State.FaceExpression = 'ring'
                 if ($trickHop) {
                     $State.Squash.Target = if ($trickJump) { 1.40 } else { 1.22 }
@@ -494,8 +494,8 @@ function Update-SlopMotionState {
             }
         }
         'airborne' {
-            $trickJump = ($State.Trick -eq 'jump')
-            $trickHop = ($State.Trick -in @('jump','dance','spin'))
+            $trickJump = ($State.Trick -in @('jump','flip'))
+            $trickHop = ($State.Trick -in @('jump','dance','spin','excited','celebrate','startle','peekaboo','flip'))
             $State.VY += 620.0 * $Dt
             $State.Y += $State.VY * $Dt
             if ($trickHop) {
@@ -519,7 +519,7 @@ function Update-SlopMotionState {
             }
         }
         'land' {
-            $trickHop = ($State.Trick -in @('jump','dance','spin'))
+            $trickHop = ($State.Trick -in @('jump','dance','spin','excited','celebrate','startle','peekaboo','flip'))
             $landFor = if ($trickHop) { 0.18 } else { 0.10 }
             if ($State.PhaseTime -ge $landFor) {
                 Complete-SlopIdleAction -State $State
@@ -630,17 +630,194 @@ function Update-SlopMotionState {
                 $State.Squash.Target = 1.0 + 0.06 * [Math]::Sin($wave * 2.0)
                 $State.Puff.Target = 1.0 + 0.05 * [Math]::Sin($wave)
             }
+            'nod' {
+                $nod = $State.TrickTime * 10.0
+                $State.FaceExpression = 'ring'
+                $State.Squash.Target = 1.0 - 0.18 * [Math]::Abs([Math]::Sin($nod))
+                $State.Puff.Target = 1.0 + 0.10 * [Math]::Sin($nod)
+                $State.Lean.Target = 4.0 * [Math]::Sin($nod * 0.5)
+            }
+            'no' {
+                $shake = $State.TrickTime * 14.0
+                $State.FaceExpression = 'line'
+                $State.Lean.Target = 22.0 * [Math]::Sin($shake)
+                $State.Wobble.Target = 0.18
+                $State.Squash.Target = 1.0 + 0.04 * [Math]::Sin($shake * 2.0)
+            }
+            'wiggle' {
+                $wig = $State.TrickTime * 16.0
+                $State.FaceExpression = 'ring'
+                $State.Lean.Target = 16.0 * [Math]::Sin($wig)
+                $State.Wobble.Target = 0.28
+                $State.Squash.Target = 1.0 + 0.10 * [Math]::Sin($wig * 2.0)
+                $State.Puff.Target = 1.0 + 0.06 * [Math]::Sin($wig)
+            }
+            'bow' {
+                $t = $State.TrickTime
+                $State.FaceExpression = 'cluster'
+                if ($t -lt 0.35) {
+                    $State.Squash.Target = 0.68
+                    $State.Lean.Target = 14.0
+                    $State.ShadowScale.Target = 1.18
+                } elseif ($t -lt 1.1) {
+                    $State.Squash.Target = 0.74
+                    $State.Lean.Target = 16.0
+                    $State.Puff.Target = 0.98
+                } else {
+                    $State.Squash.Target = 1.0
+                    $State.Lean.Target = 0.0
+                    $State.ShadowScale.Target = 1.0
+                }
+            }
+            'excited' {
+                $beat = $State.TrickTime * 14.0
+                $State.FaceExpression = 'burst'
+                $State.Lean.Target = 16.0 * [Math]::Sin($beat)
+                $State.Wobble.Target = 0.22
+                if ($State.Phase -eq 'idle') {
+                    $State.Puff.Target = 1.0 + 0.12 * [Math]::Sin($beat * 1.5)
+                    $State.Squash.Target = 1.0 + 0.06 * [Math]::Sin($beat)
+                }
+                if ($State.TrickTime -gt 0.15 -and $State.Phase -eq 'idle') {
+                    $State.Phase = 'anticipate'
+                    $State.PhaseTime = 0.0
+                    $State.Squash.Target = 0.58
+                    $State.ShadowScale.Target = 0.72
+                }
+            }
+            'startle' {
+                $t = $State.TrickTime
+                $State.FaceExpression = 'ring'
+                if ($t -lt 0.18) {
+                    $State.Squash.Target = 0.50
+                    $State.Wobble.Target = 0.34
+                    $State.Puff.Target = 1.22
+                    $State.ShadowScale.Target = 1.20
+                } else {
+                    $State.FaceExpression = 'burst'
+                    $State.Wobble.Target = 0.18
+                    if (-not $State.TrickHopFired -and $State.Phase -eq 'idle') {
+                        $State.TrickHopFired = $true
+                        $State.Phase = 'anticipate'
+                        $State.PhaseTime = 0.0
+                        $State.Squash.Target = 0.60
+                        $State.ShadowScale.Target = 0.72
+                    }
+                }
+            }
+            'sleepy' {
+                $t = $State.TrickTime
+                $State.FaceExpression = 'line'
+                $State.Lean.Target = 8.0 + 2.0 * [Math]::Sin($t * 1.5)
+                $State.Squash.Target = 0.84
+                $State.Puff.Target = 0.95
+                $State.Wobble.Target = 0.02
+            }
+            'peekaboo' {
+                $t = $State.TrickTime
+                if ($t -lt 0.5) {
+                    $State.FaceExpression = 'cluster'
+                    $State.Lean.Target = -24.0
+                    $State.Squash.Target = 0.86
+                    $State.Puff.Target = 0.96
+                } elseif ($t -lt 0.8) {
+                    $State.FaceExpression = 'scattered'
+                    $State.Lean.Target = 0.0
+                    $State.Squash.Target = 0.70
+                } else {
+                    $State.FaceExpression = 'burst'
+                    $State.Lean.Target = 10.0
+                    $State.Squash.Target = 1.12
+                    $State.Puff.Target = 1.14
+                    $State.Wobble.Target = 0.14
+                    if (-not $State.TrickHopFired -and $State.Phase -eq 'idle') {
+                        $State.TrickHopFired = $true
+                        $State.Phase = 'anticipate'
+                        $State.PhaseTime = 0.0
+                        $State.Squash.Target = 0.64
+                    }
+                }
+            }
+            'celebrate' {
+                $beat = $State.TrickTime * 13.0
+                $State.FaceExpression = 'burst'
+                $State.Lean.Target = 18.0 * [Math]::Sin($beat)
+                $State.Wobble.Target = 0.24
+                if ($State.Phase -eq 'idle') { $State.Puff.Target = 1.0 + 0.14 * [Math]::Sin($beat) }
+                if ($State.TrickTime -gt 0.15 -and $State.Phase -eq 'idle') {
+                    $State.Phase = 'anticipate'
+                    $State.PhaseTime = 0.0
+                    $State.Squash.Target = 0.56
+                    $State.ShadowScale.Target = 0.72
+                }
+            }
+            'dizzy' {
+                $t = $State.TrickTime
+                $State.FaceExpression = 'spiral'
+                $State.Lean.Target = 26.0 * [Math]::Sin($t * 10.0) * [Math]::Max(0.2, 1.0 - $t / 2.0)
+                $State.Wobble.Target = 0.30 * [Math]::Max(0.1, 1.0 - $t / 2.2)
+                $State.Squash.Target = 1.0 + 0.08 * [Math]::Sin($t * 8.0)
+            }
+            'flip' {
+                $State.FaceExpression = 'spiral'
+                $State.Lean.Target = 28.0 * [Math]::Sin($State.TrickTime * 18.0)
+                $State.Wobble.Target = 0.20
+                if (-not $State.TrickHopFired -and $State.Phase -eq 'idle' -and $State.TrickTime -gt 0.12) {
+                    $State.TrickHopFired = $true
+                    $State.Phase = 'anticipate'
+                    $State.PhaseTime = 0.0
+                    $State.Squash.Target = 0.52
+                    $State.ShadowScale.Target = 0.72
+                }
+            }
+            'stretch' {
+                $t = $State.TrickTime
+                $State.FaceExpression = 'line'
+                $State.Squash.Target = if ($t -lt 1.0) { 1.32 } else { 1.0 }
+                $State.Puff.Target = if ($t -lt 1.0) { 1.14 } else { 1.0 }
+                $State.Lean.Target = -5.0 * [Math]::Sin($t * 2.0)
+                $State.ShadowScale.Target = if ($t -lt 1.0) { 0.90 } else { 1.0 }
+            }
+            'squish' {
+                $t = $State.TrickTime
+                $State.FaceExpression = 'ring'
+                $State.Squash.Target = if ($t -lt 1.0) { 0.56 } else { 1.0 }
+                $State.Wobble.Target = if ($t -lt 0.3) { 0.28 } else { 0.10 }
+                $State.ShadowScale.Target = if ($t -lt 1.0) { 1.28 } else { 1.0 }
+                $State.Puff.Target = 0.96
+            }
+            'beckon' {
+                $t = $State.TrickTime
+                $State.FaceExpression = 'ring'
+                $State.Lean.Target = -18.0 * [Math]::Sin($t * 6.0)
+                $State.Squash.Target = 1.0 + 0.08 * [Math]::Sin($t * 10.0)
+                $State.Puff.Target = 1.04
+            }
         }
         $trickDuration = switch ($State.Trick) {
-            'jump'  { 1.8 }
-            'dance' { 2.4 }
-            'spin'  { 1.8 }
-            'wave'  { 1.8 }
-            default { 1.0 }
+            'jump'      { 1.8 }
+            'dance'     { 2.4 }
+            'spin'      { 1.8 }
+            'wave'      { 1.8 }
+            'nod'       { 1.4 }
+            'no'        { 1.2 }
+            'wiggle'    { 1.4 }
+            'bow'       { 1.8 }
+            'excited'   { 2.4 }
+            'startle'   { 1.6 }
+            'sleepy'    { 2.2 }
+            'peekaboo'  { 1.8 }
+            'celebrate' { 2.4 }
+            'dizzy'     { 2.0 }
+            'flip'      { 1.8 }
+            'stretch'   { 1.8 }
+            'squish'    { 1.6 }
+            'beckon'    { 1.6 }
+            default     { 1.0 }
         }
         if ($State.TrickTime -ge $trickDuration) {
             $baseline = if ($State.TrickMood) { $State.TrickMood } else { 'idle' }
-            $trickOwnMood = if ($State.Trick -eq 'dance') { 'success' } else { $null }
+            $trickOwnMood = if ($State.Trick -in @('dance','excited','celebrate')) { 'success' } else { $null }
             $moodExternallyChanged = ($State.Mood -ne $baseline) -and ($null -eq $trickOwnMood -or $State.Mood -ne $trickOwnMood)
             $restoreMood = if ($moodExternallyChanged) { $State.Mood } else { $baseline }
             $State.Trick = $null
@@ -650,7 +827,10 @@ function Update-SlopMotionState {
             $State.FaceExpression = 'scattered'
             $State.Lean.Target = 0.0
             $State.Wobble.Target = 0.0
+            $State.Squash.Target = 1.0
             $State.Puff.Target = 1.0
+            $State.ShadowScale.Target = 1.0
+            $State.ShadowAlpha.Target = 0.4
             # The trick parked the idle timer far out to suppress random actions;
             # hand the pet its normal 1-3s idle rhythm back.
             $State.NextHopIn = 1.0 + (Get-Random -Minimum 0 -Maximum 200) / 100.0
@@ -725,15 +905,16 @@ function Get-SlopMotionIntervalMs {
 function Invoke-SlopTrick {
     param(
         [Parameter(Mandatory)][hashtable]$State,
-        [Parameter(Mandatory)][ValidateSet('jump','dance','spin','wave')][string]$Trick
+        [Parameter(Mandatory)][ValidateSet('jump','dance','spin','wave','nod','no','wiggle','bow','excited','startle','sleepy','peekaboo','celebrate','dizzy','flip','stretch','squish','beckon')][string]$Trick
     )
     # Capture the mood the pet was in so the trick can hand it back. A trick is
     # a bounded performance, not a new base state. Preserve the original baseline
     # when one trick replaces another; only clear an outgoing trick's own
     # performance mood, not an external mood override.
+    $performanceMoods = @('dance','excited','celebrate')
     if (-not $State.Trick) {
         $State.TrickMood = $State.Mood
-    } elseif ($State.Trick -eq 'dance' -and $State.Mood -eq 'success') {
+    } elseif ($State.Trick -in $performanceMoods -and $State.Mood -eq 'success') {
         Set-SlopMotionMood -State $State -Mood $(if ($State.TrickMood) { $State.TrickMood } else { 'idle' })
     }
     $State.Trick = $Trick
@@ -774,6 +955,90 @@ function Invoke-SlopTrick {
             $State.Wobble.Target = 0.12
             $State.Squash.Target = 1.06
         }
+        'nod' {
+            $State.FaceExpression = 'ring'
+            $State.Squash.Target = 0.82
+            $State.Puff.Target = 1.08
+        }
+        'no' {
+            $State.FaceExpression = 'line'
+            $State.Lean.Target = -18.0
+            $State.Wobble.Target = 0.16
+        }
+        'wiggle' {
+            $State.FaceExpression = 'ring'
+            $State.Wobble.Target = 0.28
+            $State.Squash.Target = 0.92
+        }
+        'bow' {
+            $State.FaceExpression = 'cluster'
+            $State.Squash.Target = 0.72
+            $State.Lean.Target = 10.0
+            $State.ShadowScale.Target = 1.10
+        }
+        'excited' {
+            Set-SlopMotionMood -State $State -Mood 'success'
+            $State.FaceExpression = 'burst'
+            $State.Squash.Target = 0.60
+            $State.Puff.Target = 1.15
+            $State.Wobble.Target = 0.20
+        }
+        'startle' {
+            $State.FaceExpression = 'ring'
+            $State.Squash.Target = 0.55
+            $State.Squash.Value = 0.85
+            $State.Wobble.Target = 0.30
+            $State.Puff.Target = 1.18
+        }
+        'sleepy' {
+            $State.FaceExpression = 'line'
+            $State.Squash.Target = 0.86
+            $State.Puff.Target = 0.96
+            $State.Lean.Target = 6.0
+        }
+        'peekaboo' {
+            $State.FaceExpression = 'cluster'
+            $State.Lean.Target = -20.0
+            $State.Squash.Target = 0.88
+        }
+        'celebrate' {
+            Set-SlopMotionMood -State $State -Mood 'success'
+            $State.FaceExpression = 'burst'
+            $State.Squash.Target = 0.58
+            $State.Puff.Target = 1.20
+            $State.Wobble.Target = 0.24
+        }
+        'dizzy' {
+            $State.FaceExpression = 'spiral'
+            $State.Lean.Target = 24.0
+            $State.Wobble.Target = 0.30
+            $State.Squash.Target = 1.05
+        }
+        'flip' {
+            $State.FaceExpression = 'ring'
+            $State.Phase = 'anticipate'
+            $State.PhaseTime = 0.0
+            $State.Squash.Target = 0.55
+            $State.ShadowScale.Target = 0.72
+        }
+        'stretch' {
+            $State.FaceExpression = 'line'
+            $State.Squash.Target = 1.28
+            $State.Puff.Target = 1.10
+            $State.Lean.Target = -4.0
+        }
+        'squish' {
+            $State.FaceExpression = 'ring'
+            $State.Squash.Target = 0.58
+            $State.Wobble.Target = 0.18
+            $State.ShadowScale.Target = 1.18
+        }
+        'beckon' {
+            $State.FaceExpression = 'ring'
+            $State.Lean.Target = -16.0
+            $State.Squash.Target = 0.90
+            $State.Puff.Target = 1.06
+        }
     }
 }
 
@@ -782,8 +1047,19 @@ function Invoke-SlopTrick {
 function Resolve-SlopTrickCommand {
     param([AllowEmptyString()][string]$Text)
     if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
-    $pattern = '^(?:(?:hey|ok|okay)\s+)?(?:sloppy\b[,:\s]*)?(?:(?:can|could|would)\s+you\s+)?(?:please\s+)?(?:do\s+(?:a|the)\s+)?(jump|dance|spin|wave)(?:\s+trick)?\s*(?:please)?[!.?]*$'
+    $pattern = '^(?:(?:hey|ok|okay)\s+)?(?:sloppy\b[,:\s]*)?(?:(?:can|could|would)\s+you\s+)?(?:please\s+)?(?:do\s+(?:a|the|an)\s+)?(jump|dance|spin|wave|nod|yes|no|shake|wiggle|bow|excited|startle|scared|sleepy|sleep|peekaboo|celebrate|yay|party|dizzy|flip|stretch|squish|beckon|come(?:\s+here)?)(?:\s+trick)?\s*(?:please)?[!.?]*$'
     $match = [regex]::Match($Text.Trim().ToLowerInvariant(), $pattern)
-    if ($match.Success) { return $match.Groups[1].Value }
-    return $null
+    if (-not $match.Success) { return $null }
+    $raw = $match.Groups[1].Value
+    switch ($raw) {
+        'yes'       { return 'nod' }
+        'shake'     { return 'no' }
+        'scared'    { return 'startle' }
+        'sleep'     { return 'sleepy' }
+        'yay'       { return 'celebrate' }
+        'party'     { return 'celebrate' }
+        'come'      { return 'beckon' }
+        'come here' { return 'beckon' }
+        default     { return $raw }
+    }
 }

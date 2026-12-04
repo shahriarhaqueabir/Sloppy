@@ -1260,6 +1260,14 @@ function Set-SlopVisualFromSignal {
     # 'working' reuses the thinking motion feel.
     $mood = if ($Signal.Color -eq 'working') { 'thinking' } else { $Signal.Color }
     Set-SlopMotionMood -State $script:Motion -Mood $mood
+    # Automatic pet reactions: let the pea react to real events, but never
+    # interrupt an explicit user-command trick.
+    if ($script:Motion -and -not $script:ReducedMotion -and -not $script:Motion.Trick) {
+        switch ($Signal.Color) {
+            'success' { Invoke-SlopTrick -State $script:Motion -Trick 'celebrate' }
+            'error'   { Invoke-SlopTrick -State $script:Motion -Trick 'no' }
+        }
+    }
 }
 
 function Get-ShapeTransform {
@@ -2732,10 +2740,25 @@ $script:SlopSendAction = {
     if ($trick) {
         if ($script:Motion) { Invoke-SlopTrick -State $script:Motion -Trick $trick }
         $verb = switch ($trick) {
-            'jump'  { 'hops' }
-            'dance' { 'dances' }
-            'spin'  { 'spins around' }
-            'wave'  { 'waves' }
+            'jump'      { 'hops high' }
+            'dance'     { 'dances' }
+            'spin'      { 'spins around' }
+            'wave'      { 'waves' }
+            'nod'       { 'nods' }
+            'no'        { 'shakes no' }
+            'wiggle'    { 'wiggles' }
+            'bow'       { 'bows' }
+            'excited'   { 'bounces excitedly' }
+            'startle'   { 'startles' }
+            'sleepy'    { 'gets sleepy' }
+            'peekaboo'  { 'plays peekaboo' }
+            'celebrate' { 'celebrates' }
+            'dizzy'     { 'gets dizzy' }
+            'flip'      { 'does a flip' }
+            'stretch'   { 'stretches' }
+            'squish'    { 'squishes' }
+            'beckon'    { 'beckons you over' }
+            default     { $trick }
         }
         Add-Bubble -Text "*$verb*" -IsUser $false
         return
@@ -3112,6 +3135,10 @@ $script:MotionTimer.Add_Tick({
     Update-SlopFaceLayer -Target $script:FaceLayer -Time ([DateTime]::UtcNow.Ticks / 1e7) -Speed $speed -Width $script:FaceRegion.Width -Height $script:FaceRegion.Height -Frozen:$frozen -Pattern $pattern -Inset 3.0
 })
 $script:MotionTimer.Start()
+# Friendly greeting on startup.
+if ($script:Motion -and -not $script:ReducedMotion) {
+    Invoke-SlopTrick -State $script:Motion -Trick 'wave'
+}
 
 $window.Add_Closed({
     if ($script:ChatWindow) { $script:ChatWindow.Close() }
