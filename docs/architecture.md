@@ -218,16 +218,17 @@ confirm tokens freeze, controls reset, and the next request starts cleanly.
 
 ## Permissions and safety
 
-Sloppy is OpenCode with a different face. It inherits the global permission model
-in `~/.config/opencode/opencode.jsonc`: reads are allowed, edits and shell commands
-resolve to `ask`, and web search/fetch are allowed. Slop does not implement a
-second permission engine.
+Sloppy is a separate app-facing OpenCode agent, not Jes-E's default personality.
+It inherits the global permission model in `~/.config/opencode/opencode.jsonc`:
+reads are allowed, edits and shell commands resolve to `ask`, and web
+search/fetch are allowed. Slop does not implement a second permission engine.
 
 `.opencode/opencode.jsonc` defines one primary agent, `sloppy`, which contributes
 only its persona and two narrow safety rules:
 
-- **Persona** — `system` loads `~/.config/opencode/personality.md` and adds a
-  companion overlay: warm, funny, concise, expert on demand, real-time research.
+- **Persona** — `system` loads the Sloppy-owned `agent/SLOPPY.md` and
+  `agent/BRAND.md` files. Jes-E's personality and memory index are scoped to
+  Jes-E's `build` agent instead of shared through global instructions.
 - **No external workspace grant** — the bundled agent config adds no
   `external_directory` allow. The local service owns workspace scope, and the
   config tripwire rejects any broad grant that gets reintroduced.

@@ -30,11 +30,11 @@ function Test-SlopOpenCodeConfig {
     else {
         if ($agent.mode -ne 'primary') { $errors.Add('agent is not primary') }
         $system = [string]$agent.system
-        if (-not $system -or
-            $system -match '\{file:.*personality\.md\}' -or
-            $system -notmatch 'Sloppy' -or
-            $system -notmatch 'companion persona supplied in the request') {
-            $errors.Add('companion persona must be supplied in the request, not from a machine-level personality file')
+        $hasSloppyIdentity = $system -match '\{file:[^}]*agent[/\\]SLOPPY\.md\}' -and
+            $system -match '\{file:[^}]*agent[/\\]BRAND\.md\}'
+        $hasJesEIdentity = $system -match 'jes-e-(personality|index)\.md'
+        if (-not $system -or -not $hasSloppyIdentity -or $hasJesEIdentity -or $system -notmatch 'Sloppy') {
+            $errors.Add('Sloppy system must load app-root agent/SLOPPY.md and agent/BRAND.md, and must not load Jes-E personality files')
         }
 
         $rules = @($agent.permissions)

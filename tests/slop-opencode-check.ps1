@@ -36,8 +36,9 @@ Assert-True $cfg.Ok "config tripwire passes ($($cfg.Errors -join '; '))"
 $parsed = Get-Content $repoConfig -Raw | ConvertFrom-Json
 $agent = $parsed.agents.sloppy
 Assert-True ($agent.mode -eq 'primary') 'sloppy is a primary agent'
-Assert-True ($agent.system -notmatch 'personality\.md') 'fallback config does not depend on a machine-level personality file'
-Assert-True ($agent.system -match 'companion persona supplied in the request') 'fallback config expects the resolved persona in the request'
+Assert-True ($agent.system -match '\{file:\.\./agent/SLOPPY\.md\}') 'fallback config loads Sloppy identity from the app root'
+Assert-True ($agent.system -match '\{file:\.\./agent/BRAND\.md\}') 'fallback config loads Sloppy brand voice from the app root'
+Assert-True ($agent.system -notmatch 'jes-e-(personality|index)\.md') 'fallback config does not inherit Jes-E identity files'
 Assert-True ($agent.system -match 'Sloppy') 'fallback config still names Sloppy'
 
 $allows = @($agent.permissions | Where-Object { $_.effect -eq 'allow' })
@@ -115,13 +116,13 @@ $badExternalResult = Test-SlopOpenCodeConfig -RepoConfigPath $badExternal -Globa
 Assert-True (-not $badExternalResult.Ok -and ($badExternalResult.Errors -match 'external_directory').Count -gt 0) 'external_directory grant fails closed'
 Remove-Item $badExternal -Force
 
-# reintroducing a machine-level personality file must fail closed
+# reintroducing Jes-E's personality into Sloppy must fail closed
 $badPersona = Join-Path $PSScriptRoot 'fixtures/repo-with-personality-file.jsonc'
 $personaFixture = Get-Content $repoConfig -Raw | ConvertFrom-Json
-$personaFixture.agents.sloppy.system = '{file:~/.config/opencode/personality.md} Sloppy'
+$personaFixture.agents.sloppy.system = '{file:~/.config/opencode/jes-e-personality.md} {file:../agent/SLOPPY.md} {file:../agent/BRAND.md}'
 $personaFixture | ConvertTo-Json -Depth 20 | Set-Content $badPersona
 $badPersonaResult = Test-SlopOpenCodeConfig -RepoConfigPath $badPersona -GlobalConfigPath $globalConfig
-Assert-True (-not $badPersonaResult.Ok -and ($badPersonaResult.Errors -match 'machine-level personality').Count -gt 0) 'machine-level personality config fails closed'
+Assert-True (-not $badPersonaResult.Ok -and ($badPersonaResult.Errors -match 'Jes-E personality').Count -gt 0) 'Jes-E personality cannot leak into Sloppy'
 Remove-Item $badPersona -Force
 
 # --- prompt body (injection) --------------------------------------------

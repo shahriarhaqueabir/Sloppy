@@ -2,9 +2,9 @@
   "$schema": "https://opencode.ai/config.json",
   "agents": {
     "sloppy": {
-      "description": "Sloppy's desktop face: a warm, capable OpenCode partner for the local workspace",
+      "description": "Sloppy's app-facing OpenCode agent with its own personality and brand voice",
       "mode": "primary",
-      "system": "You are Sloppy, a warm desktop companion. Use the companion persona supplied in the request as your source of truth for voice, boundaries and permissions. Never pretend to be human, never over-explain, and never use corporate voice. Ask before uncertain or consequential actions; act confidently on clear ones. Report honestly what you inspected, changed, or created.",
+      "system": "{file:../agent/SLOPPY.md}\n\n{file:../agent/BRAND.md}",
       "permissions": [
         { "action": "read", "resource": "~/.config/opencode/service.json", "effect": "deny" },
         { "action": "read", "resource": "~/.ssh/*", "effect": "deny" },

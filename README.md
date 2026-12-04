@@ -4,8 +4,6 @@
   <img src="assets/Sloppy.gif" alt="Sloppy demo — animated desktop companion reacting to agent state" width="400">
 </p>
 
-
-
 # Sloppy
 
 [![CI](https://github.com/shahriarhaqueabir/Sloppy/actions/workflows/ci.yml/badge.svg)](https://github.com/shahriarhaqueabir/Sloppy/actions/workflows/ci.yml)
@@ -16,14 +14,14 @@ Sloppy sits on your desktop as an animated pea. It changes colour, shape and mot
 
 It is local-first and quiet. There is no cloud account and no telemetry. Sloppy's Tier 1 path runs **Qwen3.5-2B Q4_K_M** on `llama.cpp` b12676 with the GGUF and runtime tracked via Git LFS; the model is 1.3 GB, under GitHub's 2 GB per-file limit. You can also connect your own [OpenCode](https://opencode.ai/) provider; Sloppy is the face and the permission surface, talking to a local service over loopback HTTP.
 
-## Why you might want it
+## Why this exists
 
-- **See the state, don't guess it.** One resolved signal drives colour, shape, particles and pulse, so the companion cannot disagree with the agent it represents.
-- **Approvals where you are.** Permission requests become in-chat cards with generation guards, so a late click cannot approve a newer turn.
-- **Stop means stop.** Cancellation reaches the streaming reader itself, not just the initial request.
-- **Small and inspectable.** A WPF / PowerShell frontend with headless tests, a live UI verifier and an 18-step source CodeTour.
+- See the state, don't guess it. One resolved signal drives colour, shape, particles and pulse, so the companion cannot disagree with the agent it represents.
+- Approvals where you are. Permission requests become in-chat cards with generation guards, so a late click cannot approve a newer turn.
+- Stop means stop. Cancellation reaches the streaming reader itself, not just the initial request.
+- Small and inspectable. A WPF / PowerShell frontend with headless tests, a live UI verifier and an 18-step source CodeTour.
 
-## Architecture (compact)
+## Architecture
 
 `mermaid
 flowchart LR
@@ -58,20 +56,19 @@ Everything above is wired in the WPF / PowerShell frontend; the capability and t
 
 ### Views, capabilities and exit
 
-- **Three views:** the pea alone, **Extended** chat (the pea stays visible at the exact click point), and **Full** chat — a large inset draggable preset, not a work-area-filling fullscreen. In Full the pea is hidden and restored at its exact stored coordinates when you leave.
-- **Movable panes:** both Extended and Full chat panes can be dragged by their top grip; the pet itself is never moved or resized by a pane drag.
-- **Control deck:** six sections — Overview, Settings, Data, Tools & Skills, Under the hood, Exit. All six capability toggles (workspace files, web access, shell commands, skills/plugins, subagents/tasks, external folders) are **off by default**.
-- **Conversation text is selectable only** — read-only, with no Copy button, clipboard action, or read-aloud.
-- **Exit:** say or type `Sloppy, shutdown`, then confirm with `yes`, `y`, or `confirm`. The deck Exit button and tray Exit menu use the same confirmation. Shutdown closes chat, stops timers, cancels any stream, rejects pending approvals, deletes the OpenCode session and shuts the app down cleanly — it never kills the process.
+- Three views: the pea alone, **Extended** chat (the pea stays visible at the exact click point), and **Full** chat — a large inset draggable preset, not a work-area-filling fullscreen. In Full the pea is hidden and restored at its exact stored coordinates when you leave.
+- Movable panes: both Extended and Full chat panes can be dragged by their top grip; the pet itself is never moved or resized by a pane drag.
+- Control deck: six sections — Overview, Settings, Data, Tools & Skills, Under the hood, Exit. All six capability toggles (workspace files, web access, shell commands, skills/plugins, subagents/tasks, external folders) are **off by default**.
+- Conversation text is selectable only — read-only, with no Copy button, clipboard action, or read-aloud.
+- Exit: say or type `Sloppy, shutdown`, then confirm with `yes`, `y`, or `confirm`. The deck Exit button and tray Exit menu use the same confirmation. Shutdown closes chat, stops timers, cancels any stream, rejects pending approvals, deletes the OpenCode session and shuts the app down cleanly — it never kills the process.
 
 ## Fun things you can do
 
 - Watch the pea react to your agent in real time — thinking, working, stalled, asking permission, finishing
 - Teach it to play digital hide-and-seek: it follows your cursor, hides, peeks
 - Turn on System Sense and it leaves thought bubbles when your CPU, RAM, or disk misbehaves
-- Ask Tier 1 "where is that PDF I downloaded last week?" and it searches your folders, reads the file, and answers in its own voice — read-only, never leaving the machine
 
-## 🧰 Stack
+## Stack
 
 | Layer | Technology | Notes |
 |---|---|---|
@@ -80,7 +77,7 @@ Everything above is wired in the WPF / PowerShell frontend; the capability and t
 | Tier 2 | OpenCode service/SSE | Agentic tools, permissions, audit |
 | Tests | Pester 6 | Headless contracts + shell checks |
 
-## 🚀 Provisioning
+## Provisioning
 
 `powershell
 # Prereqs: Windows, PowerShell 7+, OpenCode service configured
@@ -127,7 +124,7 @@ Requirements:
 
 Sloppy prefers whatever OpenCode config you already have. If there is none, it installs a minimal zero-trust config; it never overwrites an active one. Tier 1 uses the local Qwen3.5-2B brain under `runtime/models/`, and opt-in push-to-talk audio is transcribed locally by the bundled Whisper small setup before being sent through the same text path. Nothing is uploaded for Tier 1. Image capture and `mmproj` remain unused readiness hooks; there are no spoken replies.
 
-## 📋 Playbook (short)
+## Getting started
 
 1. **Scope**: small always-on companion, local-first, honest states.
 2. **Shell**: WPF overlay + tray + clear visual state model.
