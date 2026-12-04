@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 
 $script:SlopOpenCodeEventTypes = @(
     'session.text.delta',
+    'session.tool.input.started',
     'session.step.first-token',
     'session.execution.succeeded',
     'session.execution.failed',
@@ -201,11 +202,11 @@ function Test-SlopOpenCodeEvent {
         [Parameter(Mandatory)][string]$SessionID,
         [Parameter(Mandatory)][string[]]$AllowedTypes
     )
-    $reject = @{ Accepted = $false; Type = $null; Text = $null; RequestID = $null; Action = $null; Resources = @() }
+    $reject = @{ Accepted = $false; Type = $null; Text = $null; RequestID = $null; Action = $null; Resources = @(); ToolName = $null }
     try { $evt = $Json | ConvertFrom-Json } catch { return $reject }
     if (-not $evt.type -or $evt.type -notin $AllowedTypes) { return $reject }
     if (-not $evt.data -or -not $evt.data.sessionID -or $evt.data.sessionID -cne $SessionID) { return $reject }
-    $result = @{ Accepted = $true; Type = $evt.type; Text = $null; RequestID = $null; Action = $null; Resources = @() }
+    $result = @{ Accepted = $true; Type = $evt.type; Text = $null; RequestID = $null; Action = $null; Resources = @(); ToolName = $null }
     switch ($evt.type) {
         'session.text.delta' {
             if ($null -eq $evt.data.delta) { return $reject }
@@ -216,6 +217,10 @@ function Test-SlopOpenCodeEvent {
             $result.RequestID = [string]$evt.data.id
             $result.Action = [string]$evt.data.action
             if ($evt.data.resources) { $result.Resources = @($evt.data.resources | ForEach-Object { [string]$_ }) }
+        }
+        'session.tool.input.started' {
+            if (-not $evt.data.name) { return $reject }
+            $result.ToolName = [string]$evt.data.name
         }
     }
     return $result
@@ -244,6 +249,7 @@ function Read-SlopOpenCodeSse {
         $terminal = $false
         switch ($ev.Type) {
             'session.text.delta'   { if ($ev.Text) { $Queue.Enqueue("__TOK__$($ev.Text)") } }
+            'session.tool.input.started' { if ($ev.ToolName) { $Queue.Enqueue("__TOOL__$($ev.ToolName)") } }
             'permission.asked'     { $Queue.Enqueue("__OCASK__$($ev.RequestID)|$($ev.Action)|$(($ev.Resources -join ',') -replace '[\|\r\n]',' ')") }
             'permission.replied'   { $Queue.Enqueue('__OCREPLIED__') }
             # OpenCode v2.3.2 emits execution terminals but no session.idle after a

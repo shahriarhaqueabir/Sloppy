@@ -23,8 +23,8 @@ if ($missing.Count) { throw "missing bridge functions: $($missing -join ', ')" }
 
 # --- allowlist -----------------------------------------------------------
 $types = @(Get-SlopOpenCodeEventTypes)
-Assert-True ($types.Count -eq 8) 'event allowlist has exactly 8 types'
-foreach ($t in @('session.text.delta','session.step.first-token','session.execution.succeeded',
+Assert-True ($types.Count -eq 9) 'event allowlist has exactly 9 types'
+foreach ($t in @('session.text.delta','session.tool.input.started','session.step.first-token','session.execution.succeeded',
                  'session.execution.failed','session.execution.interrupted','session.idle',
                  'permission.asked','permission.replied')) {
     Assert-True ($t -in $types) "allowlist contains $t"
