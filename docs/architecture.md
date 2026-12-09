@@ -317,8 +317,7 @@ Thought bubbles are reserved for these alerts — no canned facts, jokes or tips
 ### Pane views, capability deck and confirmed exit
 
 The WPF shell owns three views: the compact pea, `Extended` chat (the pet stays
-visible at the exact click point), and `Full` chat — a large preset inset from the work area,
-not a work-area-filling fullscreen. Both chat panes drag by a
+visible at the exact click point), and `Full` chat — fills the work area of the display the window is on. Both chat panes drag by a
 transparent top grip; `src/Slop.PaneMovement.ps1` clamps only the pane and stores
 and restores the pet rect, so entering Full hides the pea and leaving restores
 it exactly.

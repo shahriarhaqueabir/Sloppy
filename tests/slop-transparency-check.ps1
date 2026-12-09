@@ -51,15 +51,15 @@ Describe 'Slop transparent chat window contract' {
         $r.Left | Should -BeGreaterThan 584
     }
 
-    It 'uses a large inset preset for Full mode and hides the pet' {
+    It 'fills the work area in Full mode and hides the pet' {
         $wa = @{ X = 0; Y = 0; Width = 1920; Height = 1040 }
         $r = Get-SlopChatWindowRect -PetLeft 100 -PetTop 100 -PetWidth 484 -PetHeight 330 -WorkArea $wa -Mode Full
-        $r.Left | Should -Be 112
-        $r.Top | Should -Be 72
-        $r.Width | Should -Be 1696
-        $r.Height | Should -Be 896
-        ($r.Left + $r.Width) | Should -BeLessThan ($wa.X + $wa.Width)
-        ($r.Top + $r.Height) | Should -BeLessThan ($wa.Y + $wa.Height)
+        $r.Left | Should -Be 0
+        $r.Top | Should -Be 0
+        $r.Width | Should -Be 1920
+        $r.Height | Should -Be 1040
+        ($r.Left + $r.Width) | Should -BeLessOrEqual ($wa.X + $wa.Width)
+        ($r.Top + $r.Height) | Should -BeLessOrEqual ($wa.Y + $wa.Height)
         $pet = Get-SlopPanePetState -ChatMode Full -ChatOpen $true
         $pet.Visible | Should -BeFalse
         $pet.Interactive | Should -BeFalse

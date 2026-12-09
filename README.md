@@ -56,7 +56,7 @@ Everything above is wired in the WPF / PowerShell frontend; the capability and t
 
 ### Views, capabilities and exit
 
-- Three views: the pea alone, **Extended** chat (the pea stays visible at the exact click point), and **Full** chat — a large inset draggable preset, not a work-area-filling fullscreen. In Full the pea is hidden and restored at its exact stored coordinates when you leave.
+- Three views: the pea alone, **Extended** chat (the pea stays visible at the exact click point), and **Full** chat — fills the work area of the display it is on, still draggable. In Full the pea is hidden and restored at its exact stored coordinates when you leave.
 - Movable panes: both Extended and Full chat panes can be dragged by their top grip; the pet itself is never moved or resized by a pane drag.
 - Control deck: six sections — Overview, Settings, Data, Tools & Skills, Under the hood, Exit. All six capability toggles (workspace files, web access, shell commands, skills/plugins, subagents/tasks, external folders) are **off by default**.
 - Conversation text is selectable only — read-only, with no Copy button, clipboard action, or read-aloud.

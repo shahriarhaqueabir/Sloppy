@@ -3,14 +3,9 @@ $ErrorActionPreference = 'Stop'
 
 function Get-SlopFullPaneRect {
     param([Parameter(Mandatory)][hashtable]$WorkArea)
-    $marginX = [int][math]::Round([double]$WorkArea.Width * 0.0583333333)
-    $marginY = [int][math]::Round([double]$WorkArea.Height * 0.0692307692)
-    $left = [int]$WorkArea.X + $marginX
-    $top = [int]$WorkArea.Y + $marginY
-    $width = [int]$WorkArea.Width - (2 * $marginX)
-    $height = [int]$WorkArea.Height - (2 * $marginY)
     return @{
-        Left = $left; Top = $top; Width = $width; Height = $height
+        Left = [int]$WorkArea.X; Top = [int]$WorkArea.Y
+        Width = [int]$WorkArea.Width; Height = [int]$WorkArea.Height
     }
 }
 

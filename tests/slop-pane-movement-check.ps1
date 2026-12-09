@@ -5,17 +5,22 @@ Describe 'Slop pane movement' {
         . (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1')
     }
 
-    It 'uses a large inset preset for Full mode, not the whole work area' {
+    It 'fills the whole work area for Full mode' {
         $wa = @{ X = 0; Y = 0; Width = 1920; Height = 1040 }
         $r = Get-SlopFullPaneRect -WorkArea $wa
-        $r.Left | Should -Be 112
-        $r.Top | Should -Be 72
-        $r.Width | Should -Be 1696
-        $r.Height | Should -Be 896
-        $r.Left | Should -BeGreaterThan $wa.X
-        $r.Top | Should -BeGreaterThan $wa.Y
-        ($r.Left + $r.Width) | Should -BeLessThan ($wa.X + $wa.Width)
-        ($r.Top + $r.Height) | Should -BeLessThan ($wa.Y + $wa.Height)
+        $r.Left | Should -Be 0
+        $r.Top | Should -Be 0
+        $r.Width | Should -Be 1920
+        $r.Height | Should -Be 1040
+    }
+
+    It 'keeps a full pane on a second monitor' {
+        $wa = @{ X = 1920; Y = 0; Width = 1280; Height = 720 }
+        $r = Get-SlopFullPaneRect -WorkArea $wa
+        $r.Left | Should -Be 1920
+        $r.Top | Should -Be 0
+        $r.Width | Should -Be 1280
+        $r.Height | Should -Be 720
     }
 
     It 'moves a pane by a drag delta and clamps it inside the work area' {
