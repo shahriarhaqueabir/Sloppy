@@ -2736,10 +2736,7 @@ function Invoke-SlopShutdownRequest {
         return $true
     }
     if ($result.ShouldShutdown) {
-        $script:SlopShutdownState = New-SlopShutdownConfirmation
-        if ($script:ChatWindow) { $script:ChatWindow.Close() }
-        if ($window) { $window.Close() }
-        if ($null -ne [System.Windows.Application]::Current) { [System.Windows.Application]::Current.Shutdown() }
+        Invoke-SlopExit
         return $true
     }
     if ($result.Cancelled) {
