@@ -104,7 +104,7 @@ if ($m.Success) {
     foreach ($action in @(
         @{ Id = 'SettingsDot'; Name = 'Open chat window' },
         @{ Id = 'PinDot'; Name = 'Collapse Slop to pea' },
-        @{ Id = 'CloseDot'; Name = 'Minimize Slop to tray' }
+        @{ Id = 'CloseDot'; Name = 'Exit Sloppy' }
     )) {
         $button = $w.FindName($action.Id)
         Assert-True ($button -is [System.Windows.Controls.Button]) "$($action.Id) remains a button"
@@ -171,6 +171,8 @@ Assert-True ($src -match "TextWrapping = 'Wrap'") 'bubble text wraps instead of 
 
 Assert-True ($src -match 'Slop\.Sense\.ps1') 'System Sense module is dot-sourced'
 Assert-True ($src -match 'System Sense: On') 'tray toggle is wired'
+Assert-True ($src -match 'function Initialize-SlopTrayIcon') 'tray menu is created by a named helper'
+Assert-True ($src -match '(?m)^Initialize-SlopTrayIcon\r?$') 'tray menu is created at startup'
 Assert-True ($src -match 'SenseAccumulator -ge 60\.0') 'sense runs once a minute'
 Assert-True ($src -match 'MotionIntervalMs = 33') 'adaptive motion interval starts at the full 33 ms rate'
 Assert-True ($src -match 'Get-SlopMotionIntervalMs') 'timer selects cadence through the pure helper'

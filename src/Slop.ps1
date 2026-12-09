@@ -128,7 +128,7 @@ $xaml = @'
           <Button x:Name="CloseDot" Width="18" Height="18"
                   Style="{StaticResource SlopButton}" Background="#33BFDBFE"
                   BorderThickness="1" BorderBrush="#55FFFFFF" Cursor="Hand" FontSize="9" FontWeight="Bold"
-                  Content="X" ToolTip="Minimize to tray" AutomationProperties.Name="Minimize Slop to tray"/>
+                  Content="X" ToolTip="Exit Sloppy" AutomationProperties.Name="Exit Sloppy"/>
         </StackPanel>
       </Border>
       <Border Grid.Row="1" Margin="24,12,24,8" CornerRadius="14" Background="#1AFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1">
@@ -1193,7 +1193,7 @@ $ControlDeckButton.Add_Click({
     Set-SlopDeckExpandedState -Open $true
 })
 $PinDot.Add_Click({ Collapse-Chat })
-$CloseDot.Add_Click({ Minimize-ToTray })
+$CloseDot.Add_Click({ Request-SlopExit })
 $ControlDots.Add_MouseEnter({ $ControlDots.Opacity = 0.95 })
 $ControlDots.Add_MouseLeave({ $ControlDots.Opacity = 0.6 })
 
@@ -1634,7 +1634,7 @@ function Collapse-Chat {
     Set-SlopBaseCondition -State $script:Motion -Streaming $false -ChatOpen $false -Stalled $false
 }
 
-function Minimize-ToTray {
+function Initialize-SlopTrayIcon {
     if ($script:TrayIcon) { return }
     $script:TrayIcon = New-Object System.Windows.Forms.NotifyIcon
     $script:TrayIcon.Text = 'S.L.O.P.'
@@ -1702,9 +1702,10 @@ function Minimize-ToTray {
     $script:TrayIcon.ContextMenuStrip = $menu
     $script:TrayIcon.Visible = $true
     $script:TrayIcon.Add_DoubleClick({ $window.Show(); $window.WindowState = 'Normal'; $window.Activate(); Update-SlopFaceRegion })
-    $window.Hide()
     Update-SlopFaceRegion
 }
+
+Initialize-SlopTrayIcon
 
 function Finish-Stream {
     param([Parameter(Mandatory)][int]$Generation)
