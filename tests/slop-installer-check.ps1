@@ -86,7 +86,7 @@ Describe 'Slop installer contracts' {
         @($missing).Count | Should -Be 0
     }
 
-    It 'maps the documented one-liner parameters to Inno switches' {
+    It 'maps the documented one-liner parameters to Inno switches with a git bootstrap fallback' {
         $src = Get-Content (Join-Path $root 'install.ps1') -Raw
         $src | Should -Match 'param\('
         $src | Should -Match '\[string\]\$InstallDir'
@@ -95,7 +95,10 @@ Describe 'Slop installer contracts' {
         $src | Should -Match '/TASKS=desktopicon'
         $src | Should -Match '/VERYSILENT'
         $src | Should -Match 'SloppySetup\.exe'
-        $src | Should -Not -Match 'git clone'
+        # No release ships a setup exe today, so the bootstrap must exist.
+        $src | Should -Match 'function Install-SlopFromGit'
+        $src | Should -Match 'git clone'
+        $src | Should -Match 'lfs pull'
     }
 
     It 'launches from the script folder with no console window' {
