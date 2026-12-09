@@ -188,12 +188,12 @@ Describe 'Slop control deck' {
     It 'loads the catalog module and captures the tier model controls' {
         $script:ShellSrc | Should -Match "'Slop\.ModelCatalog\.ps1'"
         $controls = [regex]::Match($script:ShellSrc,
-            'function Use-SlopChatControls[\s\S]{0,3000}(?=\r?\nfunction )').Value
+            'function Use-SlopChatControls[\s\S]{0,12000}(?=\r?\nfunction )').Value
         $controls | Should -Match "FindName\('DeckTierCombo'\)"
         $controls | Should -Match "FindName\('DeckModelCombo'\)"
         $controls | Should -Match "FindName\('DeckModelRefreshButton'\)"
         $restore = [regex]::Match($script:ShellSrc,
-            'function Restore-SlopMainChatControls[\s\S]{0,3000}(?=\r?\nfunction )').Value
+            'function Restore-SlopMainChatControls[\s\S]{0,12000}(?=\r?\nfunction )').Value
         $restore | Should -Match '\$script:DeckTierCombo\s*=\s*\$null'
         $restore | Should -Match '\$script:DeckModelCombo\s*=\s*\$null'
         $restore | Should -Match '\$script:DeckModelRefreshButton\s*=\s*\$null'

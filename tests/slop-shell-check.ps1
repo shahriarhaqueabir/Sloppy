@@ -22,23 +22,27 @@ $m = [regex]::Match($src, '\$xaml = @''\r?\n(?<xaml>.*?)\r?\n''@', 'Singleline')
 Assert-True $m.Success 'XAML here-string found'
 if ($m.Success) {
     $w = [System.Windows.Markup.XamlReader]::Parse($m.Groups['xaml'].Value)
-    foreach ($name in @('BodyPath','HeadHighlight','Frame','SettingsDot','PinDot','CloseDot','ControlDots','ChatScroll','ChatStack','InputBox','MicBtn','StatusDot','ResizeGrip','PeaCanvas','GroundShadow','ShortcutsStrip','RouteBadge','VoiceEnabledCheck','VoiceLanguageCombo','VoiceMaxSecondsBox','VoiceRepairButton','VoiceReadyText')) {
+    foreach ($name in @('BodyPath','HeadHighlight','Frame','SettingsDot','PinDot','CloseDot','ControlDots','ChatScroll','ChatStack','InputBox','MicBtn','StatusDot','ResizeGrip','PeaCanvas','GroundShadow','ShortcutsStrip','RouteBadge')) {
         Assert-True ($null -ne $w.FindName($name)) "XAML element $name exists"
     }
     # Four quiet destinations: each panel and its read-only views must exist.
+    . (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1')
+    $cw = [System.Windows.Markup.XamlReader]::Parse((Get-SlopChatWindowXaml))
+    Assert-True ($null -eq $w.FindName('SettingsPanel')) 'pet XAML no longer hosts the destination panels'
     foreach ($name in @('SettingsPanel','CustomizePanel','BrainPanel','PrivacyPanel','AdvancedStack',
-                        'PrivacyRouteText','PrivacyTermsLink','PrivacyConversationCopy','PrivacySessionCopy','PrivacyLocalDataCopy')) {
-        Assert-True ($null -ne $w.FindName($name)) "XAML element $name exists"
+                        'PrivacyRouteText','PrivacyTermsLink','PrivacyConversationCopy','PrivacySessionCopy','PrivacyLocalDataCopy',
+                        'VoiceEnabledCheck','VoiceLanguageCombo','VoiceMaxSecondsBox','VoiceRepairButton','VoiceReadyText')) {
+        Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
     }
     foreach ($name in @(
         'SettingsStatusText','CustomizeStatusText','BrainStatusText','PrivacyStatusText',
         'CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox','CustomizeSaveButton',
         'BrainTypeCombo','BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo','BrainSaveButton'
     )) {
-        Assert-True ($null -ne $w.FindName($name)) "XAML element $name exists"
+        Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
     }
     foreach ($id in @('DeleteConversationButton','DeleteSessionButton','DeleteLocalDataButton')) {
-        $el = $w.FindName($id)
+        $el = $cw.FindName($id)
         Assert-True ($null -ne $el) "deletion button $id exists"
         if ($el) {
             Assert-True ($null -ne (Find-AncestorByName $el 'PrivacyPanel')) "$id is owned by Privacy"

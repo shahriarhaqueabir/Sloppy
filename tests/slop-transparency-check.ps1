@@ -211,8 +211,8 @@ Describe 'Slop transparent chat window contract' {
         }
         $xaml | Should -Not -Match 'x:Name="DeckModelBox"'
         $xaml | Should -Not -Match 'DeckCopyButton|DeckOpenFolderButton|DeckMoveDataButton'
-        $script:AppSrc | Should -Match 'x:Name="BrainTypeCombo"'
-        $script:AppSrc | Should -Match 'x:Name="BrainModelBox"'
+        $xaml | Should -Match 'x:Name="BrainTypeCombo"'
+        $xaml | Should -Match 'x:Name="BrainModelBox"'
     }
 }
 

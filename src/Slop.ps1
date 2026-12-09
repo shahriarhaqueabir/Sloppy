@@ -144,166 +144,7 @@ $xaml = @'
               <StackPanel x:Name="ChatStack"/>
             </ScrollViewer>
 
-            <StackPanel x:Name="SettingsPanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
-                <StackPanel Margin="0,0,4,0">
-                  <TextBlock Text="Settings" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
 
-                  <TextBlock Text="Companion" Foreground="#A5B4FC" FontSize="11" FontWeight="SemiBold" Margin="6,0,6,4"/>
-                  <TextBlock Text="Name, colour and personality are set in Customize." Foreground="#B8B8C0" FontSize="11"
-                             TextWrapping="Wrap" Margin="6,0,6,8"/>
-
-                  <TextBlock Text="Brain" Foreground="#A5B4FC" FontSize="11" FontWeight="SemiBold" Margin="6,4,6,4"/>
-                  <TextBlock Text="Effective route" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <TextBlock x:Name="SettingsRouteText" Foreground="#DADAE2" FontSize="11"
-                             TextWrapping="Wrap" Margin="6,0,6,8"/>
-                  <Expander Header="Advanced" Foreground="#B8B8C0" FontSize="11" IsExpanded="False" Margin="6,0,6,8">
-                    <StackPanel Margin="8,4,0,4">
-                      <TextBlock Text="Raw values for people who need them." Foreground="#93A4BD" FontSize="11"
-                                 TextWrapping="Wrap" Margin="0,0,0,6"/>
-                      <TextBlock Text="Model (synced to model/modelName)" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                      <TextBox x:Name="SettingsModelBox" Height="28" FontSize="11" IsReadOnly="True"
-                               Margin="0,0,0,8" Padding="6,4"/>
-                      <TextBlock Text="OpenCode base URL" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                      <TextBox x:Name="SettingsBaseUrlBox" Height="28" FontSize="11" IsReadOnly="True"
-                               Margin="0,0,0,8" Padding="6,4"/>
-                      <TextBlock Text="OpenCode agent id" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                      <TextBox x:Name="SettingsAgentIdBox" Height="28" FontSize="11" IsReadOnly="True"
-                               Margin="0,0,0,8" Padding="6,4"/>
-                    </StackPanel>
-                  </Expander>
-
-                  <TextBlock Text="Voice" Foreground="#A5B4FC" FontSize="11" FontWeight="SemiBold" Margin="6,4,6,4"/>
-                  <CheckBox x:Name="VoiceEnabledCheck" Content="Voice input (local transcription, off by default)"
-                            Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,6"/>
-                  <TextBlock Text="Language" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <ComboBox x:Name="VoiceLanguageCombo" Height="26" FontSize="11" Margin="6,0,6,6" Width="140"
-                            HorizontalAlignment="Left"/>
-                  <TextBlock Text="Max seconds" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <TextBox x:Name="VoiceMaxSecondsBox" Height="26" FontSize="11" Width="80" Margin="6,0,6,6"
-                           HorizontalAlignment="Left" Padding="6,3" VerticalContentAlignment="Center"/>
-                  <Button x:Name="VoiceRepairButton" Content="Repair voice" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"
-                          Background="#22FFFFFF" Foreground="#EAEAEA" Padding="10,4"/>
-                  <TextBlock x:Name="VoiceReadyText" Text="Whisper readiness: unknown" Foreground="#93A4BD"
-                             FontSize="11" TextWrapping="Wrap" Margin="6,0,6,10"/>
-
-                  <Button x:Name="SettingsSaveButton" Content="Save" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"
-                          Background="#4F46E5" Foreground="White" Padding="10,4"/>
-                  <TextBlock x:Name="SettingsStatusText" Text="" Foreground="#93A4BD" FontSize="11"
-                             TextWrapping="Wrap" Margin="6,0,6,10"/>
-
-                  <TextBlock Text="Startup behaviour" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <Button x:Name="AutostartButton" Content="Autostart: Off" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,8"/>
-                  <TextBlock Text="Data location: {app}\data (inside the folder you chose during setup)" Foreground="#93A4BD" FontSize="11"
-                             TextWrapping="Wrap" Margin="6,0,6,10"/>
-                  <TextBlock x:Name="AboutText" Text="About and version - Sloppy companion v1" Foreground="#93A4BD"
-                             FontSize="11" TextWrapping="Wrap" Margin="6,0,6,8"/>
-                  <Expander Header="Advanced / developer" Foreground="#B8B8C0" FontSize="11" IsExpanded="False" Margin="6,0,6,8">
-                    <StackPanel x:Name="AdvancedStack" Margin="6,4,6,8"/>
-                  </Expander>
-                  <Button x:Name="SettingsBack" Content="Back to chat" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,2,6,6"/>
-                </StackPanel>
-              </ScrollViewer>
-            </StackPanel>
-
-            <StackPanel x:Name="CustomizePanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
-                <StackPanel Margin="0,0,4,0">
-                  <TextBlock Text="Customize" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
-                  <TextBlock Text="This is the only place your name, colour, personality and persona text are edited."
-                             Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap" Margin="6,0,6,8"/>
-                  <TextBlock Text="Name" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <TextBox x:Name="CustomizeNameBox" Height="28" FontSize="11" Margin="6,0,6,8" Padding="6,4"/>
-                  <TextBlock Text="Colour" Foreground="#B8B8C0" FontSize="10" Margin="6,0,6,2"/>
-                  <ComboBox x:Name="CustomizeColourCombo" Height="26" FontSize="11" Width="180"
-                            HorizontalAlignment="Left" Margin="6,0,6,8"/>
-                  <TextBlock Text="Personality" Foreground="#B8B8C0" FontSize="10" Margin="6,0,6,2"/>
-                  <ComboBox x:Name="CustomizePersonalityCombo" Height="26" FontSize="11" Width="180"
-                            HorizontalAlignment="Left" Margin="6,0,6,8"/>
-                  <TextBlock Text="Persona text" Foreground="#B8B8C0" FontSize="11" Margin="6,4,6,2"/>
-                  <TextBox x:Name="CustomizePersonaBox" Height="110" FontSize="10" AcceptsReturn="True"
-                           TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="6,0,6,8" Padding="6,4"/>
-                  <Button x:Name="CustomizeSaveButton" Content="Save" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"
-                          Background="#4F46E5" Foreground="White" Padding="10,4"/>
-                  <TextBlock x:Name="CustomizeStatusText" Text="" Foreground="#93A4BD" FontSize="10"
-                             TextWrapping="Wrap" Margin="6,0,6,10"/>
-                  <Button x:Name="CustomizeBack" Content="Back to chat" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="10" Margin="6,2,6,6"/>
-                </StackPanel>
-              </ScrollViewer>
-            </StackPanel>
-
-            <StackPanel x:Name="BrainPanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
-                <StackPanel Margin="0,0,4,0">
-                  <TextBlock Text="Brain" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
-                  <TextBlock Text="Where answers come from" Foreground="#A5B4FC" FontSize="11" FontWeight="SemiBold"
-                             Margin="6,0,6,4"/>
-                  <TextBlock x:Name="BrainRouteText" Foreground="#DADAE2" FontSize="11" TextWrapping="Wrap" Margin="6,0,6,6"/>
-                  <TextBlock x:Name="BrainEffectiveText" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap" Margin="6,0,6,6"/>
-                  <TextBlock Text="Brain tier" Foreground="#B8B8C0" FontSize="11" Margin="6,4,6,2"/>
-                  <ComboBox x:Name="BrainTypeCombo" Height="26" FontSize="11" Width="180" HorizontalAlignment="Left" Margin="6,0,6,6"/>
-                  <Expander Header="Advanced" Foreground="#B8B8C0" FontSize="11" IsExpanded="False" Margin="6,0,6,8">
-                    <StackPanel Margin="8,4,0,4">
-                      <TextBlock Text="Raw values for people who need them." Foreground="#93A4BD" FontSize="11"
-                                 TextWrapping="Wrap" Margin="0,0,0,6"/>
-                      <TextBlock Text="Provider" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                      <TextBox x:Name="BrainProviderBox" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
-                      <TextBlock Text="Endpoint URL (custom, loopback only)" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                      <TextBox x:Name="BrainEndpointBox" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
-                      <TextBlock Text="Model" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                      <ComboBox x:Name="BrainModelBox" Height="26" FontSize="11" IsEditable="True" Margin="0,0,0,8" Padding="6,3" Width="220" HorizontalAlignment="Left"/>
-                      <TextBlock Text="Agent id" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                      <TextBox x:Name="BrainAgentIdBox" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
-                      <TextBlock Text="Capability profile" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                      <ComboBox x:Name="BrainProfileCombo" Height="26" FontSize="11" Width="180" HorizontalAlignment="Left" Margin="0,0,0,8"/>
-                    </StackPanel>
-                  </Expander>
-                  <Button x:Name="BrainSaveButton" Content="Save" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"
-                          Background="#4F46E5" Foreground="White" Padding="10,4"/>
-                  <TextBlock x:Name="BrainStatusText" Text="" Foreground="#93A4BD" FontSize="10"
-                             TextWrapping="Wrap" Margin="6,0,6,10"/>
-                  <Button x:Name="BrainBack" Content="Back to chat" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="10" Margin="6,2,6,6"/>
-                </StackPanel>
-              </ScrollViewer>
-            </StackPanel>
-
-            <StackPanel x:Name="PrivacyPanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
-                <StackPanel Margin="0,0,4,0">
-                  <TextBlock Text="Privacy" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
-                  <TextBlock Text="Active data route" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <TextBlock x:Name="PrivacyRouteText" Foreground="#DADAE2" FontSize="11" TextWrapping="Wrap"
-                             MaxHeight="110" Margin="6,0,6,8"/>
-                  <TextBlock x:Name="PrivacyTermsLink" Foreground="#93C5FD" FontSize="11" TextWrapping="Wrap"
-                             Visibility="Collapsed" Margin="6,0,6,8"/>
-                  <TextBlock Text="Deletion scopes" Foreground="#B8B8C0" FontSize="11" Margin="6,4,6,2"/>
-                  <TextBlock x:Name="PrivacyConversationCopy" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap" Margin="6,0,6,4"/>
-                  <TextBlock x:Name="PrivacySessionCopy" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap" Margin="6,0,6,4"/>
-                  <TextBlock x:Name="PrivacyLocalDataCopy" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap" Margin="6,0,6,8"/>
-                  <TextBlock Text="Deletion actions" Foreground="#B8B8C0" FontSize="11" Margin="6,4,6,2"/>
-                  <TextBlock Text="These actions cannot be undone." Foreground="#93A4BD" FontSize="11"
-                             TextWrapping="Wrap" Margin="6,0,6,6"/>
-                  <Button x:Name="DeleteConversationButton" Content="Clear conversation" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"/>
-                  <Button x:Name="DeleteSessionButton" Content="Delete OpenCode session" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"/>
-                  <Button x:Name="DeleteLocalDataButton" Content="Clear Sloppy local data" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,8"/>
-                  <TextBlock x:Name="PrivacyStatusText" Text="" Foreground="#93A4BD" FontSize="11"
-                             TextWrapping="Wrap" Margin="6,0,6,10"/>
-                  <Button x:Name="PrivacyBack" Content="Back to chat" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,2,6,6"/>
-                </StackPanel>
-              </ScrollViewer>
-            </StackPanel>
           </Grid>
         </Grid>
       </Border>
@@ -400,46 +241,8 @@ $ChatScroll = $window.FindName('ChatScroll')
 $ChatStack = $window.FindName('ChatStack')
 $ShortcutsStrip = $window.FindName('ShortcutsStrip')
 # Four quiet destinations. All are collapsed except the active one (or chat).
-$SettingsPanel = $window.FindName('SettingsPanel')
-$CustomizePanel = $window.FindName('CustomizePanel')
-$BrainPanel = $window.FindName('BrainPanel')
-$PrivacyPanel = $window.FindName('PrivacyPanel')
-$AdvancedStack = $window.FindName('AdvancedStack')
-$AutostartButton = $window.FindName('AutostartButton')
-$DeleteConversationButton = $window.FindName('DeleteConversationButton')
-$DeleteSessionButton = $window.FindName('DeleteSessionButton')
-$DeleteLocalDataButton = $window.FindName('DeleteLocalDataButton')
-$SettingsRouteText = $window.FindName('SettingsRouteText')
-$SettingsModelBox = $window.FindName('SettingsModelBox')
-$SettingsBaseUrlBox = $window.FindName('SettingsBaseUrlBox')
-$SettingsAgentIdBox = $window.FindName('SettingsAgentIdBox')
-$VoiceEnabledCheck = $window.FindName('VoiceEnabledCheck')
-$VoiceLanguageCombo = $window.FindName('VoiceLanguageCombo')
-$VoiceMaxSecondsBox = $window.FindName('VoiceMaxSecondsBox')
-$VoiceRepairButton = $window.FindName('VoiceRepairButton')
-$VoiceReadyText = $window.FindName('VoiceReadyText')
 foreach ($language in Get-SlopWhisperLanguages) { $VoiceLanguageCombo.Items.Add($language) | Out-Null }
-$SettingsSaveButton = $window.FindName('SettingsSaveButton')
-$CustomizeNameBox = $window.FindName('CustomizeNameBox')
-$CustomizeColourCombo = $window.FindName('CustomizeColourCombo')
-$CustomizePersonalityCombo = $window.FindName('CustomizePersonalityCombo')
-$CustomizePersonaBox = $window.FindName('CustomizePersonaBox')
-$CustomizeSaveButton = $window.FindName('CustomizeSaveButton')
-$BrainTypeCombo = $window.FindName('BrainTypeCombo')
-$BrainProviderBox = $window.FindName('BrainProviderBox')
 # BrainLocalityCombo and BrainTierCombo removed; tier is encoded in the brain choice.
-$BrainEndpointBox = $window.FindName('BrainEndpointBox')
-$BrainModelBox = $window.FindName('BrainModelBox')
-$BrainAgentIdBox = $window.FindName('BrainAgentIdBox')
-$BrainProfileCombo = $window.FindName('BrainProfileCombo')
-$BrainSaveButton = $window.FindName('BrainSaveButton')
-$BrainRouteText = $window.FindName('BrainRouteText')
-$BrainEffectiveText = $window.FindName('BrainEffectiveText')
-$PrivacyRouteText = $window.FindName('PrivacyRouteText')
-$PrivacyTermsLink = $window.FindName('PrivacyTermsLink')
-$PrivacyConversationCopy = $window.FindName('PrivacyConversationCopy')
-$PrivacySessionCopy = $window.FindName('PrivacySessionCopy')
-$PrivacyLocalDataCopy = $window.FindName('PrivacyLocalDataCopy')
 $InputBox = $window.FindName('InputBox')
 $InputPlaceholder = $window.FindName('InputPlaceholder')
 $MicBtn = $window.FindName('MicBtn')
@@ -691,6 +494,44 @@ function Use-SlopChatControls {
         $script:DeckVoiceLanguageCombo.Items.Add($language) | Out-Null
     }
     Move-SlopChatBubbles -From $script:PetControls.ChatStack -To $script:ChatStack
+    $script:SettingsPanel = $Target.FindName('SettingsPanel')
+    $script:CustomizePanel = $Target.FindName('CustomizePanel')
+    $script:BrainPanel = $Target.FindName('BrainPanel')
+    $script:PrivacyPanel = $Target.FindName('PrivacyPanel')
+    $script:AdvancedStack = $Target.FindName('AdvancedStack')
+    $script:AutostartButton = $Target.FindName('AutostartButton')
+    $script:DeleteConversationButton = $Target.FindName('DeleteConversationButton')
+    $script:DeleteSessionButton = $Target.FindName('DeleteSessionButton')
+    $script:DeleteLocalDataButton = $Target.FindName('DeleteLocalDataButton')
+    $script:SettingsRouteText = $Target.FindName('SettingsRouteText')
+    $script:SettingsModelBox = $Target.FindName('SettingsModelBox')
+    $script:SettingsBaseUrlBox = $Target.FindName('SettingsBaseUrlBox')
+    $script:SettingsAgentIdBox = $Target.FindName('SettingsAgentIdBox')
+    $script:VoiceEnabledCheck = $Target.FindName('VoiceEnabledCheck')
+    $script:VoiceLanguageCombo = $Target.FindName('VoiceLanguageCombo')
+    $script:VoiceMaxSecondsBox = $Target.FindName('VoiceMaxSecondsBox')
+    $script:VoiceRepairButton = $Target.FindName('VoiceRepairButton')
+    $script:VoiceReadyText = $Target.FindName('VoiceReadyText')
+    $script:SettingsSaveButton = $Target.FindName('SettingsSaveButton')
+    $script:CustomizeNameBox = $Target.FindName('CustomizeNameBox')
+    $script:CustomizeColourCombo = $Target.FindName('CustomizeColourCombo')
+    $script:CustomizePersonalityCombo = $Target.FindName('CustomizePersonalityCombo')
+    $script:CustomizePersonaBox = $Target.FindName('CustomizePersonaBox')
+    $script:CustomizeSaveButton = $Target.FindName('CustomizeSaveButton')
+    $script:BrainTypeCombo = $Target.FindName('BrainTypeCombo')
+    $script:BrainProviderBox = $Target.FindName('BrainProviderBox')
+    $script:BrainEndpointBox = $Target.FindName('BrainEndpointBox')
+    $script:BrainModelBox = $Target.FindName('BrainModelBox')
+    $script:BrainAgentIdBox = $Target.FindName('BrainAgentIdBox')
+    $script:BrainProfileCombo = $Target.FindName('BrainProfileCombo')
+    $script:BrainSaveButton = $Target.FindName('BrainSaveButton')
+    $script:BrainRouteText = $Target.FindName('BrainRouteText')
+    $script:BrainEffectiveText = $Target.FindName('BrainEffectiveText')
+    $script:PrivacyRouteText = $Target.FindName('PrivacyRouteText')
+    $script:PrivacyTermsLink = $Target.FindName('PrivacyTermsLink')
+    $script:PrivacyConversationCopy = $Target.FindName('PrivacyConversationCopy')
+    $script:PrivacySessionCopy = $Target.FindName('PrivacySessionCopy')
+    $script:PrivacyLocalDataCopy = $Target.FindName('PrivacyLocalDataCopy')
 }
 
 function Restore-SlopMainChatControls {
@@ -721,6 +562,44 @@ function Restore-SlopMainChatControls {
     $script:DeckModelRefreshButton = $null
     $script:DeckModelSaveButton = $null
     $script:DeckDataPathText = $null
+    $script:SettingsPanel = $null
+    $script:CustomizePanel = $null
+    $script:BrainPanel = $null
+    $script:PrivacyPanel = $null
+    $script:AdvancedStack = $null
+    $script:AutostartButton = $null
+    $script:DeleteConversationButton = $null
+    $script:DeleteSessionButton = $null
+    $script:DeleteLocalDataButton = $null
+    $script:SettingsRouteText = $null
+    $script:SettingsModelBox = $null
+    $script:SettingsBaseUrlBox = $null
+    $script:SettingsAgentIdBox = $null
+    $script:VoiceEnabledCheck = $null
+    $script:VoiceLanguageCombo = $null
+    $script:VoiceMaxSecondsBox = $null
+    $script:VoiceRepairButton = $null
+    $script:VoiceReadyText = $null
+    $script:SettingsSaveButton = $null
+    $script:CustomizeNameBox = $null
+    $script:CustomizeColourCombo = $null
+    $script:CustomizePersonalityCombo = $null
+    $script:CustomizePersonaBox = $null
+    $script:CustomizeSaveButton = $null
+    $script:BrainTypeCombo = $null
+    $script:BrainProviderBox = $null
+    $script:BrainEndpointBox = $null
+    $script:BrainModelBox = $null
+    $script:BrainAgentIdBox = $null
+    $script:BrainProfileCombo = $null
+    $script:BrainSaveButton = $null
+    $script:BrainRouteText = $null
+    $script:BrainEffectiveText = $null
+    $script:PrivacyRouteText = $null
+    $script:PrivacyTermsLink = $null
+    $script:PrivacyConversationCopy = $null
+    $script:PrivacySessionCopy = $null
+    $script:PrivacyLocalDataCopy = $null
     Move-SlopChatBubbles -From $previousStack -To $script:ChatStack
 }
 
@@ -1040,7 +919,9 @@ function Update-SlopControlDeckVisibility {
     if ($script:ChatWindow) {
         $ChatScroll = $script:ChatWindow.FindName('ChatScroll')
         $ChatInputChrome = $script:ChatWindow.FindName('ChatInputChrome')
-        if ($ChatScroll) { $ChatScroll.Visibility = if ($bodyHeight -gt 0) { 'Collapsed' } else { 'Visible' } }
+        $DestinationHost = $script:ChatWindow.FindName('DestinationHost')
+        $destinationOpen = $DestinationHost -and $DestinationHost.Visibility -eq 'Visible'
+        if ($ChatScroll) { $ChatScroll.Visibility = if ($bodyHeight -gt 0 -or $destinationOpen) { 'Collapsed' } else { 'Visible' } }
         if ($ChatInputChrome) { $ChatInputChrome.Visibility = if ($bodyHeight -gt 0) { 'Collapsed' } else { 'Visible' } }
     }
     if ($script:DeckCollapseButton) {
@@ -1832,6 +1713,7 @@ function Update-SlopVoiceReadinessUi {
 }
 
 function Load-SlopSettings {
+    if (-not $script:ChatWindow) { return }
     $cfg = $script:SlopConfigResult.Config
     if ($null -eq $cfg) { return }
     $defaults = New-SlopDefaultConfig
@@ -2006,6 +1888,7 @@ function Set-SlopDestinationStatus {
 }
 
 function Initialize-SlopDestinationPanels {
+    if (-not $script:ChatWindow) { return }
     $cfg = $script:SlopConfigResult.Config
     $kind = Resolve-SlopRouteKind -Config $cfg
     $agent = if ($cfg.agent) { $cfg.agent } else { @{} }
@@ -2058,15 +1941,20 @@ function Show-SlopDestination {
     param([Parameter(Mandatory)][string]$Name)
     $map = Get-SlopDestinationMap
     if ($Name -ne '__chat__' -and -not $map.ContainsKey($Name)) { throw "unknown destination: $Name" }
+    # The destination panels live in the chat window; nothing to show without it.
+    if (-not $script:ChatWindow) { return }
     foreach ($other in $map.Keys) {
-        $panel = $window.FindName(($other + 'Panel'))
+        $panel = $script:ChatWindow.FindName(($other + 'Panel'))
         if ($null -ne $panel) { $panel.Visibility = 'Collapsed' }
     }
-    $ChatScroll.Visibility = if ($Name -eq '__chat__') { 'Visible' } else { 'Collapsed' }
-    if ($Name -eq '__chat__') { return }
+    $isChat = $Name -eq '__chat__'
+    $host = $script:ChatWindow.FindName('DestinationHost')
+    if ($null -ne $host) { $host.Visibility = if ($isChat) { 'Collapsed' } else { 'Visible' } }
+    $ChatScroll.Visibility = if ($isChat) { 'Visible' } else { 'Collapsed' }
+    if ($isChat) { return }
     Set-SlopDestinationStatus -Name $Name -Text '' -Tone 'info'
     Initialize-SlopDestinationPanels
-    $panel = $window.FindName(($Name + 'Panel'))
+    $panel = $script:ChatWindow.FindName(($Name + 'Panel'))
     if ($null -ne $panel) { $panel.Visibility = 'Visible' }
 }
 
