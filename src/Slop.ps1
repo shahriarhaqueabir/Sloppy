@@ -1440,7 +1440,7 @@ function Set-SlopChatWindowRect {
     # A view change returns the conversation to the foreground; the deck
     # button owns the deck toggle.
     $script:ChatDeckOpen = $false
-    $script:ChatWindow.FindName('ChatModeButton').Content = if ($Mode -eq 'Full') { '_' } else { '□' }
+    $script:ChatWindow.FindName('ViewFullButton').Content = if ($Mode -eq 'Full') { '❐' } else { '□' }
     Update-SlopControlDeckVisibility
     Set-SlopPetChatInteraction -ChatOpen $true
 }

@@ -16,7 +16,7 @@ $script:SlopBrandArtMarks = @(
 # Compact chrome controls are intentionally below the 24px hit-target floor.
 $script:SlopBrandChromeControls = @(
     'ControlDeckButton', 'SettingsDot', 'PinDot', 'CloseDot',
-    'ChatDeckButton', 'ChatModeButton', 'ChatCloseButton'
+    'ChatDeckButton', 'ViewBallButton', 'ViewChatButton', 'ViewFullButton', 'ExitButton'
 )
 
 # Deterministic phrases banned by agent/BRAND.md: corporate ceremony, fake

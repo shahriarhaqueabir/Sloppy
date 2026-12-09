@@ -42,10 +42,10 @@ Describe 'Slop control deck' {
         $script:ChatSrc | Should -Match 'x:Name="DeckUnderHoodText"[^>]*IsReadOnly="True"'
     }
 
-    It 'opens by default in Full and reveals from Extended via a header button' {
+    It 'keeps the deck closed on a view change and reveals it via a header button' {
         $script:ShellSrc | Should -Match 'x:Name="ControlDeckButton"'
-        $script:ShellSrc | Should -Match '\$script:ChatDeckOpen\s*=\s*\$true'
-        $script:ShellSrc | Should -Match "ChatMode -eq 'Full'[\s\S]{0,200}ChatDeckOpen"
+        $script:ShellSrc | Should -Match '\$script:ChatDeckOpen\s*=\s*\$false'
+        $script:ShellSrc | Should -Not -Match "ChatMode -eq 'Full'[\s\S]{0,200}ChatDeckOpen"
     }
 
     It 'shows disclosure copy for web and shell toggles' {
@@ -162,8 +162,8 @@ Describe 'Slop control deck' {
         $visibility | Should -Match 'Get-SlopDeckBodyHeight'
     }
 
-    It 'opens the deck body in Full and keeps section switches away from transcript visibility' {
-        $script:ShellSrc | Should -Match '\$script:ChatDeckOpen\s*=\s*\(\$Mode -eq ''Full''\)'
+    It 'keeps the deck body independent of the view and section switches away from transcript visibility' {
+        $script:ShellSrc | Should -Not -Match '\$script:ChatDeckOpen\s*=\s*\(\$Mode -eq ''Full''\)'
         $section = [regex]::Match($script:ShellSrc,
             'function Set-SlopControlDeckSection[\s\S]{0,2400}(?=\r?\nfunction )').Value
         $section | Should -Not -Match 'ChatScroll\.Visibility'
