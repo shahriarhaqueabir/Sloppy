@@ -101,6 +101,13 @@ function Get-SlopPanePetState {
     return @{ Visible = $true; Interactive = $true; Topmost = $true }
 }
 
+function Get-SlopViewState {
+    param([Parameter(Mandatory)][ValidateSet('Ball','Chat','Full')][string]$View)
+    if ($View -eq 'Ball') { return @{ View = 'Ball'; ChatOpen = $false; ChatMode = 'Extended' } }
+    if ($View -eq 'Full') { return @{ View = 'Full'; ChatOpen = $true; ChatMode = 'Full' } }
+    return @{ View = 'Chat'; ChatOpen = $true; ChatMode = 'Extended' }
+}
+
 function Get-SlopRestoredPetRect {
     param([Parameter(Mandatory)][hashtable]$StoredRect)
     return @{

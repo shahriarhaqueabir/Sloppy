@@ -88,4 +88,16 @@ Describe 'Slop pane movement' {
         $r.Width | Should -Be 484
         $r.Height | Should -Be 330
     }
+
+    It 'maps each view to chat open state and chat mode' {
+        $ball = Get-SlopViewState -View Ball
+        $ball.ChatOpen | Should -BeFalse
+        $ball.ChatMode | Should -Be 'Extended'
+        $chat = Get-SlopViewState -View Chat
+        $chat.ChatOpen | Should -BeTrue
+        $chat.ChatMode | Should -Be 'Extended'
+        $full = Get-SlopViewState -View Full
+        $full.ChatOpen | Should -BeTrue
+        $full.ChatMode | Should -Be 'Full'
+    }
 }
