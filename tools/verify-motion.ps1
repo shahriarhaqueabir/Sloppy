@@ -30,7 +30,9 @@ function Get-Win($id, [string]$Title = 'S.L.O.P.') {
     foreach ($w in $windows) {
         if ($w.Current.Name -eq $Title) { return $w }
     }
-    if ($windows.Count -gt 0) { return $windows[0] }
+    # Only the pet lookup may fall back; a named window must be strict or a
+    # closed chat resolves to the pet and can never look closed.
+    if ($Title -eq 'S.L.O.P.' -and $windows.Count -gt 0) { return $windows[0] }
     return $null
 }
 function Get-PetWin { Get-Win $proc.Id }
@@ -150,13 +152,23 @@ function Focus-Chat {
     [VM]::GetForegroundWindow() -eq $h
 }
 function Get-ChatText {
-    $stack = Find-UiaIn (Get-ChatWin) 'ChatStack'
+    # Chat bubbles are read-only TextBoxes (ControlType Edit), so read both
+    # Text and Edit under ChatScroll; ChatStack itself has no UIA peer.
+    $stack = Find-UiaIn (Get-ChatWin) 'ChatScroll'
     if (-not $stack) { return '' }
-    $cond = [System.Windows.Automation.PropertyCondition]::new(
-        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-        [System.Windows.Automation.ControlType]::Text)
-    $els = $stack.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
-    ($els | ForEach-Object { $_.Current.Name }) -join "`n"
+    $parts = @()
+    foreach ($ct in @([System.Windows.Automation.ControlType]::Text, [System.Windows.Automation.ControlType]::Edit)) {
+        $cond = [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::ControlTypeProperty, $ct)
+        $els = $stack.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+        foreach ($el in $els) {
+            $v = $null
+            try { $v = $el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value } catch { }
+            if (-not $v) { $v = $el.Current.Name }
+            if ($v) { $parts += $v }
+        }
+    }
+    $parts -join "`n"
 }
 function Click($lx,$ly) {
     $p = Phys $lx $ly
@@ -444,10 +456,12 @@ $petRect = (Get-PetWin).Current.BoundingRectangle
 "PET size=$([int]$petRect.Width)x$([int]$petRect.Height)"
 if ([Math]::Abs($petRect.Width - (484.0*$script:DpiX)) -gt 12 -or
     [Math]::Abs($petRect.Height - (330.0*$script:DpiY)) -gt 12) { throw 'pet changed size when chat opened' }
-$strip = Find-UiaIn $chatWin 'ShortcutsStrip'
-if (-not $strip) { throw 'chat shortcut strip is missing' }
-"SHORTCUTS visible=$(-not $strip.Current.IsOffscreen) children=$($strip.Current.BoundingRectangle.Width)"
-if ($strip.Current.IsOffscreen) { throw 'chat shortcut strip is not visible' }
+# The strip is a peer-less WrapPanel, so UIA never shows it directly; assert
+# its destination buttons, which do have peers.
+foreach ($dest in @('Settings','Customize','Brain','Privacy')) {
+    if (-not (Find-UiaButton $dest)) { throw "destination button $dest missing from the chat strip" }
+}
+"SHORTCUTS buttons=Settings|Customize|Brain|Privacy"
 
 # T5 relocates the four destination surfaces into the chat window. Until that
 # lands, the pet's panels stay hidden while it is a pea, so these probes are
@@ -608,7 +622,7 @@ Start-Sleep -Milliseconds 250
 # Full work-area mode lives in the chat window, not on the pet. The mode
 # button must round-trip Extended -> Full -> Extended without touching the pet.
 $screen = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-Invoke-UiaIn (Get-ChatWin) 'ChatModeButton'
+Invoke-UiaIn (Get-ChatWin) 'ViewFullButton'
 Start-Sleep -Milliseconds 900
 $chatWin = Get-ChatWin
 $fr = $chatWin.Current.BoundingRectangle
@@ -625,7 +639,7 @@ foreach ($id in 'ChatScroll','InputBox','SendBtn') {
     "  $id rect=$([int]$r2.X),$([int]$r2.Y) $([int]$r2.Width)x$([int]$r2.Height) inside=$inside"
     if (-not $inside) { throw "$id is clipped while chat is Full" }
 }
-Invoke-UiaIn (Get-ChatWin) 'ChatModeButton'
+Invoke-UiaIn (Get-ChatWin) 'ViewChatButton'
 Start-Sleep -Milliseconds 900
 $crBack = (Get-ChatWin).Current.BoundingRectangle
 "CHAT restored size=$([int]$crBack.Width)x$([int]$crBack.Height)"
@@ -655,9 +669,15 @@ if ($chatAfter -notmatch '\bOK\b') { throw 'brain answer did not render in the c
 
 # Close chat: the pet must stay a pea and keep its position.
 $petBeforeClose = (Get-PetWin).Current.BoundingRectangle
-Invoke-UiaIn (Get-ChatWin) 'ChatCloseButton'
-Start-Sleep -Milliseconds 900
-if (Get-ChatWin) { throw 'chat window did not close' }
+Invoke-UiaIn (Get-ChatWin) 'ViewBallButton'
+$closed = $false
+for ($i=0; $i -lt 40; $i++) {
+    Start-Sleep -Milliseconds 250
+    $still = Get-AppWindows $proc.Id | Where-Object { $_.Current.Name -eq 'Sloppy chat' }
+    if (-not $still) { $closed = $true; break }
+}
+"CHAT closed after poll=$closed"
+if (-not $closed) { throw 'chat window did not close' }
 $petAfter = (Get-PetWin).Current.BoundingRectangle
 "CHAT closed pet=$([int]$petAfter.Width)x$([int]$petAfter.Height) moved=$([int]($petAfter.X-$petBeforeClose.X)),$([int]($petAfter.Y-$petBeforeClose.Y))"
 if ([Math]::Abs($petAfter.Width - (484.0*$script:DpiX)) -gt 12 -or

@@ -22,28 +22,38 @@ $m = [regex]::Match($src, '\$xaml = @''\r?\n(?<xaml>.*?)\r?\n''@', 'Singleline')
 Assert-True $m.Success 'XAML here-string found'
 if ($m.Success) {
     $w = [System.Windows.Markup.XamlReader]::Parse($m.Groups['xaml'].Value)
-    foreach ($name in @('BodyPath','HeadHighlight','Frame','SettingsDot','PinDot','CloseDot','ControlDots','ChatScroll','ChatStack','InputBox','MicBtn','StatusDot','ResizeGrip','PeaCanvas','GroundShadow','ShortcutsStrip','RouteBadge','VoiceEnabledCheck','VoiceLanguageCombo','VoiceMaxSecondsBox','VoiceRepairButton','VoiceReadyText')) {
+    foreach ($name in @('BodyPath','HeadHighlight','Frame','SettingsDot','PinDot','CloseDot','ControlDots','ChatScroll','ChatStack','InputBox','MicBtn','StatusDot','ResizeGrip','PeaCanvas','GroundShadow','ShortcutsStrip','RouteBadge')) {
         Assert-True ($null -ne $w.FindName($name)) "XAML element $name exists"
     }
     # Four quiet destinations: each panel and its read-only views must exist.
+    . (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1')
+    $cw = [System.Windows.Markup.XamlReader]::Parse((Get-SlopChatWindowXaml))
+    Assert-True ($null -eq $w.FindName('SettingsPanel')) 'pet XAML no longer hosts the destination panels'
     foreach ($name in @('SettingsPanel','CustomizePanel','BrainPanel','PrivacyPanel','AdvancedStack',
-                        'PrivacyRouteText','PrivacyTermsLink','PrivacyConversationCopy','PrivacySessionCopy','PrivacyLocalDataCopy')) {
-        Assert-True ($null -ne $w.FindName($name)) "XAML element $name exists"
+                        'PrivacyRouteText','PrivacyTermsLink','PrivacyConversationCopy','PrivacySessionCopy','PrivacyLocalDataCopy',
+                        'VoiceEnabledCheck','VoiceLanguageCombo','VoiceMaxSecondsBox','VoiceRepairButton','VoiceReadyText')) {
+        Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
     }
     foreach ($name in @(
         'SettingsStatusText','CustomizeStatusText','BrainStatusText','PrivacyStatusText',
         'CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox','CustomizeSaveButton',
         'BrainTypeCombo','BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo','BrainSaveButton'
     )) {
-        Assert-True ($null -ne $w.FindName($name)) "XAML element $name exists"
+        Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
     }
     foreach ($id in @('DeleteConversationButton','DeleteSessionButton','DeleteLocalDataButton')) {
-        $el = $w.FindName($id)
+        $el = $cw.FindName($id)
         Assert-True ($null -ne $el) "deletion button $id exists"
         if ($el) {
             Assert-True ($null -ne (Find-AncestorByName $el 'PrivacyPanel')) "$id is owned by Privacy"
             Assert-True ($null -eq (Find-AncestorByName $el 'SettingsPanel')) "$id is not owned by Settings"
         }
+    }
+    # Guard against bindings orphaned by a XAML move: every literal FindName
+    # target in the shell must resolve in one of the two surfaces.
+    $literalNames = @([regex]::Matches($src, 'FindName\(''([^'']+)''\)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+    foreach ($name in $literalNames) {
+        Assert-True (($null -ne $w.FindName($name)) -or ($null -ne $cw.FindName($name))) "FindName('$name') resolves in a XAML surface"
     }
     Assert-True ($src -match 'function Set-SlopDestinationStatus') 'visible per-page status helper exists'
     Assert-True ($src -match 'Get-SlopDestinationContract -Name \$Name') 'status helper resolves IDs from the contract map'
@@ -88,7 +98,7 @@ if ($m.Success) {
     Assert-True ($verifier -match 'function Get-AppWindows') 'live verifier enumerates every top-level window in the app process'
     Assert-True ($verifier -match 'function Get-ChatWin') 'live verifier resolves the separate chat window by title'
     Assert-True ($verifier -match 'function Find-UiaIn') 'live verifier can scope an automation search to one window'
-    Assert-True ($verifier -match 'Invoke-UiaIn \(Get-ChatWin\) ''ChatModeButton''') 'live verifier toggles chat size in the chat window'
+    Assert-True ($verifier -match "Invoke-UiaIn \(Get-ChatWin\) 'ViewFullButton'") 'live verifier enters Full through the view cluster'
     Assert-True ($verifier -match 'CHAT Extended size=') 'live verifier checks the Extended chat geometry'
     Assert-True ($verifier -match 'CHAT Full size=') 'live verifier checks the Full work-area chat geometry'
     Assert-True ($verifier -match 'CHAT closed pet=') 'live verifier proves the pet keeps its size after chat closes'
@@ -104,7 +114,7 @@ if ($m.Success) {
     foreach ($action in @(
         @{ Id = 'SettingsDot'; Name = 'Open chat window' },
         @{ Id = 'PinDot'; Name = 'Collapse Slop to pea' },
-        @{ Id = 'CloseDot'; Name = 'Minimize Slop to tray' }
+        @{ Id = 'CloseDot'; Name = 'Exit Sloppy' }
     )) {
         $button = $w.FindName($action.Id)
         Assert-True ($button -is [System.Windows.Controls.Button]) "$($action.Id) remains a button"
@@ -171,6 +181,10 @@ Assert-True ($src -match "TextWrapping = 'Wrap'") 'bubble text wraps instead of 
 
 Assert-True ($src -match 'Slop\.Sense\.ps1') 'System Sense module is dot-sourced'
 Assert-True ($src -match 'System Sense: On') 'tray toggle is wired'
+Assert-True ($src -match "Restart onboarding") 'tray offers a full onboarding restart'
+Assert-True (([regex]::Matches($src, 'Invoke-SlopTrayOnboarding -StartScreen')).Count -eq 3) 'all tray onboarding entries share one saving path'
+Assert-True ($src -match 'function Initialize-SlopTrayIcon') 'tray menu is created by a named helper'
+Assert-True ($src -match '(?m)^Initialize-SlopTrayIcon\r?$') 'tray menu is created at startup'
 Assert-True ($src -match 'SenseAccumulator -ge 60\.0') 'sense runs once a minute'
 Assert-True ($src -match 'MotionIntervalMs = 33') 'adaptive motion interval starts at the full 33 ms rate'
 Assert-True ($src -match 'Get-SlopMotionIntervalMs') 'timer selects cadence through the pure helper'
@@ -184,6 +198,8 @@ Assert-True ($src -match 'if \(-not \$bodyClosed\) \{\s*\$script:Membrane\.Updat
 Assert-True ($src -match 'if \(-not \$bodyClosed\) \{\s*\$BodyPath\.Data') 'outline geometry is not rebuilt while collapsed'
 Assert-True ($src -match "ChatMode -eq 'Full'") 'full chat mode is tracked separately from the pet'
 Assert-True ($src -match '\[System\.Windows\.SystemParameters\]::WorkArea') 'chat window sizes to the work area'
+Assert-True ($src -match 'Screen\]::FromHandle') 'Full uses the display the window is on'
+Assert-True ($src -match 'if \(-not \$Target\.FindName\(''DestinationHost''\)\) \{ return \}') 'destination wiring is chat-only'
 Assert-True ($src -notmatch "WindowState\s*=\s*'Maximized'") 'shell no longer toggles true maximize'
 Assert-True ($src -match 'Get-SlopChatWindowRect') 'chat geometry is computed by the pure contract'
 Assert-True ($src -match '\$window\.Add_LocationChanged') 'pet window location changes are clamped'
@@ -279,6 +295,15 @@ Assert-True ($src -match 'x:Name="ControlDeckButton"') 'control deck button is w
 Assert-True ($src -match '\$script:ChatDeckOpen') 'control deck open state is owned by the shell'
 Assert-True ($src -match '\$script:DeckStatusText') 'control deck status is wired in the shell'
 
+Assert-True ($src -match 'function Request-SlopExit') 'exit confirmation has a named entry point'
+Assert-True ($src -match '\[System\.Windows\.MessageBox\]::Show\(''Exit Sloppy\?'',\s*''Sloppy'',\s*''YesNo''') 'exit asks a second confirmation'
+Assert-True ($src -notmatch '\$script:ChatDeckOpen = \(\$Mode -eq ''Full''\)') 'entering Full does not force the deck over the conversation'
+Assert-True ($src -match 'if \(\$result\.ShouldShutdown\) \{\s*Invoke-SlopExit') 'the shutdown phrase uses the shared exit'
+Assert-True ($src -notmatch 'ChatModeButton') 'no stale header-button references remain'
+Assert-True ($src -match 'function Add-SlopDestinationButtons') 'destination buttons come from one helper'
+Assert-True ($src -match 'Add-SlopDestinationButtons -Strip \$ShortcutsStrip') 'pet strip is populated at startup'
+Assert-True ($src -match 'Add-SlopDestinationButtons -Strip \$chat\.FindName\(''ShortcutsStrip''\)') 'chat strip is populated when chat opens'
+
 Assert-True ($src -match '\[System\.Windows\.Controls\.TextBox\]::new\(\)') 'bubbles use read-only TextBox'
 Assert-True ($src -match 'IsReadOnly\s*=\s*\$true') 'bubble text cannot be edited'
 Assert-True ($src -match 'IsReadOnlyCaretVisible\s*=\s*\$true') 'bubble text is selectable'
@@ -291,7 +316,7 @@ Assert-True ($src -match '\$script:SlopShutdownState') 'shutdown confirmation st
 Assert-True ($readme -match 'All six capability toggles') 'README documents default-off capability toggles'
 Assert-True ($architecture -match 'selectable only') 'architecture documents selectable-only conversation text'
 Assert-True ($readme -match 'Sloppy, shutdown') 'README documents the shutdown phrase'
-Assert-True ($architecture -match 'inset from the work area') 'architecture describes Full as an inset preset'
+Assert-True ($architecture -match 'fills the work area') 'architecture describes Full as filling the work area'
 Assert-True ($readme -match '<img src="assets/sloppy\.png"[^>]*width="400"') 'README hero includes the still PNG'
 Assert-True ($readme -match '<img src="assets/Sloppy\.gif"[^>]*width="400"') 'README hero keeps the animated GIF'
 Assert-True ($readme -match 'sloppy\.png[\s\S]{0,200}Sloppy\.gif') 'README hero stacks the PNG above the GIF'

@@ -5,12 +5,13 @@ Describe 'Slop information architecture' {
     BeforeAll {
         $script:ShellSrc = Get-Content (Join-Path $PSScriptRoot '../src/Slop.ps1') -Raw
         $script:WizardSrc = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw
+        $script:ChatSrc = Get-Content (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1') -Raw
         . (Join-Path $PSScriptRoot '../src/Slop.Disclosure.ps1')
         . (Join-Path $PSScriptRoot '../src/Slop.Surfaces.ps1')
     }
 
     It 'Settings leads with Companion, Brain, Voice and Startup groups' {
-        $settings = [regex]::Match($script:ShellSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
         $settings | Should -Match 'Text="Companion"'
         $settings | Should -Match 'Text="Brain"'
         $settings | Should -Match 'Text="Voice"'
@@ -19,7 +20,7 @@ Describe 'Slop information architecture' {
     }
 
     It 'Settings shows the effective route read-only instead of editing brain fields' {
-        $settings = [regex]::Match($script:ShellSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
         $settings | Should -Match 'x:Name="SettingsRouteText"'
         $settings | Should -Not -Match 'TextBox x:Name="SettingsRouteText"'
         $settings | Should -Not -Match 'x:Name="SettingsInstructionsBox"'
@@ -28,7 +29,7 @@ Describe 'Slop information architecture' {
     }
 
     It 'Settings keeps raw brain values behind a read-only Advanced expander' {
-        $settings = [regex]::Match($script:ShellSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
         $advanced = [regex]::Match($settings, '<Expander Header="Advanced"[\s\S]*?</Expander>').Value
         $advanced | Should -Not -BeNullOrEmpty
         foreach ($id in @('SettingsModelBox','SettingsBaseUrlBox','SettingsAgentIdBox')) {
@@ -49,7 +50,7 @@ Describe 'Slop information architecture' {
     }
 
     It 'Brain leads with a plain tier choice and keeps raw fields in Advanced' {
-        $brain = [regex]::Match($script:ShellSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="PrivacyPanel")').Value
+        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="PrivacyPanel")').Value
         $brain | Should -Match 'Text="Where answers come from"'
         $brain | Should -Match 'x:Name="BrainTypeCombo"'
         ([regex]::Matches($brain, 'Text="Where answers come from"'))[0].Index |
@@ -62,7 +63,7 @@ Describe 'Slop information architecture' {
     }
 
     It 'Customize is the only writable identity home' {
-        $customize = [regex]::Match($script:ShellSrc, 'x:Name="CustomizePanel"[\s\S]*?(?=x:Name="BrainPanel")').Value
+        $customize = [regex]::Match($script:ChatSrc, 'x:Name="CustomizePanel"[\s\S]*?(?=x:Name="BrainPanel")').Value
         $customize | Should -Match 'only place'
         foreach ($id in @('CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox')) {
             $customize | Should -Match ('x:Name="' + $id + '"')
@@ -70,7 +71,7 @@ Describe 'Slop information architecture' {
     }
 
     It 'Privacy keeps three deletion actions and explains that they cannot be undone' {
-        $privacy = [regex]::Match($script:ShellSrc, 'x:Name="PrivacyPanel"[\s\S]*?</StackPanel>').Value
+        $privacy = [regex]::Match($script:ChatSrc, 'x:Name="PrivacyPanel"[\s\S]*?</StackPanel>').Value
         foreach ($id in @('DeleteConversationButton','DeleteSessionButton','DeleteLocalDataButton','PrivacyStatusText')) {
             $privacy | Should -Match ('x:Name="' + $id + '"')
         }

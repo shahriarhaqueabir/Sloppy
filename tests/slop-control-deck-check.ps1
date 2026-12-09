@@ -33,7 +33,9 @@ Describe 'Slop control deck' {
         $contract = Get-SlopDestinationContract -Name Privacy
         $contract.Actions | Should -Contain 'DeleteConversationButton'
         $contract.Actions | Should -Contain 'DeleteSessionButton'
-        $script:ShellSrc | Should -Match 'Show-SlopConfirm[\s\S]{0,6000}DeleteConversationButton'
+        $deletion = [regex]::Match($script:ShellSrc, 'function Invoke-SlopDeletion[\s\S]{0,3000}(?=\r?\nfunction )').Value
+        $deletion | Should -Match 'Show-SlopConfirm'
+        $script:ShellSrc | Should -Match "FindName\('DeleteConversationButton'\)\.Add_Click"
     }
 
     It 'shows copy-free Overview and read-only Under the hood state' {
@@ -42,10 +44,10 @@ Describe 'Slop control deck' {
         $script:ChatSrc | Should -Match 'x:Name="DeckUnderHoodText"[^>]*IsReadOnly="True"'
     }
 
-    It 'opens by default in Full and reveals from Extended via a header button' {
+    It 'keeps the deck closed on a view change and reveals it via a header button' {
         $script:ShellSrc | Should -Match 'x:Name="ControlDeckButton"'
-        $script:ShellSrc | Should -Match '\$script:ChatDeckOpen\s*=\s*\$true'
-        $script:ShellSrc | Should -Match "ChatMode -eq 'Full'[\s\S]{0,200}ChatDeckOpen"
+        $script:ShellSrc | Should -Match '\$script:ChatDeckOpen\s*=\s*\$false'
+        $script:ShellSrc | Should -Not -Match "ChatMode -eq 'Full'[\s\S]{0,200}ChatDeckOpen"
     }
 
     It 'shows disclosure copy for web and shell toggles' {
@@ -162,8 +164,8 @@ Describe 'Slop control deck' {
         $visibility | Should -Match 'Get-SlopDeckBodyHeight'
     }
 
-    It 'opens the deck body in Full and keeps section switches away from transcript visibility' {
-        $script:ShellSrc | Should -Match '\$script:ChatDeckOpen\s*=\s*\(\$Mode -eq ''Full''\)'
+    It 'keeps the deck body independent of the view and section switches away from transcript visibility' {
+        $script:ShellSrc | Should -Not -Match '\$script:ChatDeckOpen\s*=\s*\(\$Mode -eq ''Full''\)'
         $section = [regex]::Match($script:ShellSrc,
             'function Set-SlopControlDeckSection[\s\S]{0,2400}(?=\r?\nfunction )').Value
         $section | Should -Not -Match 'ChatScroll\.Visibility'
@@ -188,12 +190,12 @@ Describe 'Slop control deck' {
     It 'loads the catalog module and captures the tier model controls' {
         $script:ShellSrc | Should -Match "'Slop\.ModelCatalog\.ps1'"
         $controls = [regex]::Match($script:ShellSrc,
-            'function Use-SlopChatControls[\s\S]{0,3000}(?=\r?\nfunction )').Value
+            'function Use-SlopChatControls[\s\S]{0,12000}(?=\r?\nfunction )').Value
         $controls | Should -Match "FindName\('DeckTierCombo'\)"
         $controls | Should -Match "FindName\('DeckModelCombo'\)"
         $controls | Should -Match "FindName\('DeckModelRefreshButton'\)"
         $restore = [regex]::Match($script:ShellSrc,
-            'function Restore-SlopMainChatControls[\s\S]{0,3000}(?=\r?\nfunction )').Value
+            'function Restore-SlopMainChatControls[\s\S]{0,12000}(?=\r?\nfunction )').Value
         $restore | Should -Match '\$script:DeckTierCombo\s*=\s*\$null'
         $restore | Should -Match '\$script:DeckModelCombo\s*=\s*\$null'
         $restore | Should -Match '\$script:DeckModelRefreshButton\s*=\s*\$null'
@@ -241,7 +243,7 @@ Describe 'Slop control deck' {
 
     It 'wires the tier, catalog refresh and save controls in the shared handler' {
         $handlers = [regex]::Match($script:ShellSrc,
-            'function Initialize-SlopChatControlHandlers[\s\S]{0,3000}(?=\r?\nfunction )').Value
+            'function Initialize-SlopChatControlHandlers[\s\S]{0,9000}(?=\r?\nfunction )').Value
         foreach ($name in @('DeckTierCombo','DeckModelRefreshButton','DeckModelSaveButton')) {
             $handlers | Should -Match ([regex]::Escape($name))
         }
@@ -249,7 +251,7 @@ Describe 'Slop control deck' {
 
     It 'keeps main Settings on the static brain model helper' {
         $brainHandler = [regex]::Match($script:ShellSrc,
-            '\$BrainTypeCombo\.Add_SelectionChanged\(\{[\s\S]{0,1600}\}\)').Value
+            '\$Target\.FindName\(''BrainTypeCombo''\)\.Add_SelectionChanged\(\{[\s\S]{0,1600}\}\)').Value
         $brainHandler | Should -Match 'Get-SlopBrainModelOptions'
         $brainHandler | Should -Not -Match 'Invoke-SlopModelCatalogRefresh'
     }
@@ -328,7 +330,7 @@ Describe 'Slop control deck' {
 
     It 'ignores programmatic tier selection events in the shared handler' {
         $handlers = [regex]::Match($script:ShellSrc,
-            'function Initialize-SlopChatControlHandlers[\s\S]{0,3000}(?=\r?\nfunction )').Value
+            'function Initialize-SlopChatControlHandlers[\s\S]{0,9000}(?=\r?\nfunction )').Value
         $tierHandler = [regex]::Match($handlers,
             '\$tierCombo\.Add_SelectionChanged\(\{[\s\S]{0,800}\}\)').Value
         $tierHandler | Should -Match 'if \(\$script:DeckModelUiUpdating\) \{ return \}'
