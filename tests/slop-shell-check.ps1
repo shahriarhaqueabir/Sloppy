@@ -88,7 +88,7 @@ if ($m.Success) {
     Assert-True ($verifier -match 'function Get-AppWindows') 'live verifier enumerates every top-level window in the app process'
     Assert-True ($verifier -match 'function Get-ChatWin') 'live verifier resolves the separate chat window by title'
     Assert-True ($verifier -match 'function Find-UiaIn') 'live verifier can scope an automation search to one window'
-    Assert-True ($verifier -match 'Invoke-UiaIn \(Get-ChatWin\) ''ChatModeButton''') 'live verifier toggles chat size in the chat window'
+    Assert-True ($verifier -match "Invoke-UiaIn \(Get-ChatWin\) 'ViewFullButton'") 'live verifier enters Full through the view cluster'
     Assert-True ($verifier -match 'CHAT Extended size=') 'live verifier checks the Extended chat geometry'
     Assert-True ($verifier -match 'CHAT Full size=') 'live verifier checks the Full work-area chat geometry'
     Assert-True ($verifier -match 'CHAT closed pet=') 'live verifier proves the pet keeps its size after chat closes'
@@ -278,6 +278,10 @@ Assert-True ($src -match '\$OutlinePath\.Data = \$BodyPath\.Data') 'outline trac
 Assert-True ($src -match 'x:Name="ControlDeckButton"') 'control deck button is wired in the shell'
 Assert-True ($src -match '\$script:ChatDeckOpen') 'control deck open state is owned by the shell'
 Assert-True ($src -match '\$script:DeckStatusText') 'control deck status is wired in the shell'
+
+Assert-True ($src -match 'function Request-SlopExit') 'exit confirmation has a named entry point'
+Assert-True ($src -match '\[System\.Windows\.MessageBox\]::Show\(''Exit Sloppy\?'',\s*''Sloppy'',\s*''YesNo''') 'exit asks a second confirmation'
+Assert-True ($src -notmatch '\$script:ChatDeckOpen = \(\$Mode -eq ''Full''\)') 'entering Full does not force the deck over the conversation'
 
 Assert-True ($src -match '\[System\.Windows\.Controls\.TextBox\]::new\(\)') 'bubbles use read-only TextBox'
 Assert-True ($src -match 'IsReadOnly\s*=\s*\$true') 'bubble text cannot be edited'

@@ -1437,9 +1437,9 @@ function Set-SlopChatWindowRect {
     # An explicit mode change becomes the new owner of window geometry.
     $script:DeckExpandedHeight = $null
     $script:DeckExpandedMode = $null
-    # The deck is the default view in Full; Extended keeps the conversation
-    # foreground until the header button asks for the deck.
-    $script:ChatDeckOpen = ($Mode -eq 'Full')
+    # A view change returns the conversation to the foreground; the deck
+    # button owns the deck toggle.
+    $script:ChatDeckOpen = $false
     $script:ChatWindow.FindName('ChatModeButton').Content = if ($Mode -eq 'Full') { '_' } else { '□' }
     Update-SlopControlDeckVisibility
     Set-SlopPetChatInteraction -ChatOpen $true
@@ -1478,10 +1478,19 @@ function Open-SlopChatWindow {
         }
     })
     Set-SlopChatWindowRect -Mode 'Extended'
-    $chat.FindName('ChatModeButton').Add_Click({
-        $newMode = if ($script:ChatMode -eq 'Full') { 'Extended' } else { 'Full' }
-        Set-SlopChatWindowRect -Mode $newMode
+    $chat.FindName('ViewBallButton').Add_Click({
+        $state = Get-SlopViewState -View 'Ball'
+        if (-not $state.ChatOpen) { Collapse-Chat }
     })
+    $chat.FindName('ViewChatButton').Add_Click({
+        $state = Get-SlopViewState -View 'Chat'
+        Set-SlopChatWindowRect -Mode $state.ChatMode
+    })
+    $chat.FindName('ViewFullButton').Add_Click({
+        $state = Get-SlopViewState -View 'Full'
+        Set-SlopChatWindowRect -Mode $state.ChatMode
+    })
+    $chat.FindName('ExitButton').Add_Click({ Request-SlopExit })
     $chat.FindName('ChatDeckButton').Add_Click({
         Set-SlopDeckExpandedState -Open (-not $script:ChatDeckOpen)
     })
@@ -2706,6 +2715,18 @@ function Start-Stream {
 # One resolver for every shutdown entry point: chat text, voice text, the deck
 # Exit button, and the tray menu. The resolver owns the pending confirmation
 # state; the normal send path is only reached when it returns $false.
+function Invoke-SlopExit {
+    $script:SlopShutdownState = New-SlopShutdownConfirmation
+    if ($script:ChatWindow) { $script:ChatWindow.Close() }
+    if ($window) { $window.Close() }
+    if ($null -ne [System.Windows.Application]::Current) { [System.Windows.Application]::Current.Shutdown() }
+}
+
+function Request-SlopExit {
+    $answer = [System.Windows.MessageBox]::Show('Exit Sloppy?', 'Sloppy', 'YesNo', 'Question')
+    if (Test-SlopExitConfirmed -Answer $answer) { Invoke-SlopExit }
+}
+
 function Invoke-SlopShutdownRequest {
     param([AllowEmptyString()][string]$Text)
     $result = Resolve-SlopShutdownInput -State $script:SlopShutdownState -Text $Text

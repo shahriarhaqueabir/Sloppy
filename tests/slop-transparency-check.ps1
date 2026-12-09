@@ -93,7 +93,7 @@ Describe 'Slop transparent chat window contract' {
         try {
             foreach ($name in @('ChatRoot','ChatScroll','ChatStack','ShortcutsStrip',
                                 'InputBox','InputPlaceholder','MicBtn','SendBtn','StopBtn',
-                                'ChatModeButton','ChatCloseButton')) {
+                                'ViewBallButton','ViewChatButton','ViewFullButton','ExitButton')) {
                 $win.FindName($name) | Should -Not -BeNull
             }
             $win.Topmost | Should -BeFalse
@@ -163,7 +163,7 @@ Describe 'Slop transparent chat window contract' {
         $win = [System.Windows.Markup.XamlReader]::Parse($xaml)
         try {
             $win.FindName('InputBox').Background.Color.A | Should -BeGreaterOrEqual 0xE6
-            foreach ($name in @('ChatModeButton','ChatCloseButton','MicBtn','SendBtn','StopBtn')) {
+            foreach ($name in @('ViewBallButton','ViewChatButton','ViewFullButton','ExitButton','MicBtn','SendBtn','StopBtn')) {
                 $win.FindName($name).Background.Color.A | Should -BeGreaterOrEqual 0xE6
             }
         } finally { $win.Close() }

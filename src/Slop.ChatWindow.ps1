@@ -123,14 +123,22 @@ function Get-SlopChatWindowXaml {
                   ToolTip="Toggle control deck" Background="#F24F46E5" Foreground="#FFFFFF"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
                   AutomationProperties.Name="Toggle control deck"/>
-          <Button x:Name="ChatModeButton" Width="22" Height="22" Content="□"
-                  ToolTip="Toggle chat size" Background="#F24F46E5" Foreground="#FFFFFF"
+          <Button x:Name="ViewBallButton" Width="22" Height="22" Content="●"
+                  ToolTip="Back to the ball" Background="#F24F46E5" Foreground="#FFFFFF"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
-                  AutomationProperties.Name="Toggle chat size"/>
-          <Button x:Name="ChatCloseButton" Width="22" Height="22" Content="X"
-                  ToolTip="Close chat" Background="#F24F46E5" Foreground="#FFFFFF"
+                  AutomationProperties.Name="Show the ball"/>
+          <Button x:Name="ViewChatButton" Width="22" Height="22" Content="–"
+                  ToolTip="Expanded chat" Background="#F24F46E5" Foreground="#FFFFFF"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
-                  AutomationProperties.Name="Close chat"/>
+                  AutomationProperties.Name="Show expanded chat"/>
+          <Button x:Name="ViewFullButton" Width="22" Height="22" Content="□"
+                  ToolTip="Full screen" Background="#F24F46E5" Foreground="#FFFFFF"
+                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
+                  AutomationProperties.Name="Show full screen chat"/>
+          <Button x:Name="ExitButton" Width="22" Height="22" Content="X"
+                  ToolTip="Exit Sloppy" Background="#F24F46E5" Foreground="#FFFFFF"
+                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
+                  AutomationProperties.Name="Exit Sloppy"/>
         </StackPanel>
       </Grid>
     </Border>

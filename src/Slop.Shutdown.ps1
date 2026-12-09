@@ -68,3 +68,8 @@ function Resolve-SlopShutdownInput {
         State = [pscustomobject]@{ Pending = $false }
     }
 }
+
+function Test-SlopExitConfirmed {
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Answer)
+    return ([string]$Answer -eq 'Yes')
+}

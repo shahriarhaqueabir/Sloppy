@@ -34,6 +34,11 @@ Describe 'Slop confirmed shutdown' {
         Get-SlopShutdownPrompt | Should -Be 'Are you sure? Say or type yes.'
     }
 
+    It 'accepts only Yes as the exit confirmation' {
+        Test-SlopExitConfirmed -Answer 'Yes' | Should -BeTrue
+        Test-SlopExitConfirmed -Answer 'No' | Should -BeFalse
+    }
+
     It 'stops only the verified Sloppy-owned local brain during teardown' {
         $steps = @(Get-SlopShutdownTeardownSteps)
         $steps | Should -Be @('StopTimers','CancelStream','RejectPendingApprovals','DeleteOpenCodeSession','CloseChat','StopOwnedLocalModel','ShutdownApplication')

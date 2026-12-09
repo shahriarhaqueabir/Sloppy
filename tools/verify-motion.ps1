@@ -608,7 +608,7 @@ Start-Sleep -Milliseconds 250
 # Full work-area mode lives in the chat window, not on the pet. The mode
 # button must round-trip Extended -> Full -> Extended without touching the pet.
 $screen = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-Invoke-UiaIn (Get-ChatWin) 'ChatModeButton'
+Invoke-UiaIn (Get-ChatWin) 'ViewFullButton'
 Start-Sleep -Milliseconds 900
 $chatWin = Get-ChatWin
 $fr = $chatWin.Current.BoundingRectangle
@@ -625,7 +625,7 @@ foreach ($id in 'ChatScroll','InputBox','SendBtn') {
     "  $id rect=$([int]$r2.X),$([int]$r2.Y) $([int]$r2.Width)x$([int]$r2.Height) inside=$inside"
     if (-not $inside) { throw "$id is clipped while chat is Full" }
 }
-Invoke-UiaIn (Get-ChatWin) 'ChatModeButton'
+Invoke-UiaIn (Get-ChatWin) 'ViewChatButton'
 Start-Sleep -Milliseconds 900
 $crBack = (Get-ChatWin).Current.BoundingRectangle
 "CHAT restored size=$([int]$crBack.Width)x$([int]$crBack.Height)"
@@ -655,7 +655,7 @@ if ($chatAfter -notmatch '\bOK\b') { throw 'brain answer did not render in the c
 
 # Close chat: the pet must stay a pea and keep its position.
 $petBeforeClose = (Get-PetWin).Current.BoundingRectangle
-Invoke-UiaIn (Get-ChatWin) 'ChatCloseButton'
+Invoke-UiaIn (Get-ChatWin) 'ViewBallButton'
 Start-Sleep -Milliseconds 900
 if (Get-ChatWin) { throw 'chat window did not close' }
 $petAfter = (Get-PetWin).Current.BoundingRectangle
