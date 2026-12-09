@@ -1552,6 +1552,21 @@ function Collapse-Chat {
     Set-SlopBaseCondition -State $script:Motion -Streaming $false -ChatOpen $false -Stalled $false
 }
 
+function Invoke-SlopTrayOnboarding {
+    # Tray wizard entries share one path: run the wizard, persist what it returns,
+    # then refresh the surfaces that read config. A cancelled wizard saves nothing.
+    param([ValidateRange(1,4)][int]$StartScreen = 1)
+    $result = Show-SlopOnboarding -Config $script:SlopConfigResult.Config -StartScreen $StartScreen
+    if (-not $result) { return }
+    $saved = Save-SlopOnboardingResult -Result $result
+    Sync-SlopAutostart -Enabled ([bool]$saved.autostart)
+    $script:SlopConfigResult = @{ Ok = $true; Exists = $true; Config = $saved; Reason = $null }
+    $script:OpenCodeBaseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $saved
+    Update-SlopIdentityFromConfig
+    Update-SlopRouteBadgeFromConfig
+    if ($script:ChatWindow) { Initialize-SlopDestinationPanels }
+}
+
 function Initialize-SlopTrayIcon {
     if ($script:TrayIcon) { return }
     $script:TrayIcon = New-Object System.Windows.Forms.NotifyIcon
@@ -1584,10 +1599,13 @@ function Initialize-SlopTrayIcon {
         }
     })
     $editItem = $menu.Items.Add('Edit personality')
-    $editItem.Add_Click({ Show-SlopOnboarding -Config $script:SlopConfigResult.Config -StartScreen 3 | Out-Null })
+    $editItem.Add_Click({ Invoke-SlopTrayOnboarding -StartScreen 3 })
 
     $brainItem = $menu.Items.Add('Change brain')
-    $brainItem.Add_Click({ Show-SlopOnboarding -Config $script:SlopConfigResult.Config -StartScreen 4 | Out-Null })
+    $brainItem.Add_Click({ Invoke-SlopTrayOnboarding -StartScreen 4 })
+
+    $restartItem = $menu.Items.Add('Restart onboarding')
+    $restartItem.Add_Click({ Invoke-SlopTrayOnboarding -StartScreen 1 })
 
     $script:TrayAutostartItem = $menu.Items.Add("Autostart: $(if ($script:SlopConfigResult.Config.autostart) { 'On' } else { 'Off' })")
     $script:TrayAutostartItem.Add_Click({

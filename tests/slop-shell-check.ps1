@@ -181,6 +181,8 @@ Assert-True ($src -match "TextWrapping = 'Wrap'") 'bubble text wraps instead of 
 
 Assert-True ($src -match 'Slop\.Sense\.ps1') 'System Sense module is dot-sourced'
 Assert-True ($src -match 'System Sense: On') 'tray toggle is wired'
+Assert-True ($src -match "Restart onboarding") 'tray offers a full onboarding restart'
+Assert-True (([regex]::Matches($src, 'Invoke-SlopTrayOnboarding -StartScreen')).Count -eq 3) 'all tray onboarding entries share one saving path'
 Assert-True ($src -match 'function Initialize-SlopTrayIcon') 'tray menu is created by a named helper'
 Assert-True ($src -match '(?m)^Initialize-SlopTrayIcon\r?$') 'tray menu is created at startup'
 Assert-True ($src -match 'SenseAccumulator -ge 60\.0') 'sense runs once a minute'
