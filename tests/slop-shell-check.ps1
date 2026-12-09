@@ -290,6 +290,9 @@ Assert-True ($src -match '\[System\.Windows\.MessageBox\]::Show\(''Exit Sloppy\?
 Assert-True ($src -notmatch '\$script:ChatDeckOpen = \(\$Mode -eq ''Full''\)') 'entering Full does not force the deck over the conversation'
 Assert-True ($src -match 'if \(\$result\.ShouldShutdown\) \{\s*Invoke-SlopExit') 'the shutdown phrase uses the shared exit'
 Assert-True ($src -notmatch 'ChatModeButton') 'no stale header-button references remain'
+Assert-True ($src -match 'function Add-SlopDestinationButtons') 'destination buttons come from one helper'
+Assert-True ($src -match 'Add-SlopDestinationButtons -Strip \$ShortcutsStrip') 'pet strip is populated at startup'
+Assert-True ($src -match 'Add-SlopDestinationButtons -Strip \$chat\.FindName\(''ShortcutsStrip''\)') 'chat strip is populated when chat opens'
 
 Assert-True ($src -match '\[System\.Windows\.Controls\.TextBox\]::new\(\)') 'bubbles use read-only TextBox'
 Assert-True ($src -match 'IsReadOnly\s*=\s*\$true') 'bubble text cannot be edited'

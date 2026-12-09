@@ -1347,6 +1347,7 @@ function Open-SlopChatWindow {
     $script:ChatWindow = $chat
     $script:ChatMode = 'Extended'
     Use-SlopChatControls -Target $chat
+    Add-SlopDestinationButtons -Strip $chat.FindName('ShortcutsStrip') -Window $chat
     Initialize-SlopControlDeckToggles
     Initialize-SlopChatControlHandlers -Target $chat
     $chatRoot = $chat.FindName('ChatRoot')
@@ -1961,19 +1962,24 @@ function Show-SlopDestination {
 # The strip carries only the four destinations. Developer commands are one
 # level down, under Settings -> Advanced / developer.
 $script:SlopDestinations = @('Settings','Customize','Brain','Privacy')
-foreach ($name in $script:SlopDestinations) {
-    $btn = New-Object System.Windows.Controls.Button
-    $btn.Content = $name
-    $btn.Style = $window.Resources['SlopButton']
-    $btn.FontSize = 9
-    $btn.Padding = [System.Windows.Thickness]::new(6,2,6,2)
-    $btn.Margin = [System.Windows.Thickness]::new(0,0,5,4)
-    $btn.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F2263348')
-    $btn.Foreground = [System.Windows.Media.Brushes]::White
-    $btn.Tag = $name
-    $btn.Add_Click({ param($s,$e) Show-SlopDestination -Name $s.Tag })
-    $ShortcutsStrip.Children.Add($btn) | Out-Null
+function Add-SlopDestinationButtons {
+    param([Parameter(Mandatory)]$Strip, [Parameter(Mandatory)]$Window)
+    if ($Strip.Children.Count -gt 0) { return }
+    foreach ($name in $script:SlopDestinations) {
+        $btn = New-Object System.Windows.Controls.Button
+        $btn.Content = $name
+        $btn.Style = $Window.Resources['SlopButton']
+        $btn.FontSize = 9
+        $btn.Padding = [System.Windows.Thickness]::new(6,2,6,2)
+        $btn.Margin = [System.Windows.Thickness]::new(0,0,5,4)
+        $btn.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F2263348')
+        $btn.Foreground = [System.Windows.Media.Brushes]::White
+        $btn.Tag = $name
+        $btn.Add_Click({ param($s,$e) Show-SlopDestination -Name $s.Tag })
+        $Strip.Children.Add($btn) | Out-Null
+    }
 }
+Add-SlopDestinationButtons -Strip $ShortcutsStrip -Window $window
 
 function Insert-SlopShortcut {
     param([Parameter(Mandatory)][string]$Command)

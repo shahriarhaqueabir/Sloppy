@@ -456,12 +456,12 @@ $petRect = (Get-PetWin).Current.BoundingRectangle
 "PET size=$([int]$petRect.Width)x$([int]$petRect.Height)"
 if ([Math]::Abs($petRect.Width - (484.0*$script:DpiX)) -gt 12 -or
     [Math]::Abs($petRect.Height - (330.0*$script:DpiY)) -gt 12) { throw 'pet changed size when chat opened' }
-$strip = Find-UiaIn $chatWin 'ShortcutsStrip'
-if (-not $strip) { 'SHORTCUTS strip missing (finding) - continuing' }
-else {
-"SHORTCUTS visible=$(-not $strip.Current.IsOffscreen) children=$($strip.Current.BoundingRectangle.Width)"
-if ($strip.Current.IsOffscreen) { throw 'chat shortcut strip is not visible' }
+# The strip is a peer-less WrapPanel, so UIA never shows it directly; assert
+# its destination buttons, which do have peers.
+foreach ($dest in @('Settings','Customize','Brain','Privacy')) {
+    if (-not (Find-UiaButton $dest)) { throw "destination button $dest missing from the chat strip" }
 }
+"SHORTCUTS buttons=Settings|Customize|Brain|Privacy"
 
 # T5 relocates the four destination surfaces into the chat window. Until that
 # lands, the pet's panels stay hidden while it is a pea, so these probes are
