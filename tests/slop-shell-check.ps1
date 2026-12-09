@@ -197,6 +197,7 @@ Assert-True ($src -match 'if \(-not \$bodyClosed\) \{\s*\$BodyPath\.Data') 'outl
 Assert-True ($src -match "ChatMode -eq 'Full'") 'full chat mode is tracked separately from the pet'
 Assert-True ($src -match '\[System\.Windows\.SystemParameters\]::WorkArea') 'chat window sizes to the work area'
 Assert-True ($src -match 'Screen\]::FromHandle') 'Full uses the display the window is on'
+Assert-True ($src -match 'if \(-not \$Target\.FindName\(''DestinationHost''\)\) \{ return \}') 'destination wiring is chat-only'
 Assert-True ($src -notmatch "WindowState\s*=\s*'Maximized'") 'shell no longer toggles true maximize'
 Assert-True ($src -match 'Get-SlopChatWindowRect') 'chat geometry is computed by the pure contract'
 Assert-True ($src -match '\$window\.Add_LocationChanged') 'pet window location changes are clamped'

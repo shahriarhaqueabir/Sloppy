@@ -95,7 +95,7 @@
     },
     {
       "file": "src/Slop.ps1",
-      "line": 2980,
+      "line": 2982,
       "title": "The Heartbeat: one 33ms dispatcher clock",
       "description": "**Situation:** one MotionTimer drives the frame-by-frame story. **Mechanism:** each tick computes a capped dt, accumulates time, runs fixed 1/120s physics substeps, then renders once; it also samples Sense once per minute and fades old bubbles. **Implication:** physics is framerate-independent while rendering stays adaptive. **Gotcha:** the timer cannot see function locals, so state must be published to script scope."
     },

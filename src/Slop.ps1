@@ -2700,7 +2700,9 @@ function Initialize-SlopChatControlHandlers {
     if ($refreshButton) { $refreshButton.Add_Click({ Invoke-SlopModelCatalogRefresh -Force | Out-Null }) }
     $saveButton = $Target.FindName('DeckModelSaveButton')
     if ($saveButton) { $saveButton.Add_Click({ Save-SlopDeckModel | Out-Null }) }
-# Wire the back buttons and the three deletion buttons.
+# Wire the back buttons and the three deletion buttons. The destination
+# panels exist only in the chat window, so the pet gets no such wiring.
+if (-not $Target.FindName('DestinationHost')) { return }
 foreach ($name in $script:SlopDestinations) {
     $back = $Target.FindName(($name + 'Back'))
     if ($null -ne $back) { $back.Add_Click({ param($s,$e) Show-SlopDestination -Name '__chat__' }) }
