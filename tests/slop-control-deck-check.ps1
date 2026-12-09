@@ -33,7 +33,9 @@ Describe 'Slop control deck' {
         $contract = Get-SlopDestinationContract -Name Privacy
         $contract.Actions | Should -Contain 'DeleteConversationButton'
         $contract.Actions | Should -Contain 'DeleteSessionButton'
-        $script:ShellSrc | Should -Match 'Show-SlopConfirm[\s\S]{0,6000}DeleteConversationButton'
+        $deletion = [regex]::Match($script:ShellSrc, 'function Invoke-SlopDeletion[\s\S]{0,3000}(?=\r?\nfunction )').Value
+        $deletion | Should -Match 'Show-SlopConfirm'
+        $script:ShellSrc | Should -Match "FindName\('DeleteConversationButton'\)\.Add_Click"
     }
 
     It 'shows copy-free Overview and read-only Under the hood state' {
@@ -241,7 +243,7 @@ Describe 'Slop control deck' {
 
     It 'wires the tier, catalog refresh and save controls in the shared handler' {
         $handlers = [regex]::Match($script:ShellSrc,
-            'function Initialize-SlopChatControlHandlers[\s\S]{0,3000}(?=\r?\nfunction )').Value
+            'function Initialize-SlopChatControlHandlers[\s\S]{0,9000}(?=\r?\nfunction )').Value
         foreach ($name in @('DeckTierCombo','DeckModelRefreshButton','DeckModelSaveButton')) {
             $handlers | Should -Match ([regex]::Escape($name))
         }
@@ -249,7 +251,7 @@ Describe 'Slop control deck' {
 
     It 'keeps main Settings on the static brain model helper' {
         $brainHandler = [regex]::Match($script:ShellSrc,
-            '\$BrainTypeCombo\.Add_SelectionChanged\(\{[\s\S]{0,1600}\}\)').Value
+            '\$Target\.FindName\(''BrainTypeCombo''\)\.Add_SelectionChanged\(\{[\s\S]{0,1600}\}\)').Value
         $brainHandler | Should -Match 'Get-SlopBrainModelOptions'
         $brainHandler | Should -Not -Match 'Invoke-SlopModelCatalogRefresh'
     }
@@ -328,7 +330,7 @@ Describe 'Slop control deck' {
 
     It 'ignores programmatic tier selection events in the shared handler' {
         $handlers = [regex]::Match($script:ShellSrc,
-            'function Initialize-SlopChatControlHandlers[\s\S]{0,3000}(?=\r?\nfunction )').Value
+            'function Initialize-SlopChatControlHandlers[\s\S]{0,9000}(?=\r?\nfunction )').Value
         $tierHandler = [regex]::Match($handlers,
             '\$tierCombo\.Add_SelectionChanged\(\{[\s\S]{0,800}\}\)').Value
         $tierHandler | Should -Match 'if \(\$script:DeckModelUiUpdating\) \{ return \}'

@@ -49,6 +49,12 @@ if ($m.Success) {
             Assert-True ($null -eq (Find-AncestorByName $el 'SettingsPanel')) "$id is not owned by Settings"
         }
     }
+    # Guard against bindings orphaned by a XAML move: every literal FindName
+    # target in the shell must resolve in one of the two surfaces.
+    $literalNames = @([regex]::Matches($src, 'FindName\(''([^'']+)''\)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+    foreach ($name in $literalNames) {
+        Assert-True (($null -ne $w.FindName($name)) -or ($null -ne $cw.FindName($name))) "FindName('$name') resolves in a XAML surface"
+    }
     Assert-True ($src -match 'function Set-SlopDestinationStatus') 'visible per-page status helper exists'
     Assert-True ($src -match 'Get-SlopDestinationContract -Name \$Name') 'status helper resolves IDs from the contract map'
     Assert-True ($src -match 'Set-SlopDestinationStatus -Name \$Name -Text') 'opening a destination clears its status'
@@ -190,6 +196,7 @@ Assert-True ($src -match 'if \(-not \$bodyClosed\) \{\s*\$script:Membrane\.Updat
 Assert-True ($src -match 'if \(-not \$bodyClosed\) \{\s*\$BodyPath\.Data') 'outline geometry is not rebuilt while collapsed'
 Assert-True ($src -match "ChatMode -eq 'Full'") 'full chat mode is tracked separately from the pet'
 Assert-True ($src -match '\[System\.Windows\.SystemParameters\]::WorkArea') 'chat window sizes to the work area'
+Assert-True ($src -match 'Screen\]::FromHandle') 'Full uses the display the window is on'
 Assert-True ($src -notmatch "WindowState\s*=\s*'Maximized'") 'shell no longer toggles true maximize'
 Assert-True ($src -match 'Get-SlopChatWindowRect') 'chat geometry is computed by the pure contract'
 Assert-True ($src -match '\$window\.Add_LocationChanged') 'pet window location changes are clamped'

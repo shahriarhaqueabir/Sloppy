@@ -241,7 +241,6 @@ $ChatScroll = $window.FindName('ChatScroll')
 $ChatStack = $window.FindName('ChatStack')
 $ShortcutsStrip = $window.FindName('ShortcutsStrip')
 # Four quiet destinations. All are collapsed except the active one (or chat).
-foreach ($language in Get-SlopWhisperLanguages) { $VoiceLanguageCombo.Items.Add($language) | Out-Null }
 # BrainLocalityCombo and BrainTierCombo removed; tier is encoded in the brain choice.
 $InputBox = $window.FindName('InputBox')
 $InputPlaceholder = $window.FindName('InputPlaceholder')
@@ -492,6 +491,25 @@ function Use-SlopChatControls {
     $script:DeckDataPathText = $Target.FindName('DeckDataPathText')
     foreach ($language in Get-SlopWhisperLanguages) {
         $script:DeckVoiceLanguageCombo.Items.Add($language) | Out-Null
+    }
+    foreach ($language in Get-SlopWhisperLanguages) {
+        $script:VoiceLanguageCombo.Items.Add($language) | Out-Null
+    }
+    if ($script:AdvancedStack -and $script:AdvancedStack.Children.Count -eq 0) {
+$script:ShortcutCommands = @('startslop','stopslop','slopstatus','verify','review','kickoff','sign out')
+foreach ($cmd in $script:ShortcutCommands) {
+    $chip = New-Object System.Windows.Controls.Button
+    $chip.Content = $cmd
+    $chip.Style = $Target.Resources['SlopButton']
+    $chip.FontSize = 9
+    $chip.Padding = [System.Windows.Thickness]::new(6,2,6,2)
+    $chip.Margin = [System.Windows.Thickness]::new(0,0,5,4)
+    $chip.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F2263348')
+    $chip.Foreground = [System.Windows.Media.Brushes]::White
+    $chip.Tag = $cmd
+    $chip.Add_Click({ param($s,$e) Insert-SlopShortcut -Command $s.Tag })
+    $script:AdvancedStack.Children.Add($chip) | Out-Null
+}
     }
     Move-SlopChatBubbles -From $script:PetControls.ChatStack -To $script:ChatStack
     $script:SettingsPanel = $Target.FindName('SettingsPanel')
@@ -1284,10 +1302,29 @@ function Apply-SlopMotion {
     }
 }
 
+function Get-SlopWindowWorkArea {
+    # Work area of the display the window is on; primary display as fallback.
+    param($Window)
+    try {
+        if ($Window) {
+            $helper = [System.Windows.Interop.WindowInteropHelper]::new($Window)
+            if ($helper.Handle -ne [IntPtr]::Zero) {
+                $screen = [System.Windows.Forms.Screen]::FromHandle($helper.Handle)
+                if ($screen) {
+                    $r = $screen.WorkingArea
+                    return @{ X = $r.X; Y = $r.Y; Width = $r.Width; Height = $r.Height }
+                }
+            }
+        }
+    } catch { }
+    $wa = [System.Windows.SystemParameters]::WorkArea
+    return @{ X = [int]$wa.X; Y = [int]$wa.Y; Width = [int]$wa.Width; Height = [int]$wa.Height }
+}
+
 function Set-SlopChatWindowRect {
     param([ValidateSet('Extended','Full')][string]$Mode)
     if (-not $script:ChatWindow) { return }
-    $wa = [System.Windows.SystemParameters]::WorkArea
+    $wa = Get-SlopWindowWorkArea -Window $script:ChatWindow
 
     if ($Mode -eq 'Full' -and -not $script:ChatStoredPetRect) {
         # Store once on the way in; the pet rect is never derived from chat.
@@ -1448,7 +1485,6 @@ function Open-SlopChatWindow {
             $script:ChatDragLast = $null
         })
     }
-    $chat.FindName('ChatCloseButton').Add_Click({ Collapse-Chat })
     $script:ChatWindow.Add_Closed({
         $script:ChatWindow = $null
         $script:ChatDragLast = $null
@@ -1877,7 +1913,7 @@ function Set-SlopDestinationStatus {
         [ValidateSet('info','success','error')][string]$Tone = 'info'
     )
     $contract = Get-SlopDestinationContract -Name $Name
-    $status = $window.FindName($contract.Status)
+    $status = if ($script:ChatWindow) { $script:ChatWindow.FindName($contract.Status) } else { $null }
     if (-not $status) { return }
     $color = switch ($Tone) {
         'success' { '#86EFAC' }
@@ -1949,8 +1985,8 @@ function Show-SlopDestination {
         if ($null -ne $panel) { $panel.Visibility = 'Collapsed' }
     }
     $isChat = $Name -eq '__chat__'
-    $host = $script:ChatWindow.FindName('DestinationHost')
-    if ($null -ne $host) { $host.Visibility = if ($isChat) { 'Collapsed' } else { 'Visible' } }
+    $destHost = $script:ChatWindow.FindName('DestinationHost')
+    if ($null -ne $destHost) { $destHost.Visibility = if ($isChat) { 'Collapsed' } else { 'Visible' } }
     $ChatScroll.Visibility = if ($isChat) { 'Visible' } else { 'Collapsed' }
     if ($isChat) { return }
     Set-SlopDestinationStatus -Name $Name -Text '' -Tone 'info'
@@ -1991,20 +2027,7 @@ function Insert-SlopShortcut {
 
 # Legacy developer commands now live only under Settings -> Advanced / developer.
 # They still insert text; none of them executes a command on the user's behalf.
-$script:ShortcutCommands = @('startslop','stopslop','slopstatus','verify','review','kickoff','sign out')
-foreach ($cmd in $script:ShortcutCommands) {
-    $chip = New-Object System.Windows.Controls.Button
-    $chip.Content = $cmd
-    $chip.Style = $window.Resources['SlopButton']
-    $chip.FontSize = 9
-    $chip.Padding = [System.Windows.Thickness]::new(6,2,6,2)
-    $chip.Margin = [System.Windows.Thickness]::new(0,0,5,4)
-    $chip.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F2263348')
-    $chip.Foreground = [System.Windows.Media.Brushes]::White
-    $chip.Tag = $cmd
-    $chip.Add_Click({ param($s,$e) Insert-SlopShortcut -Command $s.Tag })
-    $AdvancedStack.Children.Add($chip) | Out-Null
-}
+
 
 # --- Deletion scopes ---------------------------------------------------------
 # Each destructive action requires an explicit Yes; copy is owned by the
@@ -2079,40 +2102,7 @@ function Invoke-SlopDeletion {
     }
 }
 
-# Wire the back buttons and the three deletion buttons.
-foreach ($name in $script:SlopDestinations) {
-    $back = $window.FindName(($name + 'Back'))
-    if ($null -ne $back) { $back.Add_Click({ param($s,$e) Show-SlopDestination -Name '__chat__' }) }
-}
-$AutostartButton.Add_Click({
-    param($s,$e)
-    $script:SlopConfigResult.Config.autostart = -not $script:SlopConfigResult.Config.autostart
-    Write-SlopConfig -Config $script:SlopConfigResult.Config
-    Sync-SlopAutostart -Enabled ([bool]$script:SlopConfigResult.Config.autostart)
-    $AutostartButton.Content = "Autostart: $(if ($script:SlopConfigResult.Config.autostart) { 'On' } else { 'Off' })"
-})
-$SettingsSaveButton.Add_Click({ param($s,$e) Save-SlopSettings | Out-Null })
-$CustomizeSaveButton.Add_Click({ param($s,$e) Save-SlopCustomize | Out-Null })
-$BrainSaveButton.Add_Click({ param($s,$e) Save-SlopBrain | Out-Null })
-$BrainTypeCombo.Add_SelectionChanged({
-    param($s,$e)
-    $BrainModelBox.Items.Clear()
-    foreach ($m in @( Get-SlopBrainModelOptions -Brain ([string]$BrainTypeCombo.SelectedItem) )) {
-        [void]$BrainModelBox.Items.Add($m)
-    }
-    if ($BrainModelBox.Items.Count -gt 0) { $BrainModelBox.SelectedIndex = 0 }
-})
-$VoiceRepairButton.Add_Click({
-    try {
-        $report = Invoke-SlopPreflight -InstallRoot $script:VoiceInstallRoot -ConfigPath (Get-SlopConfigPath)
-        Add-SlopThoughtBubble -Text ($report.Lines -join "`n")
-        Update-SlopVoiceReadinessUi
-    }
-    catch { Add-SlopThoughtBubble -Text "Voice repair failed: $($_.Exception.Message)" }
-})
-$DeleteConversationButton.Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'conversation' })
-$DeleteSessionButton.Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'session' })
-$DeleteLocalDataButton.Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'local-data' })
+
 
 function Add-Bubble {
     param(
@@ -2710,6 +2700,40 @@ function Initialize-SlopChatControlHandlers {
     if ($refreshButton) { $refreshButton.Add_Click({ Invoke-SlopModelCatalogRefresh -Force | Out-Null }) }
     $saveButton = $Target.FindName('DeckModelSaveButton')
     if ($saveButton) { $saveButton.Add_Click({ Save-SlopDeckModel | Out-Null }) }
+# Wire the back buttons and the three deletion buttons.
+foreach ($name in $script:SlopDestinations) {
+    $back = $Target.FindName(($name + 'Back'))
+    if ($null -ne $back) { $back.Add_Click({ param($s,$e) Show-SlopDestination -Name '__chat__' }) }
+}
+$Target.FindName('AutostartButton').Add_Click({
+    param($s,$e)
+    $script:SlopConfigResult.Config.autostart = -not $script:SlopConfigResult.Config.autostart
+    Write-SlopConfig -Config $script:SlopConfigResult.Config
+    Sync-SlopAutostart -Enabled ([bool]$script:SlopConfigResult.Config.autostart)
+    $s.Content = "Autostart: $(if ($script:SlopConfigResult.Config.autostart) { 'On' } else { 'Off' })"
+})
+$Target.FindName('SettingsSaveButton').Add_Click({ param($s,$e) Save-SlopSettings | Out-Null })
+$Target.FindName('CustomizeSaveButton').Add_Click({ param($s,$e) Save-SlopCustomize | Out-Null })
+$Target.FindName('BrainSaveButton').Add_Click({ param($s,$e) Save-SlopBrain | Out-Null })
+$Target.FindName('BrainTypeCombo').Add_SelectionChanged({
+    param($s,$e)
+    $BrainModelBox.Items.Clear()
+    foreach ($m in @( Get-SlopBrainModelOptions -Brain ([string]$BrainTypeCombo.SelectedItem) )) {
+        [void]$BrainModelBox.Items.Add($m)
+    }
+    if ($BrainModelBox.Items.Count -gt 0) { $BrainModelBox.SelectedIndex = 0 }
+})
+$Target.FindName('VoiceRepairButton').Add_Click({
+    try {
+        $report = Invoke-SlopPreflight -InstallRoot $script:VoiceInstallRoot -ConfigPath (Get-SlopConfigPath)
+        Add-SlopThoughtBubble -Text ($report.Lines -join "`n")
+        Update-SlopVoiceReadinessUi
+    }
+    catch { Add-SlopThoughtBubble -Text "Voice repair failed: $($_.Exception.Message)" }
+})
+$Target.FindName('DeleteConversationButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'conversation' })
+$Target.FindName('DeleteSessionButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'session' })
+$Target.FindName('DeleteLocalDataButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'local-data' })
 }
 
 $script:MicRecording = $false
