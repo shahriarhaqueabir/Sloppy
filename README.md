@@ -41,8 +41,10 @@ $installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main
 & ([scriptblock]::Create($installer))
 ```
 
-1. The bootstrap first tries to download `SloppySetup.exe` from the `v0.3.0` release. If it's available, that's the whole install.
-2. If not, it falls back to a git bootstrap: clone, `git lfs pull`, Start Menu shortcut. That path needs `git` and `git-lfs` on PATH.
+You can also grab [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/releases/tag/v0.3.0) directly from the release and double-click it.
+
+1. The bootstrap downloads `SloppySetup.exe` from the `v0.3.0` release. If the asset is missing or the download fails, it falls back to the git bootstrap.
+2. The fallback is a git bootstrap: clone, `git lfs pull`, Start Menu shortcut. That path needs `git` and `git-lfs` on PATH.
 3. Pick one folder. Everything lives there: app, runtime, models, and Sloppy's `data\` folder (`config.json`, `persona.md`).
 4. Setup downloads and SHA-256-verifies the brains: `Qwen3.5-2B-Q4_K_M.gguf` (1,312,164,352 bytes) and `ggml-small.bin` for voice input (487,601,967 bytes). Budget about 2 GB.
 5. Launch from the Start Menu. No console window; you get the pea and a tray icon.
@@ -55,6 +57,8 @@ To skip the folder picker and add a desktop shortcut:
 $installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main/install.ps1
 & ([scriptblock]::Create($installer)) -InstallDir 'D:\Sloppy' -DesktopShortcut
 ```
+
+Uninstall later from Apps & Features. `data\config.json` and `data\persona.md` are left behind on purpose, so a reinstall keeps your buddy's name and personality.
 
 ## How it works
 
