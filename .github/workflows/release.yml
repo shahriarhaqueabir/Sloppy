@@ -56,8 +56,8 @@ jobs:
           Copy-Item runtime\whisper\models\ggml-small.bin $fixtures -Force
           $env:SLOP_TEST_ASSET_FIXTURES = $fixtures
           $setup = Join-Path $pwd 'artifacts\SloppySetup.exe'
-          & $setup /DIR="$dir" /TASKS=desktopicon /VERYSILENT /SUPPRESSMSGBOXES
-          if ($LASTEXITCODE -ne 0) { throw "silent install failed with $LASTEXITCODE" }
+          $install = Start-Process -FilePath $setup -ArgumentList @("/DIR=$dir", '/TASKS=desktopicon', '/VERYSILENT', '/SUPPRESSMSGBOXES') -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "silent install failed with $($install.ExitCode)" }
           foreach ($p in @('src\Slop.ps1','run.vbs','tools\slop-fetch-assets.ps1',
                            'runtime\models\Qwen3.5-2B-Q4_K_M.gguf',
                            'runtime\whisper\models\ggml-small.bin','data','.sloppy-install.json')) {
