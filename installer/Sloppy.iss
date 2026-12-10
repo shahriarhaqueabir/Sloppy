@@ -58,12 +58,12 @@ var
 begin
   { Backslash is not an escape character in Pascal string literals. }
   T := S;
-  StringChangeEx(T, '\', '\\', True);
-  StringChangeEx(T, '"', '\"', True);
+  T := StringChangeEx(T, '\', '\\', True);
+  T := StringChangeEx(T, '"', '\"', True);
   Result := '"' + T + '"';
 end;
 
-function Get-PreviousSlopInstallRoot(out Root: String): Boolean;
+function GetPreviousSlopInstallRoot(var Root: String): Boolean;
 var
   Key: String;
 begin
@@ -77,7 +77,7 @@ begin
     Result := DirExists(Root);
 end;
 
-function Locate-SlopPowerShell: String;
+function LocateSlopPowerShell: String;
 var
   Candidate: String;
 begin
@@ -99,11 +99,11 @@ begin
   if FileExists(Candidate) then Result := Candidate;
 end;
 
-function Ensure-SlopPowerShell: Boolean;
+function EnsureSlopPowerShell: Boolean;
 var
   ResultCode: Integer;
 begin
-  if Locate-SlopPowerShell <> '' then
+  if LocateSlopPowerShell <> '' then
   begin
     Result := True;
     Exit;
@@ -115,16 +115,16 @@ begin
     Result := False;
     Exit;
   end;
-  Result := Locate-SlopPowerShell <> '';
+  Result := LocateSlopPowerShell <> '';
 end;
 
-procedure Write-SlopInstallMarker;
+procedure WriteSlopInstallMarker;
 var
   Marker: String;
   Previous: String;
 begin
   Marker := AddBackslash(ExpandConstant('{app}')) + '.sloppy-install.json';
-  if Get-PreviousSlopInstallRoot(Previous) then
+  if GetPreviousSlopInstallRoot(Previous) then
     SaveStringToFile(Marker,
       '{ "version": 1, "appVersion": ' + SlopJsonString('{#MyAppVersion}') +
       ', "root": ' + SlopJsonString(ExpandConstant('{app}')) +
@@ -135,13 +135,13 @@ begin
       ', "root": ' + SlopJsonString(ExpandConstant('{app}')) + ' }', False);
 end;
 
-procedure Fetch-SlopAssets;
+procedure FetchSlopAssets;
 var
   PowerShellExe: String;
   Params: String;
   ResultCode: Integer;
 begin
-  PowerShellExe := Locate-SlopPowerShell;
+  PowerShellExe := LocateSlopPowerShell;
   Params := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' +
             AddBackslash(ExpandConstant('{app}')) + 'tools\slop-fetch-assets.ps1" -InstallRoot "' +
             ExpandConstant('{app}') + '" -ManifestPath "' +
@@ -155,12 +155,12 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssInstall then
   begin
-    if not Ensure-SlopPowerShell then
+    if not EnsureSlopPowerShell then
       raise Exception.Create('Sloppy needs PowerShell 7.6 or newer. Install it, then re-run setup.');
   end;
   if CurStep = ssPostInstall then
   begin
-    Write-SlopInstallMarker;
-    Fetch-SlopAssets;
+    WriteSlopInstallMarker;
+    FetchSlopAssets;
   end;
 end;
