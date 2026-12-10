@@ -50,7 +50,7 @@ Assert-True 'accent text meets AA on glass' { (Test-SlopContrast -Foreground '#A
 Assert-True 'white on primary fill meets AA' { (Test-SlopContrast -Foreground '#FFFFFF' -Background '#4F46E5') -ge 4.5 }
 Assert-True 'old ocean fill with white text is not selected' { (& $token 'fill.primary') -ne '#6366F1' }
 
-Assert-True 'copy mark is S.L.O.P.' { (Get-SlopCopy -Key 'mark') -eq 'S.L.O.P.' }
+Assert-True 'copy mark is Sloppy' { (Get-SlopCopy -Key 'mark') -eq 'Sloppy' }
 Assert-True 'copy product name is Sloppy' { (Get-SlopCopy -Key 'product') -eq 'Sloppy' }
 foreach ($state in @('idle','thinking','working','success','error')) {
     Assert-True "status '$state' has a text label" { -not [string]::IsNullOrWhiteSpace((Get-SlopCopy -Key "status.$state")) }

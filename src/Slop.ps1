@@ -37,7 +37,7 @@ $script:VoiceInstallRoot = Get-SlopVoiceInstallRoot -InstallRoot (Split-Path $PS
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="S.L.O.P."
+        Title="Sloppy"
         MinWidth="484" MinHeight="330" Width="484" Height="330"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ResizeMode="CanResize" ShowInTaskbar="False"
@@ -99,7 +99,7 @@ $xaml = @'
       <Rectangle x:Name="StatusDot" Width="8" Height="8" Fill="#3B82F6"
                  HorizontalAlignment="Left" VerticalAlignment="Center" Margin="28,0,0,0"
                  IsHitTestVisible="False"/>
-      <TextBlock Text="S.L.O.P." Foreground="#EAEAEA" FontWeight="Bold" FontSize="13"
+      <TextBlock Text="Sloppy" Foreground="#EAEAEA" FontWeight="Bold" FontSize="13"
                  VerticalAlignment="Center" Margin="98,0,0,0" IsHitTestVisible="False"/>
       <!-- Always-visible disclosure: the real route, never just a tier label. -->
       <TextBlock x:Name="RouteBadge" Grid.Row="0" HorizontalAlignment="Left"
@@ -489,6 +489,10 @@ function Use-SlopChatControls {
     $script:DeckModelRefreshButton = $Target.FindName('DeckModelRefreshButton')
     $script:DeckModelSaveButton = $Target.FindName('DeckModelSaveButton')
     $script:DeckDataPathText = $Target.FindName('DeckDataPathText')
+    # These are initialized before any use: the population loops below would
+    # otherwise call methods on $null on the first open of the chat window.
+    $script:AdvancedStack = $Target.FindName('AdvancedStack')
+    $script:VoiceLanguageCombo = $Target.FindName('VoiceLanguageCombo')
     foreach ($language in Get-SlopWhisperLanguages) {
         $script:DeckVoiceLanguageCombo.Items.Add($language) | Out-Null
     }
@@ -1570,7 +1574,7 @@ function Invoke-SlopTrayOnboarding {
 function Initialize-SlopTrayIcon {
     if ($script:TrayIcon) { return }
     $script:TrayIcon = New-Object System.Windows.Forms.NotifyIcon
-    $script:TrayIcon.Text = 'S.L.O.P.'
+    $script:TrayIcon.Text = 'Sloppy'
     $iconPath = Join-Path $PSScriptRoot 'assets\sloppy.ico'
     if (-not (Test-Path -LiteralPath $iconPath)) { $iconPath = Join-Path $PSScriptRoot '..\assets\sloppy.ico' }
     try {
@@ -1630,10 +1634,16 @@ function Initialize-SlopTrayIcon {
 
     $exit = $menu.Items.Add('Exit')
     $exit.Add_Click({
-        $window.Show()
-        $window.WindowState = 'Normal'
-        $window.Activate()
-        Invoke-SlopShutdownRequest -Text 'Sloppy, shutdown' | Out-Null
+        # Hard exit: close every Sloppy process, then this one.
+        try { $script:TrayIcon.Visible = $false; $script:TrayIcon.Dispose() } catch { }
+        $targets = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" |
+            Where-Object { $_.CommandLine -like '*Slop.ps1*' })
+        foreach ($target in $targets) {
+            if ($target.ProcessId -ne $PID) {
+                try { [System.Diagnostics.Process]::GetProcessById($target.ProcessId).Kill() } catch { }
+            }
+        }
+        [System.Diagnostics.Process]::GetCurrentProcess().Kill()
     })
     $script:TrayIcon.ContextMenuStrip = $menu
     $script:TrayIcon.Visible = $true

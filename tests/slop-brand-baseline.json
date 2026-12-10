@@ -85,7 +85,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 135,
     "Rule": "copy.literal",
-    "Value": "S.L.O.P. chat",
+    "Value": "Sloppy chat",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },

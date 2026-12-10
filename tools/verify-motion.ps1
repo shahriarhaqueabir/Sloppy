@@ -25,14 +25,14 @@ function Get-AppWindows($id) {
         [System.Windows.Automation.AutomationElement]::ProcessIdProperty, $id)
     $root.FindAll([System.Windows.Automation.TreeScope]::Children, $cond)
 }
-function Get-Win($id, [string]$Title = 'S.L.O.P.') {
+function Get-Win($id, [string]$Title = 'Sloppy') {
     $windows = Get-AppWindows $id
     foreach ($w in $windows) {
         if ($w.Current.Name -eq $Title) { return $w }
     }
     # Only the pet lookup may fall back; a named window must be strict or a
     # closed chat resolves to the pet and can never look closed.
-    if ($Title -eq 'S.L.O.P.' -and $windows.Count -gt 0) { return $windows[0] }
+    if ($Title -eq 'Sloppy' -and $windows.Count -gt 0) { return $windows[0] }
     return $null
 }
 function Get-PetWin { Get-Win $proc.Id }

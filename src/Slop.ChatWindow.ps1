@@ -132,7 +132,7 @@ function Get-SlopChatWindowXaml {
     <Border x:Name="ChatChrome" Grid.Row="0" Background="#F21E293B"
             BorderBrush="#44FFFFFF" BorderThickness="1" CornerRadius="12,12,0,0">
       <Grid>
-        <TextBlock Text="S.L.O.P. chat" Foreground="#EAEAEA" FontWeight="SemiBold"
+        <TextBlock Text="Sloppy chat" Foreground="#EAEAEA" FontWeight="SemiBold"
                    FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"
                    IsHitTestVisible="False"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">

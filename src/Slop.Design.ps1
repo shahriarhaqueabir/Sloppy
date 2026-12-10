@@ -90,7 +90,7 @@ $script:SlopDesignTokens = [ordered]@{
 
 $script:SlopDesignCopy = [ordered]@{
     'product'               = 'Sloppy'
-    'mark'                  = 'S.L.O.P.'
+    'mark'                  = 'Sloppy'
     'status.idle'           = 'Idle'
     'status.thinking'       = 'Thinking'
     'status.working'        = 'Working'
