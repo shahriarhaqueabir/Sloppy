@@ -58,8 +58,8 @@ var
 begin
   { Backslash is not an escape character in Pascal string literals. }
   T := S;
-  T := StringChangeEx(T, '\', '\\', True);
-  T := StringChangeEx(T, '"', '\"', True);
+  StringChangeEx(T, '\', '\\', True);
+  StringChangeEx(T, '"', '\"', True);
   Result := '"' + T + '"';
 end;
 
