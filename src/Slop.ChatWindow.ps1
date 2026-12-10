@@ -137,23 +137,23 @@ function Get-SlopChatWindowXaml {
                    IsHitTestVisible="False"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
           <Button x:Name="ChatDeckButton" Width="22" Height="22" Content="☰"
-                  ToolTip="Toggle control deck" Background="#F24F46E5" Foreground="#FFFFFF"
+                  ToolTip="Toggle control deck" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
                   AutomationProperties.Name="Toggle control deck"/>
           <Button x:Name="ViewBallButton" Width="22" Height="22" Content="●"
-                  ToolTip="Back to the ball" Background="#F24F46E5" Foreground="#FFFFFF"
+                  ToolTip="Back to the ball" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
                   AutomationProperties.Name="Show the ball"/>
           <Button x:Name="ViewChatButton" Width="22" Height="22" Content="–"
-                  ToolTip="Expanded chat" Background="#F24F46E5" Foreground="#FFFFFF"
+                  ToolTip="Expanded chat" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
                   AutomationProperties.Name="Show expanded chat"/>
           <Button x:Name="ViewFullButton" Width="22" Height="22" Content="□"
-                  ToolTip="Full screen" Background="#F24F46E5" Foreground="#FFFFFF"
+                  ToolTip="Full screen" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
                   AutomationProperties.Name="Show full screen chat"/>
           <Button x:Name="ExitButton" Width="22" Height="22" Content="X"
-                  ToolTip="Exit Sloppy" Background="#F24F46E5" Foreground="#FFFFFF"
+                  ToolTip="Exit Sloppy" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
                   AutomationProperties.Name="Exit Sloppy"/>
         </StackPanel>
@@ -169,13 +169,21 @@ function Get-SlopChatWindowXaml {
         </Grid.RowDefinitions>
         <WrapPanel x:Name="DeckStrip" Grid.Row="0" Margin="0,0,0,4">
           <Button x:Name="DeckOverviewButton" Content="Overview" Tag="Overview" Width="76" Height="24"
-                  Margin="0,0,4,0" FontSize="10" Background="#F24F46E5" Foreground="#FFFFFF"
+                  Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Control deck overview"/>
           <Button x:Name="DeckSettingsButton" Content="Settings" Tag="Settings" Width="76" Height="24"
                   Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Control deck settings"/>
+          <Button x:Name="DeckCustomizeButton" Content="Customize" Tag="Customize" Width="76" Height="24"
+                  Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
+                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+                  AutomationProperties.Name="Control deck customize"/>
+          <Button x:Name="DeckBrainButton" Content="Brain" Tag="Brain" Width="60" Height="24"
+                  Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
+                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+                  AutomationProperties.Name="Control deck brain"/>
           <Button x:Name="DeckDataButton" Content="Data" Tag="Data" Width="76" Height="24"
                   Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
@@ -500,10 +508,9 @@ function Get-SlopChatWindowXaml {
             </StackPanel>
             </Grid>
     </Grid>
-    <Border x:Name="ChatInputChrome" Grid.Row="3" Margin="12,0,12,12" Padding="8" CornerRadius="10"
-            Background="#F21E293B" BorderBrush="#44FFFFFF" BorderThickness="1">
+    <Border x:Name="ChatInputChrome" Grid.Row="3" Margin="12,0,12,12" Padding="8" CornerRadius="12"
+            Background="#F212141C" BorderBrush="#44FFFFFF" BorderThickness="0">
       <StackPanel>
-        <WrapPanel x:Name="ShortcutsStrip" Margin="0,0,0,6"/>
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -511,23 +518,23 @@ function Get-SlopChatWindowXaml {
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
-          <TextBox x:Name="InputBox" Height="32" FontSize="13" Padding="7,4"
-                   Background="#F2263348" Foreground="#EAEAEA" BorderBrush="#8893A4BD"
+          <TextBox x:Name="InputBox" Height="28" FontSize="12" Padding="7,4"
+                   Background="#F2263348" Foreground="#EAEAEA" BorderBrush="#33FFFFFF"
                    VerticalContentAlignment="Center"/>
           <TextBlock x:Name="InputPlaceholder" Grid.Column="0" Text="Say something..."
                      Foreground="#93A4BD" FontSize="13" Margin="11,0,0,0"
                      VerticalAlignment="Center" IsHitTestVisible="False"/>
-          <Button x:Name="MicBtn" Grid.Column="1" Content="🎤" Width="34" Height="32"
-                  Margin="6,0,0,0" Background="#F24F46E5" Foreground="#FFFFFF"
+          <Button x:Name="MicBtn" Grid.Column="1" Content="🎤" Width="34" Height="28"
+                  Margin="6,0,0,0" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Voice input"/>
-          <Button x:Name="SendBtn" Grid.Column="2" Content="Send" Width="54" Height="32"
-                  Margin="6,0,0,0" Background="#F24F46E5" Foreground="#FFFFFF"
+          <Button x:Name="SendBtn" Grid.Column="2" Content="Send" Width="46" Height="28"
+                  Margin="6,0,0,0" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Send message"/>
-          <Button x:Name="StopBtn" Grid.Column="3" Content="Stop" Width="54" Height="32"
-                  Margin="6,0,0,0" Visibility="Collapsed" Background="#F24F46E5"
-                  Foreground="#FFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1"
+          <Button x:Name="StopBtn" Grid.Column="3" Content="Stop" Width="46" Height="28"
+                  Margin="6,0,0,0" Visibility="Collapsed" Background="#F2263348"
+                  Foreground="#EAEAEA" BorderBrush="#55FFFFFF" BorderThickness="1"
                   Cursor="Hand" AutomationProperties.Name="Stop request"/>
         </Grid>
       </StackPanel>

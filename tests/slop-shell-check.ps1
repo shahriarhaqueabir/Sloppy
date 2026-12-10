@@ -302,7 +302,7 @@ Assert-True ($src -match 'if \(\$result\.ShouldShutdown\) \{\s*Invoke-SlopExit')
 Assert-True ($src -notmatch 'ChatModeButton') 'no stale header-button references remain'
 Assert-True ($src -match 'function Add-SlopDestinationButtons') 'destination buttons come from one helper'
 Assert-True ($src -match 'Add-SlopDestinationButtons -Strip \$ShortcutsStrip') 'pet strip is populated at startup'
-Assert-True ($src -match 'Add-SlopDestinationButtons -Strip \$chat\.FindName\(''ShortcutsStrip''\)') 'chat strip is populated when chat opens'
+Assert-True ($src -match '''DeckCustomizeButton'',''DeckBrainButton''[\s\S]{0,600}Show-SlopDestination') 'deck buttons open the destination pages'
 
 Assert-True ($src -match '\[System\.Windows\.Controls\.TextBox\]::new\(\)') 'bubbles use read-only TextBox'
 Assert-True ($src -match 'IsReadOnly\s*=\s*\$true') 'bubble text cannot be edited'

@@ -91,7 +91,7 @@ Describe 'Slop transparent chat window contract' {
         Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
         $win = [System.Windows.Markup.XamlReader]::Parse((Get-SlopChatWindowXaml))
         try {
-            foreach ($name in @('ChatRoot','ChatScroll','ChatStack','ShortcutsStrip',
+            foreach ($name in @('ChatRoot','ChatScroll','ChatStack',
                                 'InputBox','InputPlaceholder','MicBtn','SendBtn','StopBtn',
                                 'ViewBallButton','ViewChatButton','ViewFullButton','ExitButton')) {
                 $win.FindName($name) | Should -Not -BeNull
@@ -232,7 +232,7 @@ Describe 'Slop shell chat-window wiring' {
     }
 
     It 'rebinds all shared chat controls to the chat window' {
-        foreach ($id in @('ChatScroll','ChatStack','ShortcutsStrip','InputBox','InputPlaceholder','MicBtn','SendBtn','StopBtn')) {
+        foreach ($id in @('ChatScroll','ChatStack','InputBox','InputPlaceholder','MicBtn','SendBtn','StopBtn')) {
             $script:AppSrc | Should -Match "FindName\('$id'\)"
         }
     }

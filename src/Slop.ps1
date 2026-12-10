@@ -890,6 +890,9 @@ function Save-SlopDeckModel {
 function Set-SlopControlDeckSection {
     param([Parameter(Mandatory)][string]$Name)
     if (-not $script:ChatWindow) { return }
+    # A destination page (Customize/Brain) covers the deck body; a deck section
+    # click means the user wants the deck back.
+    if ($null -ne $script:ChatWindow.FindName('DestinationHost')) { Show-SlopDestination -Name '__chat__' }
     $script:ChatDeckSection = $Name
     $map = @{
         Overview     = 'DeckOverviewSection'
@@ -913,7 +916,7 @@ function Set-SlopControlDeckSection {
         Exit         = 'DeckExitButton'
     }
     $converter = [System.Windows.Media.BrushConverter]::new()
-    $selectedBrush = $converter.ConvertFromString('#F24F46E5')
+    $selectedBrush = $converter.ConvertFromString('#334155')
     $idleBrush = $converter.ConvertFromString('#F2263348')
     foreach ($entry in $buttonMap.GetEnumerator()) {
         $button = $script:ChatWindow.FindName($entry.Value)
@@ -926,8 +929,9 @@ function Set-SlopControlDeckSection {
 
 function Update-SlopControlDeckVisibility {
     if (-not $script:ChatDeckPanel) { return }
-    # The strip stays discoverable; the body takes the chat rows when open.
-    $script:ChatDeckPanel.Visibility = 'Visible'
+    # The whole deck - strip and body - stays hidden until the header toggle
+    # opens it. The toggle button lives in the always-visible chrome.
+    $script:ChatDeckPanel.Visibility = if ($script:ChatDeckOpen) { 'Visible' } else { 'Collapsed' }
     $heightSource = if ($script:ChatWindow -and $script:ChatWindow.ActualHeight -gt 0) {
         [double]$script:ChatWindow.ActualHeight
     } else {
@@ -1388,7 +1392,7 @@ function Open-SlopChatWindow {
     $script:ChatWindow = $chat
     $script:ChatMode = 'Extended'
     Use-SlopChatControls -Target $chat
-    Add-SlopDestinationButtons -Strip $chat.FindName('ShortcutsStrip') -Window $chat
+    # Destination pages are opened from the deck strip buttons.
     Initialize-SlopControlDeckToggles
     Initialize-SlopChatControlHandlers -Target $chat
     $chatRoot = $chat.FindName('ChatRoot')
@@ -1426,6 +1430,14 @@ function Open-SlopChatWindow {
         $button.Add_Click({
             param($s, $e)
             Set-SlopControlDeckSection -Name ([string]$s.Tag)
+        })
+    }
+    foreach ($name in @('DeckCustomizeButton','DeckBrainButton')) {
+        $button = $chat.FindName($name)
+        if ($null -eq $button) { continue }
+        $button.Add_Click({
+            param($s, $e)
+            Show-SlopDestination -Name ([string]$s.Tag)
         })
     }
     $chat.FindName('DeckVoiceSaveButton').Add_Click({ Save-SlopDeckVoice | Out-Null })
@@ -2033,9 +2045,10 @@ function Add-SlopDestinationButtons {
         $btn = New-Object System.Windows.Controls.Button
         $btn.Content = $name
         $btn.Style = $Window.Resources['SlopButton']
-        $btn.FontSize = 9
-        $btn.Padding = [System.Windows.Thickness]::new(6,2,6,2)
-        $btn.Margin = [System.Windows.Thickness]::new(0,0,5,4)
+        $btn.FontSize = 10
+        $btn.Height = 24
+        $btn.Padding = [System.Windows.Thickness]::new(8,0,8,0)
+        $btn.Margin = [System.Windows.Thickness]::new(0,0,4,0)
         $btn.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F2263348')
         $btn.Foreground = [System.Windows.Media.Brushes]::White
         $btn.Tag = $name

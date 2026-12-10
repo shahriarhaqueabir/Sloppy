@@ -151,15 +151,14 @@ Describe 'Slop control deck' {
         (Get-SlopDeckModelEditArguments -Config $null -Model 'new-model').Ok | Should -BeFalse
     }
 
-    It 'keeps the strip visible while the transcript yields to the expanded body' {
+    It 'hides the whole deck until the header toggle opens it' {
         $visibility = [regex]::Match($script:ShellSrc,
             'function Update-SlopControlDeckVisibility[\s\S]{0,1800}(?=\r?\nfunction )').Value
         $visibility | Should -Match 'ChatScroll\.Visibility[\s\S]{0,120}Collapsed'
         $visibility | Should -Match 'ChatInputChrome\.Visibility[\s\S]{0,120}Collapsed'
         $visibility | Should -Match 'ChatScroll\.Visibility[\s\S]{0,120}Visible'
         $visibility | Should -Match 'ChatInputChrome\.Visibility[\s\S]{0,120}Visible'
-        $visibility | Should -Match 'ChatDeckPanel\.Visibility\s*=\s*''Visible'''
-        $visibility | Should -Not -Match 'ChatDeckPanel\.Visibility[^\r\n]*Collapsed'
+        $visibility | Should -Match 'ChatDeckPanel\.Visibility\s*=\s*if \(\$script:ChatDeckOpen\)'
         $visibility | Should -Match 'DeckBody\.Visibility\s*='
         $visibility | Should -Match 'Get-SlopDeckBodyHeight'
     }
