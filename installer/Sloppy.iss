@@ -124,7 +124,7 @@ var
   Previous: String;
 begin
   Marker := AddBackslash(ExpandConstant('{app}')) + '.sloppy-install.json';
-  if GetPreviousSlopInstallRoot(Previous) then
+  if GetPreviousSlopInstallRoot(Previous) and (Pos(ExpandConstant('{app}'), Previous) <> 1) then
     SaveStringToFile(Marker,
       '{ "version": 1, "appVersion": ' + SlopJsonString('{#MyAppVersion}') +
       ', "root": ' + SlopJsonString(ExpandConstant('{app}')) +

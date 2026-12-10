@@ -66,10 +66,10 @@ Describe 'Slop installer contracts' {
 
     It 'boots PowerShell before the post-install helper' {
         $iss = Get-Content (Join-Path $root 'installer/Sloppy.iss') -Raw
-        $iss | Should -Match 'Ensure-SlopPowerShell'
+        $iss | Should -Match 'EnsureSlopPowerShell'
         $iss | Should -Match 'Microsoft\.PowerShell'
         $iss | Should -Match 'slop-fetch-assets\.ps1'
-        $iss | Should -Match 'Get-PreviousSlopInstallRoot'
+        $iss | Should -Match 'GetPreviousSlopInstallRoot'
         $iss | Should -Match '\.sloppy-install\.json'
         $iss | Should -Match 'Key := ExpandConstant'
         $iss | Should -Match "FileSearch\('pwsh\.exe'"
