@@ -34,7 +34,7 @@ Sloppy is the face, not the whole machine. A WPF / PowerShell front end (PowerSh
 
 ## First 10 minutes
 
-You need Windows, an internet connection, and PowerShell 7.6 or newer. The app declares the 7.6 requirement itself (`#requires -Version 7.6` in `src/Slop.ps1`); the packaged setup will try to install it with `winget` if it's missing.
+You need Windows, an internet connection, and PowerShell 7.6 or newer. The app declares the 7.6 requirement itself (`#requires -Version 7.6` in `src/Slop.ps1`); the packaged setup will try to install it with `winget` if it's missing. If `winget` is unavailable, or an older PowerShell 7 is already installed, install 7.6+ manually (`winget install Microsoft.PowerShell`, or the MSI from the PowerShell releases page) and re-run setup. The git bootstrap never installs PowerShell for you.
 
 ```powershell
 $installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main/install.ps1
