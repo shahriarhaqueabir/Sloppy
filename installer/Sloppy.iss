@@ -69,7 +69,7 @@ var
 begin
   Result := False;
   Root := '';
-  { ISPP emits {{GUID}; ExpandConstant collapses it to the real {GUID} key. }
+  { ISPP emits doubled braces; ExpandConstant collapses them to the real GUID key. }
   Key := ExpandConstant('Software\Microsoft\Windows\CurrentVersion\Uninstall\{#MyAppId}_is1');
   if RegQueryStringValue(HKCU, Key, 'InstallLocation', Root) then
     Result := DirExists(Root)
