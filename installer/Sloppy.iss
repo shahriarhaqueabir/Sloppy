@@ -148,7 +148,10 @@ begin
             AddBackslash(ExpandConstant('{app}')) + 'tools\slop-assets.json"';
   if not Exec(PowerShellExe, Params, ExpandConstant('{app}'), SW_HIDE,
               ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
-    raise Exception.Create('Sloppy could not download its models. Check your connection and re-run setup.');
+  begin
+    MsgBox('Sloppy could not download its models. Check your connection and re-run setup.', mbError, MB_OK);
+    Abort;
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -156,7 +159,10 @@ begin
   if CurStep = ssInstall then
   begin
     if not EnsureSlopPowerShell then
-      raise Exception.Create('Sloppy needs PowerShell 7.6 or newer. Install it, then re-run setup.');
+    begin
+      MsgBox('Sloppy needs PowerShell 7.6 or newer. Install it, then re-run setup.', mbError, MB_OK);
+      Abort;
+    end;
   end;
   if CurStep = ssPostInstall then
   begin
