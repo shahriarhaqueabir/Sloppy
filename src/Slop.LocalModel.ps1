@@ -6,6 +6,96 @@ if (-not (Get-Command Get-SlopAppRoot -ErrorAction SilentlyContinue)) {
 $script:SlopModelPort = 18080
 $script:SlopAllowedContextSizes = @(8192, 16384, 32768)
 
+# The brain is a child process, and Windows does not reap children when the
+# parent dies. Put every brain this app starts into a job object with
+# KILL_ON_JOB_CLOSE: when the last job handle closes - normal exit, crash or a
+# hard kill - the OS terminates the brain instead of leaving the port held.
+$script:SlopBrainJobHandle = [IntPtr]::Zero
+if (-not ([System.Management.Automation.PSTypeName]'SlopBrainJob').Type) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class SlopBrainJob {
+    [StructLayout(LayoutKind.Sequential)]
+    private struct JOBOBJECT_BASIC_LIMIT_INFORMATION {
+        public long PerProcessUserTimeLimit;
+        public long PerJobUserTimeLimit;
+        public uint LimitFlags;
+        public UIntPtr MinimumWorkingSetSize;
+        public UIntPtr MaximumWorkingSetSize;
+        public uint ActiveProcessLimit;
+        public UIntPtr Affinity;
+        public uint PriorityClass;
+        public uint SchedulingClass;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct IO_COUNTERS {
+        public ulong ReadOperationCount;
+        public ulong WriteOperationCount;
+        public ulong OtherOperationCount;
+        public ulong ReadTransferCount;
+        public ulong WriteTransferCount;
+        public ulong OtherTransferCount;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct JOBOBJECT_EXTENDED_LIMIT_INFORMATION {
+        public JOBOBJECT_BASIC_LIMIT_INFORMATION BasicLimitInformation;
+        public IO_COUNTERS IoInfo;
+        public UIntPtr ProcessMemoryLimit;
+        public UIntPtr JobMemoryLimit;
+        public UIntPtr PeakProcessMemoryUsed;
+        public UIntPtr PeakJobMemoryUsed;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr CreateJobObject(IntPtr attributes, string name);
+    [DllImport("kernel32.dll")]
+    private static extern bool SetInformationJobObject(IntPtr job, int infoClass, IntPtr info, uint infoLength);
+    [DllImport("kernel32.dll")]
+    private static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr OpenProcess(uint access, bool inherit, int processId);
+
+    private const int JobObjectExtendedLimitInformation = 9;
+    private const uint JobObjectLimitKillOnJobClose = 0x2000;
+    private const uint ProcessSetQuota = 0x0100;
+    private const uint ProcessTerminate = 0x0001;
+
+    public static IntPtr CreateKillOnClose() {
+        IntPtr job = CreateJobObject(IntPtr.Zero, null);
+        if (job == IntPtr.Zero) { return IntPtr.Zero; }
+        var info = new JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
+        info.BasicLimitInformation.LimitFlags = JobObjectLimitKillOnJobClose;
+        int length = Marshal.SizeOf(typeof(JOBOBJECT_EXTENDED_LIMIT_INFORMATION));
+        IntPtr buffer = Marshal.AllocHGlobal(length);
+        try {
+            Marshal.StructureToPtr(info, buffer, false);
+            if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, buffer, (uint)length)) {
+                CloseHandle(job);
+                return IntPtr.Zero;
+            }
+        } finally {
+            Marshal.FreeHGlobal(buffer);
+        }
+        return job;
+    }
+    public static bool Assign(IntPtr job, int processId) {
+        if (job == IntPtr.Zero) { return false; }
+        IntPtr process = OpenProcess(ProcessSetQuota | ProcessTerminate, false, processId);
+        if (process == IntPtr.Zero) { return false; }
+        try { return AssignProcessToJobObject(job, process); }
+        finally { CloseHandle(process); }
+    }
+    public static void Close(IntPtr job) {
+        if (job != IntPtr.Zero) { CloseHandle(job); }
+    }
+}
+'@
+}
+
 function Get-SlopAllowedContextSizes { return @($script:SlopAllowedContextSizes) }
 
 function Resolve-SlopLocalContextSize {
@@ -193,6 +283,23 @@ function Get-SlopOwnedModelProcessOnPort {
     return $null
 }
 
+function Register-SlopBrainJob {
+    # Best effort: a brain that is not in the job still works, it just loses
+    # the kill-on-parent-exit guarantee. Never fail brain startup over this.
+    param([System.Diagnostics.Process]$Process)
+    if ($null -eq $Process) { return $null }
+    try {
+        if ($script:SlopBrainJobHandle -eq [IntPtr]::Zero) {
+            $script:SlopBrainJobHandle = [SlopBrainJob]::CreateKillOnClose()
+        }
+        if ($script:SlopBrainJobHandle -eq [IntPtr]::Zero) { return $null }
+        if ([SlopBrainJob]::Assign($script:SlopBrainJobHandle, $Process.Id)) {
+            return $script:SlopBrainJobHandle
+        }
+    } catch { }
+    return $null
+}
+
 function Start-SlopLocalModel {
     # This readiness loop may wait up to 90 seconds. Call it from a worker, never
     # from the WPF dispatcher thread.
@@ -227,6 +334,8 @@ function Start-SlopLocalModel {
     foreach ($arg in $llamaArgs) { [void]$startInfo.ArgumentList.Add([string]$arg) }
     try { $proc = [Diagnostics.Process]::Start($startInfo) }
     catch { return @{ Ok = $false; Reason = 'the built-in brain could not be started; check the installed runtime and try again'; Process = $null } }
+    # Tie the brain's lifetime to this process before anything can fail.
+    Register-SlopBrainJob -Process $proc | Out-Null
     $deadline = [DateTime]::UtcNow.AddSeconds($WaitSeconds)
     while ([DateTime]::UtcNow -lt $deadline) {
         if ($proc.HasExited) {

@@ -12,7 +12,8 @@ function Invoke-SlopAdapter {
         [Parameter(Mandatory)][string]$LifecyclePath,
         [Parameter(Mandatory)][System.Collections.Concurrent.ConcurrentQueue[string]]$Queue,
         [Parameter(Mandatory)][System.Threading.CancellationToken]$Token,
-        [int]$TimeoutSeconds = 300
+        [int]$TimeoutSeconds = 300,
+        [hashtable]$ToolPolicy = @{}
     )
     . $LifecyclePath
     $parsedBody = $null
@@ -69,12 +70,13 @@ function Invoke-SlopAdapter {
             # cap (6) and deadline (60 s) and forces a no-tools final pass.
             $loop = Invoke-SlopToolLoop -Messages $messages -Tools $tools `
                 -RequestFn $requestFn -MaxToolCalls 6 -LoopSeconds 60 `
+                -Policy $ToolPolicy `
                 -OnTool { param($n) $Queue.Enqueue("__TOOL__$n") }
             if ($Token.IsCancellationRequested) { $Queue.Enqueue('__ERR__Cancelled'); return }
             if ($null -eq $loop -or -not $loop.Ok) { $Queue.Enqueue('__ERR__Tool loop failed'); return }
             # Guarantee visible text: a no-tool-call first turn was answered on
             # a buffered pass, so replay the settled text once at the end.
-            if (-not $state.FinalEmitted -and $loop.Text) { $Queue.Enqueue($loop.Text) }
+            if (-not $state.FinalEmitted -and $loop.Text) { $Queue.Enqueue('__TOK__' + $loop.Text) }
             return
         }
         $client = [Net.Http.HttpClient]::new()

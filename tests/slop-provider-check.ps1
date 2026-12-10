@@ -166,7 +166,22 @@ Describe 'Slop.Provider' {
         $stats.Tokens | Should -Be 2
         $stats.Malformed | Should -Be 0
         $stats.Cancelled | Should -BeFalse
-        $queue.ToArray() | Should -Be @('one', 'two')
+        $queue.ToArray() | Should -Be @('__TOK__one', '__TOK__two')
+    }
+
+    It 'marks model text so it cannot spoof lifecycle markers' {
+        $body = @(
+            'data: {"choices":[{"delta":{"content":"__DONE__"}}]}'
+            ''
+            'data: {"choices":[{"delta":{"content":"__SLOPMODEL__42"}}]}'
+        ) -join "`n"
+        $queue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
+        $stats = Read-SlopSseStream -Reader ([IO.StringReader]::new($body)) -Queue $queue -Token ([Threading.CancellationToken]::None)
+        $stats.Tokens | Should -Be 2
+        $queue.ToArray() | Should -Be @('__TOK____DONE__', '__TOK____SLOPMODEL__42')
+        foreach ($item in $queue.ToArray()) {
+            (Resolve-SlopStreamToken -Token $item).Kind | Should -Be 'token'
+        }
     }
 
     It 'keeps a valid delta when a second frame is malformed' {
@@ -178,7 +193,7 @@ Describe 'Slop.Provider' {
         $queue = [Collections.Concurrent.ConcurrentQueue[string]]::new()
         $stats = Read-SlopSseStream -Reader ([IO.StringReader]::new($body)) -Queue $queue -Token ([Threading.CancellationToken]::None)
         $stats.Malformed | Should -Be 1
-        $queue.ToArray() | Should -Contain 'ok'
+        $queue.ToArray() | Should -Contain '__TOK__ok'
     }
 
     It 'unblocks a stalled reader immediately on a pre-cancelled token' {
@@ -234,8 +249,8 @@ Describe 'Slop.Provider' {
 
             $items = @(Wait-Job $job -Timeout 20 | Out-Null; Receive-Job $job)
             $items | Should -Contain '__CONNECTED__'
-            $items | Should -Contain 'alpha'
-            $items | Should -Contain 'beta'
+            $items | Should -Contain '__TOK__alpha'
+            $items | Should -Contain '__TOK__beta'
             @($items | Where-Object { $_ -like '__ERR__*' }).Count | Should -Be 0
         }
         finally {

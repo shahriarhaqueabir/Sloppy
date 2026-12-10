@@ -89,7 +89,7 @@ $sse = @(
 ) -join "`n"
 $stats = Read-SlopSseStream -Reader ([System.IO.StringReader]::new($sse)) -Queue $queue
 $tokens = @(); $tok = $null; while ($queue.TryDequeue([ref]$tok)) { $tokens += $tok }
-Assert-True (($tokens -join '') -eq 'Hello world') 'SSE reader concatenates deltas only'
+Assert-True ((($tokens | ForEach-Object { $_ -replace '^__TOK__', '' }) -join '') -eq 'Hello world') 'SSE reader concatenates deltas only'
 Assert-True ($stats.Malformed -eq 1 -and $stats.Tokens -eq 3) `
     "SSE reader counts malformed events and tokens (bad=$($stats.Malformed), tokens=$($stats.Tokens))"
 
@@ -237,7 +237,7 @@ $bothSse = @(
 $bothStats = Read-SlopSseStream -Reader ([System.IO.StringReader]::new($bothSse)) -Queue $bothQueue
 $bothTokens = @(); $bothTok = $null
 while ($bothQueue.TryDequeue([ref]$bothTok)) { $bothTokens += $bothTok }
-Assert-True (($bothTokens -join '') -eq 'shown') `
+Assert-True ((($bothTokens | ForEach-Object { $_ -replace '^__TOK__', '' }) -join '') -eq 'shown') `
     'a stream with visible content never emits __THINK__'
 Assert-True ((Resolve-SlopStreamToken -Token '__THINK__hello').Kind -eq 'thinking') `
     '__THINK__ is classified as a distinct lifecycle kind'

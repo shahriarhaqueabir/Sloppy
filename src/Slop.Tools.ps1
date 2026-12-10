@@ -10,33 +10,193 @@ function Get-SlopTier1ToolCaps {
         ListEntries       = 200
         ToolCallsPerTurn  = 6
         LoopSeconds       = 60
+        GrepHits          = 30
+        GrepFiles         = 20
+        GrepLineChars     = 200
+        TreeEntries       = 100
+        TreeDepth         = 3
+        ProcessEntries    = 60
+        MemoryFiles       = 40
+        ReadRangeMaxOffset = 1000000
     }
 }
 
+function Get-SlopToolPathDenySegments {
+    # Credential stores the local brain must never quote into a reply. Matched
+    # against the lower-cased full path as a whole segment sequence.
+    return @(
+        '.ssh', '.aws', '.azure', '.kube', '.password-store',
+        '.config\gcloud', '.config\opencode\service.json', '.config\gh\hosts.yml',
+        '.docker\config.json', '.git-credentials', '.netrc', '_netrc',
+        'AppData\Roaming\Microsoft\Credentials',
+        'AppData\Local\Microsoft\Credentials',
+        'AppData\Local\Microsoft\Vault'
+    )
+}
+
+function Get-SlopToolPathDenyNames {
+    return @('id_rsa*', 'id_ed25519*', 'id_ecdsa*', 'id_dsa*', '*.pem', '*.pfx', '*.p12', '*.kdbx', '*.key')
+}
+
+function Resolve-SlopToolPath {
+    # Returns @{ Ok; Path; Reason }. Rejects network/device paths (an outbound
+    # SMB read would leak a Net-NTLM hash) and credential stores, and judges a
+    # junction/symlink by its target. It does not require the path to exist:
+    # the tool reports "not found" afterwards.
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Path,
+        [AllowEmptyString()][string]$WorkspaceRoot = '',
+        [switch]$AllowExternal
+    )
+    $fail = { param($reason) @{ Ok = $false; Path = ''; Reason = $reason } }
+    if ([string]::IsNullOrWhiteSpace($Path)) { return & $fail 'path is empty' }
+    $full = ''
+    try { $full = [IO.Path]::GetFullPath($Path.Trim()) } catch { return & $fail 'path is not valid' }
+    if ($full -match '^\\\\') { return & $fail 'network and device paths are not allowed' }
+    try {
+        $item = Get-Item -LiteralPath $full -Force -ErrorAction Stop
+        if ($item.LinkType) {
+            $target = @($item.Target)[0]
+            if (-not [string]::IsNullOrWhiteSpace([string]$target)) {
+                $full = [IO.Path]::GetFullPath([string]$target)
+                if ($full -match '^\\\\') { return & $fail 'network and device paths are not allowed' }
+            }
+        }
+    } catch { }
+    $normalized = $full.ToLowerInvariant()
+    if (-not $AllowExternal -and -not [string]::IsNullOrWhiteSpace($WorkspaceRoot)) {
+        $workspace = [IO.Path]::GetFullPath($WorkspaceRoot).TrimEnd('\', '/').ToLowerInvariant()
+        if (-not ($normalized -eq $workspace -or $normalized.StartsWith($workspace + '\', [StringComparison]::Ordinal))) {
+            return & $fail 'outside the Sloppy workspace; enable external folders to read it'
+        }
+    }
+    $leaf = [IO.Path]::GetFileName($normalized)
+    if ($leaf -match '^\.env(\..+)?$' -and $leaf -ne '.env.example') {
+        return & $fail "reading '$leaf' is not allowed"
+    }
+    foreach ($name in (Get-SlopToolPathDenyNames)) {
+        if ($leaf -like $name.ToLowerInvariant()) { return & $fail "reading '$leaf' is not allowed" }
+    }
+    foreach ($segment in (Get-SlopToolPathDenySegments)) {
+        $needle = '\' + $segment.ToLowerInvariant()
+        if ($normalized.Contains($needle + '\') -or $normalized.EndsWith($needle) -or $normalized -eq $needle.TrimStart('\')) {
+            return & $fail 'that location holds credentials and is not allowed'
+        }
+    }
+    return @{ Ok = $true; Path = $full; Reason = '' }
+}
+
 function Get-SlopTier1ToolDefinitions {
+    # Descriptions stay one short sentence: a 2B model picks tools badly when
+    # the catalog is chatty. Parameters carry the detail.
     return @(
         @{ type = 'function'; function = @{
             name = 'search_files'
-            description = 'Recursively search a folder for files whose name matches a pattern. Returns path, size bytes, last modified.'
+            description = 'Find files by name under a folder.'
             parameters = @{ type = 'object'; properties = @{
-                root = @{ type = 'string'; description = 'Folder to search inside' }
-                name_pattern = @{ type = 'string'; description = 'Filename pattern like *.pdf or document-A*' }
-                recursive = @{ type = 'boolean'; description = 'Search subfolders too; defaults to true' }
+                root = @{ type = 'string'; description = 'Folder to search' }
+                name_pattern = @{ type = 'string'; description = 'Filename pattern, e.g. *.pdf' }
+                recursive = @{ type = 'boolean'; description = 'Include subfolders; default true' }
             }; required = @('root', 'name_pattern') } } }
         @{ type = 'function'; function = @{
             name = 'read_file'
-            description = 'Read a UTF-8 text file. Large or binary files are refused; long text is truncated.'
+            description = 'Read the start of a text file.'
             parameters = @{ type = 'object'; properties = @{
                 path = @{ type = 'string'; description = 'File to read' }
-                max_chars = @{ type = 'integer'; description = 'Maximum characters to return; defaults to 4000' }
+                max_chars = @{ type = 'integer'; description = 'Maximum characters; default 4000' }
             }; required = @('path') } } }
         @{ type = 'function'; function = @{
             name = 'list_dir'
-            description = 'List the direct children of a folder (names, type, size).'
+            description = 'List the direct children of a folder.'
             parameters = @{ type = 'object'; properties = @{
                 path = @{ type = 'string'; description = 'Folder to list' }
             }; required = @('path') } } }
+        @{ type = 'function'; function = @{
+            name = 'grep_text'
+            description = 'Search inside text files for a literal string.'
+            parameters = @{ type = 'object'; properties = @{
+                pattern = @{ type = 'string'; description = 'Literal text to find' }
+                root = @{ type = 'string'; description = 'Folder to search; defaults to the workspace' }
+                name_pattern = @{ type = 'string'; description = 'Limit to filenames like *.md' }
+            }; required = @('pattern') } } }
+        @{ type = 'function'; function = @{
+            name = 'read_file_range'
+            description = 'Read a slice of a text file at an offset.'
+            parameters = @{ type = 'object'; properties = @{
+                path = @{ type = 'string'; description = 'File to read' }
+                offset = @{ type = 'integer'; description = 'Characters to skip; default 0' }
+                max_chars = @{ type = 'integer'; description = 'Maximum characters; default 4000' }
+            }; required = @('path') } } }
+        @{ type = 'function'; function = @{
+            name = 'list_tree'
+            description = 'Show a shallow folder tree.'
+            parameters = @{ type = 'object'; properties = @{
+                path = @{ type = 'string'; description = 'Folder to start from' }
+                depth = @{ type = 'integer'; description = 'Levels to show; default 2, max 3' }
+            }; required = @('path') } } }
+        @{ type = 'function'; function = @{
+            name = 'get_time'
+            description = 'Get the current local date and time.'
+            parameters = @{ type = 'object'; properties = @{}; required = @() } } }
+        @{ type = 'function'; function = @{
+            name = 'system_info'
+            description = 'Report OS, CPU count, memory and free disk.'
+            parameters = @{ type = 'object'; properties = @{}; required = @() } } }
+        @{ type = 'function'; function = @{
+            name = 'battery_status'
+            description = 'Report battery charge and power state.'
+            parameters = @{ type = 'object'; properties = @{}; required = @() } } }
+        @{ type = 'function'; function = @{
+            name = 'port_listeners'
+            description = 'List local TCP ports that are listening.'
+            parameters = @{ type = 'object'; properties = @{}; required = @() } } }
+        @{ type = 'function'; function = @{
+            name = 'process_list'
+            description = 'List running processes by memory use.'
+            parameters = @{ type = 'object'; properties = @{}; required = @() } } }
+        @{ type = 'function'; function = @{
+            name = 'memory_list'
+            description = 'List Sloppy memory files.'
+            parameters = @{ type = 'object'; properties = @{}; required = @() } } }
+        @{ type = 'function'; function = @{
+            name = 'memory_read'
+            description = 'Read one Sloppy memory file by name.'
+            parameters = @{ type = 'object'; properties = @{
+                name = @{ type = 'string'; description = 'Relative name from memory_list, e.g. topics/foo.md' }
+            }; required = @('name') } } }
     )
+}
+
+function Get-SlopTier1ToolSwitches {
+    return @{
+        FileTools   = @('search_files', 'read_file', 'list_dir', 'grep_text', 'read_file_range', 'list_tree')
+        MemoryTools = @('memory_list', 'memory_read')
+        SystemTools = @('get_time', 'system_info', 'battery_status', 'port_listeners', 'process_list')
+    }
+}
+
+function Get-SlopTier1EnabledTools {
+    # The deck switches decide whether the built-in brain may call a tool:
+    #   workspaceFiles  -> file tools inside the Sloppy workspace + memory tools
+    #   externalFolders -> the file tools may leave that workspace
+    #   systemTools     -> local machine status (time, CPU, battery, ports, processes)
+    # No switch can conjure a web, shell, skill or subagent tool: those do not
+    # exist on this route by construction.
+    param([AllowNull()][hashtable]$Toggles)
+    if (-not $Toggles) { return @() }
+    $switches = Get-SlopTier1ToolSwitches
+    $enabled = [Collections.Generic.List[string]]::new()
+    if ($Toggles.workspaceFiles -eq $true -or $Toggles.externalFolders -eq $true) {
+        foreach ($n in $switches.FileTools) { $enabled.Add($n) }
+    }
+    if ($Toggles.workspaceFiles -eq $true) {
+        foreach ($n in $switches.MemoryTools) { $enabled.Add($n) }
+    }
+    if ($Toggles.systemTools -eq $true) {
+        foreach ($n in $switches.SystemTools) { $enabled.Add($n) }
+    }
+    # Keep schema order so the model sees a stable catalog.
+    return @(Get-SlopTier1ToolDefinitions | ForEach-Object { $_.function.name } | Where-Object { $enabled -contains $_ })
 }
 
 function ConvertFrom-SlopToolArguments {
@@ -50,11 +210,14 @@ function ConvertFrom-SlopToolArguments {
 }
 
 function Search-SlopFiles {
-    param([hashtable]$Arguments, [hashtable]$Caps)
+    param([hashtable]$Arguments, [hashtable]$Caps, [hashtable]$Policy = @{})
     $root = [string]$Arguments.root
     $pattern = [string]$Arguments.name_pattern
     $recursive = if ($null -ne $Arguments.recursive) { [bool]$Arguments.recursive } else { $true }
-    if ([string]::IsNullOrWhiteSpace($root) -or -not (Test-Path -LiteralPath $root)) {
+    $resolved = Resolve-SlopToolPath -Path $root -WorkspaceRoot ([string]$Policy.WorkspaceRoot) -AllowExternal:([bool]$Policy.AllowExternal)
+    if (-not $resolved.Ok) { return "error: $($resolved.Reason): $root" }
+    $root = $resolved.Path
+    if (-not (Test-Path -LiteralPath $root)) {
         return "error: search root not found: $root"
     }
     $params = @{ LiteralPath = $root; Filter = $pattern; ErrorAction = 'SilentlyContinue' }
@@ -68,9 +231,12 @@ function Search-SlopFiles {
 }
 
 function Read-SlopToolFile {
-    param([hashtable]$Arguments, [hashtable]$Caps)
+    param([hashtable]$Arguments, [hashtable]$Caps, [hashtable]$Policy = @{})
     $path = [string]$Arguments.path
-    if ([string]::IsNullOrWhiteSpace($path) -or -not (Test-Path -LiteralPath $path)) {
+    $resolved = Resolve-SlopToolPath -Path $path -WorkspaceRoot ([string]$Policy.WorkspaceRoot) -AllowExternal:([bool]$Policy.AllowExternal)
+    if (-not $resolved.Ok) { return "error: $($resolved.Reason): $path" }
+    $path = $resolved.Path
+    if (-not (Test-Path -LiteralPath $path)) {
         return "error: file not found: $path"
     }
     $item = Get-Item -LiteralPath $path
@@ -94,9 +260,12 @@ function Read-SlopToolFile {
 }
 
 function Get-SlopToolDirList {
-    param([hashtable]$Arguments, [hashtable]$Caps)
+    param([hashtable]$Arguments, [hashtable]$Caps, [hashtable]$Policy = @{})
     $path = [string]$Arguments.path
-    if ([string]::IsNullOrWhiteSpace($path) -or -not (Test-Path -LiteralPath $path)) {
+    $resolved = Resolve-SlopToolPath -Path $path -WorkspaceRoot ([string]$Policy.WorkspaceRoot) -AllowExternal:([bool]$Policy.AllowExternal)
+    if (-not $resolved.Ok) { return "error: $($resolved.Reason): $path" }
+    $path = $resolved.Path
+    if (-not (Test-Path -LiteralPath $path)) {
         return "error: folder not found: $path"
     }
     $all = @(Get-ChildItem -LiteralPath $path -Force -ErrorAction 'SilentlyContinue')
@@ -107,20 +276,265 @@ function Get-SlopToolDirList {
     return (@{ entries = $entries; total = $all.Count; truncated = $truncated } | ConvertTo-Json -Depth 6 -Compress)
 }
 
+function Test-SlopBinaryContent {
+    param([Parameter(Mandatory)][string]$Path)
+    $item = Get-Item -LiteralPath $Path
+    $probeLen = [Math]::Min(8192, [int]$item.Length)
+    if ($probeLen -le 0) { return $false }
+    $probe = [byte[]]::new($probeLen)
+    $fs = [IO.File]::OpenRead($Path)
+    try { [void]$fs.Read($probe, 0, $probeLen) } finally { $fs.Dispose() }
+    return ($probe -contains 0)
+}
+
+function Get-SlopToolMemoryRoot {
+    if (-not [string]::IsNullOrWhiteSpace($env:SLOP_TEST_INSTALL_ROOT)) {
+        return Join-Path ([IO.Path]::GetFullPath($env:SLOP_TEST_INSTALL_ROOT)) '.memory'
+    }
+    if (Get-Command Get-SlopAppRoot -ErrorAction SilentlyContinue) { return Join-Path (Get-SlopAppRoot) '.memory' }
+    return Join-Path ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))) '.memory'
+}
+
+function Get-SlopTimeInfo {
+    $now = [DateTimeOffset]::Now
+    return (@{
+        local     = $now.ToString('yyyy-MM-dd HH:mm:ss zzz')
+        utc       = $now.UtcDateTime.ToString('yyyy-MM-dd HH:mm:ss')
+        timezone  = [TimeZoneInfo]::Local.Id
+    } | ConvertTo-Json -Compress)
+}
+
+function Get-SlopSystemInfo {
+    $result = @{
+        os        = [Environment]::OSVersion.VersionString
+        arch      = [string][Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+        cpu_count = [Environment]::ProcessorCount
+        user      = $env:USERNAME
+    }
+    try {
+        if (-not ('Microsoft.VisualBasic.Devices.ComputerInfo' -as [type])) { Add-Type -AssemblyName Microsoft.VisualBasic }
+        $ci = [Microsoft.VisualBasic.Devices.ComputerInfo]::new()
+        $result.memory_total_mb = [int][Math]::Round($ci.TotalPhysicalMemory / 1MB)
+        $result.memory_available_mb = [int][Math]::Round($ci.AvailablePhysicalMemory / 1MB)
+    } catch { }
+    try {
+        $drive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:SystemDrive))
+        $result.disk_free_gb = [Math]::Round($drive.AvailableFreeSpace / 1GB, 1)
+        $result.disk_total_gb = [Math]::Round($drive.TotalSize / 1GB, 1)
+    } catch { }
+    return ($result | ConvertTo-Json -Compress)
+}
+
+function Get-SlopBatteryInfo {
+    try {
+        if (-not ('System.Windows.Forms.SystemInformation' -as [type])) { Add-Type -AssemblyName System.Windows.Forms }
+        $power = [System.Windows.Forms.SystemInformation]::PowerStatus
+        $percent = if ($power.BatteryLifePercent -ge 0) { [int][Math]::Round($power.BatteryLifePercent * 100) } else { $null }
+        return (@{
+            charge_status = [string]$power.BatteryChargeStatus
+            battery_percent = $percent
+            power_line    = [string]$power.PowerLineStatus
+        } | ConvertTo-Json -Compress)
+    } catch { return "error: battery status unavailable: $($_.Exception.Message)" }
+}
+
+function Get-SlopPortListeners {
+    param([hashtable]$Caps)
+    $all = @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() |
+        Sort-Object Port | ForEach-Object { @{ address = [string]$_.Address; port = [int]$_.Port } })
+    $limit = [int]$Caps.ListEntries
+    $truncated = $all.Count -gt $limit
+    $entries = @($all | Select-Object -First $limit)
+    return (@{ listeners = $entries; total = $all.Count; truncated = $truncated } | ConvertTo-Json -Depth 4 -Compress)
+}
+
+function Get-SlopProcessList {
+    param([hashtable]$Caps)
+    $all = [Collections.Generic.List[object]]::new()
+    foreach ($p in [Diagnostics.Process]::GetProcesses()) {
+        try {
+            $all.Add(@{ name = $p.ProcessName; id = $p.Id; memory_mb = [int][Math]::Round($p.WorkingSet64 / 1MB) })
+        } catch { }
+        finally { $p.Dispose() }
+    }
+    $limit = [int]$Caps.ProcessEntries
+    $sorted = @($all | Sort-Object { -[int]$_.memory_mb } | Select-Object -First $limit)
+    return (@{ processes = $sorted; total = $all.Count; truncated = ($all.Count -gt $limit) } | ConvertTo-Json -Depth 4 -Compress)
+}
+
+function Get-SlopMemoryList {
+    param([hashtable]$Caps)
+    $root = Get-SlopToolMemoryRoot
+    if (-not (Test-Path -LiteralPath $root)) {
+        return (@{ entries = @(); total = 0; truncated = $false } | ConvertTo-Json -Depth 4 -Compress)
+    }
+    $limit = [int]$Caps.MemoryFiles
+    $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.md' -ErrorAction SilentlyContinue |
+        Sort-Object FullName | Select-Object -First ($limit + 1))
+    $truncated = $files.Count -gt $limit
+    if ($truncated) { $files = @($files | Select-Object -First $limit) }
+    $entries = @($files | ForEach-Object {
+        @{ name = ([IO.Path]::GetRelativePath($root, $_.FullName) -replace '\\', '/'); size_bytes = $_.Length }
+    })
+    return (@{ entries = $entries; total = $entries.Count; truncated = $truncated } | ConvertTo-Json -Depth 4 -Compress)
+}
+
+function Read-SlopMemoryFile {
+    param([hashtable]$Arguments, [hashtable]$Caps)
+    $name = ([string]$Arguments.name).Trim() -replace '\\', '/'
+    if ([string]::IsNullOrWhiteSpace($name)) { return 'error: name is required' }
+    if ($name -notmatch '^[A-Za-z0-9][A-Za-z0-9._/-]*\.md$' -or $name -match '\.\.') {
+        return 'error: invalid memory file name'
+    }
+    $root = [IO.Path]::GetFullPath((Get-SlopToolMemoryRoot))
+    $path = [IO.Path]::GetFullPath((Join-Path $root $name))
+    if (-not $path.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+        return 'error: invalid memory file name'
+    }
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return "error: memory file not found: $name" }
+    $text = [IO.File]::ReadAllText($path)
+    $limit = [int]$Caps.ReadChars
+    $truncated = $text.Length -gt $limit
+    if ($truncated) { $text = $text.Substring(0, $limit) }
+    return (@{ name = $name; content = $text; truncated = $truncated } | ConvertTo-Json -Depth 4 -Compress)
+}
+
+function Search-SlopText {
+    param([hashtable]$Arguments, [hashtable]$Caps, [hashtable]$Policy = @{})
+    $pattern = [string]$Arguments.pattern
+    if ([string]::IsNullOrWhiteSpace($pattern)) { return 'error: pattern is required' }
+    if ($pattern.Length -gt 200) { return 'error: pattern is too long (max 200 characters)' }
+    $root = [string]$Arguments.root
+    if ([string]::IsNullOrWhiteSpace($root)) { $root = [string]$Policy.WorkspaceRoot }
+    $resolved = Resolve-SlopToolPath -Path $root -WorkspaceRoot ([string]$Policy.WorkspaceRoot) -AllowExternal:([bool]$Policy.AllowExternal)
+    if (-not $resolved.Ok) { return "error: $($resolved.Reason): $root" }
+    $root = $resolved.Path
+    if (-not (Test-Path -LiteralPath $root)) { return "error: search root not found: $root" }
+    $namePattern = if ([string]::IsNullOrWhiteSpace([string]$Arguments.name_pattern)) { '*' } else { [string]$Arguments.name_pattern }
+    $files = @(Get-ChildItem -LiteralPath $root -File -Filter $namePattern -Recurse -ErrorAction SilentlyContinue |
+        Select-Object -First ([int]$Caps.GrepFiles))
+    $matches = [Collections.Generic.List[object]]::new()
+    $truncated = $false
+    foreach ($file in $files) {
+        if ($matches.Count -ge [int]$Caps.GrepHits) { $truncated = $true; break }
+        try {
+            if (Test-SlopBinaryContent -Path $file.FullName) { continue }
+            $lineNo = 0
+            foreach ($line in [IO.File]::ReadLines($file.FullName)) {
+                $lineNo++
+                if ($line.IndexOf($pattern, [StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
+                $text = if ($line.Length -gt [int]$Caps.GrepLineChars) { $line.Substring(0, [int]$Caps.GrepLineChars) } else { $line }
+                $matches.Add(@{ path = $file.FullName; line = $lineNo; text = $text })
+                if ($matches.Count -ge [int]$Caps.GrepHits) { $truncated = $true; break }
+            }
+        } catch { }
+    }
+    return (@{ matches = @($matches); files_scanned = $files.Count; truncated = $truncated } | ConvertTo-Json -Depth 6 -Compress)
+}
+
+function Read-SlopToolFileRange {
+    param([hashtable]$Arguments, [hashtable]$Caps, [hashtable]$Policy = @{})
+    $path = [string]$Arguments.path
+    $resolved = Resolve-SlopToolPath -Path $path -WorkspaceRoot ([string]$Policy.WorkspaceRoot) -AllowExternal:([bool]$Policy.AllowExternal)
+    if (-not $resolved.Ok) { return "error: $($resolved.Reason): $path" }
+    $path = $resolved.Path
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return "error: file not found: $path" }
+    if (Test-SlopBinaryContent -Path $path) { return 'error: file looks binary; refusing to read' }
+    $offset = 0
+    if ($null -ne $Arguments.offset) {
+        if (-not [int]::TryParse([string]$Arguments.offset, [ref]$offset) -or $offset -lt 0) {
+            return 'error: offset must be a non-negative integer'
+        }
+    }
+    if ($offset -gt [int]$Caps.ReadRangeMaxOffset) { return "error: offset exceeds $($Caps.ReadRangeMaxOffset)" }
+    $limit = [int]$Caps.ReadChars
+    if ($null -ne $Arguments.max_chars) {
+        $wanted = 0
+        if ([int]::TryParse([string]$Arguments.max_chars, [ref]$wanted) -and $wanted -gt 0 -and $wanted -lt $limit) { $limit = $wanted }
+    }
+    $sb = [Text.StringBuilder]::new()
+    $reader = $null
+    try {
+        $reader = [IO.StreamReader]::new([IO.File]::OpenRead($path), [Text.Encoding]::UTF8, $true)
+        $buffer = [char[]]::new(4096)
+        $toSkip = $offset
+        while ($toSkip -gt 0) {
+            $read = $reader.Read($buffer, 0, [Math]::Min($buffer.Length, $toSkip))
+            if ($read -le 0) { break }
+            $toSkip -= $read
+        }
+        while ($sb.Length -lt $limit) {
+            $read = $reader.Read($buffer, 0, [Math]::Min($buffer.Length, $limit - $sb.Length))
+            if ($read -le 0) { break }
+            [void]$sb.Append($buffer, 0, $read)
+        }
+        $more = -not $reader.EndOfStream
+    } finally { if ($reader) { $reader.Dispose() } }
+    return (@{ content = $sb.ToString(); offset = $offset; truncated = $more; size_bytes = (Get-Item -LiteralPath $path).Length } | ConvertTo-Json -Depth 4 -Compress)
+}
+
+function Get-SlopToolTree {
+    param([hashtable]$Arguments, [hashtable]$Caps, [hashtable]$Policy = @{})
+    $path = [string]$Arguments.path
+    $resolved = Resolve-SlopToolPath -Path $path -WorkspaceRoot ([string]$Policy.WorkspaceRoot) -AllowExternal:([bool]$Policy.AllowExternal)
+    if (-not $resolved.Ok) { return "error: $($resolved.Reason): $path" }
+    $path = $resolved.Path
+    if (-not (Test-Path -LiteralPath $path -PathType Container)) { return "error: folder not found: $path" }
+    $depth = 2
+    if ($null -ne $Arguments.depth) {
+        if (-not [int]::TryParse([string]$Arguments.depth, [ref]$depth) -or $depth -lt 1) { $depth = 1 }
+    }
+    $depth = [Math]::Min($depth, [int]$Caps.TreeDepth)
+    $entries = [Collections.Generic.List[object]]::new()
+    $queue = [Collections.Generic.Queue[object]]::new()
+    $queue.Enqueue(@{ Path = $path; Depth = 0; Prefix = '' })
+    $truncated = $false
+    while ($queue.Count -gt 0 -and -not $truncated) {
+        $node = $queue.Dequeue()
+        if ($node.Depth -ge $depth) { continue }
+        $children = @(Get-ChildItem -LiteralPath $node.Path -Force -ErrorAction SilentlyContinue |
+            Sort-Object { -not $_.PSIsContainer }, Name)
+        foreach ($child in $children) {
+            if ($entries.Count -ge [int]$Caps.TreeEntries) { $truncated = $true; break }
+            $rel = if ($node.Prefix) { $node.Prefix + '/' + $child.Name } else { $child.Name }
+            $entries.Add(@{
+                path = $rel
+                directory = [bool]$child.PSIsContainer
+                size_bytes = $(if ($child.PSIsContainer) { $null } else { $child.Length })
+            })
+            if ($child.PSIsContainer) {
+                $queue.Enqueue(@{ Path = $child.FullName; Depth = $node.Depth + 1; Prefix = $rel })
+            }
+        }
+    }
+    return (@{ entries = @($entries); truncated = $truncated } | ConvertTo-Json -Depth 6 -Compress)
+}
+
 function Invoke-SlopFileTool {
     param(
         [Parameter(Mandatory)][AllowEmptyString()][string]$Name,
-        [AllowNull()]$Arguments = @{}
+        [AllowNull()]$Arguments = @{},
+        [hashtable]$Policy = @{}
     )
     $caps = Get-SlopTier1ToolCaps
     $toolArgs = @{}
     try { $toolArgs = ConvertFrom-SlopToolArguments -Arguments $Arguments }
     catch { return 'error: malformed arguments JSON; retry with valid JSON' }
     switch ([string]$Name) {
-        'search_files' { return Search-SlopFiles -Arguments $toolArgs -Caps $caps }
-        'read_file'    { return Read-SlopToolFile -Arguments $toolArgs -Caps $caps }
-        'list_dir'     { return Get-SlopToolDirList -Arguments $toolArgs -Caps $caps }
-        default        { return "error: unknown tool '$Name'" }
+        'search_files'    { return Search-SlopFiles -Arguments $toolArgs -Caps $caps -Policy $Policy }
+        'read_file'       { return Read-SlopToolFile -Arguments $toolArgs -Caps $caps -Policy $Policy }
+        'list_dir'        { return Get-SlopToolDirList -Arguments $toolArgs -Caps $caps -Policy $Policy }
+        'grep_text'       { return Search-SlopText -Arguments $toolArgs -Caps $caps -Policy $Policy }
+        'read_file_range' { return Read-SlopToolFileRange -Arguments $toolArgs -Caps $caps -Policy $Policy }
+        'list_tree'       { return Get-SlopToolTree -Arguments $toolArgs -Caps $caps -Policy $Policy }
+        'get_time'        { return Get-SlopTimeInfo }
+        'system_info'     { return Get-SlopSystemInfo }
+        'battery_status'  { return Get-SlopBatteryInfo }
+        'port_listeners'  { return Get-SlopPortListeners -Caps $caps }
+        'process_list'    { return Get-SlopProcessList -Caps $caps }
+        'memory_list'     { return Get-SlopMemoryList -Caps $caps }
+        'memory_read'     { return Read-SlopMemoryFile -Arguments $toolArgs -Caps $caps }
+        default           { return "error: unknown tool '$Name'" }
     }
 }
 
@@ -135,8 +549,11 @@ function Invoke-SlopToolLoop {
         [Parameter(Mandatory)][scriptblock]$RequestFn,
         [scriptblock]$OnTool = $null,
         [int]$MaxToolCalls = 6,
-        [int]$LoopSeconds = 60
+        [int]$LoopSeconds = 60,
+        [hashtable]$Policy = @{}
     )
+    # Structural gate: the model may only call tools this request offered.
+    $allowedNames = @($Tools | ForEach-Object { [string]$_.function.name })
     $msgs = [Collections.Generic.List[object]]::new([object[]]$Messages)
     $executed = @()
     $callsUsed = 0
@@ -168,11 +585,18 @@ function Invoke-SlopToolLoop {
         })
         $msgs.Add(@{ role = 'assistant'; content = $content; tool_calls = $assistantToolCalls }) | Out-Null
         foreach ($tc in $tcs) {
-            $result = Invoke-SlopFileTool -Name ([string]$tc.name) -Arguments ([string]$tc.arguments)
+            $toolName = [string]$tc.name
+            $result = if ($toolName -notin $allowedNames) {
+                "error: tool '$toolName' is not enabled for this request"
+            } else {
+                Invoke-SlopFileTool -Name $toolName -Arguments ([string]$tc.arguments) -Policy $Policy
+            }
             if ($result.Length -gt 12000) { $result = $result.Substring(0, 12000) }
             $msgs.Add(@{ role = 'tool'; tool_call_id = [string]$tc.id; content = $result }) | Out-Null
-            $executed += [string]$tc.name
-            if ($OnTool) { & $OnTool ([string]$tc.name) }
+            if ($toolName -in $allowedNames) {
+                $executed += $toolName
+                if ($OnTool) { & $OnTool $toolName }
+            }
         }
         $callsUsed += $tcs.Count
     }

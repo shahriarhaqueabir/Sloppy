@@ -38,6 +38,10 @@ Describe 'Slop.Config' {
         @($result.Errors).Count | Should -Be 0
     }
 
+    It 'defaults autostart off' {
+        (New-SlopDefaultConfig).autostart | Should -BeFalse
+    }
+
     It 'defaults local bundled context and readiness for Qwen3.5-2B' {
         $cfg = New-SlopDefaultConfig
         $cfg.localModelName | Should -Be 'Qwen3.5-2B Q4_K_M'
@@ -394,7 +398,7 @@ Describe 'Slop.Config' {
     It 'defaults capability toggles to all off' {
         $cfg = New-SlopDefaultConfig
         $cfg.ContainsKey('capabilityToggles') | Should -BeTrue
-        @($cfg.capabilityToggles.Keys).Count | Should -Be 6
+        @($cfg.capabilityToggles.Keys).Count | Should -Be 7
         foreach ($v in $cfg.capabilityToggles.Values) { $v | Should -BeFalse }
         (Test-SlopConfig -Config $cfg).Ok | Should -BeTrue
     }
@@ -406,7 +410,7 @@ Describe 'Slop.Config' {
         $result = Read-SlopConfig -ConfigPath $script:ConfigPath
         $result.Ok | Should -BeTrue
         $result.Config.version | Should -Be 3
-        @($result.Config.capabilityToggles.Keys).Count | Should -Be 6
+        @($result.Config.capabilityToggles.Keys).Count | Should -Be 7
         foreach ($v in $result.Config.capabilityToggles.Values) { $v | Should -BeFalse }
     }
 

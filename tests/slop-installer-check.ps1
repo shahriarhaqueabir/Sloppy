@@ -7,12 +7,12 @@ Describe 'Slop installer contracts' {
     It 'pins both large assets with a destination and SHA-256' {
         $manifest = Get-Content (Join-Path $root 'tools/slop-assets.json') -Raw | ConvertFrom-Json
         $manifest.version | Should -Be 1
-        $manifest.release | Should -Be 'v0.3.0'
+        $manifest.release | Should -Be 'v0.4.0'
         @($manifest.assets).Count | Should -Be 2
         foreach ($a in $manifest.assets) {
             $a.sha256 | Should -Match '^[0-9A-F]{64}$'
             $a.destination | Should -Not -Match '^\.'
-            $a.url | Should -Match '^https://github\.com/shahriarhaqueabir/Sloppy/releases/download/v0\.3\.0/'
+            $a.url | Should -Match '^https://github\.com/shahriarhaqueabir/Sloppy/releases/download/v0\.4\.0/'
         }
         @($manifest.assets.name) | Should -Be @('Qwen3.5-2B-Q4_K_M.gguf','ggml-small.bin')
     }
@@ -46,12 +46,26 @@ Describe 'Slop installer contracts' {
         $iss | Should -Match '/DIR=' # documented in the installer comment header
     }
 
+    It 'ships the hardened OpenCode agent fallback config' {
+        $iss = Get-Content (Join-Path $root 'installer/Sloppy.iss') -Raw
+        $iss | Should -Match '\.opencode\\\*"; DestDir: "\{app\}\\\.opencode"'
+        Test-Path -LiteralPath (Join-Path $root '.opencode/opencode.jsonc') | Should -BeTrue
+    }
+
     It 'bundles the tracked identity pack in the app root' {
         $iss = Get-Content (Join-Path $root 'installer/Sloppy.iss') -Raw
         $iss | Should -Match 'Source: "\.\.\\agent\\\*"; DestDir: "\{app\}\\agent"; Flags: ignoreversion recursesubdirs createallsubdirs'
         foreach ($rel in @('agent/SLOPPY.md', 'agent/BRAND.md', 'agent/abilities/companion-voice.md')) {
             Test-Path -LiteralPath (Join-Path $root $rel) | Should -BeTrue
         }
+    }
+
+    It 'uses the Sloppy icon for setup, shortcuts and uninstall' {
+        $iss = Get-Content (Join-Path $root 'installer/Sloppy.iss') -Raw
+        $iss | Should -Match 'SetupIconFile=.*sloppy\.ico'
+        $iss | Should -Match 'UninstallDisplayIcon=.*sloppy\.ico'
+        ([regex]::Matches($iss, 'IconFilename: "\{app\}\\assets\\sloppy\.ico"')).Count | Should -Be 2
+        Test-Path -LiteralPath (Join-Path $root 'assets/sloppy.ico') | Should -BeTrue
     }
 
     It 'launches headlessly and protects user data on uninstall' {
@@ -73,6 +87,8 @@ Describe 'Slop installer contracts' {
         $iss | Should -Match '\.sloppy-install\.json'
         $iss | Should -Match 'Key := ExpandConstant'
         $iss | Should -Match "FileSearch\('pwsh\.exe'"
+        $iss | Should -Match 'GetVersionNumbers'
+        $iss | Should -Match 'SlopPowerShellVersionOk'
         $iss | Should -Not -Match 'FileOrCmdExists|ACS_Quote'
     }
 
@@ -132,5 +148,63 @@ Describe 'Slop installer contracts' {
         $wf | Should -Match 'gh release upload'
         $wf | Should -Match 'SHA256SUMS\.txt'
         $wf | Should -Match 'lfs: true'
+    }
+
+    It 'confines asset destinations to the install root' {
+        $src = Get-Content (Join-Path $root 'tools/slop-fetch-assets.ps1') -Raw
+        $ast = [System.Management.Automation.Language.Parser]::ParseInput($src, [ref]$null, [ref]$null)
+        $fn = $ast.Find({
+            param($node)
+            $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+                $node.Name -eq 'Resolve-SlopAssetDestination'
+        }, $true)
+        $fn | Should -Not -BeNullOrEmpty
+        . ([scriptblock]::Create($fn.Extent.Text))
+        $installRoot = Join-Path $TestDrive 'install-root'
+        New-Item -ItemType Directory -Path $installRoot -Force | Out-Null
+        Resolve-SlopAssetDestination -Root $installRoot -Destination 'runtime\models\brain.gguf' |
+            Should -Not -BeNullOrEmpty
+        Resolve-SlopAssetDestination -Root $installRoot -Destination '..\escape.bin' |
+            Should -BeNullOrEmpty
+        Resolve-SlopAssetDestination -Root $installRoot -Destination 'runtime\..\..\escape.bin' |
+            Should -BeNullOrEmpty
+    }
+
+    It 'records the compiled installer hash in the release checksums' {
+        $wf = Get-Content (Join-Path $root '.github/workflows/release.yml') -Raw
+        $wf | Should -Match 'Get-FileHash[^\r\n]*SloppySetup\.exe'
+        $wf | Should -Match 'Add-Content SHA256SUMS\.txt'
+    }
+
+    It 'verifies SloppySetup.exe against the published SHA-256 before running it' {
+        $src = Get-Content (Join-Path $root 'install.ps1') -Raw
+        $src | Should -Match 'SHA256SUMS\.txt'
+        $verifyAt = $src.IndexOf('Test-SlopSetupChecksum -SetupPath $setup')
+        $runAt = $src.IndexOf('Start-Process -FilePath $setup')
+        $verifyAt | Should -BeGreaterThan -1
+        $runAt | Should -BeGreaterThan $verifyAt
+    }
+
+    It 'rejects a setup exe whose hash does not match the sums file' {
+        $src = Get-Content (Join-Path $root 'install.ps1') -Raw
+        $ast = [System.Management.Automation.Language.Parser]::ParseInput($src, [ref]$null, [ref]$null)
+        $fn = $ast.Find({
+            param($node)
+            $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+                $node.Name -eq 'Test-SlopSetupChecksum'
+        }, $true)
+        $fn | Should -Not -BeNullOrEmpty
+        . ([scriptblock]::Create($fn.Extent.Text))
+
+        $file = Join-Path $TestDrive 'SloppySetup.exe'
+        Set-Content -LiteralPath $file -Value 'setup payload'
+        $good = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+
+        Test-SlopSetupChecksum -SetupPath $file -SumsText "$good  SloppySetup.exe" | Should -BeTrue
+        Test-SlopSetupChecksum -SetupPath $file -SumsText "$good *SloppySetup.exe" | Should -BeTrue
+        Test-SlopSetupChecksum -SetupPath $file -SumsText (('0' * 64) + "  SloppySetup.exe") | Should -BeFalse
+        Test-SlopSetupChecksum -SetupPath $file -SumsText "$good  other.exe" | Should -BeFalse
+        Test-SlopSetupChecksum -SetupPath $file -SumsText '' | Should -BeFalse
+        Test-SlopSetupChecksum -SetupPath (Join-Path $TestDrive 'missing.exe') -SumsText "$good  SloppySetup.exe" | Should -BeFalse
     }
 }

@@ -58,11 +58,11 @@ echo second line
     }
 
     It 'reports an integrity failure without throwing' {
-        $hash = (Get-FileHash -LiteralPath $script:Model -Algorithm SHA1).Hash.ToLowerInvariant()
-        (Test-SlopWhisperIntegrity -Paths $script:Paths -ExpectedSha1 $hash).Ok | Should -BeTrue
-        $bad = Test-SlopWhisperIntegrity -Paths $script:Paths -ExpectedSha1 '0000000000000000000000000000000000000000'
+        $hash = (Get-FileHash -LiteralPath $script:Model -Algorithm SHA256).Hash.ToLowerInvariant()
+        (Test-SlopWhisperIntegrity -Paths $script:Paths -ExpectedSha256 $hash).Ok | Should -BeTrue
+        $bad = Test-SlopWhisperIntegrity -Paths $script:Paths -ExpectedSha256 ('0' * 64)
         $bad.Ok | Should -BeFalse
-        $bad.Reason | Should -Match 'SHA-1'
+        $bad.Reason | Should -Match 'SHA-256'
     }
 
     It 'exposes a deterministic install root and readiness text for UI tests' {

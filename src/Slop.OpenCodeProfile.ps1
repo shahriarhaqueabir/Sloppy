@@ -14,16 +14,39 @@ function New-SlopPermissionProfile {
         [string[]]$WorkspaceFolders = @()
     )
     $denyAll = @{ action='*'; resource='*'; effect='deny' }
+    # One source of truth with the repo agent config (.opencode/opencode.jsonc):
+    # the webfetch resource is the raw URL, so wildcard patterns are the only
+    # lever, and every loopback/metadata spelling needs its own deny.
     $secretDenies = @(
         @{ action='read';  resource='**/service.json'; effect='deny' },
         @{ action='read';  resource='**/.env*';       effect='deny' },
         @{ action='read';  resource='**/.ssh/*';      effect='deny' },
         @{ action='read';  resource='**/.aws/*';      effect='deny' },
+        @{ action='read';  resource='**/.azure/*';    effect='deny' },
         @{ action='read';  resource='**/.config/gcloud/*'; effect='deny' },
-        @{ action='webfetch'; resource='file://*';    effect='deny' },
-        @{ action='webfetch'; resource='http://127.0.0.1/*'; effect='deny' },
-        @{ action='webfetch'; resource='http://localhost/*'; effect='deny' },
-        @{ action='webfetch'; resource='http://169.254.169.254/*'; effect='deny' }  # cloud metadata
+        @{ action='read';  resource='**/.kube/*';     effect='deny' },
+        @{ action='read';  resource='**/.docker/config.json'; effect='deny' },
+        @{ action='read';  resource='**/.config/gh/hosts.yml'; effect='deny' },
+        @{ action='read';  resource='**/.git-credentials'; effect='deny' },
+        @{ action='read';  resource='**/.netrc';      effect='deny' },
+        @{ action='read';  resource='**/_netrc';      effect='deny' },
+        @{ action='read';  resource='**/.password-store/*'; effect='deny' },
+        @{ action='read';  resource='**/*.pem';       effect='deny' },
+        @{ action='read';  resource='**/*.pfx';       effect='deny' },
+        @{ action='read';  resource='**/*.p12';       effect='deny' },
+        @{ action='read';  resource='**/id_rsa*';     effect='deny' },
+        @{ action='read';  resource='**/id_ed25519*'; effect='deny' },
+        @{ action='read';  resource='**/AppData/Roaming/Microsoft/Credentials/*'; effect='deny' },
+        @{ action='read';  resource='**/AppData/Local/Microsoft/Credentials/*'; effect='deny' },
+        @{ action='webfetch'; resource='*file://*';   effect='deny' },
+        @{ action='webfetch'; resource='*127.0.0.1*'; effect='deny' },
+        @{ action='webfetch'; resource='*localhost*'; effect='deny' },
+        @{ action='webfetch'; resource='*169.254.169.254*'; effect='deny' },  # cloud metadata
+        @{ action='webfetch'; resource='*[::1]*';     effect='deny' },
+        @{ action='webfetch'; resource='*://127.*';   effect='deny' },
+        @{ action='webfetch'; resource='*metadata.google.internal*'; effect='deny' },
+        @{ action='webfetch'; resource='*100.100.100.200*'; effect='deny' },
+        @{ action='webfetch'; resource='*0.0.0.0*';   effect='deny' }
     )
     switch ($Name) {
         'companion' {

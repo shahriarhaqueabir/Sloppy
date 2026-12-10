@@ -122,7 +122,7 @@ opencode serve --port 28894 (Basic auth; password from ~/.config/opencode/servic
 
 Tier 1 runs locally through `runtime/llama-b12676-bin-win-cuda-13.5-x64/llama-server.exe` and the LFS-tracked `runtime/models/Qwen3.5-2B-Q4_K_M.gguf` (1.3 GB, Apache-2.0); `--jinja` uses the GGUF's embedded chat template. An mmproj is optional and unused by default. HF download cache under `runtime/models/.cache/` is ignored. Text requests use the existing llama.cpp adapter. Opt-in voice input records a short WAV with WinMM; the Whisper CLI and DLLs are bundled under `runtime/whisper/`. `ggml-small.bin` is downloaded and checksum-verified during setup, so the bundled Whisper small setup is complete. `src/Slop.Audio.ps1` transcribes locally and sends the transcript through the same text path. No audio leaves the machine, and there is no TTS or VAD. `mmproj` and `localVisionReady` stay unused readiness hooks; Tier 1 makes no image claim.
 
-Tier 1 also runs a bounded, read-only **file tool loop**. `src/Slop.Tools.ps1` defines exactly three tools the local brain can call — `search_files`, `read_file` and `list_dir` — with hard caps (50 hits, 4k-character reads, 2 MB file ceiling, 200 list entries, 6 calls and 60 seconds per turn). There is deliberately no write, delete or exec tool, so the read-only promise is structural, not prompt-based; results never leave the machine. `Read-SlopSseStream` stitches fragmented tool calls and the OpenAI adapter streams only the final answer, surfacing an in-place status cue while a tool runs. The `agent/abilities/file-search.md` card teaches the brain to answer "where is X" with the real path in the Sloppy voice. Recent turns are now resent on the builtin route so follow-ups like "read it" resolve.
+Tier 1 also runs a bounded, read-only **tool loop**. `src/Slop.Tools.ps1` defines a read-only catalog the local brain can call: file tools (`search_files`, `read_file`, `list_dir`, `grep_text`, `read_file_range`, `list_tree`), its own memory (`memory_list`, `memory_read`) and machine status (`get_time`, `system_info`, `battery_status`, `port_listeners`, `process_list`) — with hard caps (50 hits, 4k-character reads, 2 MB file ceiling, 200 list entries, 30 grep hits in 20 files, 100 tree entries, 60 processes, 6 calls and 60 seconds per turn). The deck switches gate whether those tools are offered at all (`workspaceFiles`) and whether they may leave the app folder (`externalFolders`); the tool loop refuses any call that was not offered, and the path policy rejects UNC/device paths and credential stores. There is deliberately no write, delete or exec tool, so the read-only promise is structural, not prompt-based; results never leave the machine. `Read-SlopSseStream` stitches fragmented tool calls and the OpenAI adapter streams only the final answer, surfacing an in-place status cue while a tool runs. The `agent/abilities/file-search.md` card teaches the brain to answer "where is X" with the real path in the Sloppy voice. Recent turns are now resent on the builtin route so follow-ups like "read it" resolve.
 
 The model picker exposes exactly two UI tiers. Tier 1 is the bundled app-root GGUF in `runtime/models/`, served by local llama.cpp loopback with no OpenCode call. Tier 2 is the loopback OpenCode service and its sloppy agent; it defaults to `big-pickle` and offers every active, enabled chat model the local service returns, any provider and any price, as canonical provider-and-id references. When no live catalog exists yet the picker falls back to a seed list and never renders empty; a failed refresh shows a curated reason rather than swallowing the error. Sloppy stores no credential of its own and auto-resolves the OpenCode service file so a direct launch authenticates. `custom` remains valid in config and runtime but has no picker entry.
 
@@ -253,8 +253,9 @@ test suite and the control tooling rather than per send: it fails closed on a re
 blanket deny, re-enabled repo-wide policies, or a changed approvable set.
 
 `startslop` syncs the repo config into the service's `OPENCODE_CONFIG_CONTENT`
-whenever it changes, so a background-service restart cannot silently drop the
-agent. The first sync after a config edit restarts the shared service.
+only when the service has no config of its own, so it never overwrites a user's
+active configuration. The sync restarts the shared service, and the caller
+brings it back up afterwards.
 
 OpenCode also appends the project's saved "always" grants after agent rules.
 Those are shared with main OpenCode, so an action with an existing saved grant
@@ -333,9 +334,11 @@ The deck Settings section exposes Voice and Model cards that save through
 directory relocation is a separate spec.
 
 The control deck (`src/Slop.ControlDeck.ps1`) has six sections — Overview,
-Settings, Data, Tools & Skills, Under the hood, Exit. Its six capability toggles
-map onto the existing deny-first OpenCode profile in `src/Slop.CapabilityToggles.ps1`
-and `src/Slop.OpenCodeProfile.ps1`; all are off by default. Conversation bubbles
+Settings, Data, Tools & Skills, Under the hood, Exit. Its switches are a Tier 1
+tool-permission surface: they gate the built-in brain's file tools and are hidden
+on Tier 2, where OpenCode owns the harness. The same toggle keys feed the
+deny-first OpenCode profile preview in `src/Slop.CapabilityToggles.ps1` and
+`src/Slop.OpenCodeProfile.ps1`; all are off by default. Conversation bubbles
 are read-only `TextBox` elements: selectable only with the caret, never editable,
 with no Copy, clipboard, or read-aloud affordance.
 

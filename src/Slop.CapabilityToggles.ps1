@@ -9,6 +9,7 @@ function Get-SlopCapabilityToggleMap {
         skillsPlugins    = 'tool.use'
         subagentsTasks   = 'subagent'
         externalFolders  = 'external_directory'
+        systemTools      = 'tool.use'
     }
 }
 
@@ -50,11 +51,12 @@ function Get-SlopCapabilityProfile {
 
 function Get-SlopCapabilityDisclosure {
     return @{
-        workspaceFiles  = 'Can read files in the active workspace only.'
+        workspaceFiles  = 'Can search, list and read files inside the Sloppy workspace folder.'
         webAccess       = 'Can fetch web content; requests can reach beyond this PC.'
         shellCommands   = 'Can run shell commands that may change files on this PC.'
         skillsPlugins   = 'Can load local skills and plugins from the active workspace.'
         subagentsTasks  = 'Can start bounded subagents and tasks for the current request.'
-        externalFolders = 'Can read only folders you explicitly grant; no blanket home access.'
+        externalFolders = 'Can also read files outside the Sloppy workspace, except protected credential stores.'
+        systemTools     = 'Can read local system status: time, CPU, battery, listening ports, running processes.'
     }
 }

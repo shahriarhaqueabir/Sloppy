@@ -28,7 +28,7 @@ Sloppy is the face, not the whole machine. A WPF / PowerShell front end (PowerSh
 
 - **Three views.** Ball (just the pea), Chat (Extended pane beside it), and Full (chat fills the work area of the display it's on, still draggable).
 - **One signal, one face.** Incoming agent events are stored with an identity, priority and lifetime, then resolved into a single effective signal - lower priority wins, newest breaks ties. Colour, shape and motion all follow that one signal, so the pea can't disagree with the agent it represents.
-- **A control deck, not a config file hunt.** Six sections: Overview, Settings, Data, Tools & Skills, Under the hood, Exit.
+- **A control deck, not a config file hunt.** One toolbar with Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood and Exit - hidden until you open it from the header.
 - **Yours to shape.** Rename it, recolour it, pick a personality preset (calm, playful, curious, professional), and decide exactly what it can touch.
 - **A clean exit.** Say or type `Sloppy, shutdown`, then confirm with `yes`, `y` or `confirm`. Teardown stops timers, cancels the stream, rejects pending approvals, deletes the OpenCode session, closes chat, stops any local model it started, and shuts the app down. It never kills the process.
 
@@ -41,15 +41,15 @@ $installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main
 & ([scriptblock]::Create($installer))
 ```
 
-You can also grab [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/releases/tag/v0.3.0) directly from the release and double-click it.
+You can also grab [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/releases/tag/v0.4.0) directly from the release and double-click it.
 
-1. The bootstrap downloads `SloppySetup.exe` from the `v0.3.0` release. If the asset is missing or the download fails, it falls back to the git bootstrap.
+1. The bootstrap downloads `SloppySetup.exe` from the `v0.4.0` release. If the asset is missing or the download fails, it falls back to the git bootstrap.
 2. The fallback is a git bootstrap: clone, `git lfs pull`, Start Menu shortcut. That path needs `git` and `git-lfs` on PATH.
 3. Pick one folder. Everything lives there: app, runtime, models, and Sloppy's `data\` folder (`config.json`, `persona.md`).
 4. Setup downloads and SHA-256-verifies the brains: `Qwen3.5-2B-Q4_K_M.gguf` (1,312,164,352 bytes) and `ggml-small.bin` for voice input (487,601,967 bytes). Budget about 2 GB.
 5. Launch from the Start Menu. No console window; you get the pea and a tray icon.
 
-No GPU required. The app prefers the bundled CUDA runtime when an NVIDIA GPU is present and falls back to the CPU build otherwise. First run uses the built-in brain with three read-only file tools. To connect OpenCode instead, do it in the control deck when you want Tier 2.
+No GPU required. The app prefers the bundled CUDA runtime when an NVIDIA GPU is present and falls back to the CPU build otherwise. First run uses the built-in brain; turn on its file tools (and external folders, if you want it to look outside the Sloppy folder) in the control deck's Tools & Skills section. To connect OpenCode instead, switch to Tier 2 in the Brain section.
 
 To skip the folder picker and add a desktop shortcut:
 
@@ -62,29 +62,39 @@ Uninstall later from Apps & Features. `data\config.json` and `data\persona.md` a
 
 ## How it works
 
-Two brains behind one face:
+Two brains behind one face.
 
-- **Tier 1 (default, `brain: "builtin"`).** `llama.cpp` b12676 serving Qwen3.5-2B Q4_K_M on loopback. It has exactly three read-only file tools - `search_files`, `read_file`, `list_dir` - and there are no write, delete or exec tools by construction.
-- **Tier 2 (opt-in).** A local OpenCode service over loopback HTTP plus SSE (default `http://127.0.0.1:28894`). Sessions, tools, providers and permissions belong to OpenCode. Sloppy forwards your message and renders the result.
+### Tier 1 - the built-in brain (default)
+
+`llama.cpp` b12676 serves Qwen3.5-2B Q4_K_M on loopback (`127.0.0.1:18080`), so nothing you type, and nothing it reads, leaves this PC. It can call a read-only tool catalog - but only the parts your switches in **Tools & Skills** allow (the switch table is under [Permissions and safety](#permissions-and-safety)):
+
+`search_files`, `read_file`, `list_dir`, `grep_text`, `read_file_range`, `list_tree`, `memory_list`, `memory_read`, `get_time`, `system_info`, `battery_status`, `port_listeners`, `process_list`.
+
+**How a tool call happens:** you ask something → the model replies with a tool call (a tool name plus JSON arguments) → Sloppy checks that the tool was offered this turn, checks the path against its policy, runs it locally and sends the result back to the model → the model writes its answer. A turn allows at most six tool calls or sixty seconds; after that the tools are withdrawn and the model must answer with what it has. There is no web, shell, write, delete or subagent tool by construction.
+
+### Tier 2 - OpenCode
+
+Sloppy becomes a thin front for a local OpenCode service (loopback HTTP plus SSE, default `http://127.0.0.1:28894`). It defines no tools or switches of its own:
+
+- **Settings come from OpenCode.** The agent (`sloppy`), model, provider and their capabilities are read from the running service, and permissions come from OpenCode's own configuration (`~/.config/opencode/opencode.jsonc` plus the project's `.opencode/opencode.jsonc`). The deck hides the capability switches on this tier because OpenCode owns the harness.
+- **The credential stays OpenCode's.** Sloppy reads the service password from `~/.config/opencode/service.json` (or `OPENCODE_PASSWORD`) at request time, requires a loopback URL, and never writes the password to its config, a URL or a log.
+- **Approvals stay yours.** When OpenCode asks for permission, Sloppy shows an in-chat card with Allow once / Reject - never "always allow" - and a generation guard stops a late click from approving a newer turn.
 
 Voice input: opt-in push-to-talk audio is transcribed locally by the bundled Whisper small setup before it goes through the same text path. No spoken replies.
 
-When OpenCode asks for permission, the request becomes an in-chat card with **Allow once** or **Reject**. Those two are the only decisions reachable from the UI - there is no "always allow". Each card carries a generation number, so a late click on an old card cannot approve a newer turn.
-
 ## Permissions and safety
 
-All six capability toggles are `false` by default:
+The deck's switches belong to **Tier 1**, the built-in brain, and are hidden on Tier 2, where OpenCode owns the harness and its permission model. Every Tier 1 tool is read-only; there are no web, shell, write, delete or subagent tools:
 
-| Toggle | Maps to OpenCode permission |
+| Switch | Effect on Tier 1 |
 |---|---|
-| `workspaceFiles` | `read` |
-| `webAccess` | `webfetch` |
-| `shellCommands` | `shell` |
-| `skillsPlugins` | `tool.use` |
-| `subagentsTasks` | `subagent` |
-| `externalFolders` | `external_directory` |
+| `workspaceFiles` | Lets the built-in brain call the file tools inside the Sloppy folder, plus `memory_list` / `memory_read` for its own memory folder |
+| `externalFolders` | Also lets the file tools read outside it, except protected credential stores |
+| `systemTools` | Lets it read local machine status: time, CPU/memory/disk, battery, listening ports, running processes |
 
-The generated OpenCode profile starts from deny rules, including credential stores such as `**/.config/gcloud/*`. Capabilities are opted into one at a time, and every agent action still passes through OpenCode's permission request.
+All three start off, so the built-in brain begins with no tools. The other four stored switches (`webAccess`, `shellCommands`, `skillsPlugins`, `subagentsTasks`) only shape the generated OpenCode profile preview; they are not shown because they cannot grant anything Tier 1 does not have.
+
+On Tier 2, every agent action passes through OpenCode's permission request, which Sloppy renders as an Allow once / Reject card. The bundled `sloppy` agent ships under `.opencode\` with hard denies for credential stores and private fetch targets, and `startslop` installs it as the fallback when your service has no config of its own.
 
 ## Verify it yourself
 

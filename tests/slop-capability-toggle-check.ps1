@@ -7,7 +7,7 @@ Describe 'Slop capability toggles' {
 
     It 'stores six named toggles, all off by default' {
         $defaults = Get-SlopDefaultCapabilityToggles
-        @($defaults.Keys).Count | Should -Be 6
+        @($defaults.Keys).Count | Should -Be 7
         foreach ($value in $defaults.Values) { $value | Should -BeFalse }
     }
 
@@ -45,6 +45,7 @@ Describe 'Slop capability toggles' {
         $map.skillsPlugins | Should -Be 'tool.use'
         $map.subagentsTasks | Should -Be 'subagent'
         $map.externalFolders | Should -Be 'external_directory'
+        $map.systemTools | Should -Be 'tool.use'
     }
 
     It 'adds narrow allows only and never a wildcard rule' {
@@ -59,7 +60,7 @@ Describe 'Slop capability toggles' {
 
     It 'requires disclosure copy for web access and shell commands' {
         $disclosure = Get-SlopCapabilityDisclosure
-        @($disclosure.Keys).Count | Should -Be 6
+        @($disclosure.Keys).Count | Should -Be 7
         $disclosure.webAccess | Should -Match 'beyond this PC'
         $disclosure.shellCommands | Should -Match 'change files'
     }

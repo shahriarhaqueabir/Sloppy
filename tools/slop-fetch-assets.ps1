@@ -8,6 +8,20 @@ $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath($InstallRoot)
 $manifest = Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json
 
+function Resolve-SlopAssetDestination {
+    # The manifest is trusted today, but the script's promise is "never writes
+    # outside the chosen install root": enforce it instead of assuming it.
+    param(
+        [Parameter(Mandatory)][string]$Root,
+        [Parameter(Mandatory)][string]$Destination
+    )
+    $rootFull = [IO.Path]::GetFullPath($Root).TrimEnd('\', '/')
+    $destFull = [IO.Path]::GetFullPath((Join-Path $rootFull $Destination))
+    $prefix = $rootFull + [IO.Path]::DirectorySeparatorChar
+    if (-not $destFull.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { return $null }
+    return $destFull
+}
+
 function Get-SlopAssetHash {
     param([Parameter(Mandatory)][string]$Path)
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToUpperInvariant()
@@ -20,7 +34,11 @@ function Test-SlopAsset {
 }
 
 foreach ($asset in $manifest.assets) {
-    $dest = Join-Path $root $asset.destination
+    $dest = Resolve-SlopAssetDestination -Root $root -Destination ([string]$asset.destination)
+    if (-not $dest) {
+        [Console]::Error.WriteLine("Sloppy asset destination escapes the install root: $($asset.destination)")
+        exit 1
+    }
     New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force | Out-Null
     if (Test-SlopAsset -Path $dest -Sha256 $asset.sha256) {
         Write-Host "Sloppy asset ready: $($asset.name)"

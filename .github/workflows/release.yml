@@ -44,6 +44,9 @@ jobs:
           if (-not (Test-Path $iscc)) { throw 'ISCC.exe not found' }
           & $iscc installer/Sloppy.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with $LASTEXITCODE" }
+          # install.ps1 refuses to run SloppySetup.exe unless its hash is listed.
+          $installerHash = (Get-FileHash 'artifacts/SloppySetup.exe' -Algorithm SHA256).Hash
+          "$installerHash  SloppySetup.exe" | Add-Content SHA256SUMS.txt
 
       - name: Silent-install smoke test
         shell: pwsh

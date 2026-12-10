@@ -14,9 +14,22 @@ Describe 'Slop control deck' {
 
     It 'declares the six capability toggles in the deck' {
         $toggles = Get-SlopControlDeckToggleIds
-        @($toggles).Count | Should -Be 6
+        @($toggles).Count | Should -Be 7
         $toggles | Should -Contain 'WorkspaceFilesToggle'
         $toggles | Should -Contain 'ExternalFoldersToggle'
+        $toggles | Should -Contain 'SystemToolsToggle'
+    }
+
+    It 'shows switches only on Tier 1 and only the ones with a Tier 1 tool' {
+        @(Get-SlopVisibleToggleIds -TierId 'tier-2').Count | Should -Be 0
+        $tier1 = @(Get-SlopVisibleToggleIds -TierId 'tier-1')
+        $tier1 | Should -Contain 'WorkspaceFilesToggle'
+        $tier1 | Should -Contain 'ExternalFoldersToggle'
+        $tier1 | Should -Contain 'SystemToolsToggle'
+        foreach ($inert in @('WebAccessToggle','ShellCommandsToggle','SkillsPluginsToggle','SubagentsTasksToggle')) {
+            $tier1 | Should -Not -Contain $inert
+        }
+        $script:ShellSrc | Should -Match 'Get-SlopVisibleToggleIds'
     }
 
     It 'does not expose copy, clipboard, read-aloud, or raw permission JSON controls' {
@@ -59,7 +72,7 @@ Describe 'Slop control deck' {
 
     It 'declares six section buttons and six toggle controls in chat XAML' {
         foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckDataButton','DeckToolsButton','DeckUnderHoodButton','DeckExitButton',
-                            'WorkspaceFilesToggle','WebAccessToggle','ShellCommandsToggle','SkillsPluginsToggle','SubagentsTasksToggle','ExternalFoldersToggle')) {
+                            'WorkspaceFilesToggle','WebAccessToggle','ShellCommandsToggle','SkillsPluginsToggle','SubagentsTasksToggle','ExternalFoldersToggle','SystemToolsToggle')) {
             $script:ChatSrc | Should -Match ([regex]::Escape('x:Name="' + $name + '"'))
         }
     }

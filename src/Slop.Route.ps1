@@ -137,8 +137,23 @@ function Get-SlopRoutePlan {
         }
         . $toolsPath
     }
-    $body = New-SlopChatRequestBody -SystemPrompt $PersonaText -UserText $UserText -History $History `
-        -Attachments $Attachments -Tools @(Get-SlopTier1ToolDefinitions) -MaxTokens 2048 `
+    # The deck switches gate the built-in brain's tools. No switch can grant a
+    # tool this route does not have: there is no web, shell, skill or subagent
+    # tool on the builtin route by construction.
+    $toggles = if ($Config.capabilityToggles -is [hashtable]) { $Config.capabilityToggles } else { Get-SlopDefaultCapabilityToggles }
+    $enabledNames = @(Get-SlopTier1EnabledTools -Toggles $toggles)
+    $toolDefs = @(Get-SlopTier1ToolDefinitions | Where-Object { $enabledNames -contains [string]$_.function.name })
+    # State the live tool set in the system prompt so the model stops
+    # hallucinating tools the switches turned off.
+    $toolLine = if (@($toolDefs).Count -gt 0) {
+        'Tools available this turn: ' + (@($toolDefs | ForEach-Object { $_.function.name }) -join ', ') +
+            '. Call only these; never invent a tool.'
+    } else {
+        'No tools are available this turn. Answer in text and say plainly when you cannot inspect files.'
+    }
+    $systemPrompt = @($PersonaText, $toolLine) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Join-String -Separator "`n`n"
+    $body = New-SlopChatRequestBody -SystemPrompt $systemPrompt -UserText $UserText -History $History `
+        -Attachments $Attachments -Tools $toolDefs -MaxTokens 2048 `
         -DisableThinking
     # The bundled runtime lives under the app root the caller passed in, not
     # a hard-coded install directory. This is the same root used when Sloppy is
@@ -160,6 +175,7 @@ function Get-SlopRoutePlan {
         AdapterArgs=@{
             BaseUrl=("http://127.0.0.1:$($paths.Port)")
             RequestBody=$body; LifecyclePath=$lifecyclePath; TimeoutSeconds=300
+            ToolPolicy=@{ WorkspaceRoot=$RepoRootPath; AllowExternal=[bool]$toggles.externalFolders }
         }
         Badge=(Get-SlopRouteBadge -Kind 'local-bundled' -Provider 'bundled' -Model $modelName)
         RouteKind='local-bundled'; RequiresDisclosure=$false; PermissionProfile='companion'

@@ -2,7 +2,10 @@
 #requires -Version 7.6
 $ErrorActionPreference = 'Stop'
 
-$script:SlopWhisperModelSha1 = '55356645c2b361a969dfd0ef2c5a50d530afd8d5'
+# SHA-256 of ggml-small.bin, matching tools/slop-assets.json. The published
+# SHA-1 in docs/third-party-notices.md is provenance from whisper.cpp, not a
+# security check: SHA-1 is collision-broken and must not gate integrity.
+$script:SlopWhisperModelSha256 = '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b'
 $script:SlopWhisperExecutableExtensions = @('.exe', '.cmd', '.bat')
 
 function Get-SlopWhisperLanguages {
@@ -79,18 +82,18 @@ function Test-SlopWhisperReady {
 function Test-SlopWhisperIntegrity {
     param(
         [Parameter(Mandatory)][hashtable]$Paths,
-        [string]$ExpectedSha1 = $script:SlopWhisperModelSha1
+        [string]$ExpectedSha256 = $script:SlopWhisperModelSha256
     )
     if (-not (Test-Path -LiteralPath $Paths.Model -PathType Leaf)) {
-        return @{ Ok = $false; Expected = $ExpectedSha1; Actual = $null; Reason = "whisperModelFile is missing: $($Paths.Model)" }
+        return @{ Ok = $false; Expected = $ExpectedSha256; Actual = $null; Reason = "whisperModelFile is missing: $($Paths.Model)" }
     }
-    $actual = (Get-FileHash -LiteralPath $Paths.Model -Algorithm SHA1).Hash.ToLowerInvariant()
-    $ok = ($actual -eq $ExpectedSha1.ToLowerInvariant())
+    $actual = (Get-FileHash -LiteralPath $Paths.Model -Algorithm SHA256).Hash.ToLowerInvariant()
+    $ok = ($actual -eq $ExpectedSha256.ToLowerInvariant())
     return @{
         Ok       = $ok
-        Expected = $ExpectedSha1.ToLowerInvariant()
+        Expected = $ExpectedSha256.ToLowerInvariant()
         Actual   = $actual
-        Reason   = if ($ok) { '' } else { "whisperModelFile has the wrong SHA-1: $($Paths.Model)" }
+        Reason   = if ($ok) { '' } else { "whisperModelFile has the wrong SHA-256: $($Paths.Model)" }
     }
 }
 

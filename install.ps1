@@ -13,13 +13,35 @@
 param(
     [string]$InstallDir,
     [switch]$DesktopShortcut,
-    [string]$ReleaseTag = 'v0.3.0',
+    [string]$ReleaseTag = 'v0.4.0',
     [string]$RepoUrl = 'https://github.com/shahriarhaqueabir/Sloppy.git'
 )
 $ErrorActionPreference = 'Stop'
 
 function Test-SlopCommand($name) {
     return [bool](Get-Command $name -ErrorAction SilentlyContinue)
+}
+
+function Test-SlopSetupChecksum {
+    # The release publishes SHA256SUMS.txt next to SloppySetup.exe. A missing
+    # file, a missing entry or a mismatched hash all mean "do not run it".
+    param(
+        [Parameter(Mandatory)][string]$SetupPath,
+        [AllowEmptyString()][string]$SumsText,
+        [string]$FileName = 'SloppySetup.exe'
+    )
+    if (-not (Test-Path -LiteralPath $SetupPath -PathType Leaf)) { return $false }
+    if ([string]::IsNullOrWhiteSpace($SumsText)) { return $false }
+    $expected = $null
+    foreach ($line in ($SumsText -split '\r?\n')) {
+        if ($line -match '^\s*([0-9A-Fa-f]{64})\s+\*?(\S+)\s*$' -and $Matches[2] -eq $FileName) {
+            $expected = $Matches[1].ToUpperInvariant()
+            break
+        }
+    }
+    if (-not $expected) { return $false }
+    $actual = (Get-FileHash -LiteralPath $SetupPath -Algorithm SHA256).Hash.ToUpperInvariant()
+    return ($actual -eq $expected)
 }
 
 function New-SlopShortcut($targetDir, $linkPath) {
@@ -75,6 +97,7 @@ function Install-SlopFromGit {
 # --- preferred: packaged setup exe from a release ---------------------------
 $base = 'https://github.com/shahriarhaqueabir/Sloppy/releases/download/' + $ReleaseTag
 $setupUrl = $base + '/SloppySetup.exe'
+$sumsUrl = $base + '/SHA256SUMS.txt'
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('sloppy-setup-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp -Force | Out-Null
 $setup = Join-Path $temp 'SloppySetup.exe'
@@ -85,22 +108,31 @@ try {
         Invoke-WebRequest -Uri $setupUrl -OutFile $setup -UseBasicParsing
     }
     catch {
+        # A failed transfer can leave a partial file behind; never execute it.
+        if (Test-Path -LiteralPath $setup) { Remove-Item -LiteralPath $setup -Force }
         Write-Host "No packaged installer found for $ReleaseTag; using the source install." -ForegroundColor Yellow
     }
 
     if (Test-Path -LiteralPath $setup) {
-        $argsList = [Collections.Generic.List[string]]::new()
-        if (-not [string]::IsNullOrWhiteSpace($InstallDir)) {
-            $argsList.Add('/DIR="' + [IO.Path]::GetFullPath($InstallDir) + '"')
-            $argsList.Add('/VERYSILENT')
-            $argsList.Add('/SUPPRESSMSGBOXES')
+        $sumsText = ''
+        try { $sumsText = [string](Invoke-WebRequest -Uri $sumsUrl -UseBasicParsing).Content } catch { }
+        if (-not (Test-SlopSetupChecksum -SetupPath $setup -SumsText $sumsText)) {
+            Write-Host 'The downloaded installer could not be verified against SHA256SUMS.txt; using the source install.' -ForegroundColor Yellow
         }
-        if ($DesktopShortcut) { $argsList.Add('/TASKS=desktopicon') }
-        else { $argsList.Add('/TASKS=') }
+        else {
+            $argsList = [Collections.Generic.List[string]]::new()
+            if (-not [string]::IsNullOrWhiteSpace($InstallDir)) {
+                $argsList.Add('/DIR="' + [IO.Path]::GetFullPath($InstallDir) + '"')
+                $argsList.Add('/VERYSILENT')
+                $argsList.Add('/SUPPRESSMSGBOXES')
+            }
+            if ($DesktopShortcut) { $argsList.Add('/TASKS=desktopicon') }
+            else { $argsList.Add('/TASKS=') }
 
-        $proc = Start-Process -FilePath $setup -ArgumentList $argsList.ToArray() -Wait -PassThru
-        if ($proc.ExitCode -ne 0) { throw "Sloppy setup exited with code $($proc.ExitCode)" }
-        $usedSetup = $true
+            $proc = Start-Process -FilePath $setup -ArgumentList $argsList.ToArray() -Wait -PassThru
+            if ($proc.ExitCode -ne 0) { throw "Sloppy setup exited with code $($proc.ExitCode)" }
+            $usedSetup = $true
+        }
     }
 }
 finally {

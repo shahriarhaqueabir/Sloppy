@@ -17,7 +17,7 @@ Describe 'Slop preflight' {
         Set-Content -LiteralPath (Join-Path $script:Root 'runtime\whisper\whisper-cli.exe') -Value 'stub' -Encoding ascii
         $script:Model = Join-Path $script:Root 'runtime\whisper\models\ggml-small.bin'
         [IO.File]::WriteAllBytes($script:Model, [byte[]](1,2,3,4,5,6,7,8))
-        $script:Hash = (Get-FileHash -LiteralPath $script:Model -Algorithm SHA1).Hash.ToLowerInvariant()
+        $script:Hash = (Get-FileHash -LiteralPath $script:Model -Algorithm SHA256).Hash.ToLowerInvariant()
         $script:ConfigPath = Join-Path $script:Root 'config.json'
         Write-SlopConfig -Config (New-SlopDefaultConfig) -ConfigPath $script:ConfigPath
     }
@@ -27,38 +27,38 @@ Describe 'Slop preflight' {
     }
 
     It 'reports a fully stubbed Tier 1 install as ready' {
-        $report = Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha1 $script:Hash
+        $report = Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha256 $script:Hash
         $report.Ok | Should -BeTrue
         @($report.Errors).Count | Should -Be 0
         ($report.Lines -join "`n") | Should -Match '\[OK\] config: config version 3'
-        ($report.Lines -join "`n") | Should -Match '\[OK\] Whisper model SHA-1'
+        ($report.Lines -join "`n") | Should -Match '\[OK\] Whisper model SHA-256'
         ($report.Lines -join "`n") | Should -Match '\[OK\] Qwen model'
     }
 
     It 'names a missing Whisper CLI and fails closed' {
         Remove-Item -LiteralPath (Join-Path $script:Root 'runtime\whisper\whisper-cli.exe') -Force
-        $report = Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha1 $script:Hash
+        $report = Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha256 $script:Hash
         $report.Ok | Should -BeFalse
         ($report.Errors -join '; ') | Should -Match 'whisperRuntimeFile'
     }
 
     It 'reports a model hash mismatch' {
-        $report = Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha1 '0000000000000000000000000000000000000000'
+        $report = Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha256 '0000000000000000000000000000000000000000'
         $report.Ok | Should -BeFalse
-        ($report.Lines -join "`n") | Should -Match 'Whisper model SHA-1: expected'
+        ($report.Lines -join "`n") | Should -Match 'Whisper model SHA-256: expected'
     }
 
     It 'uses exit code 1 for a missing artifact and 0 with -ReportOnly' {
         Remove-Item -LiteralPath (Join-Path $script:Root 'runtime\whisper\whisper-cli.exe') -Force
-        & pwsh -NoProfile -File $script:Tool -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha1 $script:Hash 2>&1 | Out-Null
+        & pwsh -NoProfile -File $script:Tool -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha256 $script:Hash 2>&1 | Out-Null
         $LASTEXITCODE | Should -Be 1
-        & pwsh -NoProfile -File $script:Tool -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha1 $script:Hash -ReportOnly 2>&1 | Out-Null
+        & pwsh -NoProfile -File $script:Tool -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha256 $script:Hash -ReportOnly 2>&1 | Out-Null
         $LASTEXITCODE | Should -Be 0
     }
 
     It 'never writes user config during a report' {
         $before = [IO.File]::ReadAllBytes($script:ConfigPath)
-        Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha1 $script:Hash | Out-Null
+        Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha256 $script:Hash | Out-Null
         $after = [IO.File]::ReadAllBytes($script:ConfigPath)
         ($before -join ',') | Should -Be ($after -join ',')
     }

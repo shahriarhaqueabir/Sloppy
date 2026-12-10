@@ -159,7 +159,7 @@ function Get-SlopChatWindowXaml {
         </StackPanel>
       </Grid>
     </Border>
-    <Border x:Name="ChatDeckPanel" Grid.Row="1" Grid.RowSpan="3" Visibility="Visible" Margin="12,4,12,0" CornerRadius="10"
+    <Border x:Name="ChatDeckPanel" Grid.Row="1" Grid.RowSpan="3" Panel.ZIndex="3" Visibility="Visible" Margin="12,4,12,0" CornerRadius="10"
             Background="#F212141C" BorderBrush="#8893A4BD" BorderThickness="2"
             Padding="8" VerticalAlignment="Top" SnapsToDevicePixels="True">
       <Grid>
@@ -314,7 +314,9 @@ function Get-SlopChatWindowXaml {
                              IsHitTestVisible="False"/>
                   <CheckBox x:Name="SkillsPluginsToggle" Content="Skills and plugins" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
                   <CheckBox x:Name="SubagentsTasksToggle" Content="Subagents and tasks" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
-                  <CheckBox x:Name="ExternalFoldersToggle" Content="External folders" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,8"/>
+                  <CheckBox x:Name="ExternalFoldersToggle" Content="External folders" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
+                  <CheckBox x:Name="SystemToolsToggle" Content="System info tools" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,8"
+                            ToolTip="Can read local system status: time, CPU, battery, ports, processes."/>
                 </StackPanel>
                 <StackPanel x:Name="DeckUnderHoodSection" Visibility="Collapsed">
                   <TextBlock Text="Under the hood" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>

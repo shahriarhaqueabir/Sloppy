@@ -20,7 +20,18 @@ function Get-SlopControlDeckToggleIds {
         'SkillsPluginsToggle'
         'SubagentsTasksToggle'
         'ExternalFoldersToggle'
+        'SystemToolsToggle'
     )
+}
+
+function Get-SlopVisibleToggleIds {
+    # Switches exist only for Tier 1 tools. Tier 2 is the OpenCode harness and
+    # owns its own permissions, so Sloppy shows no switches there. The built-in
+    # brain has file tools only, so the web/shell/skill/subagent switches have
+    # nothing to gate and stay hidden on Tier 1 too.
+    param([string]$TierId)
+    if ($TierId -ne 'tier-1') { return @() }
+    return @('WorkspaceFilesToggle', 'ExternalFoldersToggle', 'SystemToolsToggle')
 }
 
 function Get-SlopDeckBodyHeight {

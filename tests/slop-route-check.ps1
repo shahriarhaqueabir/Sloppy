@@ -62,7 +62,11 @@ Describe 'Slop.Route' {
 
     It 'never persists a credential in controlled config' {
         $cfg = New-SlopControlledConfig -Profile 'companion' -AgentId 'sloppy' -Model 'beam-free'
-        ($cfg | ConvertTo-Json -Depth 8 -Compress) | Should -Not -Match 'apiKey|password|token|secret'
+        $json = $cfg | ConvertTo-Json -Depth 8 -Compress
+        # A deny path may name a credential store (e.g. .password-store). What
+        # must never appear is a credential field or value.
+        $json | Should -Not -Match '"apiKey"|"password"|"token"|"secret"'
+        $json | Should -Not -Match 'sk-[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9]'
     }
 
     It 'plans a custom route without starting the bundled model' {
@@ -139,14 +143,28 @@ Describe 'Slop.Route' {
             New-Item -ItemType Directory -Path (Split-Path -Parent $paths.ModelFile) -Force | Out-Null
             Set-Content -LiteralPath $paths.ServerExe -Value ('x' * 2048) -NoNewline
             Set-Content -LiteralPath $paths.ModelFile -Value ('x' * 2048) -NoNewline
-            $plan = Get-SlopRoutePlan -Config @{ brain='builtin'; localModelName='Qwen3.5-2B Q4_K_M' } `
+            $toggles = @{ workspaceFiles=$true; webAccess=$false; shellCommands=$false
+                          skillsPlugins=$false; subagentsTasks=$false; externalFolders=$false }
+            $plan = Get-SlopRoutePlan -Config @{ brain='builtin'; localModelName='Qwen3.5-2B Q4_K_M'; capabilityToggles=$toggles } `
                 -UserText 'where is document-A in downloads' -PersonaText 'p' `
                 -ScriptRootPath (Join-Path $PSScriptRoot '../src') -RepoRootPath $root
             $plan.Ok | Should -BeTrue
             $body = $plan.AdapterArgs.RequestBody | ConvertFrom-Json
             $names = @($body.tools | ForEach-Object { $_.function.name })
-            $names -join ',' | Should -Be 'search_files,read_file,list_dir'
+            $names -join ',' | Should -Be 'search_files,read_file,list_dir,grep_text,read_file_range,list_tree,memory_list,memory_read'
             $body.max_tokens | Should -Be 2048
+            $plan.AdapterArgs.ToolPolicy.WorkspaceRoot | Should -Be $root
+            $plan.AdapterArgs.ToolPolicy.AllowExternal | Should -BeFalse
+            $body.messages[0].content | Should -Match 'Tools available this turn: search_files, read_file, list_dir'
+
+            $off = @{ workspaceFiles=$false; webAccess=$false; shellCommands=$false
+                      skillsPlugins=$false; subagentsTasks=$false; externalFolders=$false }
+            $planOff = Get-SlopRoutePlan -Config @{ brain='builtin'; localModelName='Qwen3.5-2B Q4_K_M'; capabilityToggles=$off } `
+                -UserText 'hi' -PersonaText 'p' `
+                -ScriptRootPath (Join-Path $PSScriptRoot '../src') -RepoRootPath $root
+            $bodyOff = $planOff.AdapterArgs.RequestBody | ConvertFrom-Json
+            $bodyOff.PSObject.Properties.Name | Should -Not -Contain 'tools'
+            $bodyOff.messages[0].content | Should -Match 'No tools are available this turn'
         } finally {
             if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
         }

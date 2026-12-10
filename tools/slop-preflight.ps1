@@ -3,7 +3,7 @@
 param(
     [string]$InstallRoot,
     [string]$ConfigPath,
-    [string]$ExpectedModelSha1,
+    [string]$ExpectedModelSha256,
     [switch]$ReportOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -15,7 +15,7 @@ function Invoke-SlopPreflight {
     param(
         [string]$InstallRoot,
         [string]$ConfigPath,
-        [string]$ExpectedModelSha1
+        [string]$ExpectedModelSha256
     )
     $root = if ([string]::IsNullOrWhiteSpace($InstallRoot)) { Get-SlopAppRoot } else { [IO.Path]::GetFullPath($InstallRoot) }
     $cfgPath = if ([string]::IsNullOrWhiteSpace($ConfigPath)) { Get-SlopConfigPath } else { $ConfigPath }
@@ -66,12 +66,12 @@ function Invoke-SlopPreflight {
 
     if (Test-Path -LiteralPath $whisperPaths.Model -PathType Leaf) {
         $integrityParams = @{ Paths = $whisperPaths }
-        if (-not [string]::IsNullOrWhiteSpace($ExpectedModelSha1)) { $integrityParams.ExpectedSha1 = $ExpectedModelSha1 }
+        if (-not [string]::IsNullOrWhiteSpace($ExpectedModelSha256)) { $integrityParams.ExpectedSha256 = $ExpectedModelSha256 }
         $integrity = Test-SlopWhisperIntegrity @integrityParams
-        if ($integrity.Ok) { $lines.Add("[OK] Whisper model SHA-1: $($integrity.Actual)") }
+        if ($integrity.Ok) { $lines.Add("[OK] Whisper model SHA-256: $($integrity.Actual)") }
         else {
             $errors.Add($integrity.Reason)
-            $lines.Add("[FAIL] Whisper model SHA-1: expected $($integrity.Expected), got $($integrity.Actual)")
+            $lines.Add("[FAIL] Whisper model SHA-256: expected $($integrity.Expected), got $($integrity.Actual)")
         }
     }
 
@@ -79,7 +79,7 @@ function Invoke-SlopPreflight {
 }
 
 if ($MyInvocation.InvocationName -ne '.') {
-    $report = Invoke-SlopPreflight -InstallRoot $InstallRoot -ConfigPath $ConfigPath -ExpectedModelSha1 $ExpectedModelSha1
+    $report = Invoke-SlopPreflight -InstallRoot $InstallRoot -ConfigPath $ConfigPath -ExpectedModelSha256 $ExpectedModelSha256
     $report.Lines | ForEach-Object { Write-Host $_ }
     if (-not $report.Ok -and -not $ReportOnly) { exit 1 }
 }

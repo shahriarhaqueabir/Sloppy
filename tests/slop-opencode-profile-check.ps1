@@ -45,6 +45,24 @@ Describe 'Slop.OpenCodeProfile' {
         @($cfg.permissions | Where-Object { $_.action -eq 'shell' -and $_.effect -eq 'allow' }).Count |
             Should -Be 0
     }
+    It 'hard-denies every private fetch target and known credential store' {
+        $cfg = New-SlopControlledConfig -Profile 'companion' -AgentId 'sloppy' -Model 'beam-free'
+        $rules = @($cfg.permissions)
+        foreach ($p in @('*127.0.0.1*','*localhost*','*169.254.169.254*','*file://*',
+                         '*[::1]*','*://127.*','*metadata.google.internal*','*100.100.100.200*','*0.0.0.0*')) {
+            @($rules | Where-Object { $_.action -eq 'webfetch' -and $_.resource -ceq $p -and $_.effect -eq 'deny' }).Count |
+                Should -Be 1 -Because $p
+        }
+        foreach ($p in @('**/.ssh/*','**/.aws/*','**/.kube/*','**/.netrc','**/.git-credentials',
+                         '**/.docker/config.json','**/.config/gh/hosts.yml','**/*.pem','**/.password-store/*')) {
+            @($rules | Where-Object { $_.action -eq 'read' -and $_.resource -ceq $p -and $_.effect -eq 'deny' }).Count |
+                Should -Be 1 -Because $p
+        }
+        # Deny-all stays first; the credential denies stay last so they win.
+        $rules[0].action | Should -Be '*'
+        $rules[0].resource | Should -Be '*'
+        $rules[$rules.Count - 1].effect | Should -Be 'deny'
+    }
     It 'never proposes an Allow always grant' {
         (Get-SlopProfileApprovalModes) -join ',' | Should -Be 'once,reject'
     }

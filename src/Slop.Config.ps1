@@ -69,7 +69,7 @@ function New-SlopDefaultConfig {
         brain             = 'builtin'
         endpointUrl       = 'http://127.0.0.1:11434'
         modelName         = 'Qwen3.5-2B Q4_K_M'
-        autostart         = $true
+        autostart         = $false
 
         # Tier 1 bundled local brain (Qwen3.5-2B Q4_K_M). Readiness flags stay
         # hooks; Tier 1 voice resolves through Slop.Audio.ps1 paths.

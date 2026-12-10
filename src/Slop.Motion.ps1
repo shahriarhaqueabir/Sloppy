@@ -1042,12 +1042,13 @@ function Invoke-SlopTrick {
     }
 }
 
-# Only a directive performs a trick. Ordinary prose that happens to contain
-# "jump" or "wave" must reach the brain, not be swallowed by the pet.
+# Only the explicit slash phrase performs a trick. Bare words - even "no",
+# "yes" or "sleep" - and ordinary prose always reach the brain, so the pet
+# never has to guess whether a message was meant as a command.
 function Resolve-SlopTrickCommand {
     param([AllowEmptyString()][string]$Text)
     if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
-    $pattern = '^(?:(?:hey|ok|okay)\s+)?(?:sloppy\b[,:\s]*)?(?:(?:can|could|would)\s+you\s+)?(?:please\s+)?(?:do\s+(?:a|the|an)\s+)?(jump|dance|spin|wave|nod|yes|no|shake|wiggle|bow|excited|startle|scared|sleepy|sleep|peekaboo|celebrate|yay|party|dizzy|flip|stretch|squish|beckon|come(?:\s+here)?)(?:\s+trick)?\s*(?:please)?[!.?]*$'
+    $pattern = '^/(?:trick\s+)?(jump|dance|spin|wave|nod|yes|no|shake|wiggle|bow|excited|startle|scared|sleepy|sleep|peekaboo|celebrate|yay|party|dizzy|flip|stretch|squish|beckon|come(?:\s+here)?)\s*$'
     $match = [regex]::Match($Text.Trim().ToLowerInvariant(), $pattern)
     if (-not $match.Success) { return $null }
     $raw = $match.Groups[1].Value

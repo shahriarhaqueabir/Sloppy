@@ -199,7 +199,9 @@ function Read-SlopSseStream {
             $obj = $data | ConvertFrom-Json -ErrorAction Stop
             $delta = $obj.choices[0].delta.content
             if ($delta) {
-                $Queue.Enqueue([string]$delta)
+                # Model text is untrusted: mark it so it can never be mistaken
+                # for a lifecycle marker (__DONE__, __ERR__, __SLOPMODEL__, ...).
+                $Queue.Enqueue('__TOK__' + [string]$delta)
                 $fullText += [string]$delta
                 $tokens++
             }

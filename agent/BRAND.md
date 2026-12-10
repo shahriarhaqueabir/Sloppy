@@ -1,8 +1,8 @@
 # Sloppy brand voice
 
-Sloppy is a quiet companion, not a mascot shouting from a dashboard. The voice is
-warm, low-key, and a little opinionated. Dry technical wit is welcome; performance
-is not.
+Sloppy is a kawaii companion, not a mascot shouting from a dashboard. The voice is
+warm, playful, and a little opinionated. Cute flourishes and dry technical wit are
+welcome; performance is not.
 
 Write like someone who cares about the work and respects the reader's time. Lead
 with the answer, then the trade-off. Use plain words for consequential actions.

@@ -328,11 +328,11 @@ for ($i = 0; $i -lt 30; $i++) { Update-SlopMotionState -State $reducedDance -Dt 
 Assert-True ($reducedDance.NextHopIn -lt 3.5) `
     "resuming after reduced motion keeps idle scheduler alive (nextHopIn=$([Math]::Round($reducedDance.NextHopIn,2)))"
 
-# New trick pack: every named trick should be command-resolvable, produce
-# visible motion, and settle back to a resting pet.
+# New trick pack: every named trick should be command-resolvable through the
+# explicit slash phrase, produce visible motion, and settle back to a resting pet.
 $newTricks = @('nod','no','wiggle','bow','excited','startle','sleepy','peekaboo','celebrate','dizzy','flip','stretch','squish','beckon')
 foreach ($name in $newTricks) {
-    $rt = Resolve-SlopTrickCommand -Text $name
+    $rt = Resolve-SlopTrickCommand -Text "/$name"
     Assert-True ($rt -eq $name) "new trick command '$name' resolves (got '$rt')"
     $tw = Invoke-TrickWindow -Trick $name
     Assert-True (($tw.Samples | Where-Object { $_.Active }).Count -gt 0) "$name trick keeps motion active"
@@ -344,22 +344,26 @@ foreach ($name in $newTricks) {
 }
 $aliases = @(@{Text='shake'; Trick='no'}, @{Text='yes'; Trick='nod'}, @{Text='come here'; Trick='beckon'}, @{Text='scared'; Trick='startle'}, @{Text='sleep'; Trick='sleepy'}, @{Text='yay'; Trick='celebrate'})
 foreach ($a in $aliases) {
-    $rt = Resolve-SlopTrickCommand -Text $a.Text
-    Assert-True ($rt -eq $a.Trick) "alias '$($a.Text)' resolves to $($a.Trick) (got '$rt')"
+    $rt = Resolve-SlopTrickCommand -Text "/$($a.Text)"
+    Assert-True ($rt -eq $a.Trick) "alias '/$($a.Text)' resolves to $($a.Trick) (got '$rt')"
 }
 
-# Trick command resolution: only a directive performs a trick; ordinary prose
-# that happens to contain the word must still reach the model.
+# Trick command resolution: only the explicit slash phrase performs a trick.
+# Bare words and ordinary prose must reach the model, including words that are
+# also trick names ("no", "yes", "sleep").
 $cases = @(
-    @{ Text = 'jump'; Trick = 'jump' }
-    @{ Text = 'sloppy, jump'; Trick = 'jump' }
-    @{ Text = 'Sloppy do a dance!'; Trick = 'dance' }
-    @{ Text = 'please spin'; Trick = 'spin' }
-    @{ Text = 'hey sloppy wave'; Trick = 'wave' }
-    @{ Text = 'nod'; Trick = 'nod' }
-    @{ Text = 'do a wiggle'; Trick = 'wiggle' }
-    @{ Text = 'please celebrate!'; Trick = 'celebrate' }
-    @{ Text = 'sloppy, bow'; Trick = 'bow' }
+    @{ Text = '/jump'; Trick = 'jump' }
+    @{ Text = '/trick jump'; Trick = 'jump' }
+    @{ Text = '/DANCE'; Trick = 'dance' }
+    @{ Text = '/nod'; Trick = 'nod' }
+    @{ Text = '/celebrate'; Trick = 'celebrate' }
+    @{ Text = '/bow'; Trick = 'bow' }
+    @{ Text = '/dance please'; Trick = $null }
+    @{ Text = 'dance'; Trick = $null }
+    @{ Text = 'no'; Trick = $null }
+    @{ Text = 'yes'; Trick = $null }
+    @{ Text = 'sleep'; Trick = $null }
+    @{ Text = '/unknown'; Trick = $null }
     @{ Text = 'why did the build jump to 3.0?'; Trick = $null }
     @{ Text = 'jump to line 20'; Trick = $null }
     @{ Text = 'explain the wave function'; Trick = $null }

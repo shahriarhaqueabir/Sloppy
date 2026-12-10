@@ -341,10 +341,9 @@ function Get-SlopPeaOrigin {
     return @(([float](($w - 26.0) / 2.0 + 13.0)), ([float]([Math]::Max(0.0, $h - 38.0) + 13.0)))
 }
 
-# The particle layer follows whichever region is visible: a small rounded
-# square around the compact pea, or the membrane's own window-space path when
-# expanded. Called from mode/size hooks and once per tick so the clip follows
-# the body as it grows.
+# The particle layer follows the compact pea: a small aura square centred on
+# it. Called from mode/size hooks and once per tick so the region tracks the
+# pea as it moves.
 function Update-SlopFaceRegion {
     if (-not $script:FaceLayer) { return }
     $layer = $script:FaceLayer
@@ -355,8 +354,8 @@ function Update-SlopFaceRegion {
     }
     # The pea is the pet's only face surface now; chat has its own window, so
     # the particle field always uses the compact aura around the pea.
-    $w = 72.0
-    $h = 72.0
+    $w = [double](Get-SlopDesignToken -Name 'face.region.compact')
+    $h = $w
     $px = [System.Windows.Controls.Canvas]::GetLeft($PeaCanvas)
     $py = [System.Windows.Controls.Canvas]::GetTop($PeaCanvas)
     if ([double]::IsNaN($px)) { $px = ([Math]::Max(26.0, $window.ActualWidth) - 26.0) / 2.0 }
@@ -365,8 +364,26 @@ function Update-SlopFaceRegion {
     $layer.Height = $h
     [System.Windows.Controls.Canvas]::SetLeft($layer, $px + 13.0 - $w / 2.0)
     [System.Windows.Controls.Canvas]::SetTop($layer, $py + 13.0 - $h / 2.0)
-    $layer.Clip = [System.Windows.Media.RectangleGeometry]::new(
-        [System.Windows.Rect]::new(0.0, 0.0, $w, $h), 12.0, 12.0)
+    # Soft radial edge instead of a hard Clip. Dot positions are normalized to
+    # the layer, so a fixed rounded-rect clip slices the outermost orbs into
+    # crescents and fragments. A relative-bounds gradient mask fades them out
+    # before any boundary and never needs rebuilding on resize.
+    if (-not $script:FaceOpacityMask) {
+        $mask = [System.Windows.Media.RadialGradientBrush]::new()
+        $mask.Center = [System.Windows.Point]::new(0.5, 0.5)
+        $mask.GradientOrigin = [System.Windows.Point]::new(0.5, 0.5)
+        $mask.RadiusX = 0.72
+        $mask.RadiusY = 0.72
+        $mask.GradientStops.Add([System.Windows.Media.GradientStop]::new(
+            [System.Windows.Media.Color]::FromArgb(255, 255, 255, 255), 0.0))
+        $mask.GradientStops.Add([System.Windows.Media.GradientStop]::new(
+            [System.Windows.Media.Color]::FromArgb(255, 255, 255, 255), 0.55))
+        $mask.GradientStops.Add([System.Windows.Media.GradientStop]::new(
+            [System.Windows.Media.Color]::FromArgb(0, 255, 255, 255), 1.0))
+        $mask.Freeze()
+        $script:FaceOpacityMask = $mask
+    }
+    $layer.OpacityMask = $script:FaceOpacityMask
     $script:FaceRegion = @{ Width = $w; Height = $h }
 }
 
@@ -997,6 +1014,7 @@ function Initialize-SlopControlDeckToggles {
     $cfg = $script:SlopConfigResult.Config
     $tierId = Resolve-SlopTierFromConfig -Config $cfg
     $tier2 = ($tierId -ceq 'tier-2')
+    $visible = @(Get-SlopVisibleToggleIds -TierId $tierId)
     $toggles = $script:SlopConfigResult.Config.capabilityToggles
     foreach ($entry in (Get-SlopCapabilityToggleMap).GetEnumerator()) {
         $controlName = switch ($entry.Key) {
@@ -1006,9 +1024,13 @@ function Initialize-SlopControlDeckToggles {
             'skillsPlugins'   { 'SkillsPluginsToggle' }
             'subagentsTasks'  { 'SubagentsTasksToggle' }
             'externalFolders' { 'ExternalFoldersToggle' }
+            'systemTools'     { 'SystemToolsToggle' }
         }
         $control = $script:ChatWindow.FindName($controlName)
-        if ($null -ne $control) { $control.IsChecked = [bool]$toggles[$entry.Key] }
+        if ($null -ne $control) {
+            $control.IsChecked = [bool]$toggles[$entry.Key]
+            $control.Visibility = if ($visible -contains $controlName) { 'Visible' } else { 'Collapsed' }
+        }
     }
     foreach ($entry in (Get-SlopCapabilityToggleMap).GetEnumerator()) {
         $controlName = switch ($entry.Key) {
@@ -1018,19 +1040,26 @@ function Initialize-SlopControlDeckToggles {
             'skillsPlugins'   { 'SkillsPluginsToggle' }
             'subagentsTasks'  { 'SubagentsTasksToggle' }
             'externalFolders' { 'ExternalFoldersToggle' }
+            'systemTools'     { 'SystemToolsToggle' }
         }
         $control = $script:ChatWindow.FindName($controlName)
         if ($null -ne $control) { $control.IsEnabled = -not $tier2 }
     }
     if ($script:DeckStatusText) {
-        if ($tier2) { $script:DeckStatusText.Text = 'Tier 2: permissions owned by OpenCode. Configure them in opencode.jsonc.' }
-        else { $script:DeckStatusText.Text = 'Tier 1: local capability toggles.' }
+        if ($tier2) { $script:DeckStatusText.Text = 'Tier 2: OpenCode owns the harness and its permissions. Sloppy switches do not apply.' }
+        else { $script:DeckStatusText.Text = 'Tier 1: switches gate the built-in brain file tools. It has no web, shell or subagent tools.' }
     }
     $disclosures = Get-SlopCapabilityDisclosure
     $web = $script:ChatWindow.FindName('WebAccessDisclosureText')
-    if ($null -ne $web) { $web.Text = $disclosures.webAccess }
+    if ($null -ne $web) {
+        $web.Text = $disclosures.webAccess
+        $web.Visibility = if ($visible -contains 'WebAccessToggle') { 'Visible' } else { 'Collapsed' }
+    }
     $shell = $script:ChatWindow.FindName('ShellCommandsDisclosureText')
-    if ($null -ne $shell) { $shell.Text = $disclosures.shellCommands }
+    if ($null -ne $shell) {
+        $shell.Text = $disclosures.shellCommands
+        $shell.Visibility = if ($visible -contains 'ShellCommandsToggle') { 'Visible' } else { 'Collapsed' }
+    }
 }
 
 function Save-SlopControlDeckToggles {
@@ -1087,7 +1116,7 @@ function Save-SlopControlDeckToggles {
         }
         return $false
     }
-    if ($script:DeckStatusText) { $script:DeckStatusText.Text = 'Capability settings saved.' }
+    if ($script:DeckStatusText) { $script:DeckStatusText.Text = 'Capability settings saved. OpenCode owns active permissions; this is a profile preview.' }
     Update-SlopControlDeckState
     return $true
 }
@@ -1441,7 +1470,7 @@ function Open-SlopChatWindow {
         })
     }
     $chat.FindName('DeckVoiceSaveButton').Add_Click({ Save-SlopDeckVoice | Out-Null })
-    foreach ($name in @('WorkspaceFilesToggle','WebAccessToggle','ShellCommandsToggle','SkillsPluginsToggle','SubagentsTasksToggle','ExternalFoldersToggle')) {
+    foreach ($name in @('WorkspaceFilesToggle','WebAccessToggle','ShellCommandsToggle','SkillsPluginsToggle','SubagentsTasksToggle','ExternalFoldersToggle','SystemToolsToggle')) {
         $toggle = $chat.FindName($name)
         if ($null -ne $toggle) { $toggle.Add_Click({ Save-SlopControlDeckToggles | Out-Null }) }
     }
@@ -1646,16 +1675,9 @@ function Initialize-SlopTrayIcon {
 
     $exit = $menu.Items.Add('Exit')
     $exit.Add_Click({
-        # Hard exit: close every Sloppy process, then this one.
-        try { $script:TrayIcon.Visible = $false; $script:TrayIcon.Dispose() } catch { }
-        $targets = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" |
-            Where-Object { $_.CommandLine -like '*Slop.ps1*' })
-        foreach ($target in $targets) {
-            if ($target.ProcessId -ne $PID) {
-                try { [System.Diagnostics.Process]::GetProcessById($target.ProcessId).Kill() } catch { }
-            }
-        }
-        [System.Diagnostics.Process]::GetCurrentProcess().Kill()
+        # Same confirmed clean exit as the close button and the shutdown phrase:
+        # the window's Closed handler owns teardown (approvals, session, brain).
+        Request-SlopExit
     })
     $script:TrayIcon.ContextMenuStrip = $menu
     $script:TrayIcon.Visible = $true
@@ -2106,6 +2128,9 @@ function Remove-SlopOpenCodeSession {
 }
 
 function Remove-SlopLocalData {
+    # Clearing local data must also drop the Run-key persistence, or the app
+    # keeps starting itself after the user asked it to forget everything.
+    Sync-SlopAutostart -Enabled $false
     $dir = Get-SlopUserDataPath
     foreach ($name in @('config.json','persona.md')) {
         $path = Join-Path $dir $name
@@ -3112,7 +3137,7 @@ $script:MotionTimer.Add_Tick({
         'thinking' { 'spiral' }
         default    { $script:Motion.FaceExpression }
     }
-    Update-SlopFaceLayer -Target $script:FaceLayer -Time ([DateTime]::UtcNow.Ticks / 1e7) -Speed $speed -Width $script:FaceRegion.Width -Height $script:FaceRegion.Height -Frozen:$frozen -Pattern $pattern -Inset 3.0
+    Update-SlopFaceLayer -Target $script:FaceLayer -Time ([DateTime]::UtcNow.Ticks / 1e7) -Speed $speed -Width $script:FaceRegion.Width -Height $script:FaceRegion.Height -Frozen:$frozen -Pattern $pattern -Inset ([double](Get-SlopDesignToken -Name 'face.inset.compact'))
 })
 $script:MotionTimer.Start()
 # Friendly greeting on startup.
@@ -3139,6 +3164,9 @@ $window.Add_Closed({
                 $client.SendAsync($req).GetAwaiter().GetResult() | Out-Null
             } catch { } finally { if ($client) { $client.Dispose() } }
         } -ArgumentList $url, $closeAuth
+        # Shutdown follows immediately, so give the delete a bounded chance to
+        # finish instead of racing process exit and leaving the session on disk.
+        try { $job | Wait-Job -Timeout 3 | Out-Null } catch { }
         $script:OpenCodeSideJobs.Add($job)
     }
     Remove-SlopCompletedSideJobs

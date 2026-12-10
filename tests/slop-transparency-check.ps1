@@ -181,6 +181,9 @@ Describe 'Slop transparent chat window contract' {
         $xaml | Should -Match 'x:Name="ChatDeckPanel"[^>]*Grid.Row="1"[^>]*Grid.RowSpan="3"'
         $xaml | Should -Match 'x:Name="ChatDeckPanel"[^>]*Visibility="Visible"'
         $xaml | Should -Not -Match 'x:Name="ChatDeckPanel"[^>]*Visibility="Collapsed"'
+        # The deck is declared before the chat grid, so it needs a positive
+        # z-index or the chat interface paints over it when opened.
+        $xaml | Should -Match 'x:Name="ChatDeckPanel"[^>]*Panel\.ZIndex="[1-9]\d*"'
         $xaml | Should -Match '<Grid Grid.Row="2" Margin="12,6,12,6">\s*<ScrollViewer x:Name="ChatScroll"'
         $xaml | Should -Match 'x:Name="ChatInputChrome" Grid.Row="3"'
         $xaml | Should -Not -Match 'Voice and model settings live in the main Settings panel'

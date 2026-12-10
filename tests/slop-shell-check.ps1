@@ -185,6 +185,9 @@ Assert-True ($src -match "Restart onboarding") 'tray offers a full onboarding re
 Assert-True (([regex]::Matches($src, 'Invoke-SlopTrayOnboarding -StartScreen')).Count -eq 3) 'all tray onboarding entries share one saving path'
 Assert-True ($src -match 'function Initialize-SlopTrayIcon') 'tray menu is created by a named helper'
 Assert-True ($src -match '(?m)^Initialize-SlopTrayIcon\r?$') 'tray menu is created at startup'
+Assert-True ($src -notmatch 'GetCurrentProcess\(\)\.Kill') 'tray exit never hard-kills the process'
+Assert-True ($src -notmatch "CommandLine -like '\*Slop\.ps1\*'") 'tray exit never targets processes by command-line substring'
+Assert-True ($src -match '(?s)\$exit\.Add_Click\(\{.*?Request-SlopExit') 'tray exit goes through the confirmed clean exit'
 Assert-True ($src -match 'SenseAccumulator -ge 60\.0') 'sense runs once a minute'
 Assert-True ($src -match 'MotionIntervalMs = 33') 'adaptive motion interval starts at the full 33 ms rate'
 Assert-True ($src -match 'Get-SlopMotionIntervalMs') 'timer selects cadence through the pure helper'
@@ -212,10 +215,12 @@ Assert-True ($src -notmatch 'Update-SlopFaceLayer[^\r\n]*-Pattern \$script:Motio
 Assert-True ($src -notmatch 'ThoughtAccumulator') 'old random thought timer is gone'
 Assert-True ($src -match 'function Update-SlopFaceRegion') 'face region has a dedicated layout function'
 Assert-True ($src -match '\$Stage\.Children\.Insert\(\$idx, \$layer\)') 'face layer is inserted before the Frame in z-order'
-Assert-True ($src -match 'System\.Windows\.Rect\]::new\(0\.0, 0\.0, \$w, \$h\), 12\.0, 12\.0') 'compact face region uses a rounded clip'
+Assert-True ($src -match '\$layer\.OpacityMask = \$script:FaceOpacityMask') 'compact face region fades through a radial opacity mask'
+Assert-True ($src -notmatch '\$layer\.Clip\s*=') 'face layer has no hard clip that can slice orbs'
 Assert-True ($src -notmatch '\$layer\.Clip = \$BodyPath\.Data') 'pet face never clips to an expanded membrane path'
 Assert-True ($src -match '\$script:FaceRegion\.Width') 'motion tick uses the computed face region size'
-Assert-True ($src -match '-Inset 3\.0') 'motion tick passes the configured inset'
+Assert-True ($src -match 'face\.region\.compact') 'face region size comes from the design token'
+Assert-True ($src -match 'face\.inset\.compact') 'motion tick passes the configured inset'
 
 Assert-True ($src -match '\$x = if \(\$script:ReducedMotion\) \{ 0\.0 \}') 'reduced motion zeroes the pea sway'
 Assert-True ($src -match 'if \(\$script:ReducedMotion\) \{\s*\$frozen = \$true;\s*\$speed = 0\.0\s*\}') 'reduced motion freezes the particle field'
@@ -266,6 +271,9 @@ Assert-True ($src -match 'Get-SlopBrainModelOptions -Brain') 'model options come
 Assert-True ($src -notmatch '\$BrainModelBox\.Text = if \(\[string\]::IsNullOrWhiteSpace') 'Brain model box no longer accepts an off-tier saved model'
 Assert-True ($src -notmatch 'Tier \(1=built-in, 2=OpenCode, 3=custom\)') 'no tier-3 label remains'
 Assert-True ($src -match 'Join-Path \(Split-Path \$PSScriptRoot -Parent\) ''run\.vbs''') 'autostart targets the VBS launcher'
+Assert-True ($src -match '(?s)function Remove-SlopLocalData.*?Sync-SlopAutostart -Enabled \$false') 'clearing local data removes the autostart entry'
+Assert-True ($src -notmatch 'Tier 1: local capability toggles') 'tier status never claims inert toggles are active'
+Assert-True ($src -match 'OpenCode owns active permissions') 'saved toggles are labelled as a profile preview'
 
 $gitattributes = Get-Content (Join-Path $PSScriptRoot '../.gitattributes') -Raw
 $noticesPath = Join-Path $PSScriptRoot '../docs/third-party-notices.md'
@@ -313,7 +321,7 @@ Assert-True ($src -notmatch 'AssistantBubbleText\.Focus\(\)') 'bubble creation d
 Assert-True ($src -match 'deckShutdown\.Add_Click') 'deck exit routes through the shutdown resolver'
 Assert-True ($src -match '\$script:SlopShutdownState') 'shutdown confirmation state is owned by the shell'
 
-Assert-True ($readme -match 'All six capability toggles') 'README documents default-off capability toggles'
+Assert-True ($readme -match 'belong to \*\*Tier 1\*\*' -and $readme -match 'hidden on Tier 2') 'README scopes switches to Tier 1 only'
 Assert-True ($architecture -match 'selectable only') 'architecture documents selectable-only conversation text'
 Assert-True ($readme -match 'Sloppy, shutdown') 'README documents the shutdown phrase'
 Assert-True ($architecture -match 'fills the work area') 'architecture describes Full as filling the work area'
@@ -326,6 +334,7 @@ Assert-True ($readme -match 'sloppy\.png[\s\S]{0,200}Sloppy\.gif') 'README hero 
 Assert-True ($src -notmatch '\$window\.ShowDialog\(\)') 'main pet window is not a modal dialog'
 Assert-True ($src -match '\[System\.Windows\.Threading\.Dispatcher\]::Run\(\)') 'main loop stays alive while the pet window is hidden'
 Assert-True ($src -match '\$window\.Add_Closed\(\{[\s\S]{0,2400}BeginInvokeShutdown\(\[System\.Windows\.Threading\.DispatcherPriority\]') 'closing the pet window shuts down the dispatcher with a valid priority'
+Assert-True ($src -match '(?s)if \(\$script:OpenCodeSessionId -and \$closeAuth\).*?Wait-Job -Timeout') 'session deletion is awaited before the dispatcher shuts down'
 Assert-True ($src -match 'if \(\$null -ne \[System\.Windows\.Application\]::Current\)[\s\S]{0,160}\.Shutdown\(\)') 'application shutdown is guarded when no WPF Application exists'
 
 Assert-True ($src -match '\. \(Join-Path \$PSScriptRoot ''Slop\.AgentPack\.ps1''\)') 'agent pack module is dot-sourced by the shell'

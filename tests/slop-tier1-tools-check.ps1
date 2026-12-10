@@ -4,10 +4,18 @@ BeforeAll {
 }
 
 Describe 'Tier 1 tool schemas' {
-    It 'defines exactly the three read-only tools' {
+    It 'defines exactly the read-only tool catalog' {
         $tools = @(Get-SlopTier1ToolDefinitions)
         $names = @($tools | ForEach-Object { $_.function.name })
-        $names | Should -Be @('search_files', 'read_file', 'list_dir')
+        $names | Should -Be @(
+            'search_files', 'read_file', 'list_dir',
+            'grep_text', 'read_file_range', 'list_tree',
+            'get_time', 'system_info', 'battery_status', 'port_listeners', 'process_list',
+            'memory_list', 'memory_read'
+        )
+        foreach ($t in $tools) {
+            $t.function.description.Length | Should -BeLessThan 90
+        }
     }
     It 'marks required parameters per tool' {
         $tools = @(Get-SlopTier1ToolDefinitions)
@@ -91,6 +99,216 @@ Describe 'Invoke-SlopFileTool executors' {
     It 'accepts JSON string arguments' {
         $out = Invoke-SlopFileTool -Name 'list_dir' -Arguments ('{"path": "' + ($script:Root -replace '\\','\\') + '"}') | ConvertFrom-Json
         @($out.entries).Count | Should -BeGreaterThan 0
+    }
+}
+
+Describe 'Tier 1 path policy' {
+    BeforeAll {
+        $script:UserHome = if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }
+        $script:AllowedRoot = Join-Path $env:TEMP ('slop-policy-' + [Guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $script:AllowedRoot -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $script:AllowedRoot 'notes.txt') -Value 'hello'
+    }
+    AfterAll {
+        if ($script:AllowedRoot -and (Test-Path -LiteralPath $script:AllowedRoot)) {
+            Remove-Item -LiteralPath $script:AllowedRoot -Recurse -Force
+        }
+    }
+
+    It 'allows ordinary files under the user profile and temp' {
+        (Resolve-SlopToolPath -Path (Join-Path $script:AllowedRoot 'notes.txt')).Ok | Should -BeTrue
+        (Resolve-SlopToolPath -Path (Join-Path $script:UserHome 'Documents')).Ok | Should -BeTrue
+    }
+    It 'denies credential stores by path, case-insensitively' {
+        foreach ($p in @(
+            (Join-Path $script:UserHome '.ssh\id_ed25519'),
+            (Join-Path $script:UserHome '.AWS\credentials'),
+            (Join-Path $script:UserHome '.config\gcloud\application_default_credentials.json'),
+            (Join-Path $script:UserHome '.config\opencode\service.json'),
+            (Join-Path $script:UserHome '.kube\config'),
+            (Join-Path $script:UserHome '.docker\config.json'),
+            (Join-Path $script:UserHome '.git-credentials'),
+            (Join-Path $script:UserHome '.netrc')
+        )) {
+            (Resolve-SlopToolPath -Path $p).Ok | Should -BeFalse -Because $p
+        }
+    }
+    It 'denies dotenv files but keeps the example' {
+        (Resolve-SlopToolPath -Path (Join-Path $script:AllowedRoot '.env')).Ok | Should -BeFalse
+        (Resolve-SlopToolPath -Path (Join-Path $script:AllowedRoot '.env.local')).Ok | Should -BeFalse
+        (Resolve-SlopToolPath -Path (Join-Path $script:AllowedRoot '.env.example')).Ok | Should -BeTrue
+    }
+    It 'denies key material by file name' {
+        (Resolve-SlopToolPath -Path (Join-Path $script:AllowedRoot 'id_rsa')).Ok | Should -BeFalse
+        (Resolve-SlopToolPath -Path (Join-Path $script:AllowedRoot 'id_ed25519.pub')).Ok | Should -BeFalse
+        (Resolve-SlopToolPath -Path (Join-Path $script:AllowedRoot 'server.pem')).Ok | Should -BeFalse
+    }
+    It 'rejects UNC and device paths' {
+        (Resolve-SlopToolPath -Path '\\attacker\share\file.txt').Ok | Should -BeFalse
+        (Resolve-SlopToolPath -Path '\\.\pipe\slop').Ok | Should -BeFalse
+    }
+    It 'the read_file tool refuses a denied path before touching it' {
+        $out = Invoke-SlopFileTool -Name 'read_file' -Arguments @{ path = (Join-Path $script:UserHome '.ssh\id_ed25519') }
+        $out | Should -Match 'not allowed'
+    }
+    It 'the search_files tool refuses a UNC root' {
+        $out = Invoke-SlopFileTool -Name 'search_files' -Arguments @{ root = '\\attacker\share'; name_pattern = '*' }
+        $out | Should -Match 'not allowed'
+    }
+}
+
+Describe 'Tier 1 extended tools' {
+    BeforeAll {
+        $script:ExtRoot = Join-Path $env:TEMP ('slopext-' + [Guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path (Join-Path $script:ExtRoot 'sub') -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $script:ExtRoot 'alpha.txt') -Value "first line`nneedle here`nlast"
+        Set-Content -LiteralPath (Join-Path $script:ExtRoot 'sub\beta.md') -Value 'beta needle'
+        [IO.File]::WriteAllBytes((Join-Path $script:ExtRoot 'blob.bin'), ([byte[]](0,1,2,3)))
+        Set-Content -LiteralPath (Join-Path $script:ExtRoot 'range.txt') -Value '0123456789'
+        $script:MemoryRoot = Join-Path $env:TEMP ('slopmem-' + [Guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path (Join-Path $script:MemoryRoot '.memory\topics') -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $script:MemoryRoot '.memory\state.md') -Value 'state notes'
+        Set-Content -LiteralPath (Join-Path $script:MemoryRoot '.memory\topics\foo.md') -Value 'topic notes'
+    }
+    AfterAll {
+        if (Test-Path -LiteralPath $script:ExtRoot) { Remove-Item -LiteralPath $script:ExtRoot -Recurse -Force }
+        if (Test-Path -LiteralPath $script:MemoryRoot) { Remove-Item -LiteralPath $script:MemoryRoot -Recurse -Force }
+    }
+
+    It 'grep_text finds literal text across files and skips binary' {
+        $out = Invoke-SlopFileTool -Name 'grep_text' -Arguments @{ pattern = 'needle'; root = $script:ExtRoot } | ConvertFrom-Json
+        @($out.matches).Count | Should -Be 2
+        ($out.matches | ForEach-Object { $_.text }) -join '|' | Should -Match 'needle'
+        ($out.matches | ForEach-Object { $_.path }) -join '|' | Should -Not -Match 'blob\.bin'
+    }
+    It 'grep_text requires a pattern and refuses a denied root' {
+        (Invoke-SlopFileTool -Name 'grep_text' -Arguments @{ root = $script:ExtRoot }) | Should -Match 'pattern is required'
+        (Invoke-SlopFileTool -Name 'grep_text' -Arguments @{ pattern = 'x'; root = (Join-Path $env:USERPROFILE '.ssh') }) | Should -Match 'not allowed'
+    }
+    It 'read_file_range returns an offset slice with a truncation flag' {
+        $out = Invoke-SlopFileTool -Name 'read_file_range' -Arguments @{
+            path = (Join-Path $script:ExtRoot 'range.txt'); offset = 3; max_chars = 4
+        } | ConvertFrom-Json
+        $out.content | Should -Be '3456'
+        $out.offset | Should -Be 3
+        $out.truncated | Should -BeTrue
+    }
+    It 'read_file_range refuses binary files and bad offsets' {
+        (Invoke-SlopFileTool -Name 'read_file_range' -Arguments @{ path = (Join-Path $script:ExtRoot 'blob.bin') }) | Should -Match 'binary'
+        (Invoke-SlopFileTool -Name 'read_file_range' -Arguments @{ path = (Join-Path $script:ExtRoot 'range.txt'); offset = -1 }) | Should -Match 'offset'
+    }
+    It 'list_tree shows depth levels' {
+        $one = Invoke-SlopFileTool -Name 'list_tree' -Arguments @{ path = $script:ExtRoot; depth = 1 } | ConvertFrom-Json
+        ($one.entries | ForEach-Object { $_.path }) | Should -Contain 'sub'
+        ($one.entries | ForEach-Object { $_.path }) | Should -Not -Contain 'sub/beta.md'
+        $two = Invoke-SlopFileTool -Name 'list_tree' -Arguments @{ path = $script:ExtRoot; depth = 2 } | ConvertFrom-Json
+        ($two.entries | ForEach-Object { $_.path }) | Should -Contain 'sub/beta.md'
+    }
+    It 'get_time reports local, utc and timezone' {
+        $out = Invoke-SlopFileTool -Name 'get_time' -Arguments @{} | ConvertFrom-Json
+        $out.local | Should -Not -BeNullOrEmpty
+        $out.utc | Should -Not -BeNullOrEmpty
+        $out.timezone | Should -Not -BeNullOrEmpty
+    }
+    It 'system_info reports the platform' {
+        $out = Invoke-SlopFileTool -Name 'system_info' -Arguments @{} | ConvertFrom-Json
+        $out.os | Should -Not -BeNullOrEmpty
+        $out.cpu_count | Should -BeGreaterOrEqual 1
+    }
+    It 'battery_status always returns parseable output' {
+        $raw = Invoke-SlopFileTool -Name 'battery_status' -Arguments @{}
+        { $raw | ConvertFrom-Json } | Should -Not -Throw
+    }
+    It 'port_listeners and process_list return bounded JSON' {
+        $ports = Invoke-SlopFileTool -Name 'port_listeners' -Arguments @{} | ConvertFrom-Json
+        $ports.PSObject.Properties.Name | Should -Contain 'listeners'
+        $procs = Invoke-SlopFileTool -Name 'process_list' -Arguments @{} | ConvertFrom-Json
+        $procs.total | Should -BeGreaterThan 0
+        @($procs.processes).Count | Should -BeLessOrEqual 60
+    }
+    It 'memory tools stay inside the memory root' {
+        $saved = $env:SLOP_TEST_INSTALL_ROOT
+        $env:SLOP_TEST_INSTALL_ROOT = $script:MemoryRoot
+        try {
+            $list = Invoke-SlopFileTool -Name 'memory_list' -Arguments @{} | ConvertFrom-Json
+            ($list.entries | ForEach-Object { $_.name }) -join '|' | Should -Match 'topics/foo\.md'
+            $read = Invoke-SlopFileTool -Name 'memory_read' -Arguments @{ name = 'topics/foo.md' } | ConvertFrom-Json
+            $read.content.Trim() | Should -Be 'topic notes'
+            (Invoke-SlopFileTool -Name 'memory_read' -Arguments @{ name = '../config.json' }) | Should -Match 'invalid'
+        } finally {
+            if ($null -eq $saved) { Remove-Item Env:SLOP_TEST_INSTALL_ROOT -ErrorAction SilentlyContinue }
+            else { $env:SLOP_TEST_INSTALL_ROOT = $saved }
+        }
+    }
+}
+
+Describe 'Tier 1 tool gating' {
+    BeforeAll {
+        $script:AllOff = @{
+            workspaceFiles = $false; webAccess = $false; shellCommands = $false
+            skillsPlugins = $false; subagentsTasks = $false; externalFolders = $false
+            systemTools = $false
+        }
+    }
+    It 'offers no tools when every switch is off' {
+        @(Get-SlopTier1EnabledTools -Toggles $script:AllOff).Count | Should -Be 0
+    }
+    It 'offers the file tools when workspace files is on' {
+        $t = @{} + $script:AllOff; $t.workspaceFiles = $true
+        @(Get-SlopTier1EnabledTools -Toggles $t) | Should -Be @(
+            'search_files', 'read_file', 'list_dir', 'grep_text', 'read_file_range', 'list_tree',
+            'memory_list', 'memory_read'
+        )
+    }
+    It 'treats external folders as a file-tool scope switch' {
+        $t = @{} + $script:AllOff; $t.externalFolders = $true
+        $names = @(Get-SlopTier1EnabledTools -Toggles $t)
+        $names.Count | Should -Be 6
+        $names | Should -Not -Contain 'memory_list'
+    }
+    It 'offers machine-status tools only from the system switch' {
+        $t = @{} + $script:AllOff; $t.systemTools = $true
+        $names = @(Get-SlopTier1EnabledTools -Toggles $t)
+        $names | Should -Be @('get_time', 'system_info', 'battery_status', 'port_listeners', 'process_list')
+    }
+    It 'never offers web, shell, skill or subagent tools to the built-in brain' {
+        $t = @{}
+        foreach ($k in $script:AllOff.Keys) { $t[$k] = $true }
+        Get-SlopTier1EnabledTools -Toggles $t | Should -Not -Contain 'webfetch'
+        Get-SlopTier1EnabledTools -Toggles $t | Should -Not -Contain 'shell'
+        Get-SlopTier1EnabledTools -Toggles $t | Should -Not -Contain 'subagent'
+    }
+    It 'confines paths to the workspace unless external folders are allowed' {
+        $workspace = Join-Path $env:TEMP ('slop-ws-' + [Guid]::NewGuid().ToString('N'))
+        $outside = Join-Path $env:TEMP ('slop-outside-' + [Guid]::NewGuid().ToString('N') + '.txt')
+        try {
+            New-Item -ItemType Directory -Path $workspace -Force | Out-Null
+            $inside = Join-Path $workspace 'notes.txt'
+            Set-Content -LiteralPath $inside -Value 'hello'
+            Set-Content -LiteralPath $outside -Value 'hello'
+            (Resolve-SlopToolPath -Path $inside -WorkspaceRoot $workspace).Ok | Should -BeTrue
+            (Resolve-SlopToolPath -Path $outside -WorkspaceRoot $workspace).Ok | Should -BeFalse
+            (Resolve-SlopToolPath -Path $outside -WorkspaceRoot $workspace -AllowExternal).Ok | Should -BeTrue
+        } finally {
+            if (Test-Path $workspace) { Remove-Item $workspace -Recurse -Force }
+            if (Test-Path $outside) { Remove-Item $outside -Force }
+        }
+    }
+    It 'refuses a tool call that was not offered to the model' {
+        $tools = @(Get-SlopTier1ToolDefinitions | Where-Object { $_.function.name -eq 'search_files' })
+        $calls = 0
+        $requestFn = {
+            param($Msgs, $ToolDefs)
+            $script:Calls++
+            if ($script:Calls -eq 1) {
+                return @{ Content = ''; ToolCalls = @(@{ id = 'c1'; name = 'read_file'; arguments = '{"path":"x"}' }) }
+            }
+            return @{ Content = 'done'; ToolCalls = @() }
+        }
+        $script:Calls = 0
+        $loop = Invoke-SlopToolLoop -Messages @() -Tools $tools -RequestFn $requestFn -MaxToolCalls 1
+        $loop.Ok | Should -BeTrue
+        $loop.Executed | Should -Not -Contain 'read_file'
     }
 }
 

@@ -225,4 +225,31 @@ Describe 'Slop.LocalModel' {
         $body | Should -Match 'Get-SlopOwnedModelProcessOnPort -Paths \$Paths'
         $body | Should -Match 'Ok = \$true; Reason = \$null; Process = \$adopted'
     }
+
+    It 'assigns every brain it starts to the kill-on-close job' {
+        $src = Get-Content (Join-Path $PSScriptRoot '../src/Slop.LocalModel.ps1') -Raw
+        $src | Should -Match 'JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE|JobObjectLimitKillOnJobClose'
+        $body = [regex]::Match($src, 'function Start-SlopLocalModel\s*\{(?<body>[\s\S]*?)\n\}').Groups['body'].Value
+        $body | Should -Match 'Register-SlopBrainJob -Process \$proc'
+        # Adoption must stay outside the job: another live instance may own it.
+        $body | Should -Not -Match 'Register-SlopBrainJob -Process \$adopted'
+    }
+
+    It 'terminates a job process when the last job handle closes' {
+        $job = [SlopBrainJob]::CreateKillOnClose()
+        $job | Should -Not -Be ([IntPtr]::Zero)
+        $child = $null
+        try {
+            $child = Start-Process -FilePath 'pwsh' -ArgumentList '-NoProfile -Command "Start-Sleep -Seconds 30"' -PassThru
+            Start-Sleep -Milliseconds 400
+            [SlopBrainJob]::Assign($job, $child.Id) | Should -BeTrue
+            [SlopBrainJob]::Close($job)
+            $job = [IntPtr]::Zero
+            $child.WaitForExit(5000) | Should -BeTrue
+        }
+        finally {
+            if ($job -ne [IntPtr]::Zero) { [SlopBrainJob]::Close($job) }
+            if ($child -and -not $child.HasExited) { Stop-Process -Id $child.Id -Force }
+        }
+    }
 }
