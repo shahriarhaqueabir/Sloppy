@@ -22,7 +22,7 @@ jobs:
 
       - name: Pin Inno Setup 6.5.4
         shell: pwsh
-        run: choco install InnoSetup --version 6.5.4 --yes --no-progress
+        run: choco install InnoSetup --version 6.5.4 --yes --no-progress --allow-downgrade
 
       - name: Verify pinned asset hashes
         shell: pwsh
