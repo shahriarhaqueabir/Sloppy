@@ -46,6 +46,18 @@ function Initialize-SlopFaceDots {
     $script:FaceDots = $dots
 }
 
+# Idle repertoire. The field settles into a calm breathe, then performs a
+# smile, a heart and a travelling wave before starting over. Any non-idle
+# signal resets the clock in the shell, so the sequence always starts fresh.
+function Get-SlopIdleFacePattern {
+    param([double]$Seconds = 0.0)
+    $phase = if ($Seconds -lt 0) { 0.0 } else { $Seconds % 45.0 }
+    if ($phase -lt 5.0)  { return 'spiro-calm' }
+    if ($phase -lt 15.0) { return 'smile' }
+    if ($phase -lt 30.0) { return 'heart' }
+    return 'wave'
+}
+
 function New-SlopFaceLayer {
     param([int]$Seed = 1337)
     if (-not $script:FaceDots) { Initialize-SlopFaceDots -Seed $Seed }

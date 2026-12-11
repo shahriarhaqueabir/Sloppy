@@ -82,6 +82,16 @@ Update-SlopFaceLayer -Target $face -Time 11.0 -Speed 1.0 -Width 96 -Height 96 -I
 $frozenOpacityB = @($face.Children | ForEach-Object { '{0:F4}' -f $_.Opacity }) -join '|'
 Assert-True ($frozenOpacityA -eq $frozenOpacityB) 'frozen radial opacity is stable across time'
 
+foreach ($case in @(
+    @{ T = 0.0;    Want = 'spiro-calm' }, @{ T = 4.99;  Want = 'spiro-calm' },
+    @{ T = 5.0;    Want = 'smile' },      @{ T = 14.99; Want = 'smile' },
+    @{ T = 15.0;   Want = 'heart' },      @{ T = 29.99; Want = 'heart' },
+    @{ T = 30.0;   Want = 'wave' },       @{ T = 44.99; Want = 'wave' },
+    @{ T = 45.0;   Want = 'spiro-calm' }, @{ T = 50.0;  Want = 'smile' },
+    @{ T = 3600.0; Want = 'spiro-calm' })) {
+    Assert-True ((Get-SlopIdleFacePattern -Seconds $case.T) -eq $case.Want) "idle at $($case.T)s is $($case.Want)"
+}
+
 Describe 'Slop face layer' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name
