@@ -114,10 +114,27 @@ function Get-SlopSenseAlerts {
         if ($script:SlopSenseLastAlert.ContainsKey($a.Kind)) { $last = $script:SlopSenseLastAlert[$a.Kind] }
         if (-not $last -or ($Now - $last).TotalMinutes -ge 5) {
             $script:SlopSenseLastAlert[$a.Kind] = $Now
+            $script:SlopSenseLastKind = $a.Kind
             $fresh += $a.Text
         }
     }
     return $fresh
+}
+
+# Which face expression an alert deserves. Pure mapping: the shell reads it
+# after Invoke-SlopSenseScan and shows it as a short-lived face override.
+function Get-SlopSenseFacePattern {
+    param([string]$Kind)
+    switch -Exact ($Kind) {
+        'ram'         { return 'spiro-heavy' }
+        'disk'        { return 'spiro-contract' }
+        'cpu'         { return 'spiro-fever' }
+        'listener'    { return 'spiro-scan' }
+        'connections' { return 'spiro-scan' }
+        'processes'   { return 'spiro-orbit' }
+        'logins'      { return 'cross' }
+        default       { return $null }
+    }
 }
 
 function Invoke-SlopSenseScan {

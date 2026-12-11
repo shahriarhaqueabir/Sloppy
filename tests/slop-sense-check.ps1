@@ -40,6 +40,12 @@ $secondBase = @{ CpuPct = 95.0; RamPct = 50.0; DiskFreePct = 60.0; Listeners = @
 $second = @(Get-SlopSenseAlerts -Reading $streakReading -Baseline $secondBase -Now $now.AddMinutes(21))
 Assert-True (($second -join ' ') -match 'CPU') 'two consecutive high-CPU samples alert'
 
+$senseFaceCases = @{ ram = 'spiro-heavy'; disk = 'spiro-contract'; cpu = 'spiro-fever'; listener = 'spiro-scan'; connections = 'spiro-scan'; processes = 'spiro-orbit'; logins = 'cross' }
+foreach ($kind in $senseFaceCases.Keys) {
+    Assert-True ((Get-SlopSenseFacePattern -Kind $kind) -eq $senseFaceCases[$kind]) "sense kind $kind maps to $($senseFaceCases[$kind])"
+}
+Assert-True ($null -eq (Get-SlopSenseFacePattern -Kind 'unknown')) 'unknown sense kind maps to no pattern'
+
 $env:APPDATA = $oldAppData
 if (Test-Path $testRoot) { Remove-Item $testRoot -Recurse -Force }
 
