@@ -153,6 +153,27 @@ foreach ($pattern in @('smile','heart','cross','grid')) {
     Assert-True ($mA -ne $mB) "$pattern keeps moving over time"
 }
 
+# Orb catalog and the /orb resolver
+$patterns = @(Get-SlopFacePatternNames)
+Assert-True ($patterns.Count -eq 38) "orb catalog has 38 patterns (got $($patterns.Count))"
+foreach ($p in @('scattered','heart','burst','spiro-bloom','spiro-scan')) {
+    Assert-True ($patterns -contains $p) "orb catalog contains $p"
+}
+$valid = @((Get-Command Update-SlopFaceLayer).Parameters['Pattern'].Attributes |
+    Where-Object { $_ -is [System.Management.Automation.ValidateSetAttribute] } |
+    ForEach-Object { $_.ValidValues })
+Assert-True ((($valid | Sort-Object) -join ',') -eq (($patterns | Sort-Object) -join ',')) 'orb catalog matches the renderer ValidateSet'
+Assert-True ((Resolve-SlopOrbCommand -Text '/orb heart') -eq 'heart') '/orb heart resolves'
+Assert-True ((Resolve-SlopOrbCommand -Text '/orbs spiro-rose') -eq 'spiro-rose') '/orbs spiro-rose resolves'
+Assert-True ((Resolve-SlopOrbCommand -Text '/orb') -eq '__list__') 'bare /orb lists the catalog'
+Assert-True ((Resolve-SlopOrbCommand -Text '/heart') -eq 'heart') '/heart previews the heart'
+Assert-True ((Resolve-SlopOrbCommand -Text '/spiro-rose') -eq 'spiro-rose') '/spiro-rose previews the rosette'
+Assert-True ((Resolve-SlopOrbCommand -Text '/wave') -eq 'wave') '/wave resolves to the orb (the app gives the trick priority)'
+Assert-True ($null -eq (Resolve-SlopOrbCommand -Text '/orb nope')) 'unknown orb pattern resolves to nothing'
+Assert-True ($null -eq (Resolve-SlopOrbCommand -Text '/dance')) 'a trick is not an orb command'
+Assert-True ((Get-SlopFacePatternSpeed -Pattern 'spiro-fade') -eq 0.15) 'spiro-fade keeps its slow speed'
+Assert-True ((Get-SlopFacePatternSpeed -Pattern 'ring') -eq 1.0) 'ring speed'
+
 Describe 'Slop face layer' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name

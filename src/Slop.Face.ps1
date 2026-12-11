@@ -43,6 +43,55 @@ $script:FacePalette = @{
     primary  = @('text.primary', 'text.focus', 'text.accent')
 }
 
+# The public pattern catalog. Keep in sync with Update-SlopFaceLayer's
+# ValidateSet; a test compares the two so they cannot drift.
+$script:SlopFacePatterns = @(
+    'scattered', 'ring', 'cluster', 'line', 'spiral', 'wave', 'orbit', 'pulse',
+    'double-ring', 'grid', 'cross', 'star', 'heart', 'figure8', 'vortex',
+    'random-walk', 'breath', 'zigzag', 'flower', 'helix', 'diamond', 'triangle',
+    'crescent', 'burst', 'smile',
+    'spiro-calm', 'spiro-orbit', 'spiro-tight', 'spiro-draw', 'spiro-helix',
+    'spiro-rose', 'spiro-fade', 'spiro-shard', 'spiro-bloom', 'spiro-heavy',
+    'spiro-fever', 'spiro-contract', 'spiro-scan'
+)
+
+function Get-SlopFacePatternNames { return @($script:SlopFacePatterns) }
+
+function Get-SlopFacePatternSpeed {
+    param([AllowEmptyString()][string]$Pattern)
+    switch -Exact ($Pattern) {
+        'spiro-calm' { 0.25 } 'smile' { 0.2 } 'heart' { 0.25 } 'wave' { 0.5 }
+        'spiro-tight' { 0.8 } 'spiro-draw' { 1.5 } 'spiro-helix' { 1.5 } 'spiro-bloom' { 1.2 }
+        'spiro-rose' { 0.5 } 'spiro-fade' { 0.15 } 'spiro-shard' { 0.6 } 'spiro-scan' { 0.6 }
+        'spiro-heavy' { 0.2 } 'spiro-fever' { 1.0 } 'spiro-contract' { 0.4 } 'cross' { 0.8 }
+        'ring' { 1.0 } 'line' { 1.0 } 'spiral' { 0.5 }
+        default { 0.3 }
+    }
+}
+
+function Resolve-SlopOrbCommand {
+    # Every pattern is its own slash command (/heart, /spiro-rose, ...), and
+    # '/orb <pattern>' is the explicit form. Returns the pattern name,
+    # '__list__' for a bare /orb or /orbs, or $null. The caller checks tricks
+    # first, so a name shared with a trick (/wave) keeps the trick.
+    param([AllowEmptyString()][string]$Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
+    $trim = $Text.Trim()
+    $m = [regex]::Match($trim, '^/orbs?(?:\s+(.+))?$', 'IgnoreCase')
+    if ($m.Success) {
+        $name = $m.Groups[1].Value.Trim().ToLowerInvariant()
+        if ([string]::IsNullOrWhiteSpace($name)) { return '__list__' }
+        if ($script:SlopFacePatterns -contains $name) { return $name }
+        return $null
+    }
+    $bare = [regex]::Match($trim, '^/([a-z0-9][a-z0-9-]*)$', 'IgnoreCase')
+    if ($bare.Success) {
+        $name = $bare.Groups[1].Value.ToLowerInvariant()
+        if ($script:SlopFacePatterns -contains $name) { return $name }
+    }
+    return $null
+}
+
 function Initialize-SlopFaceDots {
     param(
         [int]$Count = ([int](Get-SlopDesignToken -Name 'face.count')),

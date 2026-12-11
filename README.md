@@ -146,7 +146,8 @@ The result is written to `data\config.json` and `data\persona.md`. You can re-ru
 
 **Chat commands:**
 
-- Slash tricks - `/dance`, `/jump`, `/spin`, `/wave`, `/nod`, `/no`, `/wiggle`, `/bow`, `/excited`, `/startle`, `/sleepy`, `/peekaboo`, `/celebrate`, `/dizzy`, `/flip`, `/stretch`, `/squish`, `/beckon`, or `/trick <name>`. The app intercepts them before they reach the model.
+- Slash tricks - `/jump`, `/dance`, `/spin`, `/wave`, `/nod`, `/no`, `/wiggle`, `/bow`, `/startle`, `/sleepy`, `/peekaboo`, `/celebrate`, `/flip`, `/stretch`, `/squish`, `/beckon`, `/supernova`, `/black-hole`, `/heartbeat`, `/saturn`, `/fireworks`, `/jellyfish`, `/constellation`, `/tornado`, `/peekaboo-storm`, `/meteor-shower`, or `/trick <name>`. Each one choreographs the pea and the orb field together; the app intercepts them before they reach the model.
+- Orb previews - every dot pattern is its own command (`/heart`, `/vortex`, `/spiro-rose`, ...), with `/orbs` to list them and `/orb <pattern>` as the explicit form. `/wave` stays a trick, so use `/orb wave` for the orb.
 - `Sloppy, shutdown` - then `yes`, `y` or `confirm` to exit cleanly.
 - The mic button - push-to-talk voice note, transcribed locally, then sent as text.
 

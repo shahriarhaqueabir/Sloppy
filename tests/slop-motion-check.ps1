@@ -330,7 +330,7 @@ Assert-True ($reducedDance.NextHopIn -lt 3.5) `
 
 # New trick pack: every named trick should be command-resolvable through the
 # explicit slash phrase, produce visible motion, and settle back to a resting pet.
-$newTricks = @('nod','no','wiggle','bow','excited','startle','sleepy','peekaboo','celebrate','dizzy','flip','stretch','squish','beckon')
+$newTricks = @('nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon')
 foreach ($name in $newTricks) {
     $rt = Resolve-SlopTrickCommand -Text "/$name"
     Assert-True ($rt -eq $name) "new trick command '$name' resolves (got '$rt')"
@@ -347,6 +347,37 @@ foreach ($a in $aliases) {
     $rt = Resolve-SlopTrickCommand -Text "/$($a.Text)"
     Assert-True ($rt -eq $a.Trick) "alias '/$($a.Text)' resolves to $($a.Trick) (got '$rt')"
 }
+
+# Ten choreographed tricks: resolve, animate, move the orb field, settle.
+$choreographed = @('supernova','black-hole','heartbeat','saturn','fireworks','jellyfish','constellation','tornado','peekaboo-storm','meteor-shower')
+foreach ($name in $choreographed) {
+    $rt = Resolve-SlopTrickCommand -Text "/$name"
+    Assert-True ($rt -eq $name) "choreographed trick '$name' resolves (got '$rt')"
+    Assert-True ((Resolve-SlopTrickCommand -Text "/trick $name") -eq $name) "choreographed trick '/trick $name' resolves"
+    $tw = Invoke-TrickWindow -Trick $name -Seconds 6.0
+    Assert-True (-not $tw.State.Trick) "$name trick clears itself"
+    Assert-True ($tw.State.Phase -eq 'idle') "$name trick settles to idle phase (phase=$($tw.State.Phase))"
+    $faces = @($tw.Samples | ForEach-Object { $_.Face } | Sort-Object -Unique)
+    Assert-True ($faces.Count -ge 2) "$name trick moves the orbs through $($faces.Count) patterns ($($faces -join ','))"
+    if ($name -in @('supernova','black-hole','fireworks','jellyfish','tornado','peekaboo-storm','meteor-shower')) {
+        $minY = ($tw.Samples | Measure-Object -Property Y -Minimum).Minimum
+        Assert-True ($minY -lt -20.0) "$name trick actually leaves the ground (minY=$([Math]::Round($minY,1)))"
+    }
+}
+
+# Retired duplicates must be gone from the catalog and the machine.
+Assert-True ($null -eq (Resolve-SlopTrickCommand -Text '/dizzy')) 'retired /dizzy no longer resolves'
+Assert-True ($null -eq (Resolve-SlopTrickCommand -Text '/excited')) 'retired /excited no longer resolves'
+$retiredThrew = $false
+try { Invoke-SlopTrick -State (New-SlopMotionState) -Trick 'dizzy' } catch { $retiredThrew = $true }
+Assert-True $retiredThrew 'retired /dizzy is rejected by the trick machine'
+
+# Every surviving trick was retrofitted with orb phases, all from the face catalog.
+foreach ($name in @('jump','dance','spin','wave','nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon')) {
+    $faces = @(0..30 | ForEach-Object { (Get-SlopTrickFacePattern -Trick $name -T ($_ * 0.1)).Pattern } | Where-Object { $_ } | Sort-Object -Unique)
+    Assert-True ($faces.Count -ge 2) "existing trick $name was retrofitted with orb phases ($($faces -join ','))"
+}
+Assert-True ($null -eq (Get-SlopTrickFacePattern -Trick 'not-a-trick' -T 0.5)) 'unknown trick has no orb phase'
 
 # Trick command resolution: only the explicit slash phrase performs a trick.
 # Bare words and ordinary prose must reach the model, including words that are

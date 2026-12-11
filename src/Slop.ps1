@@ -2747,19 +2747,46 @@ $script:SlopSendAction = {
             'no'        { 'shakes no' }
             'wiggle'    { 'wiggles' }
             'bow'       { 'bows' }
-            'excited'   { 'bounces excitedly' }
             'startle'   { 'startles' }
             'sleepy'    { 'gets sleepy' }
             'peekaboo'  { 'plays peekaboo' }
             'celebrate' { 'celebrates' }
-            'dizzy'     { 'gets dizzy' }
             'flip'      { 'does a flip' }
             'stretch'   { 'stretches' }
             'squish'    { 'squishes' }
             'beckon'    { 'beckons you over' }
+            'supernova' { 'goes supernova' }
+            'black-hole' { 'curls into a black hole' }
+            'heartbeat' { 'does a heartbeat' }
+            'saturn'    { 'orbits like Saturn' }
+            'fireworks' { 'sets off fireworks' }
+            'jellyfish' { 'floats like a jellyfish' }
+            'constellation' { 'draws a constellation' }
+            'tornado'   { 'spins up a tornado' }
+            'peekaboo-storm' { 'hides, then pops out' }
+            'meteor-shower'  { 'dodges a meteor shower' }
             default     { $trick }
         }
         Add-Bubble -Text "*$verb*" -IsUser $false
+        return
+    }
+    # Orb preview: every pattern is its own command (/heart, /vortex, ...), and
+    # /orb <pattern> is the explicit form. Holds the pattern for a few seconds
+    # so the field can be inspected without waiting for an agent signal.
+    $orb = Resolve-SlopOrbCommand -Text $text
+    if ($null -ne $orb) {
+        if ($orb -eq '__list__') {
+            Add-Bubble -Text ('Orb patterns: ' + ((Get-SlopFacePatternNames) -join ', ')) -IsUser $false
+            return
+        }
+        $script:FaceOverridePattern = $orb
+        $script:FaceOverrideSpeed = Get-SlopFacePatternSpeed -Pattern $orb
+        $script:FaceOverrideUntil = [DateTime]::UtcNow.AddSeconds(8.0)
+        Add-Bubble -Text "*orbs: $orb*" -IsUser $false
+        return
+    }
+    if ($text -match '^/orbs?\b') {
+        Add-Bubble -Text ("Unknown orb pattern '$text'. Try /orbs for the list.") -IsUser $false
         return
     }
     Start-Stream -UserText $text
@@ -3174,15 +3201,10 @@ $script:MotionTimer.Add_Tick({
         default     { $script:Motion.FaceExpression }
     }
     if ($overrideActive) { $pattern = $script:FaceOverridePattern }
-    $speed = if ($overrideActive) { $script:FaceOverrideSpeed } else { switch -Exact ($pattern) {
-        'spiro-calm' { 0.25 } 'smile' { 0.2 } 'heart' { 0.25 } 'wave' { 0.5 }
-        'spiro-tight' { 0.8 } 'spiro-draw' { 1.5 } 'spiro-helix' { 1.5 } 'spiro-bloom' { 1.2 }
-        'spiro-rose' { 0.5 } 'spiro-fade' { 0.15 } 'spiro-shard' { 0.6 } 'spiro-scan' { 0.6 }
-        'spiro-heavy' { 0.2 } 'spiro-fever' { 1.0 } 'spiro-contract' { 0.4 } 'cross' { 0.8 }
-        'burst' { 0.3 + 1.7 * $script:Motion.MoodPulse.Value }
-        'ring' { 1.0 } 'line' { 1.0 } 'spiral' { 0.5 }
-        default { 0.3 }
-    } }
+    $speed = if ($overrideActive) { $script:FaceOverrideSpeed } else {
+        if ($pattern -eq 'burst') { 0.3 + 1.7 * $script:Motion.MoodPulse.Value }
+        else { Get-SlopFacePatternSpeed -Pattern $pattern }
+    }
     $frozen = $false
     if ($script:ReducedMotion) { $frozen = $true; $speed = 0.0 }
     Update-SlopFaceLayer -Target $script:FaceLayer -Time ([DateTime]::UtcNow.Ticks / 1e7) -Speed $speed -Width $script:FaceRegion.Width -Height $script:FaceRegion.Height -Frozen:$frozen -Pattern $pattern -Inset ([double](Get-SlopDesignToken -Name 'face.inset.compact'))

@@ -320,6 +320,9 @@ Assert-True ($src -notmatch 'ChatModeButton') 'no stale header-button references
 Assert-True ($src -match 'function Add-SlopDestinationButtons') 'destination buttons come from one helper'
 Assert-True ($src -match 'Add-SlopDestinationButtons -Strip \$ShortcutsStrip') 'pet strip is populated at startup'
 Assert-True ($src -match '''DeckCustomizeButton''[\s\S]{0,600}Set-SlopControlDeckSection') 'deck buttons select deck sections'
+Assert-True ($src -match 'Resolve-SlopOrbCommand') 'the orb preview commands are wired'
+Assert-True ($src -match 'FaceOverridePattern\s*=\s*\$orb') 'the orb preview drives the face override'
+Assert-True ($src.IndexOf('Resolve-SlopTrickCommand -Text $text') -lt $src.IndexOf('Resolve-SlopOrbCommand -Text $text')) 'tricks take priority over same-named orb patterns'
 
 Assert-True ($src -match '\[System\.Windows\.Controls\.TextBox\]::new\(\)') 'bubbles use read-only TextBox'
 Assert-True ($src -match 'IsReadOnly\s*=\s*\$true') 'bubble text cannot be edited'
