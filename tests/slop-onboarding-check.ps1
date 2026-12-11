@@ -15,6 +15,7 @@ Describe 'Slop.Onboarding' {
     It 'writes the companion name, owner, preset voice and custom instructions' {
         $md = New-SlopPersonaMarkdown -Preset 'curious' -Name 'Mochi' -OwnerName 'the user' -CustomText '  Keep it short.  '
         $md | Should -Match 'You are Mochi'
+        $md | Should -Match 'kawaii digital companion'
         $md | Should -Match 'goes by the user'
         $md | Should -Match 'Lead with genuine curiosity'
         $md | Should -Match 'Additional instructions'

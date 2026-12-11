@@ -180,10 +180,6 @@ function Get-SlopChatWindowXaml {
                   Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Control deck customize"/>
-          <Button x:Name="DeckBrainButton" Content="Brain" Tag="Brain" Width="60" Height="24"
-                  Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                  AutomationProperties.Name="Control deck brain"/>
           <Button x:Name="DeckDataButton" Content="Data" Tag="Data" Width="76" Height="24"
                   Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
@@ -192,10 +188,6 @@ function Get-SlopChatWindowXaml {
                   Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Control deck tools and skills"/>
-          <Button x:Name="DeckUnderHoodButton" Content="Under the hood" Tag="UnderTheHood" Width="104" Height="24"
-                  Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                  AutomationProperties.Name="Control deck under the hood"/>
           <Button x:Name="DeckExitButton" Content="Exit" Tag="Exit" Width="60" Height="24"
                   Margin="0,0,4,0" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"

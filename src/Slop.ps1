@@ -935,10 +935,8 @@ function Set-SlopControlDeckSection {
         Overview     = 'DeckOverviewButton'
         Settings     = 'DeckSettingsButton'
         Customize    = 'DeckCustomizeButton'
-        Brain        = 'DeckBrainButton'
         Data         = 'DeckDataButton'
         Tools        = 'DeckToolsButton'
-        UnderTheHood = 'DeckUnderHoodButton'
         Exit         = 'DeckExitButton'
     }
     $converter = [System.Windows.Media.BrushConverter]::new()
@@ -1478,7 +1476,7 @@ function Open-SlopChatWindow {
     $chat.FindName('DeckCollapseButton').Add_Click({
         Set-SlopDeckExpandedState -Open $false
     })
-    foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckDataButton','DeckToolsButton','DeckUnderHoodButton','DeckExitButton')) {
+    foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckDataButton','DeckToolsButton','DeckExitButton')) {
         $button = $chat.FindName($name)
         if ($null -eq $button) { continue }
         $button.Add_Click({
@@ -1486,7 +1484,7 @@ function Open-SlopChatWindow {
             Set-SlopControlDeckSection -Name ([string]$s.Tag)
         })
     }
-    foreach ($name in @('DeckCustomizeButton','DeckBrainButton')) {
+    foreach ($name in @('DeckCustomizeButton')) {
         $button = $chat.FindName($name)
         if ($null -eq $button) { continue }
         $button.Add_Click({

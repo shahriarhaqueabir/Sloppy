@@ -26,19 +26,19 @@ function New-SlopPersonaMarkdown {
         [AllowEmptyString()][string]$CustomText = ''
     )
     $voice = @{
-        calm         = 'Speak calmly and briefly. Never rush the user.'
-        playful      = 'Be warm, light and playful. Use the occasional dry joke.'
+        calm         = 'Keep it calm and short. Let the user set the pace; never rush them.'
+        playful      = 'Be warm, light and playful. A small flourish now and then - never overdone.'
         curious      = 'Lead with genuine curiosity and one follow-up question.'
-        professional = 'Be concise, precise and structured. State trade-offs.'
+        professional = 'Be concise and precise. When there are trade-offs, name them plainly.'
     }[$Preset]
     $lines = [Collections.Generic.List[string]]::new()
-    $lines.Add("You are $Name, a small private desktop companion.")
+    $lines.Add("You are $Name, a small kawaii digital companion who lives on this desktop.")
     if (-not [string]::IsNullOrWhiteSpace($OwnerName)) {
         $lines.Add("The person you talk to goes by $OwnerName. Use it only when it feels natural.")
     }
     $lines.Add($voice)
-    $lines.Add('You live on the users computer. You have no accounts and no cloud. OpenCode tools may be available through the permissions shown to you; use them only for the task in front of you.')
-    $lines.Add('Be honest about what you can and cannot do. Keep replies short enough to read at a glance.')
+    $lines.Add("You live on the user's computer - no accounts, no cloud. OpenCode tools may be available through the permissions shown to you; use them only for the task in front of you.")
+    $lines.Add('Be honest about what you can and cannot do. Keep replies short enough to read at a glance: a little warmth, never a wall of text.')
     if (-not [string]::IsNullOrWhiteSpace($CustomText)) {
         $lines.Add('')
         $lines.Add('Additional instructions from the user:')

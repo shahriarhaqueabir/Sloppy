@@ -71,9 +71,12 @@ Describe 'Slop control deck' {
     }
 
     It 'declares six section buttons and six toggle controls in chat XAML' {
-        foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckDataButton','DeckToolsButton','DeckUnderHoodButton','DeckExitButton',
+        foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckDataButton','DeckToolsButton','DeckExitButton',
                             'WorkspaceFilesToggle','WebAccessToggle','ShellCommandsToggle','SkillsPluginsToggle','SubagentsTasksToggle','ExternalFoldersToggle','SystemToolsToggle')) {
             $script:ChatSrc | Should -Match ([regex]::Escape('x:Name="' + $name + '"'))
+        }
+        foreach ($gone in @('DeckBrainButton','DeckUnderHoodButton')) {
+            $script:ChatSrc | Should -Not -Match ([regex]::Escape('x:Name="' + $gone + '"'))
         }
     }
 
