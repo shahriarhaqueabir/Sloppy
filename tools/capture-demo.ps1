@@ -142,8 +142,8 @@ try {
     $script:W = Get-Win $proc.Id
     if (-not $script:W) { throw 'no app window found' }
     $r = $script:W.Current.BoundingRectangle
-    $script:DpiX = $r.Width / 484.0
-    $script:DpiY = $r.Height / 330.0
+    $script:DpiX = $r.Width / 550.0
+    $script:DpiY = $r.Height / 500.0
 
     # 01 idle compact
     $frames['idle'] = Grab
@@ -152,7 +152,7 @@ try {
     $expanded = $false
     for ($try=1; $try -le 3 -and -not $expanded; $try++) {
         Focus-Ok | Out-Null
-        Click 242 305
+        Click 275 250
         Start-Sleep -Milliseconds 700
         $b = Grab; $p = Pixel $b 242 144; $b.Dispose()
         if ($p.R -lt 60 -and $p.G -lt 80 -and $p.B -gt 30) { $expanded = $true }

@@ -127,7 +127,7 @@ function Set-UiaCombo($id, $value) {
     $sp.Select()
 }
 # Probe coordinates are in device-independent pixels (XAML layout). Capture the
-# DPI scale once at launch, when the window is still 484x330. Re-deriving it from
+# DPI scale once at launch, when the window is still 550x500. Re-deriving it from
 # the live rect after expand (760x540) or maximize skews fixed-margin elements
 # such as the header dot, because those margins do not grow with the window.
 $script:DpiX = 1.0
@@ -270,8 +270,8 @@ function Find-Pea {
     $b = Grab
     try {
         $accX=0.0; $accY=0.0; $n=0
-        for ($ly=284; $ly -le 322; $ly+=2) {
-            for ($lx=212; $lx -le 272; $lx+=2) {
+        for ($ly=225; $ly -le 275; $ly+=2) {
+            for ($lx=250; $lx -le 300; $lx+=2) {
                 $p = Pixel $b $lx $ly
                 # Any vivid colour: the pea can still be green/amber while a
                 # transient success/approval overlay is expiring after Esc.
@@ -417,8 +417,8 @@ if ($proc.HasExited) { throw "app exited early: $(Get-Content $out -Raw) $(Get-C
 $script:W = Get-Win $proc.Id
 if (-not $script:W) { throw 'no app window found' }
 $r = $script:W.Current.BoundingRectangle
-$script:DpiX = $r.Width / 484.0
-$script:DpiY = $r.Height / 330.0
+$script:DpiX = $r.Width / 550.0
+$script:DpiY = $r.Height / 500.0
 "LAUNCH pid=$($proc.Id) rect=$([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height) dpi=$([Math]::Round($script:DpiX,3))"
 
 # idle motion: sample the hop corridor; variance proves the spring clock is alive
@@ -441,7 +441,7 @@ if ($counts[-1] -le 0) { throw 'no blue pea pixels' }
 $expanded = $false
 for ($try=1;$try -le 3 -and -not $expanded;$try++) {
     Focus-Ok | Out-Null
-    Click 242 305
+    Click 275 250
     Start-Sleep -Milliseconds 700
     if (Get-ChatWin) { $expanded = $true; "CHAT opened on click $try" }
 }
@@ -454,8 +454,8 @@ if ([Math]::Abs($cr.Width - (760.0*$script:DpiX)) -gt 12 -or
     [Math]::Abs($cr.Height - (540.0*$script:DpiY)) -gt 12) { throw 'chat Extended size is not 760x540' }
 $petRect = (Get-PetWin).Current.BoundingRectangle
 "PET size=$([int]$petRect.Width)x$([int]$petRect.Height)"
-if ([Math]::Abs($petRect.Width - (484.0*$script:DpiX)) -gt 12 -or
-    [Math]::Abs($petRect.Height - (330.0*$script:DpiY)) -gt 12) { throw 'pet changed size when chat opened' }
+if ([Math]::Abs($petRect.Width - (550.0*$script:DpiX)) -gt 12 -or
+    [Math]::Abs($petRect.Height - (500.0*$script:DpiY)) -gt 12) { throw 'pet changed size when chat opened' }
 # The strip is a peer-less WrapPanel, so UIA never shows it directly; assert
 # its destination buttons, which do have peers.
 foreach ($dest in @('Settings','Customize','Brain','Privacy')) {
@@ -680,8 +680,8 @@ for ($i=0; $i -lt 40; $i++) {
 if (-not $closed) { throw 'chat window did not close' }
 $petAfter = (Get-PetWin).Current.BoundingRectangle
 "CHAT closed pet=$([int]$petAfter.Width)x$([int]$petAfter.Height) moved=$([int]($petAfter.X-$petBeforeClose.X)),$([int]($petAfter.Y-$petBeforeClose.Y))"
-if ([Math]::Abs($petAfter.Width - (484.0*$script:DpiX)) -gt 12 -or
-    [Math]::Abs($petAfter.Height - (330.0*$script:DpiY)) -gt 12) { throw 'pet size changed after chat close' }
+if ([Math]::Abs($petAfter.Width - (550.0*$script:DpiX)) -gt 12 -or
+    [Math]::Abs($petAfter.Height - (500.0*$script:DpiY)) -gt 12) { throw 'pet size changed after chat close' }
 if ([Math]::Abs($petAfter.X-$petBeforeClose.X) -gt 2 -or
     [Math]::Abs($petAfter.Y-$petBeforeClose.Y) -gt 2) { throw 'pet position changed after chat close' }
 

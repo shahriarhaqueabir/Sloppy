@@ -123,8 +123,8 @@ if (-not $SkipLive) {
         $compact = @()
         for ($i = 0; $i -lt $Samples; $i++) { $compact += Sample-Cpu }
         $r = $script:ProfWindow.Current.BoundingRectangle
-        $dpi = $r.Width / 484.0
-        [ProfMouse]::SetCursorPos([int]($r.X + 242 * $dpi), [int]($r.Y + 305 * $dpi)) | Out-Null
+        $dpi = $r.Width / 550.0
+        [ProfMouse]::SetCursorPos([int]($r.X + 275 * $dpi), [int]($r.Y + 250 * $dpi)) | Out-Null
         [ProfMouse]::mouse_event(2,0,0,0,0)
         Start-Sleep -Milliseconds 45
         [ProfMouse]::mouse_event(4,0,0,0,0)

@@ -200,10 +200,10 @@ function New-ContactSheet {
 }
 
 # ---------- scenarios ----------
-$margin=18.0; $strokeHalf=2.5; $pps=$SamplesPerSegment
-# compact: window 484x330, Frame 448x294. expanded: window 760x540, Frame 724x504.
-$cW=484.0; $cH=330.0; $cCW=448.0; $cCH=294.0
-$eW=760.0; $eH=540.0; $eCW=724.0; $eCH=504.0
+$margin=10.0; $strokeHalf=2.5; $pps=$SamplesPerSegment
+# compact: window 550x500, Frame 530x480. expanded: window 760x540, Frame 740x520. Both use the runtime 10px goo margin.
+$cW=550.0; $cH=500.0; $cCW=530.0; $cCH=480.0
+$eW=760.0; $eH=540.0; $eCW=740.0; $eCH=520.0
 $results=[System.Collections.Generic.List[object]]::new()
 
 function Add-Scenario {
@@ -215,7 +215,7 @@ function Settle { param([int]$Frames=240) for ($i=0;$i -lt $Frames;$i++) { $scri
 # 1. compact pea + expansion
 $script:FRAME=[SlopFrame]::new($cCW,$cCH,$margin,1337)
 Add-Scenario 'compact-pea' $FRAME.Path $cW $cH $cCW $cCH -Skip
-$script:FRAME.Expand([float]($margin+$cCW/2),[float]($margin+$cCH))
+$script:FRAME.Expand([float]($margin+$cCW/2),[float]($margin+$cCH/2))
 for ($i=0;$i -lt 120;$i++) { $FRAME.Update(1.0/120.0); if ($i -in @(10,20,30,40,60,100)) { Add-Scenario "expand-$i" $FRAME.Path $cW $cH $cCW $cCH -Skip } }
 Add-Scenario 'expanded-compact' $FRAME.Path $cW $cH $cCW $cCH
 
@@ -254,12 +254,12 @@ $FRAME.Expand([float]($margin+$eCW/2),[float]($margin+$eCH)); Settle
 for ($i=0;$i -lt 120;$i++) { $FRAME.Move([float](100+12*$i),[float](100+3*$i)); $FRAME.Update(1.0/120.0) }
 Add-Scenario 'drag-slosh' $FRAME.Path $eW $eH $eCW $eCH
 
-# 7. resize tall (window 536x736, Frame 500x700)
+# 7. resize tall (window 536x736, Frame 516x716)
 $script:FRAME=[SlopFrame]::new($eCW,$eCH,$margin,6060)
 $FRAME.Expand([float]($margin+$eCW/2),[float]($margin+$eCH)); Settle
-$FRAME.SetFrame(500.0,700.0)
+$FRAME.SetFrame(516.0,716.0)
 for ($i=0;$i -lt 240;$i++) { $FRAME.Update(1.0/120.0) }
-Add-Scenario 'resize-tall' $FRAME.Path 536 736 500 700
+Add-Scenario 'resize-tall' $FRAME.Path 536 736 516 716
 
 # 8. reduced motion
 $script:FRAME=[SlopFrame]::new($eCW,$eCH,$margin,7070)
