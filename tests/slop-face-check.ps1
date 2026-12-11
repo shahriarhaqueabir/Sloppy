@@ -92,6 +92,48 @@ foreach ($case in @(
     Assert-True ((Get-SlopIdleFacePattern -Seconds $case.T) -eq $case.Want) "idle at $($case.T)s is $($case.Want)"
 }
 
+$spiroPatterns = @('smile','spiro-calm','spiro-orbit','spiro-tight','spiro-draw','spiro-helix',
+    'spiro-rose','spiro-fade','spiro-shard','spiro-bloom','spiro-heavy','spiro-fever',
+    'spiro-contract','spiro-scan')
+foreach ($pattern in $spiroPatterns) {
+    Update-SlopFaceLayer -Target $face -Time 2.0 -Speed 1.0 -Width 96 -Height 96 -Inset 4 -Frozen $true -Pattern $pattern
+    $xs = @($face.Children | ForEach-Object { [System.Windows.Controls.Canvas]::GetLeft($_) })
+    $ys = @($face.Children | ForEach-Object { [System.Windows.Controls.Canvas]::GetTop($_) })
+    Assert-True (($xs | Where-Object { [double]::IsNaN($_) }).Count -eq 0) "$pattern X positions are finite"
+    Assert-True (($ys | Where-Object { [double]::IsNaN($_) }).Count -eq 0) "$pattern Y positions are finite"
+    Assert-True (($xs | Measure-Object -Minimum).Minimum -ge 0) "$pattern stays inside the region on the left"
+    Assert-True (($xs | Measure-Object -Maximum).Maximum -le 96) "$pattern stays inside the region on the right"
+    Assert-True (($ys | Measure-Object -Maximum).Maximum -le 96) "$pattern stays inside the region on the bottom"
+}
+# rotation: a rosette moves over time but a smile is static
+Update-SlopFaceLayer -Target $face -Time 1.0 -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-calm'
+$rotA = @($face.Children | ForEach-Object { '{0:F3},{1:F3}' -f [System.Windows.Controls.Canvas]::GetLeft($_), [System.Windows.Controls.Canvas]::GetTop($_) }) -join '|'
+Update-SlopFaceLayer -Target $face -Time 3.0 -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-calm'
+$rotB = @($face.Children | ForEach-Object { '{0:F3},{1:F3}' -f [System.Windows.Controls.Canvas]::GetLeft($_), [System.Windows.Controls.Canvas]::GetTop($_) }) -join '|'
+Assert-True ($rotA -ne $rotB) 'spiro-calm rotates over time'
+# draw-on: the pen lights the head of the curve first and finishes after 1.2 s
+Update-SlopFaceLayer -Target $face -Time 100.0 -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-draw'
+Update-SlopFaceLayer -Target $face -Time 100.1 -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-draw'
+$litEarly = @($face.Children | Where-Object { $_.Opacity -gt 0.0 }).Count
+Assert-True ($litEarly -le 8) "draw-on lights only the curve head early (got $litEarly)"
+Update-SlopFaceLayer -Target $face -Time 102.0 -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-draw'
+$litFull = @($face.Children | Where-Object { $_.Opacity -gt 0.0 }).Count
+Assert-True ($litFull -eq 32) "draw-on completes after 1.2 s (got $litFull)"
+# palette: a spirograph pattern recolours the field
+Update-SlopFaceLayer -Target $face -Time 5.0 -Speed 1.0 -Width 96 -Height 96 -Frozen $true -Pattern 'scattered'
+$colorA = $face.Children[0].Fill.ToString()
+Update-SlopFaceLayer -Target $face -Time 5.0 -Speed 1.0 -Width 96 -Height 96 -Frozen $true -Pattern 'spiro-rose'
+$colorB = $face.Children[0].Fill.ToString()
+Assert-True ($colorA -ne $colorB) 'spiro-rose recolours the field'
+# small region and time-zero safety
+Update-SlopFaceLayer -Target $face -Time 0.0 -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-draw'
+Assert-True (-not [double]::IsNaN([System.Windows.Controls.Canvas]::GetLeft($face.Children[0]))) 'draw-on at time zero is finite'
+Update-SlopFaceLayer -Target $face -Time 2.0 -Speed 1.0 -Width 48 -Height 48 -Inset 3.0 -Frozen $true -Pattern 'spiro-scan'
+$smallXs = @($face.Children | ForEach-Object { [System.Windows.Controls.Canvas]::GetLeft($_) })
+$smallYs = @($face.Children | ForEach-Object { [System.Windows.Controls.Canvas]::GetTop($_) })
+Assert-True (($smallXs | Measure-Object -Minimum).Minimum -ge 0 -and ($smallXs | Measure-Object -Maximum).Maximum -le 48) 'spiro-scan stays inside a 48x48 region horizontally'
+Assert-True (($smallYs | Measure-Object -Minimum).Minimum -ge 0 -and ($smallYs | Measure-Object -Maximum).Maximum -le 48) 'spiro-scan stays inside a 48x48 region vertically'
+
 Describe 'Slop face layer' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name

@@ -13,6 +13,34 @@ $script:FaceFromNx = @()
 $script:FaceFromNy = @()
 $script:FaceToNx = @()
 $script:FaceToNy = @()
+$script:FacePatternStartTime = 0.0
+$script:FaceDrawSeconds = 1.2
+# Spirograph rosettes: hypotrochoid x = (R-r)cos(t) + d cos((R-r)/r t),
+# y = (R-r)sin(t) - d sin((R-r)/r t). Turns is how many times the pen wraps
+# the ring across the 32 dots, hand-picked per pattern so no rosette aliases.
+$script:FaceSpiro = @{
+    'spiro-calm'     = @{ Ring = 7;  Inner = 3; Offset = 5; Turns = 3; Palette = 'focus' }
+    'spiro-orbit'    = @{ Ring = 5;  Inner = 2; Offset = 4; Turns = 3; Palette = 'focus' }
+    'spiro-tight'    = @{ Ring = 9;  Inner = 4; Offset = 6; Turns = 3; Palette = 'thinking' }
+    'spiro-draw'     = @{ Ring = 8;  Inner = 3; Offset = 6; Turns = 3; Palette = 'focus' }
+    'spiro-helix'    = @{ Ring = 11; Inner = 5; Offset = 3; Turns = 3; Palette = 'focus' }
+    'spiro-rose'     = @{ Ring = 8;  Inner = 3; Offset = 7; Turns = 3; Palette = 'accent' }
+    'spiro-fade'     = @{ Ring = 6;  Inner = 3; Offset = 4; Turns = 3; Palette = 'primary' }
+    'spiro-shard'    = @{ Ring = 6;  Inner = 4; Offset = 6; Turns = 3; Palette = 'thinking' }
+    'spiro-bloom'    = @{ Ring = 10; Inner = 4; Offset = 8; Turns = 3; Palette = 'success' }
+    'spiro-heavy'    = @{ Ring = 4;  Inner = 3; Offset = 6; Turns = 2; Palette = 'thinking' }
+    'spiro-fever'    = @{ Ring = 10; Inner = 3; Offset = 5; Turns = 4; Palette = 'error' }
+    'spiro-contract' = @{ Ring = 6;  Inner = 5; Offset = 2; Turns = 3; Palette = 'thinking' }
+    'spiro-scan'     = @{ Ring = 12; Inner = 1; Offset = 6; Turns = 2; Palette = 'focus' }
+}
+$script:FacePalette = @{
+    focus    = @('text.focus', 'text.accent', 'text.primary')
+    thinking = @('text.thinking', 'text.focus', 'text.primary')
+    success  = @('text.success', 'text.focus', 'text.primary')
+    error    = @('text.error', 'text.accent', 'text.primary')
+    accent   = @('text.accent', 'text.focus', 'text.primary')
+    primary  = @('text.primary', 'text.focus', 'text.accent')
+}
 
 function Initialize-SlopFaceDots {
     param(
@@ -81,7 +109,8 @@ function Update-SlopFaceLayer {
         [double]$Width = 100.0,
         [double]$Height = 100.0,
         [bool]$Frozen = $false,
-        [ValidateSet('scattered','ring','cluster','line','spiral','wave','orbit','pulse','double-ring','grid','cross','star','heart','figure8','vortex','random-walk','breath','zigzag','flower','helix','diamond','triangle','crescent','burst')][string]$Pattern = 'scattered',
+        [ValidateSet('scattered','ring','cluster','line','spiral','wave','orbit','pulse','double-ring','grid','cross','star','heart','figure8','vortex','random-walk','breath','zigzag','flower','helix','diamond','triangle','crescent','burst',
+            'smile','spiro-calm','spiro-orbit','spiro-tight','spiro-draw','spiro-helix','spiro-rose','spiro-fade','spiro-shard','spiro-bloom','spiro-heavy','spiro-fever','spiro-contract','spiro-scan')][string]$Pattern = 'scattered',
         [double]$Inset = 3.0
     )
     if (-not $script:FaceDots) { Initialize-SlopFaceDots }
@@ -120,6 +149,18 @@ function Update-SlopFaceLayer {
         $tEase = 1.0 - [Math]::Pow(1.0 - $script:FaceTransition, 3)
         $opacity = 1.0 - 0.75 * [Math]::Sin($script:FaceTransition * [Math]::PI)
     }
+    # Draw-on pen: a rosette is drawn in curve order instead of popping in.
+    if ($patternChanged) { $script:FacePatternStartTime = $Time }
+    $drawProgress = if ($Frozen) { 1.0 } else { [Math]::Min(1.0, [Math]::Max(0.0, ($Time - $script:FacePatternStartTime) / $script:FaceDrawSeconds)) }
+    $drawOn = $script:FaceSpiro.ContainsKey($Pattern)
+    if ($patternChanged -and $drawOn) {
+        # Palette per rosette: recolour the field once per change, never per tick.
+        $role = $script:FaceSpiro[$Pattern].Palette
+        $cols = @($script:FacePalette[$role] | ForEach-Object { Get-SlopDesignToken -Name $_ })
+        for ($k = 0; $k -lt $Target.Children.Count; $k++) {
+            $Target.Children[$k].Fill = [System.Windows.Media.BrushConverter]::new().ConvertFromString($cols[$k % $cols.Count])
+        }
+    }
 
     $toNx = New-Object double[] $script:FaceDots.Count
     $toNy = New-Object double[] $script:FaceDots.Count
@@ -132,6 +173,14 @@ function Update-SlopFaceLayer {
         else {
             $driftX = 0.45 * [Math]::Sin($Time * $d.Freq * $Speed + $d.Phase)
             $driftY = 0.32 * [Math]::Cos($Time * $d.Freq * 0.7 * $Speed + $d.Phase)
+        }
+        if ($drawOn) {
+            $sp = $script:FaceSpiro[$Pattern]
+            $maxR = [double](($sp.Ring - $sp.Inner) + $sp.Offset)
+            $scale = 0.40 / $maxR
+            $t = 6.2831853 * $sp.Turns * ($i / $count) + $phaseTime * 0.35 * $Speed
+            $nx = 0.5 + $scale * ((($sp.Ring - $sp.Inner) * [Math]::Cos($t)) + $sp.Offset * [Math]::Cos((($sp.Ring - $sp.Inner) / [double]$sp.Inner) * $t))
+            $ny = 0.5 + 0.85 * $scale * ((($sp.Ring - $sp.Inner) * [Math]::Sin($t)) - $sp.Offset * [Math]::Sin((($sp.Ring - $sp.Inner) / [double]$sp.Inner) * $t))
         }
         switch ($Pattern) {
             'ring' { $a=(6.2831853*$i/$count)+$phaseTime*0.15*$Speed; $nx=0.5+$scatter*[Math]::Cos($a); $ny=0.5+$scatter*0.72*[Math]::Sin($a) }
@@ -157,7 +206,8 @@ function Update-SlopFaceLayer {
             'triangle' { $t=($i/$count); $side=[Math]::Floor($t*3); $st=($t*3)-$side; switch($side){ 0{$nx=0.5;$ny=0.15+0.60*$st;$nx=0.5-0.30*$st} 1{$nx=0.20+0.60*$st;$ny=0.75} default{$nx=0.80-0.30*$st;$ny=0.75-0.60*$st} } }
             'crescent' { $a=6.2831853*$i/$count; $r=0.35; $nx=0.5+$r*[Math]::Cos($a); $ny=0.5+$r*0.85*[Math]::Sin($a); if($nx -gt 0.55){ $nx=0.55-($nx-0.55)*0.6 } }
             'burst' { $a=6.2831853*$i/$count+$phaseTime*0.05*$Speed; $r=0.10+0.34*(($i%3)/2.0); $nx=0.5+$r*[Math]::Cos($a); $ny=0.5+$r*0.85*[Math]::Sin($a) }
-            default { $nx=$d.X+$driftX; $ny=$d.Y+$driftY }
+            'smile' { $a = [Math]::PI + [Math]::PI * ($i / [Math]::Max(1.0, $count - 1)); $nx = 0.5 + 0.34 * [Math]::Cos($a); $ny = 0.55 + 0.14 * [Math]::Sin($a) }
+            default { if (-not $drawOn) { $nx=$d.X+$driftX; $ny=$d.Y+$driftY } }
         }
         $nx = [Math]::Min(1.0, [Math]::Max(0.0, $nx))
         $ny = [Math]::Min(1.0, [Math]::Max(0.0, $ny))
@@ -185,6 +235,7 @@ function Update-SlopFaceLayer {
         $distance = [Math]::Sqrt($dx * $dx + $dy * $dy) / 0.5
         if ($distance -gt 1.0) { $distance = 1.0 }
         $dotOpacity = [Math]::Max(0.05, $opacity * (1.0 - 0.55 * $distance))
+        if ($drawOn -and ((($i + 0.5) / $count) -gt $drawProgress)) { $dotOpacity = 0.0 }
         if ([Math]::Abs($el.Opacity - $dotOpacity) -gt 0.002) { $el.Opacity = $dotOpacity }
     }
 }
