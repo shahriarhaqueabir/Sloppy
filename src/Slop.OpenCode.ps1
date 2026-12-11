@@ -265,3 +265,67 @@ function Read-SlopOpenCodeSse {
     }
     return @{ Events = $events; Malformed = $malformed; Cancelled = $Cts.IsCancellationRequested }
 }
+
+function Get-SlopOpenCodeToolSummary {
+    # Read-only view of what OpenCode owns: its agent, MCP servers, skill roots
+    # and permission rules. Sloppy displays this; it never changes it.
+    param(
+        [string]$GlobalConfigPath = '',
+        [string]$ProjectConfigPath = ''
+    )
+    $read = {
+        param($path)
+        if ([string]::IsNullOrWhiteSpace($path) -or -not (Test-Path -LiteralPath $path)) { return $null }
+        try { return (Get-Content -LiteralPath $path -Raw | ConvertFrom-Json) } catch { return $null }
+    }
+    $globalCfg = & $read $GlobalConfigPath
+    $projectCfg = & $read $ProjectConfigPath
+    if ($null -eq $globalCfg -and $null -eq $projectCfg) {
+        return @{ Ok = $false; Text = 'OpenCode config could not be read. Tools and skills stay owned by OpenCode.' }
+    }
+    $lines = [Collections.Generic.List[string]]::new()
+    $lines.Add('Owned by OpenCode - read-only here.')
+
+    $agent = $null
+    foreach ($cfg in @($projectCfg, $globalCfg)) {
+        if ($null -eq $agent -and $cfg -and $cfg.agents -and $cfg.agents.sloppy) { $agent = $cfg.agents.sloppy }
+    }
+    $model = ''
+    if ($agent -and $agent.model) { $model = [string]$agent.model }
+    elseif ($globalCfg -and $globalCfg.model) { $model = [string]$globalCfg.model }
+    if ([string]::IsNullOrWhiteSpace($model)) { $model = 'unset' }
+    $lines.Add("Agent: sloppy  Model: $model")
+
+    $mcpNames = @()
+    foreach ($cfg in @($globalCfg, $projectCfg)) {
+        if ($cfg -and $cfg.mcp -and $cfg.mcp.servers) { $mcpNames += @($cfg.mcp.servers.PSObject.Properties.Name) }
+    }
+    $mcpNames = @($mcpNames | Sort-Object -Unique)
+    $lines.Add('MCP tools: ' + $(if ($mcpNames.Count -gt 0) { $mcpNames -join ', ' } else { 'none configured' }))
+
+    $skillRoots = @()
+    foreach ($cfg in @($globalCfg, $projectCfg)) {
+        if ($cfg -and $cfg.skills) { $skillRoots += @($cfg.skills | ForEach-Object { [string]$_ }) }
+    }
+    $skillRoots = @($skillRoots | Sort-Object -Unique)
+    $lines.Add('Skill roots: ' + $(if ($skillRoots.Count -gt 0) { $skillRoots -join ', ' } else { 'none configured' }))
+
+    $rules = @()
+    foreach ($cfg in @($globalCfg, $projectCfg)) {
+        if ($cfg -and $cfg.permissions) { $rules += @($cfg.permissions) }
+    }
+    if ($agent -and $agent.permissions) { $rules += @($agent.permissions) }
+    $lines.Add('Permission rules:')
+    if (@($rules).Count -eq 0) { $lines.Add('  none reported') }
+    $shown = 0
+    foreach ($rule in $rules) {
+        if ($null -eq $rule) { continue }
+        if ($shown -ge 24) {
+            $lines.Add("  ... and $(@($rules).Count - $shown) more")
+            break
+        }
+        $lines.Add(('  {0} {1} -> {2}' -f [string]$rule.action, [string]$rule.resource, [string]$rule.effect))
+        $shown++
+    }
+    return @{ Ok = $true; Text = ($lines -join "`n") }
+}

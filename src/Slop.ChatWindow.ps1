@@ -213,7 +213,8 @@ function Get-SlopChatWindowXaml {
               <RowDefinition Height="*"/>
               <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <StackPanel x:Name="DeckSectionsStack" Grid.Row="0">
+            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="DeckSectionsStack">
                 <StackPanel x:Name="DeckOverviewSection">
                   <TextBlock Text="Overview" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>
                   <TextBlock x:Name="DeckOverviewText" Text="Route, brain, session and signal state appear here."
@@ -222,7 +223,67 @@ function Get-SlopChatWindowXaml {
                   <TextBlock x:Name="DeckConversationLengthText" Text="Conversation length: 0 messages"
                              Foreground="#93A4BD" FontSize="11" Margin="0,0,0,8" IsHitTestVisible="False"/>
                 </StackPanel>
-                <StackPanel x:Name="DeckSettingsSection" Visibility="Collapsed">
+                <StackPanel x:Name="DeckDataSection" Visibility="Collapsed">
+                  <TextBlock Text="Data" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>
+                  <TextBlock Text="Deletion scopes are confirmed before anything is removed."
+                             Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
+                             IsHitTestVisible="False"/>
+                  <Button x:Name="DeckDeleteConversationButton" Content="Delete conversation" Width="180" Height="26"
+                          Margin="0,0,0,6" FontSize="11" Background="#F24F46E5" Foreground="#FFFFFF"
+                          BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+                          AutomationProperties.Name="Delete conversation"/>
+                  <Button x:Name="DeckDeleteSessionButton" Content="Delete OpenCode session" Width="180" Height="26"
+                          Margin="0,0,0,6" FontSize="11" Background="#F2263348" Foreground="#EAEAEA"
+                          BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+                          AutomationProperties.Name="Delete OpenCode session"/>
+                  <Button x:Name="DeckDeleteLocalDataButton" Content="Delete local data" Width="180" Height="26"
+                          Margin="0,0,0,8" FontSize="11" Background="#F2263348" Foreground="#EAEAEA"
+                          BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+                          AutomationProperties.Name="Delete local data"/>
+                </StackPanel>
+                <StackPanel x:Name="DeckToolsSection" Visibility="Collapsed">
+                  <TextBlock Text="Tools &amp; Skills" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>
+                  <CheckBox x:Name="WorkspaceFilesToggle" Content="Workspace files" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
+                  <CheckBox x:Name="WebAccessToggle" Content="Web access" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,2"/>
+                  <TextBlock x:Name="WebAccessDisclosureText"
+                             Text="Can fetch web content; requests can reach beyond this PC."
+                             Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="18,0,0,6"
+                             IsHitTestVisible="False"/>
+                  <CheckBox x:Name="ShellCommandsToggle" Content="Shell commands" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,2"/>
+                  <TextBlock x:Name="ShellCommandsDisclosureText"
+                             Text="Can run shell commands that may change files on this PC."
+                             Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="18,0,0,6"
+                             IsHitTestVisible="False"/>
+                  <CheckBox x:Name="SkillsPluginsToggle" Content="Skills and plugins" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
+                  <CheckBox x:Name="SubagentsTasksToggle" Content="Subagents and tasks" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
+                  <CheckBox x:Name="ExternalFoldersToggle" Content="External folders" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
+                  <CheckBox x:Name="SystemToolsToggle" Content="System info tools" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,8"
+                            ToolTip="Can read local system status: time, CPU, battery, ports, processes."/>
+                  <TextBox x:Name="DeckToolsReadOnlyText" Visibility="Collapsed" IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                           AcceptsReturn="True" TextWrapping="Wrap" Height="150" FontSize="10"
+                           Background="#F2263348" Foreground="#B8B8C0" BorderBrush="#44FFFFFF" Padding="6,4"/>
+                </StackPanel>
+                <StackPanel x:Name="DeckUnderHoodSection" Visibility="Collapsed">
+                  <TextBlock Text="Under the hood" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>
+                  <TextBox x:Name="DeckUnderHoodText" IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                           AcceptsReturn="True" TextWrapping="Wrap" Height="180" FontSize="10"
+                           Background="#F2263348" Foreground="#B8B8C0" BorderBrush="#44FFFFFF"
+                           Padding="6,4" Text="Effective route and state appear here."/>
+                </StackPanel>
+                <StackPanel x:Name="DeckExitSection" Visibility="Collapsed">
+                  <TextBlock Text="Exit" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>
+                  <TextBlock Text="Say or type 'Sloppy, shutdown' to confirm before leaving."
+                             Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
+                             IsHitTestVisible="False"/>
+                  <Button x:Name="DeckShutdownButton" Content="Sloppy, shutdown" Width="180" Height="26"
+                          Margin="0,0,0,6" FontSize="11" Background="#F24F46E5" Foreground="#FFFFFF"
+                          BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+                          AutomationProperties.Name="Sloppy shutdown"/>
+                </StackPanel>
+            <StackPanel x:Name="SettingsPanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
+                <StackPanel Margin="0,0,4,0">
+                  <TextBlock Text="Settings" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
                   <TextBlock Text="Settings" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>
                   <Border CornerRadius="6" Background="#F2263348" BorderBrush="#44FFFFFF" BorderThickness="1"
                           Padding="6" Margin="0,0,0,6">
@@ -280,78 +341,6 @@ function Get-SlopChatWindowXaml {
                                  FontSize="10" TextWrapping="Wrap" IsHitTestVisible="False"/>
                     </StackPanel>
                   </Border>
-                </StackPanel>
-                <StackPanel x:Name="DeckDataSection" Visibility="Collapsed">
-                  <TextBlock Text="Data" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>
-                  <TextBlock Text="Deletion scopes are confirmed before anything is removed."
-                             Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
-                             IsHitTestVisible="False"/>
-                  <Button x:Name="DeckDeleteConversationButton" Content="Delete conversation" Width="180" Height="26"
-                          Margin="0,0,0,6" FontSize="11" Background="#F24F46E5" Foreground="#FFFFFF"
-                          BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                          AutomationProperties.Name="Delete conversation"/>
-                  <Button x:Name="DeckDeleteSessionButton" Content="Delete OpenCode session" Width="180" Height="26"
-                          Margin="0,0,0,6" FontSize="11" Background="#F2263348" Foreground="#EAEAEA"
-                          BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                          AutomationProperties.Name="Delete OpenCode session"/>
-                  <Button x:Name="DeckDeleteLocalDataButton" Content="Delete local data" Width="180" Height="26"
-                          Margin="0,0,0,8" FontSize="11" Background="#F2263348" Foreground="#EAEAEA"
-                          BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                          AutomationProperties.Name="Delete local data"/>
-                </StackPanel>
-                <StackPanel x:Name="DeckToolsSection" Visibility="Collapsed">
-                  <TextBlock Text="Tools &amp; Skills" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>
-                  <CheckBox x:Name="WorkspaceFilesToggle" Content="Workspace files" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
-                  <CheckBox x:Name="WebAccessToggle" Content="Web access" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,2"/>
-                  <TextBlock x:Name="WebAccessDisclosureText"
-                             Text="Can fetch web content; requests can reach beyond this PC."
-                             Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="18,0,0,6"
-                             IsHitTestVisible="False"/>
-                  <CheckBox x:Name="ShellCommandsToggle" Content="Shell commands" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,2"/>
-                  <TextBlock x:Name="ShellCommandsDisclosureText"
-                             Text="Can run shell commands that may change files on this PC."
-                             Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="18,0,0,6"
-                             IsHitTestVisible="False"/>
-                  <CheckBox x:Name="SkillsPluginsToggle" Content="Skills and plugins" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
-                  <CheckBox x:Name="SubagentsTasksToggle" Content="Subagents and tasks" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
-                  <CheckBox x:Name="ExternalFoldersToggle" Content="External folders" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
-                  <CheckBox x:Name="SystemToolsToggle" Content="System info tools" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,8"
-                            ToolTip="Can read local system status: time, CPU, battery, ports, processes."/>
-                </StackPanel>
-                <StackPanel x:Name="DeckUnderHoodSection" Visibility="Collapsed">
-                  <TextBlock Text="Under the hood" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>
-                  <TextBox x:Name="DeckUnderHoodText" IsReadOnly="True" IsReadOnlyCaretVisible="True"
-                           AcceptsReturn="True" TextWrapping="Wrap" Height="180" FontSize="10"
-                           Background="#F2263348" Foreground="#B8B8C0" BorderBrush="#44FFFFFF"
-                           Padding="6,4" Text="Effective route and state appear here."/>
-                </StackPanel>
-                <StackPanel x:Name="DeckExitSection" Visibility="Collapsed">
-                  <TextBlock Text="Exit" FontSize="13" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="0,0,0,6"/>
-                  <TextBlock Text="Say or type 'Sloppy, shutdown' to confirm before leaving."
-                             Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
-                             IsHitTestVisible="False"/>
-                  <Button x:Name="DeckShutdownButton" Content="Sloppy, shutdown" Width="180" Height="26"
-                          Margin="0,0,0,6" FontSize="11" Background="#F24F46E5" Foreground="#FFFFFF"
-                          BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                          AutomationProperties.Name="Sloppy shutdown"/>
-                </StackPanel>
-            </StackPanel>
-            <TextBlock x:Name="DeckStatusText" Grid.Row="1" Text="" Foreground="#93A4BD" FontSize="10"
-                       TextWrapping="Wrap" Margin="0,6,0,0" IsHitTestVisible="False"/>
-          </Grid>
-        </Border>
-      </Grid>
-    </Border>
-    <Grid Grid.Row="2" Margin="12,6,12,6">
-      <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto"
-                    HorizontalScrollBarVisibility="Disabled">
-        <StackPanel x:Name="ChatStack"/>
-      </ScrollViewer>
-            <Grid x:Name="DestinationHost" Grid.Row="0" Visibility="Collapsed" Panel.ZIndex="2">
-            <StackPanel x:Name="SettingsPanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
-                <StackPanel Margin="0,0,4,0">
-                  <TextBlock Text="Settings" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
 
                   <TextBlock Text="Companion" Foreground="#A5B4FC" FontSize="11" FontWeight="SemiBold" Margin="6,0,6,4"/>
                   <TextBlock Text="Name, colour and personality are set in Customize." Foreground="#B8B8C0" FontSize="11"
@@ -413,7 +402,6 @@ function Get-SlopChatWindowXaml {
                 </StackPanel>
               </ScrollViewer>
             </StackPanel>
-
             <StackPanel x:Name="CustomizePanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
               <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
                 <StackPanel Margin="0,0,4,0">
@@ -441,7 +429,6 @@ function Get-SlopChatWindowXaml {
                 </StackPanel>
               </ScrollViewer>
             </StackPanel>
-
             <StackPanel x:Name="BrainPanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
               <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
                 <StackPanel Margin="0,0,4,0">
@@ -478,7 +465,6 @@ function Get-SlopChatWindowXaml {
                 </StackPanel>
               </ScrollViewer>
             </StackPanel>
-
             <StackPanel x:Name="PrivacyPanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
               <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
                 <StackPanel Margin="0,0,4,0">
@@ -508,7 +494,19 @@ function Get-SlopChatWindowXaml {
                 </StackPanel>
               </ScrollViewer>
             </StackPanel>
-            </Grid>
+            </StackPanel>
+            </ScrollViewer>
+            <TextBlock x:Name="DeckStatusText" Grid.Row="1" Text="" Foreground="#93A4BD" FontSize="10"
+                       TextWrapping="Wrap" Margin="0,6,0,0" IsHitTestVisible="False"/>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="2" Margin="12,6,12,6">
+      <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="ChatStack"/>
+      </ScrollViewer>
     </Grid>
     <Border x:Name="ChatInputChrome" Grid.Row="3" Margin="12,0,12,12" Padding="8" CornerRadius="12"
             Background="#F212141C" BorderBrush="#44FFFFFF" BorderThickness="0">

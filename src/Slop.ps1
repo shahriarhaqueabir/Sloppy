@@ -38,7 +38,7 @@ $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Sloppy"
-        MinWidth="484" MinHeight="330" Width="484" Height="330"
+        MinWidth="484" MinHeight="330" Width="550" Height="500"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ResizeMode="CanResize" ShowInTaskbar="False"
         WindowStartupLocation="Manual" UseLayoutRounding="True">
@@ -77,11 +77,11 @@ $xaml = @'
           Opacity="0" Visibility="Collapsed"/>
 
     <!-- Stable content layer: rounded clip keeps rectangular rows off the curve -->
-    <Grid x:Name="Frame" Width="448" Height="294" Canvas.Left="10" Canvas.Top="10"
+    <Grid x:Name="Frame" Width="530" Height="480" Canvas.Left="10" Canvas.Top="10"
           Opacity="0" Visibility="Collapsed">
       <Grid.Clip>
         <!-- Inset from the tightened frame; SizeChanged rebuilds this for resized windows. -->
-        <RectangleGeometry Rect="4,4,440,286" RadiusX="27" RadiusY="27"/>
+        <RectangleGeometry Rect="8,8,514,464" RadiusX="42.8" RadiusY="42.8"/>
       </Grid.Clip>
       <Grid.RowDefinitions>
         <RowDefinition Height="36"/>
@@ -193,7 +193,7 @@ $xaml = @'
 
 
     <!-- Idle pea shapes (only one visible) -->
-    <Canvas x:Name="PeaCanvas" Width="26" Height="26" Canvas.Left="229" Canvas.Top="292" Cursor="Hand">
+    <Canvas x:Name="PeaCanvas" Width="26" Height="26" Canvas.Left="262" Canvas.Top="237" Cursor="Hand">
       <Rectangle x:Name="ShapeSquare" Width="26" Height="26" Fill="#3B82F6" Visibility="Visible" RenderTransformOrigin="0.5,0.5">
         <Rectangle.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Rectangle.RenderTransform>
         <Rectangle.Effect><DropShadowEffect Color="#000" BlurRadius="4" ShadowDepth="2" Opacity="0.5"/></Rectangle.Effect>
@@ -214,7 +214,7 @@ $xaml = @'
       <Rectangle Width="3" Height="2" Canvas.Left="18" Canvas.Top="18" Fill="#1E3A8A" Opacity="0.5" IsHitTestVisible="False"/>
     </Canvas>
 
-    <Ellipse x:Name="GroundShadow" Width="30" Height="8" Canvas.Left="227" Canvas.Top="316" Fill="#000" Opacity="0.4" IsHitTestVisible="False">
+    <Ellipse x:Name="GroundShadow" Width="30" Height="8" Canvas.Left="260" Canvas.Top="261" Fill="#000" Opacity="0.4" IsHitTestVisible="False">
       <Ellipse.Effect><BlurEffect Radius="4"/></Ellipse.Effect>
     </Ellipse>
   </Canvas>
@@ -329,16 +329,17 @@ function Update-PeaAnchor {
     $w = [Math]::Max(26.0, $window.ActualWidth)
     $h = [Math]::Max(26.0, $window.ActualHeight)
     [System.Windows.Controls.Canvas]::SetLeft($PeaCanvas, ($w - 26.0) / 2.0)
-    [System.Windows.Controls.Canvas]::SetTop($PeaCanvas, [Math]::Max(0.0, $h - 38.0))
+    [System.Windows.Controls.Canvas]::SetTop($PeaCanvas, ($h - 26.0) / 2.0)
     [System.Windows.Controls.Canvas]::SetLeft($GroundShadow, ($w - 30.0) / 2.0)
-    [System.Windows.Controls.Canvas]::SetTop($GroundShadow, [Math]::Max(0.0, $h - 14.0))
+    [System.Windows.Controls.Canvas]::SetTop($GroundShadow, [Math]::Max(0.0, ($h - 26.0) / 2.0 + 24.0))
 }
 
 # Growth origin used by the membrane: the pea's centre in window coordinates.
+# The pea sits at the window centre, so the body unfurls from the middle.
 function Get-SlopPeaOrigin {
     $w = [Math]::Max(26.0, $window.ActualWidth)
     $h = [Math]::Max(26.0, $window.ActualHeight)
-    return @(([float](($w - 26.0) / 2.0 + 13.0)), ([float]([Math]::Max(0.0, $h - 38.0) + 13.0)))
+    return @(([float](($w - 26.0) / 2.0 + 13.0)), ([float](($h - 26.0) / 2.0 + 13.0)))
 }
 
 # The particle layer follows the compact pea: a small aura square centred on
@@ -359,7 +360,7 @@ function Update-SlopFaceRegion {
     $px = [System.Windows.Controls.Canvas]::GetLeft($PeaCanvas)
     $py = [System.Windows.Controls.Canvas]::GetTop($PeaCanvas)
     if ([double]::IsNaN($px)) { $px = ([Math]::Max(26.0, $window.ActualWidth) - 26.0) / 2.0 }
-    if ([double]::IsNaN($py)) { $py = [Math]::Max(0.0, [Math]::Max(26.0, $window.ActualHeight) - 38.0) }
+    if ([double]::IsNaN($py)) { $py = ([Math]::Max(26.0, $window.ActualHeight) - 26.0) / 2.0 }
     $layer.Width = $w
     $layer.Height = $h
     [System.Windows.Controls.Canvas]::SetLeft($layer, $px + 13.0 - $w / 2.0)
@@ -897,6 +898,7 @@ function Save-SlopDeckModel {
     $script:OpenCodeBaseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $result.Config
     Load-SlopSettings
     Initialize-SlopDestinationPanels
+    Initialize-SlopControlDeckToggles
     Update-SlopRouteBadgeFromConfig
     Update-SlopControlDeckState
     Update-SlopDeckSettingsUi
@@ -907,13 +909,14 @@ function Save-SlopDeckModel {
 function Set-SlopControlDeckSection {
     param([Parameter(Mandatory)][string]$Name)
     if (-not $script:ChatWindow) { return }
-    # A destination page (Customize/Brain) covers the deck body; a deck section
-    # click means the user wants the deck back.
-    if ($null -ne $script:ChatWindow.FindName('DestinationHost')) { Show-SlopDestination -Name '__chat__' }
     $script:ChatDeckSection = $Name
+    # One surface: the destination panels now live inside the deck too.
     $map = @{
         Overview     = 'DeckOverviewSection'
-        Settings     = 'DeckSettingsSection'
+        Settings     = 'SettingsPanel'
+        Customize    = 'CustomizePanel'
+        Brain        = 'BrainPanel'
+        Privacy      = 'PrivacyPanel'
         Data         = 'DeckDataSection'
         Tools        = 'DeckToolsSection'
         UnderTheHood = 'DeckUnderHoodSection'
@@ -927,6 +930,8 @@ function Set-SlopControlDeckSection {
     $buttonMap = @{
         Overview     = 'DeckOverviewButton'
         Settings     = 'DeckSettingsButton'
+        Customize    = 'DeckCustomizeButton'
+        Brain        = 'DeckBrainButton'
         Data         = 'DeckDataButton'
         Tools        = 'DeckToolsButton'
         UnderTheHood = 'DeckUnderHoodButton'
@@ -941,6 +946,10 @@ function Set-SlopControlDeckSection {
         $button.Background = if ($entry.Key -eq $Name) { $selectedBrush } else { $idleBrush }
     }
     Update-SlopControlDeckState
+    if ($Name -in @('Settings', 'Customize', 'Brain', 'Privacy')) { Initialize-SlopDestinationPanels }
+    # The switch panel depends on the active tier, which can change while the
+    # window is open (Brain save), so re-evaluate on every visit.
+    if ($Name -eq 'Tools') { Initialize-SlopControlDeckToggles }
     if ($Name -eq 'Settings') { Invoke-SlopModelCatalogRefresh | Out-Null }
 }
 
@@ -962,9 +971,7 @@ function Update-SlopControlDeckVisibility {
     if ($script:ChatWindow) {
         $ChatScroll = $script:ChatWindow.FindName('ChatScroll')
         $ChatInputChrome = $script:ChatWindow.FindName('ChatInputChrome')
-        $DestinationHost = $script:ChatWindow.FindName('DestinationHost')
-        $destinationOpen = $DestinationHost -and $DestinationHost.Visibility -eq 'Visible'
-        if ($ChatScroll) { $ChatScroll.Visibility = if ($bodyHeight -gt 0 -or $destinationOpen) { 'Collapsed' } else { 'Visible' } }
+        if ($ChatScroll) { $ChatScroll.Visibility = if ($bodyHeight -gt 0) { 'Collapsed' } else { 'Visible' } }
         if ($ChatInputChrome) { $ChatInputChrome.Visibility = if ($bodyHeight -gt 0) { 'Collapsed' } else { 'Visible' } }
     }
     if ($script:DeckCollapseButton) {
@@ -1059,6 +1066,18 @@ function Initialize-SlopControlDeckToggles {
     if ($null -ne $shell) {
         $shell.Text = $disclosures.shellCommands
         $shell.Visibility = if ($visible -contains 'ShellCommandsToggle') { 'Visible' } else { 'Collapsed' }
+    }
+    # Tier 2: no Sloppy switches - show what OpenCode owns, read-only.
+    $readOnly = $script:ChatWindow.FindName('DeckToolsReadOnlyText')
+    if ($null -ne $readOnly) {
+        if ($tier2) {
+            $summary = Get-SlopOpenCodeToolSummary `
+                -GlobalConfigPath (Join-Path $env:USERPROFILE '.config\opencode\opencode.jsonc') `
+                -ProjectConfigPath (Join-Path (Split-Path $PSScriptRoot -Parent) '.opencode\opencode.jsonc')
+            $readOnly.Text = [string]$summary.Text
+            $readOnly.Visibility = 'Visible'
+        }
+        else { $readOnly.Visibility = 'Collapsed' }
     }
 }
 
@@ -1466,7 +1485,7 @@ function Open-SlopChatWindow {
         if ($null -eq $button) { continue }
         $button.Add_Click({
             param($s, $e)
-            Show-SlopDestination -Name ([string]$s.Tag)
+            Set-SlopControlDeckSection -Name ([string]$s.Tag)
         })
     }
     $chat.FindName('DeckVoiceSaveButton').Add_Click({ Save-SlopDeckVoice | Out-Null })
@@ -1926,6 +1945,7 @@ function Save-SlopBrain {
     $script:SlopConfigResult.Ok = $true
     $script:SlopConfigResult.Exists = $true
     Initialize-SlopDestinationPanels
+    Initialize-SlopControlDeckToggles
     Update-SlopRouteBadgeFromConfig
     Set-SlopDestinationStatus -Name Brain -Text 'Brain saved.' -Tone 'success'
     return $true
@@ -2034,27 +2054,21 @@ function Initialize-SlopDestinationPanels {
     $AutostartButton.Content = "Autostart: $(if ($cfg.autostart) { 'On' } else { 'Off' })"
 }
 
-# Show one destination, or '__chat__' to return to the conversation. Chat and
-# panels are mutually exclusive so a panel never floats over live messages.
+# Navigate to one destination inside the deck, or '__chat__' to close it and
+# return to the conversation. The deck is the single settings surface.
 function Show-SlopDestination {
     param([Parameter(Mandatory)][string]$Name)
     $map = Get-SlopDestinationMap
     if ($Name -ne '__chat__' -and -not $map.ContainsKey($Name)) { throw "unknown destination: $Name" }
-    # The destination panels live in the chat window; nothing to show without it.
+    # The panels live in the chat window; nothing to show without it.
     if (-not $script:ChatWindow) { return }
-    foreach ($other in $map.Keys) {
-        $panel = $script:ChatWindow.FindName(($other + 'Panel'))
-        if ($null -ne $panel) { $panel.Visibility = 'Collapsed' }
+    if ($Name -eq '__chat__') {
+        Set-SlopDeckExpandedState -Open $false
+        return
     }
-    $isChat = $Name -eq '__chat__'
-    $destHost = $script:ChatWindow.FindName('DestinationHost')
-    if ($null -ne $destHost) { $destHost.Visibility = if ($isChat) { 'Collapsed' } else { 'Visible' } }
-    $ChatScroll.Visibility = if ($isChat) { 'Visible' } else { 'Collapsed' }
-    if ($isChat) { return }
+    Set-SlopDeckExpandedState -Open $true
     Set-SlopDestinationStatus -Name $Name -Text '' -Tone 'info'
-    Initialize-SlopDestinationPanels
-    $panel = $script:ChatWindow.FindName(($Name + 'Panel'))
-    if ($null -ne $panel) { $panel.Visibility = 'Visible' }
+    Set-SlopControlDeckSection -Name $Name
 }
 
 # The strip carries only the four destinations. Developer commands are one
@@ -2074,7 +2088,11 @@ function Add-SlopDestinationButtons {
         $btn.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F2263348')
         $btn.Foreground = [System.Windows.Media.Brushes]::White
         $btn.Tag = $name
-        $btn.Add_Click({ param($s,$e) Show-SlopDestination -Name $s.Tag })
+        $btn.Add_Click({
+            param($s, $e)
+            if (-not $script:ChatWindow) { Open-SlopChatWindow }
+            Show-SlopDestination -Name $s.Tag
+        })
         $Strip.Children.Add($btn) | Out-Null
     }
 }
@@ -2768,7 +2786,7 @@ function Initialize-SlopChatControlHandlers {
     if ($saveButton) { $saveButton.Add_Click({ Save-SlopDeckModel | Out-Null }) }
 # Wire the back buttons and the three deletion buttons. The destination
 # panels exist only in the chat window, so the pet gets no such wiring.
-if (-not $Target.FindName('DestinationHost')) { return }
+if (-not $Target.FindName('SettingsPanel')) { return }
 foreach ($name in $script:SlopDestinations) {
     $back = $Target.FindName(($name + 'Back'))
     if ($null -ne $back) { $back.Add_Click({ param($s,$e) Show-SlopDestination -Name '__chat__' }) }
@@ -2972,6 +2990,10 @@ $script:Motion = New-SlopMotionState
 $script:ReducedMotion = -not (Test-SlopClientAreaAnimation)
 $script:MotionAccumulator = 0.0
 $script:LastMotionTick = [DateTime]::UtcNow
+$script:IdleSeconds = 0.0
+$script:FaceOverridePattern = $null
+$script:FaceOverrideUntil = [DateTime]::MinValue
+$script:FaceOverrideSpeed = 1.0
 Set-SlopFrameTarget -State $script:Motion -Target 'closed'
 Set-SlopBaseCondition -State $script:Motion -Streaming $false -ChatOpen $false -Stalled $false
 Initialize-MotionVisuals
@@ -3093,6 +3115,13 @@ $script:MotionTimer.Add_Tick({
             foreach ($alert in @(Invoke-SlopSenseScan)) {
                 if ([string]::IsNullOrWhiteSpace($alert)) { continue }
                 Add-SlopThoughtBubble -Text $alert
+                $senseFace = Get-SlopSenseFacePattern -Kind $script:SlopSenseLastKind
+                if ($senseFace) {
+                    $script:FaceOverridePattern = $senseFace
+                    $script:FaceOverrideUntil = [DateTime]::UtcNow.AddSeconds(6.0)
+                    $script:FaceOverrideSpeed = 0.6
+                }
+                $script:IdleSeconds = 0.0
                 break
             }
         }
@@ -3111,32 +3140,39 @@ $script:MotionTimer.Add_Tick({
         }
     }
     Update-SlopFaceRegion
-    # face layer drift speed from the EFFECTIVE signal, not the raw base fields.
-    # The cache is refreshed each tick by Update-SlopMotionState ->
-    # Update-SlopSignal -> Get-SlopSignal; calling it here makes that authority
-    # explicit and keeps this block correct if the tick order ever changes.
     $sig = Get-SlopSignal -State $script:Motion
-    $frozen = $sig.Kind -in @('approval','stalled','warning','thinking','error','critical')
-    $speed = switch -Exact ($sig.Kind) {
-        'working' { 1.5 }
-        'tool'    { 1.5 }
-        'success' { 0.3 + 1.7 * $script:Motion.MoodPulse.Value }
-        default   { 0.3 }
-    }
-    if ($frozen) { $speed = 0.0 }
-    if ($script:ReducedMotion) { $frozen = $true; $speed = 0.0 }
+    $nowTs = [DateTime]::UtcNow
+    # Idle clock: only a settled, untricked, override-free field advances the
+    # breathe -> smile -> heart -> wave sequence; anything else restarts it.
+    $idleNow = ($sig.Kind -eq 'idle') -and ($script:Motion.FaceExpression -eq 'scattered') -and ($nowTs -ge $script:FaceOverrideUntil)
+    if ($idleNow) { $script:IdleSeconds += $dt } else { $script:IdleSeconds = 0.0 }
+    $overrideActive = ($nowTs -lt $script:FaceOverrideUntil) -and ($sig.Kind -notin @('error','critical','approval'))
     $pattern = switch -Exact ($sig.Kind) {
-        'working'  { 'ring' }
-        'tool'     { 'line' }
-        'success'  { 'burst' }
-        'error'    { 'cross' }
-        'critical' { 'cross' }
-        'approval' { 'spiral' }
-        'stalled'  { 'spiral' }
-        'warning'  { 'spiral' }
-        'thinking' { 'spiral' }
-        default    { $script:Motion.FaceExpression }
+        'working'   { 'spiro-draw' }
+        'tool'      { 'spiro-helix' }
+        'success'   { if ($script:Motion.MoodPulse.Value -lt 0.6) { 'spiro-bloom' } else { 'burst' } }
+        'error'     { 'cross' }
+        'critical'  { 'cross' }
+        'approval'  { 'spiro-rose' }
+        'stalled'   { 'spiro-fade' }
+        'warning'   { 'spiro-shard' }
+        'thinking'  { 'spiro-tight' }
+        'chat-open' { 'spiro-orbit' }
+        'idle'      { if ($script:Motion.FaceExpression -ne 'scattered') { $script:Motion.FaceExpression } else { Get-SlopIdleFacePattern -Seconds $script:IdleSeconds } }
+        default     { $script:Motion.FaceExpression }
     }
+    if ($overrideActive) { $pattern = $script:FaceOverridePattern }
+    $speed = if ($overrideActive) { $script:FaceOverrideSpeed } else { switch -Exact ($pattern) {
+        'spiro-calm' { 0.25 } 'smile' { 0.2 } 'heart' { 0.25 } 'wave' { 0.5 }
+        'spiro-tight' { 0.8 } 'spiro-draw' { 1.5 } 'spiro-helix' { 1.5 } 'spiro-bloom' { 1.2 }
+        'spiro-rose' { 0.5 } 'spiro-fade' { 0.15 } 'spiro-shard' { 0.6 } 'spiro-scan' { 0.6 }
+        'spiro-heavy' { 0.2 } 'spiro-fever' { 1.0 } 'spiro-contract' { 0.4 } 'cross' { 0.8 }
+        'burst' { 0.3 + 1.7 * $script:Motion.MoodPulse.Value }
+        'ring' { 1.0 } 'line' { 1.0 } 'spiral' { 0.5 }
+        default { 0.3 }
+    } }
+    $frozen = $sig.Kind -in @('approval','stalled','warning','thinking','error','critical')
+    if ($script:ReducedMotion) { $frozen = $true; $speed = 0.0 }
     Update-SlopFaceLayer -Target $script:FaceLayer -Time ([DateTime]::UtcNow.Ticks / 1e7) -Speed $speed -Width $script:FaceRegion.Width -Height $script:FaceRegion.Height -Frozen:$frozen -Pattern $pattern -Inset ([double](Get-SlopDesignToken -Name 'face.inset.compact'))
 })
 $script:MotionTimer.Start()

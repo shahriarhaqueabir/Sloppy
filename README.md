@@ -10,7 +10,7 @@
 
 A tiny desktop companion for Windows. Sloppy sits on your desktop as an animated pea, chats with you, and can act as a thin, safety-first front end for a local coding agent. It ships with its own small language model, so it works out of the box, and can route to [OpenCode](https://opencode.ai/) when you want agentic tools and permissions.
 
-Local-first by construction: the built-in brain is a `llama.cpp` server bound to loopback, and the OpenCode service, when connected, is reached over loopback HTTP too.
+Local-first by construction: the built-in brain is a `llama.cpp` server bound to loopback, and the OpenCode service, when connected, is reached over loopback HTTP too. Nothing is hosted; there is no telemetry.
 
 ## Meet Sloppy
 
@@ -24,15 +24,22 @@ If you're old enough to have feelings about Clippy, you already have the shape o
 | **Tamagotchi** | A little life you keep - looks, moods, a personality you shape |
 | **Pokémon** | It's *yours*. You name it. You decide what it becomes |
 
-Sloppy is the face, not the whole machine. A WPF / PowerShell front end (PowerShell 7.6+) draws the pea, the chat surface and the state signals; the brain does the thinking behind it.
+Sloppy is the face, not the whole machine: a WPF / PowerShell front end draws the pea, the chat surface and the state signals, and the brain does the thinking behind it.
 
 - **Three views.** Ball (just the pea), Chat (Extended pane beside it), and Full (chat fills the work area of the display it's on, still draggable).
 - **One signal, one face.** Incoming agent events are stored with an identity, priority and lifetime, then resolved into a single effective signal - lower priority wins, newest breaks ties. Colour, shape and motion all follow that one signal, so the pea can't disagree with the agent it represents.
-- **A control deck, not a config file hunt.** One toolbar with Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood and Exit - hidden until you open it from the header.
+- **A control deck, not a config file hunt.** One toolbar - Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood, Exit - hidden until you open it from the header.
 - **Yours to shape.** Rename it, recolour it, pick a personality preset (calm, playful, curious, professional), and decide exactly what it can touch.
 - **A clean exit.** Say or type `Sloppy, shutdown`, then confirm with `yes`, `y` or `confirm`. Teardown stops timers, cancels the stream, rejects pending approvals, deletes the OpenCode session, closes chat, stops any local model it started, and shuts the app down. It never kills the process.
 
-## First 10 minutes
+## Who it's for
+
+- People who like a bit of company while they work.
+- People who want something small and friendly, not another giant chat window.
+- People who enjoy poking at settings until a thing feels like theirs.
+- People who secretly miss Clippy and are finally ready to admit it.
+
+## How to install
 
 You need Windows, an internet connection, and PowerShell 7.6 or newer. The app declares the 7.6 requirement itself (`#requires -Version 7.6` in `src/Slop.ps1`); the packaged setup will try to install it with `winget` if it's missing. If `winget` is unavailable, or an older PowerShell 7 is already installed, install 7.6+ manually (`winget install Microsoft.PowerShell`, or the MSI from the PowerShell releases page) and re-run setup. The git bootstrap never installs PowerShell for you.
 
@@ -43,44 +50,68 @@ $installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main
 
 You can also grab [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/releases/tag/v0.4.0) directly from the release and double-click it.
 
-1. The bootstrap downloads `SloppySetup.exe` from the `v0.4.0` release. If the asset is missing or the download fails, it falls back to the git bootstrap.
+1. The bootstrap downloads `SloppySetup.exe` from the `v0.4.0` release and verifies it against the release's `SHA256SUMS.txt`. If the asset is missing, unverified, or the download fails, it falls back to the git bootstrap.
 2. The fallback is a git bootstrap: clone, `git lfs pull`, Start Menu shortcut. That path needs `git` and `git-lfs` on PATH.
 3. Pick one folder. Everything lives there: app, runtime, models, and Sloppy's `data\` folder (`config.json`, `persona.md`).
-4. Setup downloads and SHA-256-verifies the brains: `Qwen3.5-2B-Q4_K_M.gguf` (1,312,164,352 bytes) and `ggml-small.bin` for voice input (487,601,967 bytes). Budget about 2 GB.
+4. Setup downloads and SHA-256-verifies the brains: `Qwen3.5-2B-Q4_K_M.gguf` and `ggml-small.bin` for voice input. Budget about 2 GB.
 5. Launch from the Start Menu. No console window; you get the pea and a tray icon.
 
-No GPU required. The app prefers the bundled CUDA runtime when an NVIDIA GPU is present and falls back to the CPU build otherwise. First run uses the built-in brain; turn on its file tools (and external folders, if you want it to look outside the Sloppy folder) in the control deck's Tools & Skills section. To connect OpenCode instead, switch to Tier 2 in the Brain section.
+To skip the folder picker and add a desktop shortcut, pass parameters to the same one-liner: `-InstallDir 'D:\Sloppy' -DesktopShortcut`.
 
-To skip the folder picker and add a desktop shortcut:
-
-```powershell
-$installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main/install.ps1
-& ([scriptblock]::Create($installer)) -InstallDir 'D:\Sloppy' -DesktopShortcut
-```
+No GPU required. The app prefers the bundled CUDA runtime when an NVIDIA GPU is present and falls back to the CPU build otherwise.
 
 Uninstall later from Apps & Features. `data\config.json` and `data\persona.md` are left behind on purpose, so a reinstall keeps your buddy's name and personality.
 
-## How it works
+## Stack
 
-Two brains behind one face.
+| Layer | Technology | Notes |
+|---|---|---|
+| UI | PowerShell 7.6 + WPF/XAML | Native Windows companion |
+| Tier 1 | llama.cpp b12676 + Qwen3.5-2B Q4_K_M GGUF | Local default brain |
+| Tier 2 | OpenCode service + SSE | Agentic tools, permissions, audit |
+| Voice | whisper.cpp + ggml-small | Local speech-to-text only |
+| Tests | Pester 6 | Headless contracts + shell checks |
 
-### Tier 1 - the built-in brain (default)
+## Frontend
 
-`llama.cpp` b12676 serves Qwen3.5-2B Q4_K_M on loopback (`127.0.0.1:18080`), so nothing you type, and nothing it reads, leaves this PC. It can call a read-only tool catalog - but only the parts your switches in **Tools & Skills** allow (the switch table is under [Permissions and safety](#permissions-and-safety)):
+The front end is PowerShell 7.6 running a WPF application (`src/Slop.ps1` is the entry point). It is one process drawing two surfaces:
+
+- **The pea** - a compact, always-on-top window with an organic membrane body (`Slop.Frame.ps1`), a particle "face" (`Slop.Face.ps1`), idle life and tricks (`Slop.Motion.ps1`), and a tray icon.
+- **The chat surface** (`Slop.ChatWindow.ps1`) - three views: Ball (pea only), Chat (Extended pane beside the pea) and Full (chat fills the work area of the current display). It holds the transcript, the composer, approval cards, and the control deck.
+- **One deck.** Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood and Exit all render inside the same deck body - there is no separate overlay page. The Privacy page opens from the pet's shortcut strip and lands in the same deck.
+
+Everything is wired in `Slop.ps1`: window placement and dragging (`Slop.PaneMovement.ps1`), the deck (`Slop.ControlDeck.ps1`), design tokens (`Slop.Design.ps1`), and the signal-to-colour/shape/motion mapping. There is no web view, no Electron, and no browser engine - plain WPF controls.
+
+## Backend
+
+"Backend" here means local processes and modules, not a server you log into:
+
+- **Tier 1 brain** - `runtime\llama-b12676-bin-win-*\llama-server.exe` serving `Qwen3.5-2B-Q4_K_M.gguf` on `127.0.0.1:18080`. `src/Slop.LocalModel.ps1` starts it, verifies it owns the process on that port (exe path, model argument, loopback listener, health probe), and stops only what it started or adopted.
+- **Tier 2 harness** - the OpenCode service (loopback HTTP + SSE, default `127.0.0.1:28894`), reached through `src/Slop.OpenCode.ps1` and `src/Slop.Adapter.OpenCode.ps1`.
+- **Voice** - `runtime\whisper\whisper-cli.exe` plus `ggml-small.bin`, invoked per utterance by `src/Slop.Audio.ps1`. Audio is written to a temp WAV, transcribed locally, and the WAV is deleted.
+- **State** - `data\config.json` (settings) and `data\persona.md` (your persona overlay), written atomically with a `.bak` copy.
+
+Voice input: opt-in push-to-talk audio is transcribed locally by the bundled Whisper small setup before it goes through the same text path. No spoken replies.
+
+## Tier 1
+
+The built-in brain. `llama.cpp` b12676 serves Qwen3.5-2B Q4_K_M on loopback, so nothing you type, and nothing it reads, leaves this PC.
+
+It can call a read-only tool catalog, but only the parts your switches in **Tools & Skills** allow:
 
 `search_files`, `read_file`, `list_dir`, `grep_text`, `read_file_range`, `list_tree`, `memory_list`, `memory_read`, `get_time`, `system_info`, `battery_status`, `port_listeners`, `process_list`.
 
-**How a tool call happens:** you ask something → the model replies with a tool call (a tool name plus JSON arguments) → Sloppy checks that the tool was offered this turn, checks the path against its policy, runs it locally and sends the result back to the model → the model writes its answer. A turn allows at most six tool calls or sixty seconds; after that the tools are withdrawn and the model must answer with what it has. There is no web, shell, write, delete or subagent tool by construction.
+**How a tool call happens:** you ask something → the model replies with a tool call (a tool name plus JSON arguments) → Sloppy checks that the tool was offered this turn, checks the path against its policy, runs it locally and sends the result back to the model → the model writes its answer. The system prompt states the live tool list, so the model is never told it has a tool that was switched off. A turn allows at most six tool calls or sixty seconds; after that the tools are withdrawn and the model must answer with what it has. File reads are capped (4,000 characters, 2 MB per file, 50 search hits, 30 grep hits across 20 files, 100 tree entries).
 
-### Tier 2 - OpenCode
+There is no web, shell, write, delete or subagent tool by construction - the read-only promise is structural, not prompt-based.
 
-Sloppy becomes a thin front for a local OpenCode service (loopback HTTP plus SSE, default `http://127.0.0.1:28894`). It defines no tools or switches of its own:
+## Tier 2
+
+The OpenCode harness. Sloppy becomes a thin front for the local OpenCode service (loopback HTTP plus SSE, default `http://127.0.0.1:28894`) and defines no tools or switches of its own:
 
 - **Settings come from OpenCode.** The agent (`sloppy`), model, provider and their capabilities are read from the running service, and permissions come from OpenCode's own configuration (`~/.config/opencode/opencode.jsonc` plus the project's `.opencode/opencode.jsonc`). The deck hides the capability switches on this tier because OpenCode owns the harness.
 - **The credential stays OpenCode's.** Sloppy reads the service password from `~/.config/opencode/service.json` (or `OPENCODE_PASSWORD`) at request time, requires a loopback URL, and never writes the password to its config, a URL or a log.
 - **Approvals stay yours.** When OpenCode asks for permission, Sloppy shows an in-chat card with Allow once / Reject - never "always allow" - and a generation guard stops a late click from approving a newer turn.
-
-Voice input: opt-in push-to-talk audio is transcribed locally by the bundled Whisper small setup before it goes through the same text path. No spoken replies.
 
 ## Permissions and safety
 
@@ -94,48 +125,88 @@ The deck's switches belong to **Tier 1**, the built-in brain, and are hidden on 
 
 All three start off, so the built-in brain begins with no tools. The other four stored switches (`webAccess`, `shellCommands`, `skillsPlugins`, `subagentsTasks`) only shape the generated OpenCode profile preview; they are not shown because they cannot grant anything Tier 1 does not have.
 
-On Tier 2, every agent action passes through OpenCode's permission request, which Sloppy renders as an Allow once / Reject card. The bundled `sloppy` agent ships under `.opencode\` with hard denies for credential stores and private fetch targets, and `startslop` installs it as the fallback when your service has no config of its own.
+On Tier 2, every agent action passes through OpenCode's permission request, which Sloppy renders as an Allow once / Reject card. The bundled `sloppy` agent ships under `.opencode\` with hard denies for credential stores and private fetch targets; the Start action of `tools/slop-control.ps1` installs it as the fallback when your service has no config of its own.
+
+## Onboarding
+
+First launch opens a four-step wizard (`src/Slop.Onboarding.ps1`):
+
+1. **Name** - what to call your companion, and (optionally) what to call you.
+2. **Colour** - one of six identity swatches, with a live pea preview.
+3. **Voice** - a personality preset (calm, playful, curious, professional) with a sample line, plus free-text instructions to keep.
+4. **Brain** - Built-in (offline, recommended), Custom (local OpenAI-compatible endpoint), or OpenCode with a local or remote provider (remote shows a disclosure first), with an Advanced setup expander.
+
+The result is written to `data\config.json` and `data\persona.md`. You can re-run it any time from the tray (**Restart onboarding**, **Edit personality**, **Change brain**), and it reopens automatically if the config becomes invalid.
+
+## Commands and control
+
+**Tray menu:** Restore · System Sense (on/off) · Edit personality · Change brain · Restart onboarding · Autostart (on/off) · Sleep model · Exit.
+
+**Control deck** (header toggle, hidden until opened): Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood, Exit. On Tier 2 the Tools & Skills switches are replaced by a read-only summary of OpenCode's agent, MCP servers, skill roots and permission rules.
+
+**Chat commands:**
+
+- Slash tricks - `/dance`, `/jump`, `/spin`, `/wave`, `/nod`, `/no`, `/wiggle`, `/bow`, `/excited`, `/startle`, `/sleepy`, `/peekaboo`, `/celebrate`, `/dizzy`, `/flip`, `/stretch`, `/squish`, `/beckon`, or `/trick <name>`. The app intercepts them before they reach the model.
+- `Sloppy, shutdown` - then `yes`, `y` or `confirm` to exit cleanly.
+- The mic button - push-to-talk voice note, transcribed locally, then sent as text.
+
+**Developer control:** `pwsh -File tools/slop-control.ps1 -Action Start|Stop|Status` starts/stops the app and reports the OpenCode service URL.
+
+## Architecture
+
+Sloppy is deliberately thin: it owns the face and the request lifecycle, not a second tool or permission engine.
+
+```text
+WPF shell (Slop.ps1)
+  pea + chat + deck + signals
+        |
+        |  route decision (Slop.Route.ps1)
+        +--> Tier 1: llama-server 127.0.0.1:18080
+        |      read-only tools, bounded loop
+        |
+        +--> Tier 2: OpenCode service 127.0.0.1:28894 (HTTP + SSE)
+               sessions - agents - tools - permissions - MCP
+        |
+  Slop.Lifecycle.ps1  phases, generation guard, SSE parsing, cancellation
+```
+
+The request lifecycle has a generation guard at both enqueue and dequeue, token-aware reads (a stalled server cannot freeze the UI), and unconditional disposal. The Tier 2 bridge subscribes to SSE before prompting, filters to a nine-type event allowlist, matches the session id exactly, and never logs raw event payloads. The full design record is in [docs/architecture.md](docs/architecture.md).
+
+## Scaffolding
+
+```text
+Sloppy/
+  src/         PowerShell + WPF app (Slop.ps1 entry point, one module per concern)
+  agent/       Sloppy's identity pack: SLOPPY.md, BRAND.md, abilities/
+  runtime/     bundled llama.cpp builds, Qwen GGUF, Whisper CLI/model (Git LFS)
+  installer/   Inno Setup script (Sloppy.iss)
+  tools/       install, asset fetch, preflight, process control, verifiers
+  tests/       Pester 6 suites (*-check.ps1)
+  docs/        architecture, product direction, security notes, plans
+  data/        local user data: config.json, persona.md (created at runtime)
+  assets/      hero art and sloppy.ico
+install.ps1, install.cmd, run.cmd, run.vbs   bootstrap and launchers at the root
+```
 
 ## Verify it yourself
 
 ```powershell
-# Pester aggregate (Pester 6+)
 pwsh -NoProfile -Command "Import-Module Pester -MinimumVersion 6.0; Invoke-Pester -Path 'tests/Slop.Tests.ps1' -CI -Output Detailed"
-
-# Geometry verifier
 pwsh -NoProfile -File tools/verify-geometry.ps1
-
-# Live UI verifier: expand, maximize, send, stream, drag, collapse
-pwsh -NoProfile -File tools/verify-motion.ps1
+pwsh -NoProfile -File tools/verify-motion.ps1   # live UI: expand, send, stream, drag, collapse
 ```
 
-## Stack
+## CTA
 
-| Layer | Technology | Notes |
-|---|---|---|
-| UI | PowerShell 7.6 + WPF/XAML | Native Windows companion |
-| Tier 1 | llama.cpp b12676 + Qwen3.5-2B Q4_K_M GGUF | Local default brain |
-| Tier 2 | OpenCode service + SSE | Agentic tools, permissions, audit |
-| Tests | Pester 6 | Headless contracts + shell checks |
+Install it, name the pea, and tell it what to do. If something feels off or a tool misbehaves, open an issue on the repo with the exact command and the output you saw - that is what gets fixed.
 
-## Who it's for
+## Links
 
-- People who like a bit of company while they work.
-- People who want something small and friendly, not another giant chat window.
-- People who enjoy poking at settings until a thing feels like theirs.
-- People who secretly miss Clippy and are finally ready to admit it.
-
-## Docs
-
+- [Releases](https://github.com/shahriarhaqueabir/Sloppy/releases)
 - [Architecture](docs/architecture.md)
 - [Technical showcase](docs/SHOWCASE.md)
 - [Product direction](docs/product-direction.md)
 - [Security notes](docs/security/)
-
-## What it is not
-
-Not a model, not a standalone chatbot, not a hosted service. Sloppy is a desktop front end; capability and safety policy live in the brain it talks to. The companion is still early - shipped behaviour is documented in the architecture notes, not in marketing copy.
-
-## License
-
-MIT - see [LICENSE](LICENSE). The desktop icon ships as `assets/sloppy.ico`.
+- [Third-party notices](docs/third-party-notices.md)
+- [OpenCode](https://opencode.ai/) · [llama.cpp](https://github.com/ggml-org/llama.cpp) · [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
+- License: MIT - see [LICENSE](LICENSE).

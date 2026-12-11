@@ -333,11 +333,15 @@ The deck Settings section exposes Voice and Model cards that save through
 `Slop.Config.ps1`, plus a read-only Data path from `Get-SlopConfigPath`;
 directory relocation is a separate spec.
 
-The control deck (`src/Slop.ControlDeck.ps1`) has six sections — Overview,
-Settings, Data, Tools & Skills, Under the hood, Exit. Its switches are a Tier 1
-tool-permission surface: they gate the built-in brain's file tools and are hidden
-on Tier 2, where OpenCode owns the harness. The same toggle keys feed the
-deny-first OpenCode profile preview in `src/Slop.CapabilityToggles.ps1` and
+The control deck (`src/Slop.ControlDeck.ps1`) is the single settings surface:
+Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood and
+Exit all render inside `DeckSectionsStack`, with the Privacy page reachable from
+the pet's shortcut strip. There is no separate destination overlay. Its switches
+are a Tier 1 tool-permission surface: they gate the built-in brain's file and
+system tools and are hidden on Tier 2, where OpenCode owns the harness and the
+deck shows a read-only summary of OpenCode's agent, MCP servers, skill roots and
+permission rules instead. The same toggle keys feed the deny-first OpenCode
+profile preview in `src/Slop.CapabilityToggles.ps1` and
 `src/Slop.OpenCodeProfile.ps1`; all are off by default. Conversation bubbles
 are read-only `TextBox` elements: selectable only with the caret, never editable,
 with no Copy, clipboard, or read-aloud affordance.

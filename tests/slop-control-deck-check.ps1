@@ -347,6 +347,40 @@ Describe 'Slop control deck' {
             '\$tierCombo\.Add_SelectionChanged\(\{[\s\S]{0,800}\}\)').Value
         $tierHandler | Should -Match 'if \(\$script:DeckModelUiUpdating\) \{ return \}'
     }
+
+    It 'routes destinations through the deck instead of a separate overlay' {
+        $show = [regex]::Match($script:ShellSrc,
+            'function Show-SlopDestination[\s\S]{0,2600}(?=\r?\nfunction )').Value
+        $show | Should -Match 'Set-SlopDeckExpandedState -Open \$true'
+        $show | Should -Match 'Set-SlopControlDeckSection -Name \$Name'
+        $show | Should -Match 'Set-SlopDeckExpandedState -Open \$false'
+        $show | Should -Not -Match 'DestinationHost'
+    }
+
+    It 'refreshes the switches when Tools opens or the brain is saved' {
+        $section = [regex]::Match($script:ShellSrc,
+            'function Set-SlopControlDeckSection[\s\S]{0,2600}(?=\r?\nfunction )').Value
+        $section | Should -Match 'Initialize-SlopControlDeckToggles'
+        $brain = [regex]::Match($script:ShellSrc,
+            'function Save-SlopBrain[\s\S]{0,3200}(?=\r?\nfunction )').Value
+        $brain | Should -Match 'Initialize-SlopControlDeckToggles'
+    }
+
+    It 'summarizes OpenCode tools and skills read-only for Tier 2' {
+        . (Join-Path $PSScriptRoot '../src/Slop.OpenCode.ps1')
+        $globalCfg = Join-Path $TestDrive 'global.json'
+        $projectCfg = Join-Path $TestDrive 'project.json'
+        Set-Content -LiteralPath $globalCfg -Value '{"model":"opencode/big-pickle","skills":["C:/skills"],"mcp":{"servers":{"exa":{"type":"remote"}}},"permissions":[{"action":"read","resource":"*","effect":"allow"}]}'
+        Set-Content -LiteralPath $projectCfg -Value '{"agents":{"sloppy":{"permissions":[{"action":"webfetch","resource":"*","effect":"ask"},{"action":"shell","resource":"git status *","effect":"allow"}]}}}'
+        $summary = Get-SlopOpenCodeToolSummary -GlobalConfigPath $globalCfg -ProjectConfigPath $projectCfg
+        $summary.Ok | Should -BeTrue
+        $summary.Text | Should -Match 'exa'
+        $summary.Text | Should -Match 'C:/skills'
+        $summary.Text | Should -Match 'webfetch\s+\*\s+->\s+ask'
+        $summary.Text | Should -Match 'shell\s+git status \*\s+->\s+allow'
+        $summary.Text | Should -Match 'read-only'
+        $script:ChatSrc | Should -Match 'x:Name="DeckToolsReadOnlyText"'
+    }
 }
 
 Describe 'Tier 2 picker resilience' {
