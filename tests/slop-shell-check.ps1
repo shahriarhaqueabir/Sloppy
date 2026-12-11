@@ -363,6 +363,7 @@ Assert-True ($src -match "'thinking'\s*\{\s*'spiro-tight'") 'thinking tightens t
 Assert-True ($src -match "'approval'\s*\{\s*'spiro-rose'") 'approval pulses a rose'
 Assert-True ($src -match 'Get-SlopSenseFacePattern -Kind') 'sense alerts drive the face'
 Assert-True ($src -match 'spiro-bloom') 'success blooms'
+Assert-True ($src -match "MoodPulse\.Value -ge 0\.6\) \{ 'spiro-bloom' \} else \{ 'burst' \}") 'success blooms first, then bursts as the pulse decays'
 Assert-True ($src -match "-notin @\('error','critical','approval'\)") 'transient override never masks an urgent state'
 
 Describe 'Slop shell / XAML static checks' {

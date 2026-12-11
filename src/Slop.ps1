@@ -3150,7 +3150,7 @@ $script:MotionTimer.Add_Tick({
     $pattern = switch -Exact ($sig.Kind) {
         'working'   { 'spiro-draw' }
         'tool'      { 'spiro-helix' }
-        'success'   { if ($script:Motion.MoodPulse.Value -lt 0.6) { 'spiro-bloom' } else { 'burst' } }
+        'success'   { if ($script:Motion.MoodPulse.Value -ge 0.6) { 'spiro-bloom' } else { 'burst' } }
         'error'     { 'cross' }
         'critical'  { 'cross' }
         'approval'  { 'spiro-rose' }
