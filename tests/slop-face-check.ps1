@@ -140,6 +140,19 @@ $smallYs = @($face.Children | ForEach-Object { [System.Windows.Controls.Canvas]:
 Assert-True (($smallXs | Measure-Object -Minimum).Minimum -ge 0 -and ($smallXs | Measure-Object -Maximum).Maximum -le 48) 'spiro-scan stays inside a 48x48 region horizontally'
 Assert-True (($smallYs | Measure-Object -Minimum).Minimum -ge 0 -and ($smallYs | Measure-Object -Maximum).Maximum -le 48) 'spiro-scan stays inside a 48x48 region vertically'
 
+# every shape stays alive: the pattern moves even when the shape itself is fixed
+foreach ($pattern in @('smile','heart','cross','grid')) {
+    # settle the morph first so only intrinsic motion can change the positions
+    for ($t = 1.0; $t -le 3.0; $t += 0.5) {
+        Update-SlopFaceLayer -Target $face -Time $t -Speed 1.0 -Width 96 -Height 96 -Pattern $pattern
+    }
+    Update-SlopFaceLayer -Target $face -Time 4.0 -Speed 1.0 -Width 96 -Height 96 -Pattern $pattern
+    $mA = @($face.Children | ForEach-Object { '{0:F3},{1:F3}' -f [System.Windows.Controls.Canvas]::GetLeft($_), [System.Windows.Controls.Canvas]::GetTop($_) }) -join '|'
+    Update-SlopFaceLayer -Target $face -Time 5.0 -Speed 1.0 -Width 96 -Height 96 -Pattern $pattern
+    $mB = @($face.Children | ForEach-Object { '{0:F3},{1:F3}' -f [System.Windows.Controls.Canvas]::GetLeft($_), [System.Windows.Controls.Canvas]::GetTop($_) }) -join '|'
+    Assert-True ($mA -ne $mB) "$pattern keeps moving over time"
+}
+
 Describe 'Slop face layer' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name

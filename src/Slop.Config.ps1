@@ -17,6 +17,12 @@ $script:SlopIdentityColors = @{
     ember = '#EC4899'
     sky   = '#38BDF8'
     stone = '#94A3B8'
+    mint  = '#6EE7B7'
+    ice   = '#67E8F9'
+    lilac = '#C4B5FD'
+    coral = '#FB7185'
+    lime  = '#A3E635'
+    rose  = '#F472B6'
 }
 $script:SlopBrains = @('builtin', 'custom', 'opencode')
 $script:SlopPersonalities = @('calm', 'playful', 'curious', 'professional')

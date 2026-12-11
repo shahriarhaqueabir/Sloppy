@@ -76,12 +76,13 @@ Describe 'Slop.Config' {
         $r.Config.localContextSize | Should -Be 8192
     }
 
-    It 'returns six identity colors, none of which is a semantic signal hex' {
+    It 'returns twelve identity colors, none of which is a semantic signal hex' {
         $colors = Get-SlopIdentityColors
-        @($colors.Keys).Count | Should -Be 6
+        @($colors.Keys).Count | Should -Be 12
         $signals = @('#3B82F6', '#F59E0B', '#22C55E', '#EF4444')
         foreach ($hex in $colors.Values) { $signals | Should -Not -Contain $hex }
         Get-SlopIdentityColor ocean | Should -Be '#6366F1'
+        Get-SlopIdentityColor mint | Should -Be '#6EE7B7'
         { Get-SlopIdentityColor 'not-a-swatch' } | Should -Throw
     }
 

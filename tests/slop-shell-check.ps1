@@ -217,7 +217,8 @@ Assert-True ($src -match '\$window\.Add_LocationChanged') 'pet window location c
 Assert-True ($src -match 'Test-SlopPaneClampNeeded') 'location clamp tolerates tiny corrections'
 Assert-True ($src -match '\$pattern = switch -Exact \(\$sig\.Kind\)') 'face tick chooses a pattern from effective signal before drawing'
 Assert-True ($src -match '\$sig = Get-SlopSignal -State \$script:Motion') 'face tick resolves the effective signal explicitly'
-Assert-True ($src -match '\$sig\.Kind -in @\(''approval'',''stalled'',''warning'',''thinking'',''error'',''critical''\)') 'attention/error kinds drive the frozen face state'
+Assert-True ($src -notmatch '\$sig\.Kind -in @\(''approval'',''stalled'',''warning'',''thinking'',''error'',''critical''\)') 'attention states are not frozen - the face always moves'
+Assert-True ($src -match 'if \(\$script:ReducedMotion\) \{ \$frozen = \$true') 'reduced motion is the only thing that freezes the face'
 Assert-True ($src -match '0\.3 \+ 1\.7 \* \$script:Motion\.MoodPulse\.Value') 'success face speed follows the mood pulse'
 Assert-True ($src -notmatch 'Update-SlopFaceLayer[^\r\n]*-Pattern \$script:Motion\.FaceExpression') 'face pattern is chosen, not passed straight from the idle action'
 Assert-True ($src -notmatch 'ThoughtAccumulator') 'old random thought timer is gone'
@@ -365,6 +366,9 @@ Assert-True ($src -match 'Get-SlopSenseFacePattern -Kind') 'sense alerts drive t
 Assert-True ($src -match 'spiro-bloom') 'success blooms'
 Assert-True ($src -match "MoodPulse\.Value -ge 0\.6\) \{ 'spiro-bloom' \} else \{ 'burst' \}") 'success blooms first, then bursts as the pulse decays'
 Assert-True ($src -match "-notin @\('error','critical','approval'\)") 'transient override never masks an urgent state'
+
+Assert-True ($src -match '\$SlopColors\[''idle''\]\s*=\s*\$identity') 'identity colour feeds the idle signal colour'
+Assert-True ($src -match '\$sig = Get-SlopSignal -State \$script:Motion[\s\S]{0,120}Set-SlopVisualFromSignal -Signal \$sig') 'saving a colour re-applies the idle visual'
 
 Describe 'Slop shell / XAML static checks' {
     foreach ($check in $script:SlopChecks) {

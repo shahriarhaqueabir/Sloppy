@@ -84,7 +84,7 @@ $script:SlopDesignTokens = [ordered]@{
     'face.scatter'         = 0.46
     'face.size.min'        = 1.0
     'face.size.max'        = 2.6
-    'face.region.compact'  = 96
+    'face.region.compact'  = 144
     'face.inset.compact'   = 4
 }
 

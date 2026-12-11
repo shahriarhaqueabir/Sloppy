@@ -221,6 +221,20 @@ function Update-SlopFaceLayer {
             'smile' { $a = [Math]::PI + [Math]::PI * ($i / [Math]::Max(1.0, $count - 1)); $nx = 0.5 + 0.34 * [Math]::Cos($a); $ny = 0.55 + 0.14 * [Math]::Sin($a) }
             default { if (-not $drawOn) { $nx=$d.X+$driftX; $ny=$d.Y+$driftY } }
         }
+        # Nothing sits still: the whole shape sways like a pendulum and each dot
+        # orbits its slot a little, so even a fixed shape (heart, cross, grid,
+        # smile) stays alive without losing its identity. Reduced motion keeps
+        # phaseTime at 0 and stays static.
+        if ($phaseTime -ne 0.0) {
+            $rot = 0.12 * [Math]::Sin($phaseTime * 0.7 * $Speed)
+            $rdx = $nx - 0.5
+            $rdy = ($ny - 0.5) / 0.85
+            $rc = [Math]::Cos($rot); $rs = [Math]::Sin($rot)
+            $nx = 0.5 + $rdx * $rc - $rdy * $rs
+            $ny = 0.5 + 0.85 * ($rdx * $rs + $rdy * $rc)
+            $nx += 0.020 * [Math]::Cos($phaseTime * 0.9 + $i * 0.75)
+            $ny += 0.020 * [Math]::Sin($phaseTime * 1.1 + $i * 0.55)
+        }
         $nx = [Math]::Min(1.0, [Math]::Max(0.0, $nx))
         $ny = [Math]::Min(1.0, [Math]::Max(0.0, $ny))
         $toNx[$i] = $nx; $toNy[$i] = $ny

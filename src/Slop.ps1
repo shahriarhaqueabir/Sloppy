@@ -1978,9 +1978,17 @@ function Update-SlopRouteBadgeFromConfig {
 function Update-SlopIdentityFromConfig {
     $cfg = $script:SlopConfigResult.Config
     if (-not $cfg) { return }
+    $identity = Get-SlopIdentityColor -ColorKey ([string]$cfg.color)
     $script:IdentityBrush = [System.Windows.Media.SolidColorBrush]::new(
-        [System.Windows.Media.BrushConverter]::new().ConvertFromString(
-            (Get-SlopIdentityColor -ColorKey ([string]$cfg.color))).Color)
+        [System.Windows.Media.BrushConverter]::new().ConvertFromString($identity).Color)
+    # The identity swatch IS the pet's default colour: the idle signal reads
+    # from this palette entry, so a saved swatch shows immediately. Active
+    # signals (thinking, working, error) still override it until they clear.
+    $SlopColors['idle'] = $identity
+    if ($script:ColorBrushes) {
+        $sig = Get-SlopSignal -State $script:Motion
+        if ($sig.Color -eq 'idle') { Set-SlopVisualFromSignal -Signal $sig }
+    }
 }
 
 function Set-SlopComboItems {
@@ -3177,7 +3185,7 @@ $script:MotionTimer.Add_Tick({
         'ring' { 1.0 } 'line' { 1.0 } 'spiral' { 0.5 }
         default { 0.3 }
     } }
-    $frozen = $sig.Kind -in @('approval','stalled','warning','thinking','error','critical')
+    $frozen = $false
     if ($script:ReducedMotion) { $frozen = $true; $speed = 0.0 }
     Update-SlopFaceLayer -Target $script:FaceLayer -Time ([DateTime]::UtcNow.Ticks / 1e7) -Speed $speed -Width $script:FaceRegion.Width -Height $script:FaceRegion.Height -Frozen:$frozen -Pattern $pattern -Inset ([double](Get-SlopDesignToken -Name 'face.inset.compact'))
 })
