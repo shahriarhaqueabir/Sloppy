@@ -21,17 +21,17 @@ $script:FaceBaseColors = $null
 # the ring across the 32 dots, hand-picked per pattern so no rosette aliases.
 $script:FaceSpiro = @{
     'spiro-calm'     = @{ Ring = 7;  Inner = 3; Offset = 5; Turns = 3; Palette = 'focus' }
-    'spiro-orbit'    = @{ Ring = 5;  Inner = 2; Offset = 4; Turns = 3; Palette = 'focus' }
-    'spiro-tight'    = @{ Ring = 9;  Inner = 4; Offset = 6; Turns = 3; Palette = 'thinking' }
+    'spiro-orbit'    = @{ Ring = 5;  Inner = 2; Offset = 4; Turns = 2; Palette = 'focus' }
+    'spiro-tight'    = @{ Ring = 9;  Inner = 4; Offset = 6; Turns = 4; Palette = 'thinking' }
     'spiro-draw'     = @{ Ring = 8;  Inner = 3; Offset = 6; Turns = 3; Palette = 'focus' }
-    'spiro-helix'    = @{ Ring = 11; Inner = 5; Offset = 3; Turns = 3; Palette = 'focus' }
+    'spiro-helix'    = @{ Ring = 11; Inner = 5; Offset = 3; Turns = 5; Palette = 'focus' }
     'spiro-rose'     = @{ Ring = 8;  Inner = 3; Offset = 7; Turns = 3; Palette = 'accent' }
     'spiro-fade'     = @{ Ring = 6;  Inner = 3; Offset = 4; Turns = 3; Palette = 'primary' }
-    'spiro-shard'    = @{ Ring = 6;  Inner = 4; Offset = 6; Turns = 3; Palette = 'thinking' }
-    'spiro-bloom'    = @{ Ring = 10; Inner = 4; Offset = 8; Turns = 3; Palette = 'success' }
-    'spiro-heavy'    = @{ Ring = 4;  Inner = 3; Offset = 6; Turns = 2; Palette = 'thinking' }
-    'spiro-fever'    = @{ Ring = 10; Inner = 3; Offset = 5; Turns = 4; Palette = 'error' }
-    'spiro-contract' = @{ Ring = 6;  Inner = 5; Offset = 2; Turns = 3; Palette = 'thinking' }
+    'spiro-shard'    = @{ Ring = 6;  Inner = 4; Offset = 6; Turns = 2; Palette = 'thinking' }
+    'spiro-bloom'    = @{ Ring = 10; Inner = 4; Offset = 8; Turns = 2; Palette = 'success' }
+    'spiro-heavy'    = @{ Ring = 4;  Inner = 3; Offset = 6; Turns = 3; Palette = 'thinking' }
+    'spiro-fever'    = @{ Ring = 10; Inner = 3; Offset = 5; Turns = 3; Palette = 'error' }
+    'spiro-contract' = @{ Ring = 6;  Inner = 5; Offset = 2; Turns = 5; Palette = 'thinking' }
     'spiro-scan'     = @{ Ring = 12; Inner = 1; Offset = 6; Turns = 2; Palette = 'focus' }
 }
 $script:FacePalette = @{
@@ -67,6 +67,17 @@ function Get-SlopFacePatternSpeed {
         'ring' { 1.0 } 'line' { 1.0 } 'spiral' { 0.5 }
         default { 0.3 }
     }
+}
+
+function Get-SlopOrbCatalogText {
+    # Grouped so /orbs is readable: shapes, motion, rosettes.
+    $rosettes = @($script:SlopFacePatterns | Where-Object { $_ -like 'spiro-*' })
+    $shapes = @('scattered','ring','cluster','line','cross','grid','star','heart','orbit','double-ring','burst','smile','diamond','triangle','crescent','flower')
+    $motionPatterns = @($script:SlopFacePatterns | Where-Object { $_ -notlike 'spiro-*' -and $shapes -notcontains $_ })
+    return ('Orb patterns - shapes: ' + ($shapes -join ', ') +
+        ' | motion: ' + ($motionPatterns -join ', ') +
+        ' | rosettes: ' + ($rosettes -join ', ') +
+        '. Use /orb <name>; /wave is a trick.')
 }
 
 function Resolve-SlopOrbCommand {
@@ -264,10 +275,10 @@ function Update-SlopFaceLayer {
             'flower' { $a=6.2831853*$i/$count; $r=0.32*(0.6+0.4*[Math]::Cos(6*$a+$phaseTime*0.5*$Speed)); $nx=0.5+$r*[Math]::Cos($a); $ny=0.5+$r*0.85*[Math]::Sin($a) }
             'helix' { $a=6.2831853*$i/$count+$phaseTime*0.2*$Speed; $r=0.30; $nx=0.5+$r*[Math]::Cos($a); $ny=0.15+0.70*($i/[Math]::Max(1.0,$count-1)) }
             'diamond' { $t=($i/$count); $side=[Math]::Floor($t*4); $st=($t*4)-$side; switch($side){ 0{$nx=0.5+0.35*$st;$ny=0.15+0.35*$st} 1{$nx=0.85-0.35*$st;$ny=0.5+0.35*$st} 2{$nx=0.5-0.35*$st;$ny=0.85-0.35*$st} default{$nx=0.15+0.35*$st;$ny=0.5-0.35*$st} } }
-            'triangle' { $t=($i/$count); $side=[Math]::Floor($t*3); $st=($t*3)-$side; switch($side){ 0{$nx=0.5;$ny=0.15+0.60*$st;$nx=0.5-0.30*$st} 1{$nx=0.20+0.60*$st;$ny=0.75} default{$nx=0.80-0.30*$st;$ny=0.75-0.60*$st} } }
+            'triangle' { $t=($i/$count); $side=[Math]::Floor($t*3); $st=($t*3)-$side; switch($side){ 0{$nx=0.5-0.30*$st;$ny=0.15+0.60*$st} 1{$nx=0.20+0.60*$st;$ny=0.75} default{$nx=0.80-0.30*$st;$ny=0.75-0.60*$st} } }
             'crescent' { $a=6.2831853*$i/$count; $r=0.35; $nx=0.5+$r*[Math]::Cos($a); $ny=0.5+$r*0.85*[Math]::Sin($a); if($nx -gt 0.55){ $nx=0.55-($nx-0.55)*0.6 } }
             'burst' { $a=6.2831853*$i/$count+$phaseTime*0.05*$Speed; $r=0.10+0.34*(($i%3)/2.0); $nx=0.5+$r*[Math]::Cos($a); $ny=0.5+$r*0.85*[Math]::Sin($a) }
-            'smile' { $a = [Math]::PI + [Math]::PI * ($i / [Math]::Max(1.0, $count - 1)); $nx = 0.5 + 0.34 * [Math]::Cos($a); $ny = 0.55 + 0.14 * [Math]::Sin($a) }
+            'smile' { $a = [Math]::PI + [Math]::PI * ($i / [Math]::Max(1.0, $count - 1)); $nx = 0.5 + 0.34 * [Math]::Cos($a); $ny = 0.55 - 0.14 * [Math]::Sin($a) }
             default { if (-not $drawOn) { $nx=$d.X+$driftX; $ny=$d.Y+$driftY } }
         }
         # Nothing sits still: the whole shape sways like a pendulum and each dot

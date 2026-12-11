@@ -2737,6 +2737,12 @@ $script:SlopSendAction = {
     if (Invoke-SlopShutdownRequest -Text $text) { return }
     $trick = Resolve-SlopTrickCommand -Text $text
     if ($trick) {
+        # A trick takes over the field; drop any /orb preview still holding it.
+        $script:FaceOverrideUntil = [DateTime]::MinValue
+        if ($script:ReducedMotion) {
+            Add-Bubble -Text "*$trick* - motion is reduced, so nothing moves" -IsUser $false
+            return
+        }
         if ($script:Motion) { Invoke-SlopTrick -State $script:Motion -Trick $trick }
         $verb = switch ($trick) {
             'jump'      { 'hops high' }
@@ -2776,7 +2782,7 @@ $script:SlopSendAction = {
     $orb = Resolve-SlopOrbCommand -Text $text
     if ($null -ne $orb) {
         if ($orb -eq '__list__') {
-            Add-Bubble -Text ('Orb patterns: ' + ((Get-SlopFacePatternNames) -join ', ')) -IsUser $false
+            Add-Bubble -Text (Get-SlopOrbCatalogText) -IsUser $false
             return
         }
         $script:FaceOverridePattern = $orb
@@ -2785,7 +2791,7 @@ $script:SlopSendAction = {
         Add-Bubble -Text "*orbs: $orb*" -IsUser $false
         return
     }
-    if ($text -match '^/orbs?\b') {
+    if ($text -imatch '^/orbs?\b') {
         Add-Bubble -Text ("Unknown orb pattern '$text'. Try /orbs for the list.") -IsUser $false
         return
     }
@@ -3200,9 +3206,15 @@ $script:MotionTimer.Add_Tick({
         'idle'      { if ($script:Motion.FaceExpression -ne 'scattered') { $script:Motion.FaceExpression } else { Get-SlopIdleFacePattern -Seconds $script:IdleSeconds } }
         default     { $script:Motion.FaceExpression }
     }
+    # A user-invoked trick owns the orb story unless the agent is in an
+    # error/approval state that must stay visible.
+    if ($script:Motion.Trick -and $sig.Kind -notin @('error','critical','approval')) {
+        $pattern = $script:Motion.FaceExpression
+    }
     if ($overrideActive) { $pattern = $script:FaceOverridePattern }
     $speed = if ($overrideActive) { $script:FaceOverrideSpeed } else {
-        if ($pattern -eq 'burst') { 0.3 + 1.7 * $script:Motion.MoodPulse.Value }
+        if ($script:Motion.Trick) { [double]$script:Motion.FaceSpeed }
+        elseif ($pattern -eq 'burst') { 0.3 + 1.7 * $script:Motion.MoodPulse.Value }
         else { Get-SlopFacePatternSpeed -Pattern $pattern }
     }
     $frozen = $false

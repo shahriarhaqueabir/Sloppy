@@ -48,9 +48,9 @@ $installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main
 & ([scriptblock]::Create($installer))
 ```
 
-You can also grab [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/releases/tag/v0.4.0) directly from the release and double-click it.
+You can also grab [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/releases/tag/v0.4.1) directly from the release and double-click it.
 
-1. The bootstrap downloads `SloppySetup.exe` from the `v0.4.0` release and verifies it against the release's `SHA256SUMS.txt`. If the asset is missing, unverified, or the download fails, it falls back to the git bootstrap.
+1. The bootstrap downloads `SloppySetup.exe` from the `v0.4.1` release and verifies it against the release's `SHA256SUMS.txt`. If the asset is missing, unverified, or the download fails, it falls back to the git bootstrap.
 2. The fallback is a git bootstrap: clone, `git lfs pull`, Start Menu shortcut. That path needs `git` and `git-lfs` on PATH.
 3. Pick one folder. Everything lives there: app, runtime, models, and Sloppy's `data\` folder (`config.json`, `persona.md`).
 4. Setup downloads and SHA-256-verifies the brains: `Qwen3.5-2B-Q4_K_M.gguf` and `ggml-small.bin` for voice input. Budget about 2 GB.

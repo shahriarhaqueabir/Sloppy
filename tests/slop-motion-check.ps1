@@ -365,6 +365,46 @@ foreach ($name in $choreographed) {
     }
 }
 
+# A trick is foreground: invoking it mid-ambient-action must still hop.
+$midAmbient = New-SlopMotionState
+$midAmbient.Phase = 'wander'
+$midAmbient.PhaseTime = 0.0
+Invoke-SlopTrick -State $midAmbient -Trick 'startle'
+$midMinY = 0.0
+for ($i = 0; $i -lt 150; $i++) {
+    Update-SlopMotionState -State $midAmbient -Dt (1.0 / 30.0)
+    if ($midAmbient.Y -lt $midMinY) { $midMinY = $midAmbient.Y }
+    if (-not $midAmbient.Trick) { break }
+}
+Assert-True ($midMinY -lt -20.0) "a trick invoked mid-wander still hops (minY=$([Math]::Round($midMinY,1)))"
+
+# Distinct hop shapes: fireworks repeats, meteor-shower launches once and dodges.
+function Get-HopEpisodes($Samples) {
+    $n = 0; $was = $false
+    foreach ($s in $Samples) { $is = ($s.Y -lt -5.0); if ($is -and -not $was) { $n++ }; $was = $is }
+    return $n
+}
+$fw = Invoke-TrickWindow -Trick 'fireworks' -Seconds 6.0
+$mt = Invoke-TrickWindow -Trick 'meteor-shower' -Seconds 6.0
+Assert-True ((Get-HopEpisodes $fw.Samples) -ge 2) "fireworks repeats its hops ($(Get-HopEpisodes $fw.Samples) episodes)"
+Assert-True ((Get-HopEpisodes $mt.Samples) -eq 1) "meteor-shower launches once then dodges ($(Get-HopEpisodes $mt.Samples) episodes)"
+
+# Every opening orb phase must outlast the ~0.7 s crossfade, and phases increase.
+foreach ($name in $script:SlopTrickOrbPhases.Keys) {
+    $phases = @($script:SlopTrickOrbPhases[$name])
+    Assert-True ($phases[0].Until -ge 0.75) "$name opening orb phase outlasts the crossfade (Until=$($phases[0].Until))"
+    for ($p = 1; $p -lt $phases.Count; $p++) {
+        Assert-True ($phases[$p].Until -gt $phases[$p - 1].Until) "$name orb phases increase"
+    }
+}
+
+# Reduced motion ends an ambient action instead of freezing it forever.
+$reducedAmbient = New-SlopMotionState
+$reducedAmbient.Phase = 'wander'
+$reducedAmbient.PhaseTime = 0.0
+Update-SlopMotionState -State $reducedAmbient -Dt (1.0 / 30.0) -ReducedMotion
+Assert-True ($reducedAmbient.Phase -eq 'idle') 'reduced motion snaps an ambient phase to idle'
+
 # Retired duplicates must be gone from the catalog and the machine.
 Assert-True ($null -eq (Resolve-SlopTrickCommand -Text '/dizzy')) 'retired /dizzy no longer resolves'
 Assert-True ($null -eq (Resolve-SlopTrickCommand -Text '/excited')) 'retired /excited no longer resolves'

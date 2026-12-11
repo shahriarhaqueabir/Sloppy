@@ -3,7 +3,7 @@
 ; CLI: SloppySetup.exe /DIR="D:\Sloppy" /TASKS=desktopicon /VERYSILENT
 ; install.ps1 maps -InstallDir to /DIR= and -DesktopShortcut to /TASKS=desktopicon.
 #define MyAppName "Sloppy"
-#define MyAppVersion "0.4.0"
+#define MyAppVersion "0.4.1"
 #define MyAppPublisher "shahriarhaqueabir"
 #define MyAppExeName "run.vbs"
 #define MyAppId "{{B8E1A0C4-6D4E-4A4B-9C7B-2F1E0D3A5B71}"

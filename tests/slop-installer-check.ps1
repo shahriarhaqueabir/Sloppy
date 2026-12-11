@@ -7,12 +7,12 @@ Describe 'Slop installer contracts' {
     It 'pins both large assets with a destination and SHA-256' {
         $manifest = Get-Content (Join-Path $root 'tools/slop-assets.json') -Raw | ConvertFrom-Json
         $manifest.version | Should -Be 1
-        $manifest.release | Should -Be 'v0.4.0'
+        $manifest.release | Should -Be 'v0.4.1'
         @($manifest.assets).Count | Should -Be 2
         foreach ($a in $manifest.assets) {
             $a.sha256 | Should -Match '^[0-9A-F]{64}$'
             $a.destination | Should -Not -Match '^\.'
-            $a.url | Should -Match '^https://github\.com/shahriarhaqueabir/Sloppy/releases/download/v0\.4\.0/'
+            $a.url | Should -Match '^https://github\.com/shahriarhaqueabir/Sloppy/releases/download/v0\.4\.1/'
         }
         @($manifest.assets.name) | Should -Be @('Qwen3.5-2B-Q4_K_M.gguf','ggml-small.bin')
     }

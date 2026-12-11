@@ -323,6 +323,11 @@ Assert-True ($src -match '''DeckCustomizeButton''[\s\S]{0,600}Set-SlopControlDec
 Assert-True ($src -match 'Resolve-SlopOrbCommand') 'the orb preview commands are wired'
 Assert-True ($src -match 'FaceOverridePattern\s*=\s*\$orb') 'the orb preview drives the face override'
 Assert-True ($src.IndexOf('Resolve-SlopTrickCommand -Text $text') -lt $src.IndexOf('Resolve-SlopOrbCommand -Text $text')) 'tricks take priority over same-named orb patterns'
+Assert-True ($src -match 'Motion\.FaceSpeed') 'the face tick reads the per-phase orb speed'
+Assert-True ($src -match 'if \(\$script:Motion\.Trick -and \$sig\.Kind -notin @\(''error'',''critical'',''approval''\)\)') 'a trick owns the orb pattern over non-error signals'
+Assert-True ($src -match 'if \(\$trick\) \{[\s\S]{0,300}FaceOverrideUntil\s*=\s*\[DateTime\]::MinValue') 'starting a trick clears an orb preview override'
+Assert-True ($src -match 'if \(\$text -imatch') 'the unknown-orb guard is case-insensitive'
+Assert-True ($src -match 'ReducedMotion[\s\S]{0,300}motion is reduced') 'reduced motion is announced instead of a silent trick'
 
 Assert-True ($src -match '\[System\.Windows\.Controls\.TextBox\]::new\(\)') 'bubbles use read-only TextBox'
 Assert-True ($src -match 'IsReadOnly\s*=\s*\$true') 'bubble text cannot be edited'

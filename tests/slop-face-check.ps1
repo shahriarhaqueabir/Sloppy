@@ -174,6 +174,23 @@ Assert-True ($null -eq (Resolve-SlopOrbCommand -Text '/dance')) 'a trick is not 
 Assert-True ((Get-SlopFacePatternSpeed -Pattern 'spiro-fade') -eq 0.15) 'spiro-fade keeps its slow speed'
 Assert-True ((Get-SlopFacePatternSpeed -Pattern 'ring') -eq 1.0) 'ring speed'
 
+# Every rosette closes: Turns * (Ring - Inner) / Inner must be an integer.
+foreach ($name in $script:FaceSpiro.Keys) {
+    $s = $script:FaceSpiro[$name]
+    Assert-True (((($s.Turns * ($s.Ring - $s.Inner)) % $s.Inner)) -eq 0) "$name rosette closes (Turns=$($s.Turns))"
+}
+# /orbs groups every pattern and notes the /wave shadow.
+$catalogText = Get-SlopOrbCatalogText
+Assert-True ($catalogText -match 'shapes:' -and $catalogText -match 'motion:' -and $catalogText -match 'rosettes:') 'orb catalog is grouped'
+foreach ($p in $patterns) { Assert-True ($catalogText -match [regex]::Escape($p)) "orb catalog lists $p" }
+Assert-True ($catalogText -match '/wave is a trick') 'orb catalog notes the /wave shadow'
+
+# smile must curve downward in the middle (a smile, not an arch)
+Update-SlopFaceLayer -Target $face -Time 1.0 -Speed 0.4 -Width 200 -Height 200 -Frozen $true -Pattern 'smile'
+$smileTops = @($face.Children | ForEach-Object { [System.Windows.Controls.Canvas]::GetTop($_) })
+$smileMid = [int]($smileTops.Count / 2)
+Assert-True ($smileTops[$smileMid] -gt $smileTops[0]) "smile curves down in the middle (mid=$([Math]::Round($smileTops[$smileMid],1)) end=$([Math]::Round($smileTops[0],1)))"
+
 Describe 'Slop face layer' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name
