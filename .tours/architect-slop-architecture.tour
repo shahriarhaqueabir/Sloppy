@@ -47,7 +47,7 @@
     },
     {
       "file": "src/Slop.Face.ps1",
-      "line": 89,
+      "line": 90,
       "title": "Face Layer: twelve decorative 'alive' pixels",
       "description": "**Situation:** New-SlopFaceLayer builds 12 hit-test-invisible ellipses seeded by tick count. **Mechanism:** Update-SlopFaceLayer repositions them by scattered/ring/cluster/line/spiral pattern and freezes them for attention signals. The shell centres the layer on the compact pea and fades it with a radial opacity mask instead of a hard clip. **Implication:** idle phases map to recognizable patterns without a literal face, and the golden-angle spiral carries thinking/approval states. **Gotcha:** these are decoration, not eyes/nose/mouth; the spec explicitly forbids reading them as a literal face."
     },

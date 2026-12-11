@@ -15,6 +15,7 @@ $script:FaceToNx = @()
 $script:FaceToNy = @()
 $script:FacePatternStartTime = 0.0
 $script:FaceDrawSeconds = 1.2
+$script:FaceBaseColors = $null
 # Spirograph rosettes: hypotrochoid x = (R-r)cos(t) + d cos((R-r)/r t),
 # y = (R-r)sin(t) - d sin((R-r)/r t). Turns is how many times the pen wraps
 # the ring across the 32 dots, hand-picked per pattern so no rosette aliases.
@@ -153,12 +154,23 @@ function Update-SlopFaceLayer {
     if ($patternChanged) { $script:FacePatternStartTime = $Time }
     $drawProgress = if ($Frozen) { 1.0 } else { [Math]::Min(1.0, [Math]::Max(0.0, ($Time - $script:FacePatternStartTime) / $script:FaceDrawSeconds)) }
     $drawOn = $script:FaceSpiro.ContainsKey($Pattern)
-    if ($patternChanged -and $drawOn) {
-        # Palette per rosette: recolour the field once per change, never per tick.
-        $role = $script:FaceSpiro[$Pattern].Palette
-        $cols = @($script:FacePalette[$role] | ForEach-Object { Get-SlopDesignToken -Name $_ })
-        for ($k = 0; $k -lt $Target.Children.Count; $k++) {
-            $Target.Children[$k].Fill = [System.Windows.Media.BrushConverter]::new().ConvertFromString($cols[$k % $cols.Count])
+    if ($null -eq $script:FaceBaseColors) {
+        # Remember the seeded palette so leaving a rosette can restore it: an
+        # error cross must never inherit the previous rosette's colour.
+        $script:FaceBaseColors = @($Target.Children | ForEach-Object { $_.Fill })
+    }
+    if ($patternChanged) {
+        if ($drawOn) {
+            # Palette per rosette: recolour the field once per change, never per tick.
+            $role = $script:FaceSpiro[$Pattern].Palette
+            $cols = @($script:FacePalette[$role] | ForEach-Object { Get-SlopDesignToken -Name $_ })
+            for ($k = 0; $k -lt $Target.Children.Count; $k++) {
+                $Target.Children[$k].Fill = [System.Windows.Media.BrushConverter]::new().ConvertFromString($cols[$k % $cols.Count])
+            }
+        } else {
+            for ($k = 0; $k -lt $Target.Children.Count; $k++) {
+                $Target.Children[$k].Fill = $script:FaceBaseColors[$k]
+            }
         }
     }
 

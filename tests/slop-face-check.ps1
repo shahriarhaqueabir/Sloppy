@@ -11,6 +11,7 @@ function Assert-True {
 }
 
 $face = New-SlopFaceLayer
+$script:InitFill = @($face.Children | ForEach-Object { $_.Fill.ToString() })
 Assert-True ($face.Children.Count -eq 32) "face has 32 dots (got $($face.Children.Count))"
 
 foreach ($pattern in @('scattered','ring','cluster','line','spiral')) {
@@ -125,6 +126,11 @@ $colorA = $face.Children[0].Fill.ToString()
 Update-SlopFaceLayer -Target $face -Time 5.0 -Speed 1.0 -Width 96 -Height 96 -Frozen $true -Pattern 'spiro-rose'
 $colorB = $face.Children[0].Fill.ToString()
 Assert-True ($colorA -ne $colorB) 'spiro-rose recolours the field'
+# leaving a rosette restores the base palette so an error cross is never pink
+Update-SlopFaceLayer -Target $face -Time 6.0 -Speed 1.0 -Width 96 -Height 96 -Frozen $true -Pattern 'spiro-rose'
+Update-SlopFaceLayer -Target $face -Time 6.0 -Speed 1.0 -Width 96 -Height 96 -Frozen $true -Pattern 'cross'
+$crossColor = $face.Children[0].Fill.ToString()
+Assert-True ($crossColor -eq $script:InitFill[0]) "leaving a rosette restores the base palette (got $crossColor, want $($script:InitFill[0]))"
 # small region and time-zero safety
 Update-SlopFaceLayer -Target $face -Time 0.0 -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-draw'
 Assert-True (-not [double]::IsNaN([System.Windows.Controls.Canvas]::GetLeft($face.Children[0]))) 'draw-on at time zero is finite'
