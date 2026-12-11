@@ -370,7 +370,15 @@ Describe 'Slop control deck' {
         . (Join-Path $PSScriptRoot '../src/Slop.OpenCode.ps1')
         $globalCfg = Join-Path $TestDrive 'global.json'
         $projectCfg = Join-Path $TestDrive 'project.json'
-        Set-Content -LiteralPath $globalCfg -Value '{"model":"opencode/big-pickle","skills":["C:/skills"],"mcp":{"servers":{"exa":{"type":"remote"}}},"permissions":[{"action":"read","resource":"*","effect":"allow"}]}'
+        Set-Content -LiteralPath $globalCfg -Value @'
+{
+  // OpenCode's config is JSONC: comments and trailing commas are legal.
+  "model": "opencode/big-pickle",
+  "skills": ["C:/skills"],
+  "mcp": { "servers": { "exa": { "type": "remote", "url": "https://mcp.exa.ai/a//b" } } },
+  "permissions": [ { "action": "read", "resource": "*", "effect": "allow" }, ],
+}
+'@
         Set-Content -LiteralPath $projectCfg -Value '{"agents":{"sloppy":{"permissions":[{"action":"webfetch","resource":"*","effect":"ask"},{"action":"shell","resource":"git status *","effect":"allow"}]}}}'
         $summary = Get-SlopOpenCodeToolSummary -GlobalConfigPath $globalCfg -ProjectConfigPath $projectCfg
         $summary.Ok | Should -BeTrue
@@ -380,6 +388,32 @@ Describe 'Slop control deck' {
         $summary.Text | Should -Match 'shell\s+git status \*\s+->\s+allow'
         $summary.Text | Should -Match 'read-only'
         $script:ChatSrc | Should -Match 'x:Name="DeckToolsReadOnlyText"'
+    }
+
+    It 'normalizes JSONC without corrupting URL strings' {
+        . (Join-Path $PSScriptRoot '../src/Slop.OpenCode.ps1')
+        $text = @'
+{
+  // a line comment
+  "url": "https://example.com/a//b",
+  /* block comment */
+  "list": [1, 2,],
+  "nested": { "ok": true, },
+}
+'@
+        $obj = ConvertFrom-SlopJsoncText -Text $text | ConvertFrom-Json
+        $obj.url | Should -Be 'https://example.com/a//b'
+        @($obj.list).Count | Should -Be 2
+        $obj.nested.ok | Should -BeTrue
+    }
+
+    It 'throttles catalog refresh and skips it on visibility updates' {
+        $refresh = [regex]::Match($script:ShellSrc,
+            'function Invoke-SlopModelCatalogRefresh[\s\S]{0,4000}(?=\r?\nfunction )').Value
+        $refresh | Should -Match 'Test-SlopCatalogRefreshDue'
+        $visibility = [regex]::Match($script:ShellSrc,
+            'function Update-SlopControlDeckVisibility[\s\S]{0,2400}(?=\r?\nfunction )').Value
+        $visibility | Should -Match 'SkipCatalogRefresh'
     }
 }
 

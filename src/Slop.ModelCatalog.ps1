@@ -63,6 +63,14 @@ function Get-SlopTier2SeedModels {
     )
 }
 
+function Test-SlopCatalogRefreshDue {
+    # A failed fetch leaves the cache empty; without a throttle every deck
+    # open would retry synchronously on the UI thread.
+    param([AllowNull()]$LastAttemptAt, [Parameter(Mandatory)][datetime]$Now, [int]$MinSeconds = 30)
+    if ($null -eq $LastAttemptAt) { return $true }
+    try { return ((([datetime]$Now) - ([datetime]$LastAttemptAt)).TotalSeconds -ge $MinSeconds) } catch { return $true }
+}
+
 function Get-SlopModelCatalogResult {
     param(
         [Parameter(Mandatory)][string]$BaseUrl,

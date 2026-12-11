@@ -266,6 +266,64 @@ function Read-SlopOpenCodeSse {
     return @{ Events = $events; Malformed = $malformed; Cancelled = $Cts.IsCancellationRequested }
 }
 
+function ConvertFrom-SlopJsoncText {
+    # Normalize OpenCode's JSONC (comments, trailing commas) to strict JSON.
+    # String contents are copied verbatim, so https://x//y survives untouched.
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Text)
+    $sb = [Text.StringBuilder]::new($Text.Length)
+    $inString = $false
+    $escaped = $false
+    $i = 0
+    while ($i -lt $Text.Length) {
+        $c = $Text[$i]
+        if ($inString) {
+            [void]$sb.Append($c)
+            if ($escaped) { $escaped = $false }
+            elseif ($c -eq '\') { $escaped = $true }
+            elseif ($c -eq '"') { $inString = $false }
+            $i++
+            continue
+        }
+        if ($c -eq '"') { $inString = $true; [void]$sb.Append($c); $i++; continue }
+        if ($c -eq '/' -and $i + 1 -lt $Text.Length -and $Text[$i + 1] -eq '/') {
+            $i += 2
+            while ($i -lt $Text.Length -and $Text[$i] -ne "`n" -and $Text[$i] -ne "`r") { $i++ }
+            continue
+        }
+        if ($c -eq '/' -and $i + 1 -lt $Text.Length -and $Text[$i + 1] -eq '*') {
+            $i += 2
+            while ($i + 1 -lt $Text.Length -and -not ($Text[$i] -eq '*' -and $Text[$i + 1] -eq '/')) { $i++ }
+            $i = [Math]::Min($i + 2, $Text.Length)
+            continue
+        }
+        if ($c -eq ',') {
+            # Drop the comma only when the next significant character closes
+            # the container (trailing comma), skipping comments and whitespace.
+            $j = $i + 1
+            while ($j -lt $Text.Length) {
+                $nc = $Text[$j]
+                if ([char]::IsWhiteSpace($nc)) { $j++; continue }
+                if ($nc -eq '/' -and $j + 1 -lt $Text.Length -and $Text[$j + 1] -eq '/') {
+                    $j += 2
+                    while ($j -lt $Text.Length -and $Text[$j] -ne "`n") { $j++ }
+                    continue
+                }
+                if ($nc -eq '/' -and $j + 1 -lt $Text.Length -and $Text[$j + 1] -eq '*') {
+                    $j += 2
+                    while ($j + 1 -lt $Text.Length -and -not ($Text[$j] -eq '*' -and $Text[$j + 1] -eq '/')) { $j++ }
+                    $j = [Math]::Min($j + 2, $Text.Length)
+                    continue
+                }
+                break
+            }
+            if ($j -lt $Text.Length -and ($Text[$j] -eq '}' -or $Text[$j] -eq ']')) { $i++; continue }
+        }
+        [void]$sb.Append($c)
+        $i++
+    }
+    return $sb.ToString()
+}
+
 function Get-SlopOpenCodeToolSummary {
     # Read-only view of what OpenCode owns: its agent, MCP servers, skill roots
     # and permission rules. Sloppy displays this; it never changes it.
@@ -276,7 +334,10 @@ function Get-SlopOpenCodeToolSummary {
     $read = {
         param($path)
         if ([string]::IsNullOrWhiteSpace($path) -or -not (Test-Path -LiteralPath $path)) { return $null }
-        try { return (Get-Content -LiteralPath $path -Raw | ConvertFrom-Json) } catch { return $null }
+        try {
+            $text = Get-Content -LiteralPath $path -Raw
+            return (ConvertFrom-SlopJsoncText -Text $text | ConvertFrom-Json)
+        } catch { return $null }
     }
     $globalCfg = & $read $GlobalConfigPath
     $projectCfg = & $read $ProjectConfigPath

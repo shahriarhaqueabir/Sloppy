@@ -784,6 +784,10 @@ function Invoke-SlopModelCatalogRefresh {
     }
     if ($refreshTierId -cne 'tier-2') { return $false }
     if (-not $Force -and @($script:DeckModelCatalog).Count -gt 0) { return $true }
+    if (-not $Force -and -not (Test-SlopCatalogRefreshDue -LastAttemptAt $script:LastCatalogRefreshAttempt -Now ([DateTime]::UtcNow))) {
+        return $false
+    }
+    $script:LastCatalogRefreshAttempt = [DateTime]::UtcNow
     try {
         $baseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $cfg
         $headers = New-SlopOpenCodeAuthHeader -ServiceConfigPath (Resolve-SlopOpenCodeServiceConfigPath -Config $cfg) -BaseUrl $baseUrl
@@ -907,7 +911,7 @@ function Save-SlopDeckModel {
 }
 
 function Set-SlopControlDeckSection {
-    param([Parameter(Mandatory)][string]$Name)
+    param([Parameter(Mandatory)][string]$Name, [switch]$SkipCatalogRefresh)
     if (-not $script:ChatWindow) { return }
     $script:ChatDeckSection = $Name
     # One surface: the destination panels now live inside the deck too.
@@ -950,7 +954,7 @@ function Set-SlopControlDeckSection {
     # The switch panel depends on the active tier, which can change while the
     # window is open (Brain save), so re-evaluate on every visit.
     if ($Name -eq 'Tools') { Initialize-SlopControlDeckToggles }
-    if ($Name -eq 'Settings') { Invoke-SlopModelCatalogRefresh | Out-Null }
+    if ($Name -eq 'Settings' -and -not $SkipCatalogRefresh) { Invoke-SlopModelCatalogRefresh | Out-Null }
 }
 
 function Update-SlopControlDeckVisibility {
@@ -978,7 +982,9 @@ function Update-SlopControlDeckVisibility {
         $script:DeckCollapseButton.Content = if ($script:ChatDeckOpen) { '⌃' } else { '⌄' }
     }
     if ($script:ChatDeckOpen) {
-        Set-SlopControlDeckSection -Name $script:ChatDeckSection
+        # Visibility changes (open, resize, tier) must not retrigger the
+        # synchronous catalog fetch; only an explicit section click does.
+        Set-SlopControlDeckSection -Name $script:ChatDeckSection -SkipCatalogRefresh
         Update-SlopDeckSettingsUi
     }
 }

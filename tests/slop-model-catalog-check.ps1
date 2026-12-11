@@ -21,6 +21,13 @@ Describe 'Slop.ModelCatalog' {
         $script:Fixture = ($fixtureData | ConvertTo-Json -Depth 8) | ConvertFrom-Json
     }
 
+    It 'throttles repeated catalog attempts' {
+        $now = [datetime]'2026-12-11T00:00:00Z'
+        (Test-SlopCatalogRefreshDue -LastAttemptAt $null -Now $now) | Should -BeTrue
+        (Test-SlopCatalogRefreshDue -LastAttemptAt $now.AddSeconds(-5) -Now $now) | Should -BeFalse
+        (Test-SlopCatalogRefreshDue -LastAttemptAt $now.AddSeconds(-31) -Now $now) | Should -BeTrue
+    }
+
     It 'keeps every active, enabled chat model regardless of cost or provider' {
         $models = @(Get-SlopChatModels -CatalogData $script:Fixture)
         $models.Count | Should -Be 5
