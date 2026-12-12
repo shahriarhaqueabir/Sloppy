@@ -168,7 +168,7 @@ The request lifecycle has a generation guard at both enqueue and dequeue, token-
 Sloppy/
   src/         PowerShell + WPF app (Slop.ps1 entry point, one module per concern)
   agent/       Sloppy's identity pack: SLOPPY.md, BRAND.md, abilities/
-  runtime/     bundled llama.cpp builds, Gemma GGUF, Whisper CLI/model (Git LFS)
+  runtime/     bundled llama.cpp builds, downloaded GGUF models, Whisper CLI/model (Git LFS)
   installer/   Inno Setup script (Sloppy.iss)
   tools/       install, asset fetch, preflight, process control, verifiers
   tests/       Pester 6 suites (*-check.ps1)

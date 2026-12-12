@@ -15,7 +15,7 @@ The installer/first-run flow must check prerequisites, explain what is needed, i
 | Component | Approx. size | Needed at runtime? | Packaging decision |
 |---|---:|---|---|
 | `.git/` + `.git/lfs` | ~4.36 GB | No | **Never ship** in installer. |
-| `runtime/models/gemma-4-E2B_q4_0-it.gguf` | ~3.3 GB | Tier 1 local text | LFS-tracked default component. |
+| `runtime/models/gemma-4-E2B_q4_0-it.gguf` | ~3.3 GB | Tier 1 local text | Downloaded from Google's official HF repo; SHA-verified. |
 | `runtime/models/gemma-4-E2B-it-mmproj.gguf` | - | Future multimodal image/audio | Optional, not bundled; no download until multimodal is live-verified. |
 | `runtime/llama-b12676-bin-win-cuda-13.5-x64/` | ~0.27 GB | Tier 1 local runtime | **Download selected backend only**; trim unused CLI tools. |
 | `assets/Sloppy.gif` | small | Optional | Showcase/demo asset; keep out of installer payload unless intentionally needed. |
@@ -153,8 +153,8 @@ The installer/first-run must **check, report, and act** on required items. It sh
 | `llama-runtime-cpu-x64` | Auto-select fallback | small/medium | Trim to server-required files only. |
 | `llama-runtime-cuda-win-x64` | Auto-select when compatible | medium | Trim to server-required files; verify CUDA/driver compatibility. |
 | `llama-runtime-vulkan-win-x64` | Optional/future | medium | Consider as broader GPU fallback if validated. |
-| `model-qwen3-5-2b-q4km` | Tier 1 default | ~1.3 GB | LFS-tracked; verify checksum and license notice. |
-| `model-qwen3-5-2b-mmproj` | Optional, feature-gated | — | Only when multimodal is wired, verified, and user opts in. |
+| `model-gemma-4-e2b-q4-0` | Tier 1 default | ~3.3 GB | Downloaded from Google's official HF repo; verify checksum and license notice. |
+| `model-gemma-4-e2b-mmproj` | Optional, feature-gated | ~0.9 GB | Only when multimodal is wired, verified, and user opts in. |
 | `opencode` | Tier 2/Both | varies | Detect existing first; install supported version; verify service/profile. |
 | `vcpp-redist` | As needed | small | Trusted Microsoft redistributable. |
 
