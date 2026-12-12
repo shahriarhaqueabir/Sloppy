@@ -556,6 +556,7 @@ foreach ($cmd in $script:ShortcutCommands) {
     $script:CustomizeNameBox = $Target.FindName('CustomizeNameBox')
     $script:CustomizeColourCombo = $Target.FindName('CustomizeColourCombo')
     $script:CustomizePersonalityCombo = $Target.FindName('CustomizePersonalityCombo')
+    $script:CustomizePersonalityPreview = $Target.FindName('CustomizePersonalityPreview')
     $script:CustomizePersonaBox = $Target.FindName('CustomizePersonaBox')
     $script:CustomizeSaveButton = $Target.FindName('CustomizeSaveButton')
     $script:BrainTypeCombo = $Target.FindName('BrainTypeCombo')
@@ -624,6 +625,7 @@ function Restore-SlopMainChatControls {
     $script:CustomizeNameBox = $null
     $script:CustomizeColourCombo = $null
     $script:CustomizePersonalityCombo = $null
+    $script:CustomizePersonalityPreview = $null
     $script:CustomizePersonaBox = $null
     $script:CustomizeSaveButton = $null
     $script:BrainTypeCombo = $null
@@ -2033,6 +2035,7 @@ function Initialize-SlopDestinationPanels {
 
     Set-SlopComboItems -Combo $CustomizeColourCombo -Items @( (Get-SlopIdentityColors).Keys | Sort-Object ) -Selected ([string]$cfg.color)
     Set-SlopComboItems -Combo $CustomizePersonalityCombo -Items @( Get-SlopPersonalities ) -Selected ([string]$cfg.personality)
+    $CustomizePersonalityPreview.Text = Get-SlopPersonalityVoice -Personality ([string]$cfg.personality)
     $CustomizeNameBox.Text = [string]$cfg.name
     $CustomizePersonaBox.Text = Read-SlopUserPersona
 
@@ -2859,6 +2862,12 @@ $Target.FindName('AutostartButton').Add_Click({
 })
 $Target.FindName('SettingsSaveButton').Add_Click({ param($s,$e) Save-SlopSettings | Out-Null })
 $Target.FindName('CustomizeSaveButton').Add_Click({ param($s,$e) Save-SlopCustomize | Out-Null })
+$script:CustomizePersonalityCombo.Add_SelectionChanged({
+    param($s,$e)
+    if ($script:CustomizePersonalityPreview) {
+        $script:CustomizePersonalityPreview.Text = Get-SlopPersonalityVoice -Personality ([string]$script:CustomizePersonalityCombo.Text)
+    }
+})
 $Target.FindName('BrainSaveButton').Add_Click({ param($s,$e) Save-SlopBrain | Out-Null })
 $Target.FindName('BrainTypeCombo').Add_SelectionChanged({
     param($s,$e)

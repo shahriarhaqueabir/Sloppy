@@ -356,6 +356,8 @@ Assert-True ($src -match 'if \(\$null -ne \[System\.Windows\.Application\]::Curr
 
 Assert-True ($src -match '\. \(Join-Path \$PSScriptRoot ''Slop\.AgentPack\.ps1''\)') 'agent pack module is dot-sourced by the shell'
 Assert-True ($src -match 'Test-SlopAgentOverlay -Text \$personaText') 'Customize validates persona overlay length before saving'
+Assert-True ($src -match 'CustomizePersonalityCombo\.Add_SelectionChanged') 'personality selection updates the preview'
+Assert-True ($src -match 'Get-SlopPersonalityVoice') 'preview uses the shared personality voice'
 Assert-True ($src -match 'Customize invalid: " \+ \(\$overlay\.Errors -join ''; ''\)') 'Customize reports an overlong overlay with a specific message'
 Assert-True ($src -match 'Get-SlopResolvedAgentPack -AppRoot \(Split-Path \$PSScriptRoot -Parent\)') 'shell resolves the app-root identity pack before a request'
 Assert-True ($src -match '-Identity \$config -PersonaText \(Read-SlopUserPersona\)') 'resolver receives config identity and the user overlay'
