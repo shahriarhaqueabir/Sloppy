@@ -156,6 +156,7 @@ Describe 'Slop.Route' {
             $plan.AdapterArgs.ToolPolicy.WorkspaceRoot | Should -Be $root
             $plan.AdapterArgs.ToolPolicy.AllowExternal | Should -BeFalse
             $body.messages[0].content | Should -Match 'Tools available this turn: search_files, read_file, list_dir'
+            $body.messages[0].content | Should -Match 'Never invent file contents'
 
             $off = @{ workspaceFiles=$false; webAccess=$false; shellCommands=$false
                       skillsPlugins=$false; subagentsTasks=$false; externalFolders=$false }

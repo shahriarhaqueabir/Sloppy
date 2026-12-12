@@ -147,7 +147,7 @@ function Get-SlopRoutePlan {
     # hallucinating tools the switches turned off.
     $toolLine = if (@($toolDefs).Count -gt 0) {
         'Tools available this turn: ' + (@($toolDefs | ForEach-Object { $_.function.name }) -join ', ') +
-            '. Call only these; never invent a tool.'
+            '. Call only these; never invent a tool. Never invent file contents: call read_file before quoting a file.'
     } else {
         'No tools are available this turn. Answer in text and say plainly when you cannot inspect files.'
     }
