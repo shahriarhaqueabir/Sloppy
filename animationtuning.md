@@ -1,6 +1,6 @@
 # Animation tuning reference
 
-Generated from `src/Slop.Motion.ps1` and `src/Slop.Face.ps1` on 2026-12-11 23:57. Regenerate with `pwsh -File tools/gen-animation-tuning.ps1` after editing the source.
+Generated from `src/Slop.Motion.ps1` and `src/Slop.Face.ps1` on 2026-12-12 11:29. Regenerate with `pwsh -File tools/gen-animation-tuning.ps1` after editing the source.
 
 Every value below is the value that ships. Line numbers point at the source line to edit.
 
@@ -56,7 +56,7 @@ $script:SlopFaceAngular = @{
 | `/stretch` | s | none | helix 0.00-0.75s @0.8 -> pulse 0.75-end @0.8 |
 | `/squish` | s | none | pulse 0.00-0.75s @1.0 -> cluster 0.75-end @0.6 |
 | `/beckon` | s | none | heart 0.00-0.75s @0.8 -> orbit 0.75-end @0.9 |
-| `/pop` | s | none | cluster 0.00-1.20s @0.6 -> pulse 1.20-1.80s @1.0 -> burst 1.80-end @2.2 |
+| `/pop` | s | none | cluster 0.00-0.75s @0.6 -> pulse 0.75-0.87s @1.2 -> burst 0.87-2.20s @2.4 -> spiro-bloom 2.20-end @1.0 |
 | `/heartbeat` | s | none | heart 0.00-0.80s @1.0 -> pulse 0.80-end @0.9 |
 | `/saturn` | s | none | orbit 0.00-1.20s @1.2 -> double-ring 1.20-end @0.8 |
 | `/tornado` | s | hop (-300) | spiral 0.00-0.80s @1.6 -> vortex 0.80-end @2.2 |
@@ -77,13 +77,13 @@ Pea knobs (`Update-SlopMotionState`):
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1202` $State.TrickPhase = 'anticipate'
-`Slop.Motion.ps1:1203` $State.TrickPhaseTime = 0.0
-`Slop.Motion.ps1:1204` $State.Squash.Target = 0.52
-`Slop.Motion.ps1:1205` $State.Squash.Value = 0.78
-`Slop.Motion.ps1:1206` $State.ShadowScale.Target = 0.72
-`Slop.Motion.ps1:1207` $State.ShadowAlpha.Target = 0.60
-`Slop.Motion.ps1:1208` $State.Wobble.Target = 0.10
+`Slop.Motion.ps1:1231` $State.TrickPhase = 'anticipate'
+`Slop.Motion.ps1:1232` $State.TrickPhaseTime = 0.0
+`Slop.Motion.ps1:1233` $State.Squash.Target = 0.52
+`Slop.Motion.ps1:1234` $State.Squash.Value = 0.78
+`Slop.Motion.ps1:1235` $State.ShadowScale.Target = 0.72
+`Slop.Motion.ps1:1236` $State.ShadowAlpha.Target = 0.60
+`Slop.Motion.ps1:1237` $State.Wobble.Target = 0.10
 
 ### `/dance` - s
 
@@ -95,17 +95,17 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:497` $State.Lean.Target = 22.0 * [Math]::Sin($beat)
-`Slop.Motion.ps1:500` $State.Wobble.Target = 0.18
-`Slop.Motion.ps1:501` $State.Puff.Target = 1.0 + 0.10 * [Math]::Sin($beat * 1.7)
-`Slop.Motion.ps1:508` $State.Squash.Target = 0.60
-`Slop.Motion.ps1:509` $State.ShadowScale.Target = 0.72
+`Slop.Motion.ps1:510` $State.Lean.Target = 22.0 * [Math]::Sin($beat)
+`Slop.Motion.ps1:513` $State.Wobble.Target = 0.18
+`Slop.Motion.ps1:514` $State.Puff.Target = 1.0 + 0.10 * [Math]::Sin($beat * 1.7)
+`Slop.Motion.ps1:521` $State.Squash.Target = 0.60
+`Slop.Motion.ps1:522` $State.ShadowScale.Target = 0.72
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1212` $State.Squash.Target = 0.62
-`Slop.Motion.ps1:1213` $State.Wobble.Target = 0.22
-`Slop.Motion.ps1:1214` $State.Lean.Target = 18.0
+`Slop.Motion.ps1:1241` $State.Squash.Target = 0.62
+`Slop.Motion.ps1:1242` $State.Wobble.Target = 0.22
+`Slop.Motion.ps1:1243` $State.Lean.Target = 18.0
 
 ### `/spin` - s
 
@@ -116,19 +116,19 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:521` $State.Lean.Target = $State.Lean.Value
-`Slop.Motion.ps1:522` $State.Wobble.Target = 0.24 * (1.0 - $p)
-`Slop.Motion.ps1:524` $State.Squash.Target = 1.0 + 0.12 * [Math]::Sin($State.TrickTime * 28.0)
-`Slop.Motion.ps1:525` $State.Puff.Target = 1.0 + 0.08 * [Math]::Sin($State.TrickTime * 14.0)
-`Slop.Motion.ps1:534` $State.Squash.Target = 0.62
-`Slop.Motion.ps1:535` $State.ShadowScale.Target = 0.72
+`Slop.Motion.ps1:534` $State.Lean.Target = $State.Lean.Value
+`Slop.Motion.ps1:535` $State.Wobble.Target = 0.24 * (1.0 - $p)
+`Slop.Motion.ps1:537` $State.Squash.Target = 1.0 + 0.12 * [Math]::Sin($State.TrickTime * 28.0)
+`Slop.Motion.ps1:538` $State.Puff.Target = 1.0 + 0.08 * [Math]::Sin($State.TrickTime * 14.0)
+`Slop.Motion.ps1:547` $State.Squash.Target = 0.62
+`Slop.Motion.ps1:548` $State.ShadowScale.Target = 0.72
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1217` $State.Lean.Target = 28.0
-`Slop.Motion.ps1:1218` $State.Wobble.Target = 0.24
-`Slop.Motion.ps1:1219` $State.Squash.Target = 1.12
-`Slop.Motion.ps1:1220` $State.Puff.Target = 1.10
+`Slop.Motion.ps1:1246` $State.Lean.Target = 28.0
+`Slop.Motion.ps1:1247` $State.Wobble.Target = 0.24
+`Slop.Motion.ps1:1248` $State.Squash.Target = 1.12
+`Slop.Motion.ps1:1249` $State.Puff.Target = 1.10
 
 ### `/wave` - s
 
@@ -140,16 +140,16 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:541` $State.Lean.Target = 24.0 * [Math]::Sin($wave)
-`Slop.Motion.ps1:542` $State.Wobble.Target = 0.12
-`Slop.Motion.ps1:543` $State.Squash.Target = 1.0 + 0.06 * [Math]::Sin($wave * 2.0)
-`Slop.Motion.ps1:544` $State.Puff.Target = 1.0 + 0.05 * [Math]::Sin($wave)
+`Slop.Motion.ps1:554` $State.Lean.Target = 24.0 * [Math]::Sin($wave)
+`Slop.Motion.ps1:555` $State.Wobble.Target = 0.12
+`Slop.Motion.ps1:556` $State.Squash.Target = 1.0 + 0.06 * [Math]::Sin($wave * 2.0)
+`Slop.Motion.ps1:557` $State.Puff.Target = 1.0 + 0.05 * [Math]::Sin($wave)
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1223` $State.Lean.Target = -24.0
-`Slop.Motion.ps1:1224` $State.Wobble.Target = 0.12
-`Slop.Motion.ps1:1225` $State.Squash.Target = 1.06
+`Slop.Motion.ps1:1252` $State.Lean.Target = -24.0
+`Slop.Motion.ps1:1253` $State.Wobble.Target = 0.12
+`Slop.Motion.ps1:1254` $State.Squash.Target = 1.06
 
 ### `/nod` - s
 
@@ -160,14 +160,14 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:549` $State.Squash.Target = 1.0 - 0.34 * [Math]::Abs([Math]::Sin($nod))
-`Slop.Motion.ps1:550` $State.Puff.Target = 1.0 + 0.16 * [Math]::Sin($nod)
-`Slop.Motion.ps1:551` $State.Lean.Target = 6.0 * [Math]::Sin($nod * 0.5)
+`Slop.Motion.ps1:562` $State.Squash.Target = 1.0 - 0.34 * [Math]::Abs([Math]::Sin($nod))
+`Slop.Motion.ps1:563` $State.Puff.Target = 1.0 + 0.16 * [Math]::Sin($nod)
+`Slop.Motion.ps1:564` $State.Lean.Target = 6.0 * [Math]::Sin($nod * 0.5)
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1228` $State.Squash.Target = 0.82
-`Slop.Motion.ps1:1229` $State.Puff.Target = 1.08
+`Slop.Motion.ps1:1257` $State.Squash.Target = 0.82
+`Slop.Motion.ps1:1258` $State.Puff.Target = 1.08
 
 ### `/no` - s
 
@@ -177,14 +177,14 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:555` $State.Lean.Target = 22.0 * [Math]::Sin($shake)
-`Slop.Motion.ps1:556` $State.Wobble.Target = 0.18
-`Slop.Motion.ps1:557` $State.Squash.Target = 1.0 + 0.04 * [Math]::Sin($shake * 2.0)
+`Slop.Motion.ps1:568` $State.Lean.Target = 22.0 * [Math]::Sin($shake)
+`Slop.Motion.ps1:569` $State.Wobble.Target = 0.18
+`Slop.Motion.ps1:570` $State.Squash.Target = 1.0 + 0.04 * [Math]::Sin($shake * 2.0)
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1232` $State.Lean.Target = -18.0
-`Slop.Motion.ps1:1233` $State.Wobble.Target = 0.16
+`Slop.Motion.ps1:1261` $State.Lean.Target = -18.0
+`Slop.Motion.ps1:1262` $State.Wobble.Target = 0.16
 
 ### `/wiggle` - s
 
@@ -196,15 +196,15 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:561` $State.Lean.Target = 16.0 * [Math]::Sin($wig)
-`Slop.Motion.ps1:562` $State.Wobble.Target = 0.28
-`Slop.Motion.ps1:563` $State.Squash.Target = 1.0 + 0.10 * [Math]::Sin($wig * 2.0)
-`Slop.Motion.ps1:564` $State.Puff.Target = 1.0 + 0.06 * [Math]::Sin($wig)
+`Slop.Motion.ps1:574` $State.Lean.Target = 16.0 * [Math]::Sin($wig)
+`Slop.Motion.ps1:575` $State.Wobble.Target = 0.28
+`Slop.Motion.ps1:576` $State.Squash.Target = 1.0 + 0.10 * [Math]::Sin($wig * 2.0)
+`Slop.Motion.ps1:577` $State.Puff.Target = 1.0 + 0.06 * [Math]::Sin($wig)
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1236` $State.Wobble.Target = 0.28
-`Slop.Motion.ps1:1237` $State.Squash.Target = 0.92
+`Slop.Motion.ps1:1265` $State.Wobble.Target = 0.28
+`Slop.Motion.ps1:1266` $State.Squash.Target = 0.92
 
 ### `/bow` - s
 
@@ -215,21 +215,21 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:569` $State.Squash.Target = 0.68
-`Slop.Motion.ps1:570` $State.Lean.Target = 14.0
-`Slop.Motion.ps1:571` $State.ShadowScale.Target = 1.18
-`Slop.Motion.ps1:573` $State.Squash.Target = 0.74
-`Slop.Motion.ps1:574` $State.Lean.Target = 16.0
-`Slop.Motion.ps1:575` $State.Puff.Target = 0.98
-`Slop.Motion.ps1:577` $State.Squash.Target = 1.0
-`Slop.Motion.ps1:578` $State.Lean.Target = 0.0
-`Slop.Motion.ps1:579` $State.ShadowScale.Target = 1.0
+`Slop.Motion.ps1:582` $State.Squash.Target = 0.68
+`Slop.Motion.ps1:583` $State.Lean.Target = 14.0
+`Slop.Motion.ps1:584` $State.ShadowScale.Target = 1.18
+`Slop.Motion.ps1:586` $State.Squash.Target = 0.74
+`Slop.Motion.ps1:587` $State.Lean.Target = 16.0
+`Slop.Motion.ps1:588` $State.Puff.Target = 0.98
+`Slop.Motion.ps1:590` $State.Squash.Target = 1.0
+`Slop.Motion.ps1:591` $State.Lean.Target = 0.0
+`Slop.Motion.ps1:592` $State.ShadowScale.Target = 1.0
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1240` $State.Squash.Target = 0.72
-`Slop.Motion.ps1:1241` $State.Lean.Target = 10.0
-`Slop.Motion.ps1:1242` $State.ShadowScale.Target = 1.10
+`Slop.Motion.ps1:1269` $State.Squash.Target = 0.72
+`Slop.Motion.ps1:1270` $State.Lean.Target = 10.0
+`Slop.Motion.ps1:1271` $State.ShadowScale.Target = 1.10
 
 ### `/startle` - s
 
@@ -240,20 +240,20 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:585` $State.Squash.Target = 0.50
-`Slop.Motion.ps1:586` $State.Wobble.Target = 0.34
-`Slop.Motion.ps1:587` $State.Puff.Target = 1.22
-`Slop.Motion.ps1:588` $State.ShadowScale.Target = 1.20
-`Slop.Motion.ps1:590` $State.Wobble.Target = 0.18
-`Slop.Motion.ps1:595` $State.Squash.Target = 0.60
-`Slop.Motion.ps1:596` $State.ShadowScale.Target = 0.72
+`Slop.Motion.ps1:598` $State.Squash.Target = 0.50
+`Slop.Motion.ps1:599` $State.Wobble.Target = 0.34
+`Slop.Motion.ps1:600` $State.Puff.Target = 1.22
+`Slop.Motion.ps1:601` $State.ShadowScale.Target = 1.20
+`Slop.Motion.ps1:603` $State.Wobble.Target = 0.18
+`Slop.Motion.ps1:608` $State.Squash.Target = 0.60
+`Slop.Motion.ps1:609` $State.ShadowScale.Target = 0.72
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1245` $State.Squash.Target = 0.55
-`Slop.Motion.ps1:1246` $State.Squash.Value = 0.85
-`Slop.Motion.ps1:1247` $State.Wobble.Target = 0.30
-`Slop.Motion.ps1:1248` $State.Puff.Target = 1.18
+`Slop.Motion.ps1:1274` $State.Squash.Target = 0.55
+`Slop.Motion.ps1:1275` $State.Squash.Value = 0.85
+`Slop.Motion.ps1:1276` $State.Wobble.Target = 0.30
+`Slop.Motion.ps1:1277` $State.Puff.Target = 1.18
 
 ### `/sleepy` - s
 
@@ -264,16 +264,16 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:602` $State.Lean.Target = 8.0 + 2.0 * [Math]::Sin($t * 1.5)
-`Slop.Motion.ps1:603` $State.Squash.Target = 0.84
-`Slop.Motion.ps1:604` $State.Puff.Target = 0.95
-`Slop.Motion.ps1:605` $State.Wobble.Target = 0.02
+`Slop.Motion.ps1:615` $State.Lean.Target = 8.0 + 2.0 * [Math]::Sin($t * 1.5)
+`Slop.Motion.ps1:616` $State.Squash.Target = 0.84
+`Slop.Motion.ps1:617` $State.Puff.Target = 0.95
+`Slop.Motion.ps1:618` $State.Wobble.Target = 0.02
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1251` $State.Squash.Target = 0.86
-`Slop.Motion.ps1:1252` $State.Puff.Target = 0.96
-`Slop.Motion.ps1:1253` $State.Lean.Target = 6.0
+`Slop.Motion.ps1:1280` $State.Squash.Target = 0.86
+`Slop.Motion.ps1:1281` $State.Puff.Target = 0.96
+`Slop.Motion.ps1:1282` $State.Lean.Target = 6.0
 
 ### `/peekaboo` - s
 
@@ -285,22 +285,22 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:610` $State.Lean.Target = -24.0
-`Slop.Motion.ps1:611` $State.Squash.Target = 0.86
-`Slop.Motion.ps1:612` $State.Puff.Target = 0.96
-`Slop.Motion.ps1:614` $State.FaceExpression = 'scattered'
-`Slop.Motion.ps1:615` $State.Lean.Target = 0.0
-`Slop.Motion.ps1:616` $State.Squash.Target = 0.70
-`Slop.Motion.ps1:618` $State.Lean.Target = 10.0
-`Slop.Motion.ps1:619` $State.Squash.Target = 1.12
-`Slop.Motion.ps1:620` $State.Puff.Target = 1.14
-`Slop.Motion.ps1:621` $State.Wobble.Target = 0.14
-`Slop.Motion.ps1:626` $State.Squash.Target = 0.64
+`Slop.Motion.ps1:623` $State.Lean.Target = -24.0
+`Slop.Motion.ps1:624` $State.Squash.Target = 0.86
+`Slop.Motion.ps1:625` $State.Puff.Target = 0.96
+`Slop.Motion.ps1:627` $State.FaceExpression = 'scattered'
+`Slop.Motion.ps1:628` $State.Lean.Target = 0.0
+`Slop.Motion.ps1:629` $State.Squash.Target = 0.70
+`Slop.Motion.ps1:631` $State.Lean.Target = 10.0
+`Slop.Motion.ps1:632` $State.Squash.Target = 1.12
+`Slop.Motion.ps1:633` $State.Puff.Target = 1.14
+`Slop.Motion.ps1:634` $State.Wobble.Target = 0.14
+`Slop.Motion.ps1:639` $State.Squash.Target = 0.64
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1256` $State.Lean.Target = -20.0
-`Slop.Motion.ps1:1257` $State.Squash.Target = 0.88
+`Slop.Motion.ps1:1285` $State.Lean.Target = -20.0
+`Slop.Motion.ps1:1286` $State.Squash.Target = 0.88
 
 ### `/celebrate` - s
 
@@ -312,17 +312,17 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:632` $State.Lean.Target = 18.0 * [Math]::Sin($beat)
-`Slop.Motion.ps1:633` $State.Wobble.Target = 0.24
-`Slop.Motion.ps1:634` if ($State.TrickPhase -eq 'idle') { $State.Puff.Target = 1.0 + 0.14 * [Math]::Sin($beat) }
-`Slop.Motion.ps1:638` $State.Squash.Target = 0.56
-`Slop.Motion.ps1:639` $State.ShadowScale.Target = 0.72
+`Slop.Motion.ps1:645` $State.Lean.Target = 18.0 * [Math]::Sin($beat)
+`Slop.Motion.ps1:646` $State.Wobble.Target = 0.24
+`Slop.Motion.ps1:647` if ($State.TrickPhase -eq 'idle') { $State.Puff.Target = 1.0 + 0.14 * [Math]::Sin($beat) }
+`Slop.Motion.ps1:651` $State.Squash.Target = 0.56
+`Slop.Motion.ps1:652` $State.ShadowScale.Target = 0.72
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1261` $State.Squash.Target = 0.58
-`Slop.Motion.ps1:1262` $State.Puff.Target = 1.20
-`Slop.Motion.ps1:1263` $State.Wobble.Target = 0.24
+`Slop.Motion.ps1:1290` $State.Squash.Target = 0.58
+`Slop.Motion.ps1:1291` $State.Puff.Target = 1.20
+`Slop.Motion.ps1:1292` $State.Wobble.Target = 0.24
 
 ### `/flip` - s
 
@@ -333,17 +333,17 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:643` $State.Lean.Target = 28.0 * [Math]::Sin($State.TrickTime * 18.0)
-`Slop.Motion.ps1:644` $State.Wobble.Target = 0.20
-`Slop.Motion.ps1:649` $State.Squash.Target = 0.52
-`Slop.Motion.ps1:650` $State.ShadowScale.Target = 0.72
+`Slop.Motion.ps1:656` $State.Lean.Target = 28.0 * [Math]::Sin($State.TrickTime * 18.0)
+`Slop.Motion.ps1:657` $State.Wobble.Target = 0.20
+`Slop.Motion.ps1:662` $State.Squash.Target = 0.52
+`Slop.Motion.ps1:663` $State.ShadowScale.Target = 0.72
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1266` $State.TrickPhase = 'anticipate'
-`Slop.Motion.ps1:1267` $State.TrickPhaseTime = 0.0
-`Slop.Motion.ps1:1268` $State.Squash.Target = 0.55
-`Slop.Motion.ps1:1269` $State.ShadowScale.Target = 0.72
+`Slop.Motion.ps1:1295` $State.TrickPhase = 'anticipate'
+`Slop.Motion.ps1:1296` $State.TrickPhaseTime = 0.0
+`Slop.Motion.ps1:1297` $State.Squash.Target = 0.55
+`Slop.Motion.ps1:1298` $State.ShadowScale.Target = 0.72
 
 ### `/stretch` - s
 
@@ -354,16 +354,16 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:656` $State.Squash.Target = if ($t -lt 2.0) { 1.45 } else { 1.0 }
-`Slop.Motion.ps1:657` $State.Puff.Target = if ($t -lt 2.0) { 1.18 } else { 1.0 }
-`Slop.Motion.ps1:658` $State.Lean.Target = -6.0 * [Math]::Sin($t * 1.5)
-`Slop.Motion.ps1:659` $State.ShadowScale.Target = if ($t -lt 2.0) { 0.85 } else { 1.0 }
+`Slop.Motion.ps1:669` $State.Squash.Target = if ($t -lt 2.0) { 1.45 } else { 1.0 }
+`Slop.Motion.ps1:670` $State.Puff.Target = if ($t -lt 2.0) { 1.18 } else { 1.0 }
+`Slop.Motion.ps1:671` $State.Lean.Target = -6.0 * [Math]::Sin($t * 1.5)
+`Slop.Motion.ps1:672` $State.ShadowScale.Target = if ($t -lt 2.0) { 0.85 } else { 1.0 }
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1272` $State.Squash.Target = 1.28
-`Slop.Motion.ps1:1273` $State.Puff.Target = 1.10
-`Slop.Motion.ps1:1274` $State.Lean.Target = -4.0
+`Slop.Motion.ps1:1301` $State.Squash.Target = 1.28
+`Slop.Motion.ps1:1302` $State.Puff.Target = 1.10
+`Slop.Motion.ps1:1303` $State.Lean.Target = -4.0
 
 ### `/squish` - s
 
@@ -374,16 +374,16 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:664` $State.Squash.Target = if ($t -lt 2.0) { 0.40 } else { 1.0 }
-`Slop.Motion.ps1:665` $State.Wobble.Target = if ($t -lt 0.4) { 0.30 } else { 0.08 }
-`Slop.Motion.ps1:666` $State.ShadowScale.Target = if ($t -lt 2.0) { 1.50 } else { 1.0 }
-`Slop.Motion.ps1:667` $State.Puff.Target = 0.96
+`Slop.Motion.ps1:677` $State.Squash.Target = if ($t -lt 2.0) { 0.40 } else { 1.0 }
+`Slop.Motion.ps1:678` $State.Wobble.Target = if ($t -lt 0.4) { 0.30 } else { 0.08 }
+`Slop.Motion.ps1:679` $State.ShadowScale.Target = if ($t -lt 2.0) { 1.50 } else { 1.0 }
+`Slop.Motion.ps1:680` $State.Puff.Target = 0.96
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1277` $State.Squash.Target = 0.58
-`Slop.Motion.ps1:1278` $State.Wobble.Target = 0.18
-`Slop.Motion.ps1:1279` $State.ShadowScale.Target = 1.18
+`Slop.Motion.ps1:1306` $State.Squash.Target = 0.58
+`Slop.Motion.ps1:1307` $State.Wobble.Target = 0.18
+`Slop.Motion.ps1:1308` $State.ShadowScale.Target = 1.18
 
 ### `/beckon` - s
 
@@ -394,48 +394,48 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:671` $State.Lean.Target = -18.0 * [Math]::Sin($t * 6.0)
-`Slop.Motion.ps1:672` $State.Squash.Target = 1.0 + 0.08 * [Math]::Sin($t * 10.0)
-`Slop.Motion.ps1:673` $State.Puff.Target = 1.04
+`Slop.Motion.ps1:684` $State.Lean.Target = -18.0 * [Math]::Sin($t * 6.0)
+`Slop.Motion.ps1:685` $State.Squash.Target = 1.0 + 0.08 * [Math]::Sin($t * 10.0)
+`Slop.Motion.ps1:686` $State.Puff.Target = 1.04
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1282` $State.Lean.Target = -16.0
-`Slop.Motion.ps1:1283` $State.Squash.Target = 0.90
-`Slop.Motion.ps1:1284` $State.Puff.Target = 1.06
+`Slop.Motion.ps1:1311` $State.Lean.Target = -16.0
+`Slop.Motion.ps1:1312` $State.Squash.Target = 0.90
+`Slop.Motion.ps1:1313` $State.Puff.Target = 1.06
 
 ### `/pop` - s
 
 | Orb phase | Until | Pattern | Speed |
 |---|---:|---|---:|
-| 0.00-1.20 | 1.2 | `cluster` | 0.6 |
-| 1.20-1.80 | 1.8 | `pulse` | 1.0 |
-| 1.80-end | 99 | `burst` | 2.2 |
+| 0.00-0.75 | 0.75 | `cluster` | 0.6 |
+| 0.75-0.87 | 0.87 | `pulse` | 1.2 |
+| 0.87-2.20 | 2.2 | `burst` | 2.4 |
+| 2.20-end | 99 | `spiro-bloom` | 1.0 |
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:680` $State.Puff.Target = 1.0 + 0.50 * $g
-`Slop.Motion.ps1:681` $State.Squash.Target = 1.0 + 0.10 * $g
-`Slop.Motion.ps1:682` $State.ShadowScale.Target = 1.0 + 0.35 * $g
-`Slop.Motion.ps1:683` $State.Wobble.Target = 0.04 + 0.12 * $g * [Math]::Abs([Math]::Sin($t * 9.0))
-`Slop.Motion.ps1:687` $State.Puff.Target = 1.50
-`Slop.Motion.ps1:688` $State.Squash.Target = 1.10
-`Slop.Motion.ps1:689` $State.ShadowScale.Target = 1.35
-`Slop.Motion.ps1:690` $State.Wobble.Target = 0.18
-`Slop.Motion.ps1:693` $State.Puff.Target = 0.90
-`Slop.Motion.ps1:694` $State.Squash.Target = 0.55
-`Slop.Motion.ps1:695` $State.ShadowScale.Target = 1.60
-`Slop.Motion.ps1:696` $State.Wobble.Target = 0.45
-`Slop.Motion.ps1:699` $State.Puff.Target = 1.0
-`Slop.Motion.ps1:700` $State.Squash.Target = 1.0
-`Slop.Motion.ps1:701` $State.ShadowScale.Target = 1.0
-`Slop.Motion.ps1:702` $State.Wobble.Target = 0.06 * [Math]::Sin($t * 6.0)
+`Slop.Motion.ps1:693` $State.Puff.Target = 1.0 + 1.5 * $g
+`Slop.Motion.ps1:694` $State.Squash.Target = 1.0 + 0.08 * $g
+`Slop.Motion.ps1:695` $State.ShadowScale.Target = 1.0 + 0.5 * $g
+`Slop.Motion.ps1:696` $State.Wobble.Target = 0.03 + 0.05 * $g * [Math]::Abs([Math]::Sin($t * 18.0))
+`Slop.Motion.ps1:699` $State.Puff.Target = 2.5
+`Slop.Motion.ps1:700` $State.Squash.Target = 1.08
+`Slop.Motion.ps1:701` $State.ShadowScale.Target = 1.5
+`Slop.Motion.ps1:702` $State.Wobble.Target = 0.02
+`Slop.Motion.ps1:707` $State.Squash.Target = 0.35
+`Slop.Motion.ps1:708` $State.Wobble.Target = 0.70
+`Slop.Motion.ps1:709` $State.ShadowScale.Target = 1.90
+`Slop.Motion.ps1:713` $State.Puff.Target = 1.0
+`Slop.Motion.ps1:714` $State.Squash.Target = 1.0
+`Slop.Motion.ps1:715` $State.ShadowScale.Target = 1.0
+`Slop.Motion.ps1:716` $State.Wobble.Target = 0.0
 
 Start state (`Invoke-SlopTrick`):
 
-`Slop.Motion.ps1:1287` $State.Puff.Target = 1.08
-`Slop.Motion.ps1:1288` $State.Squash.Target = 1.02
-`Slop.Motion.ps1:1289` $State.ShadowScale.Target = 1.06
+`Slop.Motion.ps1:1316` $State.Puff.Target = 1.12
+`Slop.Motion.ps1:1317` $State.Squash.Target = 1.02
+`Slop.Motion.ps1:1318` $State.ShadowScale.Target = 1.06
 
 ### `/heartbeat` - s
 
@@ -446,9 +446,9 @@ Start state (`Invoke-SlopTrick`):
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:707` $State.Squash.Target = 1.0 - 0.18 * $beat
-`Slop.Motion.ps1:708` $State.Puff.Target = 1.0 + 0.10 * $beat
-`Slop.Motion.ps1:709` $State.Lean.Target = 8.0 * $beat
+`Slop.Motion.ps1:721` $State.Squash.Target = 1.0 - 0.18 * $beat
+`Slop.Motion.ps1:722` $State.Puff.Target = 1.0 + 0.10 * $beat
+`Slop.Motion.ps1:723` $State.Lean.Target = 8.0 * $beat
 
 No start-state branch - it begins from the current pose.
 
@@ -461,9 +461,9 @@ No start-state branch - it begins from the current pose.
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:712` $State.Lean.Target = 20.0 * [Math]::Sin($State.TrickTime * 2.2)
-`Slop.Motion.ps1:713` $State.Squash.Target = 1.06
-`Slop.Motion.ps1:714` $State.Wobble.Target = 0.10
+`Slop.Motion.ps1:726` $State.Lean.Target = 20.0 * [Math]::Sin($State.TrickTime * 2.2)
+`Slop.Motion.ps1:727` $State.Squash.Target = 1.06
+`Slop.Motion.ps1:728` $State.Wobble.Target = 0.10
 
 No start-state branch - it begins from the current pose.
 
@@ -476,30 +476,30 @@ No start-state branch - it begins from the current pose.
 
 Pea knobs (`Update-SlopMotionState`):
 
-`Slop.Motion.ps1:721` $State.Lean.Target = 24.0 * [Math]::Sin(8.0 * $t + 0.5 * $t * $t)
-`Slop.Motion.ps1:722` $State.Wobble.Target = 0.30
-`Slop.Motion.ps1:723` $State.Squash.Target = 1.04
-`Slop.Motion.ps1:738` $State.Squash.Target = if ($trickJump) { 0.40 } else { 0.50 }
-`Slop.Motion.ps1:739` $State.ShadowScale.Target = 0.66
-`Slop.Motion.ps1:740` $State.ShadowAlpha.Target = 0.55
-`Slop.Motion.ps1:741` if ($trickJump) { $State.Lean.Target = 0.0 }
-`Slop.Motion.ps1:749` $State.Squash.Target = if ($trickJump) { 1.50 } else { 1.30 }
-`Slop.Motion.ps1:750` $State.Wobble.Target = 0.26
-`Slop.Motion.ps1:751` $State.Puff.Target = if ($trickJump) { 1.30 } else { 1.16 }
-`Slop.Motion.ps1:766` $State.Squash.Target = if ($State.TrickVY -lt 0) { $(if ($trickJump) { 1.42 } else { 1.26 }) } else { 0.88 }
-`Slop.Motion.ps1:767` $State.ShadowScale.Target = 0.72
-`Slop.Motion.ps1:768` $State.ShadowAlpha.Target = 0.18
-`Slop.Motion.ps1:774` $State.Squash.Target = if ($trickHop) { $(if ($trickJump) { 0.38 } else { 0.48 }) } else { 0.72 }
-`Slop.Motion.ps1:775` $State.Wobble.Target = if ($trickHop) { $(if ($trickJump) { 0.42 } else { 0.30 }) } else { 0.18 }
-`Slop.Motion.ps1:776` $State.ShadowScale.Target = if ($trickHop) { 1.42 } else { 1.22 }
-`Slop.Motion.ps1:777` $State.ShadowAlpha.Target = if ($trickHop) { 0.70 } else { 0.60 }
-`Slop.Motion.ps1:778` if ($State.Mood -ne 'thinking' -and $State.Trick -ne 'spin') { $State.Lean.Target = 0.0 }
-`Slop.Motion.ps1:779` if ($trickHop) { $State.Puff.Target = 1.0 }
-`Slop.Motion.ps1:789` $State.Squash.Target = 1.0
-`Slop.Motion.ps1:790` $State.Puff.Target = 1.0
-`Slop.Motion.ps1:791` $State.Wobble.Target = 0.0
-`Slop.Motion.ps1:792` $State.ShadowScale.Target = 1.0
-`Slop.Motion.ps1:793` $State.ShadowAlpha.Target = 0.4
+`Slop.Motion.ps1:735` $State.Lean.Target = 24.0 * [Math]::Sin(8.0 * $t + 0.5 * $t * $t)
+`Slop.Motion.ps1:736` $State.Wobble.Target = 0.30
+`Slop.Motion.ps1:737` $State.Squash.Target = 1.04
+`Slop.Motion.ps1:752` $State.Squash.Target = if ($trickJump) { 0.40 } else { 0.50 }
+`Slop.Motion.ps1:753` $State.ShadowScale.Target = 0.66
+`Slop.Motion.ps1:754` $State.ShadowAlpha.Target = 0.55
+`Slop.Motion.ps1:755` if ($trickJump) { $State.Lean.Target = 0.0 }
+`Slop.Motion.ps1:763` $State.Squash.Target = if ($trickJump) { 1.50 } else { 1.30 }
+`Slop.Motion.ps1:764` $State.Wobble.Target = 0.26
+`Slop.Motion.ps1:765` $State.Puff.Target = if ($trickJump) { 1.30 } else { 1.16 }
+`Slop.Motion.ps1:780` $State.Squash.Target = if ($State.TrickVY -lt 0) { $(if ($trickJump) { 1.42 } else { 1.26 }) } else { 0.88 }
+`Slop.Motion.ps1:781` $State.ShadowScale.Target = 0.72
+`Slop.Motion.ps1:782` $State.ShadowAlpha.Target = 0.18
+`Slop.Motion.ps1:788` $State.Squash.Target = if ($trickHop) { $(if ($trickJump) { 0.38 } else { 0.48 }) } else { 0.72 }
+`Slop.Motion.ps1:789` $State.Wobble.Target = if ($trickHop) { $(if ($trickJump) { 0.42 } else { 0.30 }) } else { 0.18 }
+`Slop.Motion.ps1:790` $State.ShadowScale.Target = if ($trickHop) { 1.42 } else { 1.22 }
+`Slop.Motion.ps1:791` $State.ShadowAlpha.Target = if ($trickHop) { 0.70 } else { 0.60 }
+`Slop.Motion.ps1:792` if ($State.Mood -ne 'thinking' -and $State.Trick -ne 'spin') { $State.Lean.Target = 0.0 }
+`Slop.Motion.ps1:793` if ($trickHop) { $State.Puff.Target = 1.0 }
+`Slop.Motion.ps1:803` $State.Squash.Target = 1.0
+`Slop.Motion.ps1:804` $State.Puff.Target = 1.0
+`Slop.Motion.ps1:805` $State.Wobble.Target = 0.0
+`Slop.Motion.ps1:806` $State.ShadowScale.Target = 1.0
+`Slop.Motion.ps1:807` $State.ShadowAlpha.Target = 0.4
 
 No start-state branch - it begins from the current pose.
 

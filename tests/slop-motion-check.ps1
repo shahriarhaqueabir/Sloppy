@@ -129,6 +129,22 @@ for ($i = 0; $i -lt 900; $i++) {
 Assert-True ($maxPuffTarget -le 1.1) "approval pulse stays bounded (max puff target=$([Math]::Round($maxPuffTarget,2)))"
 Assert-True ($maxShadowTarget -le 1.2) "approval shadow stays bounded (max shadow target=$([Math]::Round($maxShadowTarget,2)))"
 
+# /pop: fast huge inflate, a tight hold, a real vanish, then a dot-to-base refill.
+$popRun = New-SlopMotionState
+$popRun.NextHopIn = 1000.0
+Invoke-SlopTrick -State $popRun -Trick 'pop'
+$popMax = 0.0; $popPeakAt = 0.0; $popMinAfter = 99.0; $popElapsed = 0.0
+for ($i = 0; $i -lt 240; $i++) {
+    Update-SlopMotionState -State $popRun -Dt (1.0 / 60.0)
+    $popElapsed += 1.0 / 60.0
+    if ($popRun.Puff.Value -gt $popMax) { $popMax = $popRun.Puff.Value; $popPeakAt = $popElapsed }
+    if ($popMax -gt 2.0 -and $popElapsed -gt $popPeakAt) { $popMinAfter = [Math]::Min($popMinAfter, $popRun.Puff.Value) }
+}
+Assert-True ($popMax -ge 2.0) "pop inflates big (max puff=$([Math]::Round($popMax,2)))"
+Assert-True ($popPeakAt -lt 1.0) "pop inflates fast (peak at $([Math]::Round($popPeakAt,2))s)"
+Assert-True ($popMinAfter -lt 0.2) "pop vanishes after the burst (min=$([Math]::Round($popMinAfter,2)))"
+Assert-True ($popRun.Puff.Value -gt 0.8) "pop refills to base size (puff=$([Math]::Round($popRun.Puff.Value,2)))"
+
 # Safety rail: no animation may hand the renderer a runaway scale.
 $clampState = New-SlopMotionState
 $clampState.NextHopIn = 1000.0

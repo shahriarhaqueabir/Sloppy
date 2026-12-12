@@ -687,32 +687,33 @@ function Update-SlopTrickState {
             }
             'pop' {
                 $t = $State.TrickTime
-                if ($t -lt 1.5) {
-                    # Inflate: pressure builds, shadow spreads beneath it.
-                    $g = $t / 1.5
-                    $State.Puff.Target = 1.0 + 0.50 * $g
-                    $State.Squash.Target = 1.0 + 0.10 * $g
-                    $State.ShadowScale.Target = 1.0 + 0.35 * $g
-                    $State.Wobble.Target = 0.04 + 0.12 * $g * [Math]::Abs([Math]::Sin($t * 9.0))
-                } elseif ($t -lt 1.9) {
-                    if ($t -lt 1.75) {
-                        # Held at maximum for a beat...
-                        $State.Puff.Target = 1.50
-                        $State.Squash.Target = 1.10
-                        $State.ShadowScale.Target = 1.35
-                        $State.Wobble.Target = 0.18
-                    } else {
-                        # ...then the pop.
-                        $State.Puff.Target = 0.90
-                        $State.Squash.Target = 0.55
-                        $State.ShadowScale.Target = 1.60
-                        $State.Wobble.Target = 0.45
-                    }
+                if ($t -lt 0.75) {
+                    # Fast, huge inflate: it runs out of room in the frame.
+                    $g = $t / 0.75
+                    $State.Puff.Target = 1.0 + 1.5 * $g
+                    $State.Squash.Target = 1.0 + 0.08 * $g
+                    $State.ShadowScale.Target = 1.0 + 0.5 * $g
+                    $State.Wobble.Target = 0.03 + 0.05 * $g * [Math]::Abs([Math]::Sin($t * 18.0))
+                } elseif ($t -lt 0.87) {
+                    # Held tight at maximum for a beat (120 ms, like the jump holds).
+                    $State.Puff.Target = 2.5
+                    $State.Squash.Target = 1.08
+                    $State.ShadowScale.Target = 1.5
+                    $State.Wobble.Target = 0.02
+                } elseif ($t -lt 0.95) {
+                    # Burst: gone. Snap so the pea actually disappears instead of
+                    # easing down, while the shadow and jelly take the impact.
+                    $State.Puff.Snap(0.0)
+                    $State.Squash.Target = 0.35
+                    $State.Wobble.Target = 0.70
+                    $State.ShadowScale.Target = 1.90
                 } else {
+                    # Reappear as a tiny dot and inflate back to the base size;
+                    # the vanish and the refill share the same spring, so they blend.
                     $State.Puff.Target = 1.0
                     $State.Squash.Target = 1.0
                     $State.ShadowScale.Target = 1.0
-                    $State.Wobble.Target = 0.06 * [Math]::Sin($t * 6.0)
+                    $State.Wobble.Target = 0.0
                 }
             }
             'heartbeat' {
@@ -1113,7 +1114,7 @@ function Update-SlopMotionState {
     # Safety rail: no animation may hand the renderer a runaway scale. A body
     # scaled by tens of times has hung the UI before; clamp the two springs
     # that multiply the whole pet (Puff) or the shadow.
-    $State.Puff.Target = [Math]::Min(2.5, [Math]::Max(0.2, [double]$State.Puff.Target))
+    $State.Puff.Target = [Math]::Min(2.5, [Math]::Max(0.0, [double]$State.Puff.Target))
     $State.ShadowScale.Target = [Math]::Min(4.0, [Math]::Max(0.0, [double]$State.ShadowScale.Target))
     foreach ($s in $allSprings) { $s.Step($Dt) }
     foreach ($w in $State.Weights) { $w.Step($Dt) }
@@ -1312,7 +1313,7 @@ function Invoke-SlopTrick {
             $State.Puff.Target = 1.06
         }
         'pop' {
-            $State.Puff.Target = 1.08
+            $State.Puff.Target = 1.12
             $State.Squash.Target = 1.02
             $State.ShadowScale.Target = 1.06
         }
@@ -1372,7 +1373,7 @@ $script:SlopTrickOrbPhases = @{
     'stretch'        = @(@{ Until = 0.75; Pattern = 'helix'; Speed = 0.8 }, @{ Until = 99; Pattern = 'pulse'; Speed = 0.8 })
     'squish'         = @(@{ Until = 0.75; Pattern = 'pulse'; Speed = 1.0 }, @{ Until = 99; Pattern = 'cluster'; Speed = 0.6 })
     'beckon'         = @(@{ Until = 0.75; Pattern = 'heart'; Speed = 0.8 }, @{ Until = 99; Pattern = 'orbit'; Speed = 0.9 })
-    'pop'            = @(@{ Until = 1.2; Pattern = 'cluster'; Speed = 0.6 }, @{ Until = 1.8; Pattern = 'pulse'; Speed = 1.0 }, @{ Until = 99; Pattern = 'burst'; Speed = 2.2 })
+    'pop'            = @(@{ Until = 0.75; Pattern = 'cluster'; Speed = 0.6 }, @{ Until = 0.87; Pattern = 'pulse'; Speed = 1.2 }, @{ Until = 2.2; Pattern = 'burst'; Speed = 2.4 }, @{ Until = 99; Pattern = 'spiro-bloom'; Speed = 1.0 })
     'heartbeat'      = @(@{ Until = 0.8; Pattern = 'heart'; Speed = 1.0 }, @{ Until = 99; Pattern = 'pulse'; Speed = 0.9 })
     'saturn'         = @(@{ Until = 1.2; Pattern = 'orbit'; Speed = 1.2 }, @{ Until = 99; Pattern = 'double-ring'; Speed = 0.8 })
     'tornado'        = @(@{ Until = 0.8; Pattern = 'spiral'; Speed = 1.6 }, @{ Until = 99; Pattern = 'vortex'; Speed = 2.2 })

@@ -1,6 +1,6 @@
 # Animation and motion - every trick and orb pattern
 
-Generated from `src/Slop.Motion.ps1` and `src/Slop.Face.ps1` on 2026-12-11 23:57. Regenerate with `pwsh -File tools/gen-animation-motion.ps1`.
+Generated from `src/Slop.Motion.ps1` and `src/Slop.Face.ps1` on 2026-12-12 11:29. Regenerate with `pwsh -File tools/gen-animation-motion.ps1`.
 
 Resolution order in `$script:SlopSendAction` (`src/Slop.ps1`): tricks first (`Resolve-SlopTrickCommand`), then orb patterns (`Resolve-SlopOrbCommand`: one command per pattern plus `/orb <pattern>`), then feel states (`Resolve-SlopFeelCommand`). Because tricks win, `/wave` is the trick; the orb is `/orb wave`.
 
@@ -24,7 +24,7 @@ Resolution order in `$script:SlopSendAction` (`src/Slop.ps1`): tricks first (`Re
 | `/stretch` | s | `helix` 0.00-0.75s (speed 0.8) -> `pulse` 0.75-end (speed 0.8) |
 | `/squish` | s | `pulse` 0.00-0.75s (speed 1.0) -> `cluster` 0.75-end (speed 0.6) |
 | `/beckon` | s | `heart` 0.00-0.75s (speed 0.8) -> `orbit` 0.75-end (speed 0.9) |
-| `/pop` | s | `cluster` 0.00-1.20s (speed 0.6) -> `pulse` 1.20-1.80s (speed 1.0) -> `burst` 1.80-end (speed 2.2) |
+| `/pop` | s | `cluster` 0.00-0.75s (speed 0.6) -> `pulse` 0.75-0.87s (speed 1.2) -> `burst` 0.87-2.20s (speed 2.4) -> `spiro-bloom` 2.20-end (speed 1.0) |
 | `/heartbeat` | s | `heart` 0.00-0.80s (speed 1.0) -> `pulse` 0.80-end (speed 0.9) |
 | `/saturn` | s | `orbit` 0.00-1.20s (speed 1.2) -> `double-ring` 1.20-end (speed 0.8) |
 | `/tornado` | s | `spiral` 0.00-0.80s (speed 1.6) -> `vortex` 0.80-end (speed 2.2) |
@@ -460,45 +460,46 @@ Start state (`Invoke-SlopTrick`):
 ```
 
 ### `/pop` - s
-Orbs: `cluster` 0.00-1.20s (speed 0.6) -> `pulse` 1.20-1.80s (speed 1.0) -> `burst` 1.80-end (speed 2.2)
+Orbs: `cluster` 0.00-0.75s (speed 0.6) -> `pulse` 0.75-0.87s (speed 1.2) -> `burst` 0.87-2.20s (speed 2.4) -> `spiro-bloom` 2.20-end (speed 1.0)
 
 Pea timeline (`Update-SlopTrickState`):
 ```powershell
             'pop' {
                 $t = $State.TrickTime
-                if ($t -lt 1.5) {
-                    # Inflate: pressure builds, shadow spreads beneath it.
-                    $g = $t / 1.5
-                    $State.Puff.Target = 1.0 + 0.50 * $g
-                    $State.Squash.Target = 1.0 + 0.10 * $g
-                    $State.ShadowScale.Target = 1.0 + 0.35 * $g
-                    $State.Wobble.Target = 0.04 + 0.12 * $g * [Math]::Abs([Math]::Sin($t * 9.0))
-                } elseif ($t -lt 1.9) {
-                    if ($t -lt 1.75) {
-                        # Held at maximum for a beat...
-                        $State.Puff.Target = 1.50
-                        $State.Squash.Target = 1.10
-                        $State.ShadowScale.Target = 1.35
-                        $State.Wobble.Target = 0.18
-                    } else {
-                        # ...then the pop.
-                        $State.Puff.Target = 0.90
-                        $State.Squash.Target = 0.55
-                        $State.ShadowScale.Target = 1.60
-                        $State.Wobble.Target = 0.45
-                    }
+                if ($t -lt 0.75) {
+                    # Fast, huge inflate: it runs out of room in the frame.
+                    $g = $t / 0.75
+                    $State.Puff.Target = 1.0 + 1.5 * $g
+                    $State.Squash.Target = 1.0 + 0.08 * $g
+                    $State.ShadowScale.Target = 1.0 + 0.5 * $g
+                    $State.Wobble.Target = 0.03 + 0.05 * $g * [Math]::Abs([Math]::Sin($t * 18.0))
+                } elseif ($t -lt 0.87) {
+                    # Held tight at maximum for a beat (120 ms, like the jump holds).
+                    $State.Puff.Target = 2.5
+                    $State.Squash.Target = 1.08
+                    $State.ShadowScale.Target = 1.5
+                    $State.Wobble.Target = 0.02
+                } elseif ($t -lt 0.95) {
+                    # Burst: gone. Snap so the pea actually disappears instead of
+                    # easing down, while the shadow and jelly take the impact.
+                    $State.Puff.Snap(0.0)
+                    $State.Squash.Target = 0.35
+                    $State.Wobble.Target = 0.70
+                    $State.ShadowScale.Target = 1.90
                 } else {
+                    # Reappear as a tiny dot and inflate back to the base size;
+                    # the vanish and the refill share the same spring, so they blend.
                     $State.Puff.Target = 1.0
                     $State.Squash.Target = 1.0
                     $State.ShadowScale.Target = 1.0
-                    $State.Wobble.Target = 0.06 * [Math]::Sin($t * 6.0)
+                    $State.Wobble.Target = 0.0
                 }
             }
 ```
 Start state (`Invoke-SlopTrick`):
 ```powershell
         'pop' {
-            $State.Puff.Target = 1.08
+            $State.Puff.Target = 1.12
             $State.Squash.Target = 1.02
             $State.ShadowScale.Target = 1.06
         }

@@ -194,7 +194,7 @@ Command performances. Aliases: `/yes` -> `/nod`, `/shake` -> `/no`, `/sleep` -> 
 | `/stretch` | Relief | 3.0 s | none | helix 0.8 -> pulse 0.8 | Squash 1.45 held 2.0 s, puff 1.18, shadow 0.85 |
 | `/squish` | Compression | 3.0 s | none | pulse 1.0 -> cluster 0.6 | Squash 0.40 (widening floor) held 2.0 s, shadow 1.50 |
 | `/beckon` | Invitation | 3.0 s | none | heart 0.8 -> orbit 0.9 | Lean `-18*sin(6t)`, squash `1 + 0.08*sin(10t)` |
-| `/pop` | Inflate and burst | 3.0 s | none | cluster 0.6 -> pulse 1.0 -> burst 2.2 | Inflates to Puff 1.50 over 1.5 s, holds a beat, pops to squash 0.55 with shadow 1.60, then settles |
+| `/pop` | Inflate and burst | 3.0 s | none | cluster 0.6 -> pulse 1.2 -> burst 2.4 -> spiro-bloom 1.0 | Inflates fast to Puff 2.5 by 0.75 s, holds tight 120 ms, vanishes (snap to 0) with shadow 1.90 and wobble 0.70, then refills from a dot to base |
 
 ### Spectacle (5.0 s)
 
@@ -239,7 +239,7 @@ Body springs are deliberately underdamped so motion carries inertia (overshoot, 
 | MoodPulse | 170 / 13 |
 | Shape weights | 110 / 17 |
 
-Safety rail: Puff targets are clamped to 0.2-2.5 and ShadowScale targets to 0.0-4.0 before spring integration, so a runaway animation can never blow up the renderer.
+Safety rail: Puff targets are clamped to 0.0-2.5 and ShadowScale targets to 0.0-4.0 before spring integration, so a runaway animation can never blow up the renderer.
 
 Hop physics: gravity 620 px/s^2; launch velocity -460 (jump class), -300 (hop class), -165 (ambient); anticipate 0.12 s (0.14 s for hop tricks, plus a 120 ms crouch hold on `/jump`); a `/jump` also hangs 120 ms at the apex; land 0.10 s (0.18 s for hop tricks); physics substep 1/120 s.
 
