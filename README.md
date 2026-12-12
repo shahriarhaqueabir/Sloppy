@@ -130,7 +130,7 @@ The result is written to `data\config.json` and `data\persona.md`. You can re-ru
 
 **Tray menu:** Restore · System Sense (on/off) · Edit personality · Change brain · Restart onboarding · Autostart (on/off) · Sleep model · Exit.
 
-**Control deck** (header toggle, hidden until opened): Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood, Exit. On Tier 2 the Tools & Skills switches are replaced by a read-only summary of OpenCode's agent, MCP servers, skill roots and permission rules.
+**Control deck** (header toggle, hidden until opened): Overview, Settings, Customize, Data, Tools & Skills, Exit. Brain, Privacy and Under the hood are panels inside Settings. On Tier 2 the Tools & Skills switches are replaced by a read-only summary of OpenCode's agent, MCP servers, skill roots and permission rules.
 
 **Chat commands:**
 
