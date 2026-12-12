@@ -239,6 +239,8 @@ Body springs are deliberately underdamped so motion carries inertia (overshoot, 
 | MoodPulse | 170 / 13 |
 | Shape weights | 110 / 17 |
 
+Safety rail: Puff targets are clamped to 0.2-2.5 and ShadowScale targets to 0.0-4.0 before spring integration, so a runaway animation can never blow up the renderer.
+
 Hop physics: gravity 620 px/s^2; launch velocity -460 (jump class), -300 (hop class), -165 (ambient); anticipate 0.12 s (0.14 s for hop tricks, plus a 120 ms crouch hold on `/jump`); a `/jump` also hangs 120 ms at the apex; land 0.10 s (0.18 s for hop tricks); physics substep 1/120 s.
 
 Reduced motion: springs snap to target, any trick, feel or ambient action is ended, and the face is frozen.

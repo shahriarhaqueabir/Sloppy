@@ -114,6 +114,31 @@ for ($i = 0; $i -lt 480; $i++) {
 Assert-True ($maxPuff -gt 1.05) "approval pulses for attention (max puff=$([Math]::Round($maxPuff,2)))"
 Assert-True ($maxLean -le 3.0) "approval rocks slowly (max lean=$([Math]::Round($maxLean,2)))"
 
+# The approval pulse must stay bounded: an accumulating target grew the body
+# without limit and hung the UI.
+$approvalLong = New-SlopMotionState
+$approvalLong.NextHopIn = 1000.0
+Set-SlopMotionMood -State $approvalLong -Mood 'thinking'
+Set-SlopSignalEvent -State $approvalLong -Id 'test:approval-long' -Kind approval -Sticky
+$maxPuffTarget = 0.0; $maxShadowTarget = 0.0
+for ($i = 0; $i -lt 900; $i++) {
+    Update-SlopMotionState -State $approvalLong -Dt (1.0 / 30.0)
+    $maxPuffTarget = [Math]::Max($maxPuffTarget, $approvalLong.Puff.Target)
+    $maxShadowTarget = [Math]::Max($maxShadowTarget, $approvalLong.ShadowScale.Target)
+}
+Assert-True ($maxPuffTarget -le 1.1) "approval pulse stays bounded (max puff target=$([Math]::Round($maxPuffTarget,2)))"
+Assert-True ($maxShadowTarget -le 1.2) "approval shadow stays bounded (max shadow target=$([Math]::Round($maxShadowTarget,2)))"
+
+# Safety rail: no animation may hand the renderer a runaway scale.
+$clampState = New-SlopMotionState
+$clampState.NextHopIn = 1000.0
+Set-SlopMotionMood -State $clampState -Mood 'thinking'
+$clampState.Puff.Target = 50.0
+$clampState.ShadowScale.Target = 50.0
+Update-SlopMotionState -State $clampState -Dt (1.0 / 30.0)
+Assert-True ($clampState.Puff.Target -le 2.5) "runaway puff target is clamped (got $([Math]::Round($clampState.Puff.Target,2)))"
+Assert-True ($clampState.ShadowScale.Target -le 4.0) "runaway shadow target is clamped (got $([Math]::Round($clampState.ShadowScale.Target,2)))"
+
 $heldStall = New-SlopMotionState
 $heldStall.NextHopIn = 1000.0
 Set-SlopSignalEvent -State $heldStall -Id 'test:stalled' -Kind stalled -Sticky

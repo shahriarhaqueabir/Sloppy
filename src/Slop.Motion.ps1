@@ -1069,14 +1069,14 @@ function Update-SlopMotionState {
         switch ($held) {
             'approval' {
                 # Waiting on the human: slow rock plus a soft pulse every 4 s.
+                # Absolute targets, never += : Puff and ShadowScale are not reset
+                # every frame, so accumulation grew the body without bound.
                 $State.Lean.Target = 2.5 * [Math]::Sin($t * 2.0)
                 $p = $State.HeldTime % 4.0
-                if ($p -lt 0.6) {
-                    $k = [Math]::Sin($p / 0.6 * [Math]::PI)
-                    $State.Squash.Target += 0.06 * $k
-                    $State.Puff.Target += 0.08 * $k
-                    $State.ShadowScale.Target += 0.10 * $k
-                }
+                $k = if ($p -lt 0.6) { [Math]::Sin($p / 0.6 * [Math]::PI) } else { 0.0 }
+                $State.Squash.Target = 1.0 + 0.06 * $k
+                $State.Puff.Target = 1.0 + 0.08 * $k
+                $State.ShadowScale.Target = 1.0 + 0.10 * $k
             }
             'stalled' {
                 # No answer yet: slow sway and a lazy blink every 3 s.
@@ -1110,6 +1110,11 @@ function Update-SlopMotionState {
 
     Update-SlopFeelState -State $State -Dt $Dt
     Update-SlopTrickState -State $State -Dt $Dt
+    # Safety rail: no animation may hand the renderer a runaway scale. A body
+    # scaled by tens of times has hung the UI before; clamp the two springs
+    # that multiply the whole pet (Puff) or the shadow.
+    $State.Puff.Target = [Math]::Min(2.5, [Math]::Max(0.2, [double]$State.Puff.Target))
+    $State.ShadowScale.Target = [Math]::Min(4.0, [Math]::Max(0.0, [double]$State.ShadowScale.Target))
     foreach ($s in $allSprings) { $s.Step($Dt) }
     foreach ($w in $State.Weights) { $w.Step($Dt) }
 }

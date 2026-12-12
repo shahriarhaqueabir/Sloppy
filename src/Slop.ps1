@@ -2742,12 +2742,14 @@ $script:SlopSendAction = {
     # never part of the normal command surface.
     if ($env:SLOP_DEBUG_SIGNALS -eq '1' -and $text -match '^/signal\s+([a-z-]+)$') {
         $debugKind = $Matches[1]
-        try {
-            Set-SlopSignalEvent -State $script:Motion -Id "debug:$debugKind" -Kind $debugKind
-            Add-Bubble -Text "*debug signal: $debugKind*" -IsUser $false
-        } catch {
-            Add-Bubble -Text "Unknown signal '$debugKind'." -IsUser $false
+        if ($debugKind -eq 'approved') { $debugKind = 'approval' }
+        $validKinds = @('approval','critical','stalled','warning','thinking','working','tool','success','error','cancelled','idle')
+        if ($validKinds -notcontains $debugKind) {
+            Add-Bubble -Text ("Unknown signal '$debugKind'. Try: " + ($validKinds -join ', ')) -IsUser $false
+            return
         }
+        Set-SlopSignalEvent -State $script:Motion -Id "debug:$debugKind" -Kind $debugKind
+        Add-Bubble -Text "*debug signal: $debugKind*" -IsUser $false
         return
     }
     $trick = Resolve-SlopTrickCommand -Text $text
