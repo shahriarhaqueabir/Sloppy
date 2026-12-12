@@ -403,6 +403,24 @@ function Read-SlopPersona {
     if (Test-Path -LiteralPath $PersonaPath) { return Get-Content -LiteralPath $PersonaPath -Raw }
     return ''
 }
+function Get-SlopUserPersonaText {
+    # persona.md used to hold the whole generated persona. Keep only the part
+    # the user actually wrote; the preset voice is applied at runtime now.
+    param([AllowEmptyString()][string]$Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return '' }
+    $marker = 'Additional instructions from the user:'
+    $idx = $Text.IndexOf($marker, [StringComparison]::OrdinalIgnoreCase)
+    if ($idx -ge 0) { return $Text.Substring($idx + $marker.Length).Trim() }
+    $looksGenerated = ($Text -match '(?m)^\s*You are .+small kawaii digital companion') -and
+                      ($Text -match 'You live on the user''s computer') -and
+                      ($Text -match 'Be honest about what you can and cannot do')
+    if ($looksGenerated) { return '' }
+    return $Text.Trim()
+}
+function Read-SlopUserPersona {
+    param([string]$PersonaPath = (Get-SlopPersonaPath))
+    return Get-SlopUserPersonaText -Text (Read-SlopPersona -PersonaPath $PersonaPath)
+}
 function Write-SlopPersona {
     param(
         [Parameter(Mandatory)][AllowEmptyString()][string]$Text,

@@ -408,7 +408,7 @@ function Get-SlopChatWindowXaml {
                   <TextBlock Text="Personality" Foreground="#B8B8C0" FontSize="10" Margin="6,0,6,2"/>
                   <ComboBox x:Name="CustomizePersonalityCombo" Height="26" FontSize="11" Width="180"
                             HorizontalAlignment="Left" Margin="6,0,6,8"/>
-                  <TextBlock Text="Persona text" Foreground="#B8B8C0" FontSize="11" Margin="6,4,6,2"/>
+                  <TextBlock Text="Your additions (applied on top of the personality)" Foreground="#B8B8C0" FontSize="11" Margin="6,4,6,2"/>
                   <TextBox x:Name="CustomizePersonaBox" Height="110" FontSize="10" AcceptsReturn="True"
                            TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="6,0,6,8" Padding="6,4"/>
                   <Button x:Name="CustomizeSaveButton" Content="Save" HorizontalAlignment="Left"

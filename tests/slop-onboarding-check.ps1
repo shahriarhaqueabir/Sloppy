@@ -65,7 +65,10 @@ Describe 'Slop.Onboarding' {
     It 'returns a complete fallback result when a first run is dismissed' {
         $result = New-SlopFallbackOnboardingResult -Config @{ name = 'Pip' }
         (Test-SlopConfig -Config $result).Ok | Should -BeTrue
-        $result.personaText | Should -Match 'You are Pip'
+        # personaText is the user overlay (the default instruction text);
+        # the preset voice is composed at runtime.
+        $result.personaText | Should -Be 'Be concise, honest, and helpful.'
+        $result.personality | Should -Be 'calm'
         $result.brain | Should -Be 'builtin'
     }
 

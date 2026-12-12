@@ -43,12 +43,13 @@ function New-SlopPersonaMarkdown {
 }
 
 # A first-run dismissal still needs a usable default persona. Kept headless so
-# the shell bootstrap can call it without opening a second window.
+# the shell bootstrap can call it without opening a second window. personaText
+# is the user overlay only: the preset voice is composed at request time.
 function New-SlopFallbackOnboardingResult {
     param([Parameter(Mandatory)][hashtable]$Config)
     $result = @{} + (New-SlopDefaultConfig)
     foreach ($key in $Config.Keys) { if ($result.ContainsKey($key)) { $result[$key] = $Config[$key] } }
-    $result.personaText = New-SlopPersonaMarkdown -Preset 'calm' -Name ([string]$result.name) -OwnerName ([string]$result.ownerName) -CustomText ([string]$result.instructions)
+    $result.personaText = [string]$result.instructions
     return $result
 }
 
@@ -380,8 +381,9 @@ function Show-SlopOnboarding {
         else {
             $result.brain = 'builtin'
         }
-        $result.personaText = New-SlopPersonaMarkdown -Preset $result.personality -Name $result.name `
-            -OwnerName $result.ownerName -CustomText $CustomBox.Text
+        # persona.md holds only the user's own additions; the personality voice
+        # is applied from config.personality when the prompt is built.
+        $result.personaText = [string]$CustomBox.Text
         return $result
     }
 

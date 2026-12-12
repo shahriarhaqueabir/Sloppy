@@ -529,4 +529,15 @@ Describe 'Tier 2 config drift guards' {
         @($voices.Values | Sort-Object -Unique).Count | Should -Be $voices.Count
         Get-SlopPersonalityVoice -Personality 'nope' | Should -Be ''
     }
+
+    It 'splits legacy persona files into the user overlay' {
+        $legacy = "You are Pip, a small kawaii digital companion who lives on this desktop.`n" +
+                  "You live on the user's computer - no accounts, no cloud.`n" +
+                  "Be honest about what you can and cannot do.`n`nAdditional instructions from the user:`n  Keep it short.  `n"
+        Get-SlopUserPersonaText -Text $legacy | Should -Be 'Keep it short.'
+        $generated = "You are Pip, a small kawaii digital companion who lives on this desktop.`nYou live on the user's computer - no accounts, no cloud.`nBe honest about what you can and cannot do.`n"
+        Get-SlopUserPersonaText -Text $generated | Should -Be ''
+        Get-SlopUserPersonaText -Text 'Always answer in metric units.' | Should -Be 'Always answer in metric units.'
+        Get-SlopUserPersonaText -Text '' | Should -Be ''
+    }
 }

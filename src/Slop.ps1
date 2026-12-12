@@ -1296,7 +1296,9 @@ function Apply-SlopMotion {
 
     $x = if ($script:ReducedMotion) { 0.0 } else { 1.6 * [Math]::Sin([DateTime]::UtcNow.Ticks / 10000000.0 * 0.9) }
     $script:PeaTranslate.X = $x
-    $script:PeaTranslate.Y = $m.Y
+    # The active timeline owns the vertical position: a trick's own hop while it
+    # runs, the ambient hop otherwise.
+    $script:PeaTranslate.Y = Get-SlopRenderY -State $m
 
     $script:ShadowScaleTransform.ScaleX = $m.ShadowScale.Value
     $script:ShadowScaleTransform.ScaleY = 1.0
@@ -2032,9 +2034,7 @@ function Initialize-SlopDestinationPanels {
     Set-SlopComboItems -Combo $CustomizeColourCombo -Items @( (Get-SlopIdentityColors).Keys | Sort-Object ) -Selected ([string]$cfg.color)
     Set-SlopComboItems -Combo $CustomizePersonalityCombo -Items @( Get-SlopPersonalities ) -Selected ([string]$cfg.personality)
     $CustomizeNameBox.Text = [string]$cfg.name
-    $personaPath = Get-SlopPersonaPath
-    $persona = if (Test-Path -LiteralPath $personaPath) { Get-Content -LiteralPath $personaPath -Raw } else { '' }
-    $CustomizePersonaBox.Text = $persona
+    $CustomizePersonaBox.Text = Read-SlopUserPersona
 
     Set-SlopComboItems -Combo $BrainTypeCombo -Items @( Get-SlopBrainOrder ) -Selected ([string]$cfg.brain)
     Set-SlopComboItems -Combo $BrainProfileCombo -Items @( Get-SlopCapabilityProfiles ) -Selected ([string]$cfg.capabilityProfile)
@@ -2440,7 +2440,7 @@ function Start-Stream {
         return
     }
     $agentPack = Get-SlopResolvedAgentPack -AppRoot (Split-Path $PSScriptRoot -Parent) `
-        -Identity $config -PersonaText (Read-SlopPersona)
+        -Identity $config -PersonaText (Read-SlopUserPersona)
     if (-not $agentPack.Ok) {
         Clear-SlopSignalEvent -State $script:Motion -Id 'request:preflight' | Out-Null
         Add-Bubble -Text "[error: Sloppy identity could not be resolved: $(($agentPack.Errors -join '; '))]" -IsUser $false
@@ -2761,16 +2761,10 @@ $script:SlopSendAction = {
             'stretch'   { 'stretches' }
             'squish'    { 'squishes' }
             'beckon'    { 'beckons you over' }
-            'supernova' { 'goes supernova' }
-            'black-hole' { 'curls into a black hole' }
+            'pop'       { 'inflates and pops' }
             'heartbeat' { 'does a heartbeat' }
             'saturn'    { 'orbits like Saturn' }
-            'fireworks' { 'sets off fireworks' }
-            'jellyfish' { 'floats like a jellyfish' }
-            'constellation' { 'draws a constellation' }
             'tornado'   { 'spins up a tornado' }
-            'peekaboo-storm' { 'hides, then pops out' }
-            'meteor-shower'  { 'dodges a meteor shower' }
             default     { $trick }
         }
         Add-Bubble -Text "*$verb*" -IsUser $false
@@ -2793,6 +2787,26 @@ $script:SlopSendAction = {
     }
     if ($text -imatch '^/orbs?\b') {
         Add-Bubble -Text ("Unknown orb pattern '$text'. Try /orbs for the list.") -IsUser $false
+        return
+    }
+    # /feel plays an emotional, cognitive or system identity (orb sequence +
+    # bounded body behaviour) so each one can be tested on its own.
+    $feel = Resolve-SlopFeelCommand -Text $text
+    if ($null -ne $feel) {
+        if ($feel -eq '__list__') {
+            Add-Bubble -Text ('Feel states: ' + (($script:SlopFeelCatalog.Keys) -join ', ')) -IsUser $false
+            return
+        }
+        if ($script:Motion.Trick) {
+            Add-Bubble -Text 'Wait for the current trick to finish first.' -IsUser $false
+            return
+        }
+        Invoke-SlopFeel -State $script:Motion -Name $feel
+        Add-Bubble -Text "*feels $feel*" -IsUser $false
+        return
+    }
+    if ($text -imatch '^/feels?\b') {
+        Add-Bubble -Text ("Unknown feel state '$text'. Try /feels for the list.") -IsUser $false
         return
     }
     Start-Stream -UserText $text
@@ -3195,26 +3209,32 @@ $script:MotionTimer.Add_Tick({
     $pattern = switch -Exact ($sig.Kind) {
         'working'   { 'spiro-draw' }
         'tool'      { 'spiro-helix' }
-        'success'   { if ($script:Motion.MoodPulse.Value -ge 0.6) { 'spiro-bloom' } else { 'burst' } }
+        'success'   { if ($script:Motion.HeldTime -lt 1.2) { 'spiro-bloom' } else { 'burst' } }
         'error'     { 'cross' }
-        'critical'  { 'cross' }
+        'critical'  { if (($script:Motion.HeldTime % 4.0) -lt 2.0) { 'cross' } else { 'spiro-fever' } }
         'approval'  { 'spiro-rose' }
         'stalled'   { 'spiro-fade' }
         'warning'   { 'spiro-shard' }
         'thinking'  { 'spiro-tight' }
         'chat-open' { 'spiro-orbit' }
+        'cancelled' { if ($script:Motion.HeldTime -lt 1.2) { 'cluster' } else { 'breath' } }
         'idle'      { if ($script:Motion.FaceExpression -ne 'scattered') { $script:Motion.FaceExpression } else { Get-SlopIdleFacePattern -Seconds $script:IdleSeconds } }
         default     { $script:Motion.FaceExpression }
     }
     # A user-invoked trick owns the orb story unless the agent is in an
     # error/approval state that must stay visible.
-    if ($script:Motion.Trick -and $sig.Kind -notin @('error','critical','approval')) {
+    if ($script:Motion.Trick -and $sig.Kind -notin @('critical','approval')) {
         $pattern = $script:Motion.FaceExpression
     }
     if ($overrideActive) { $pattern = $script:FaceOverridePattern }
     $speed = if ($overrideActive) { $script:FaceOverrideSpeed } else {
         if ($script:Motion.Trick) { [double]$script:Motion.FaceSpeed }
         elseif ($pattern -eq 'burst') { 0.3 + 1.7 * $script:Motion.MoodPulse.Value }
+        elseif ($sig.Kind -eq 'approval') { 0.6 }
+        elseif ($sig.Kind -eq 'stalled') { 0.4 }
+        elseif ($sig.Kind -eq 'thinking') { 0.6 }
+        elseif ($sig.Kind -eq 'working') { 1.0 }
+        elseif ($sig.Kind -eq 'tool') { 1.2 }
         else { Get-SlopFacePatternSpeed -Pattern $pattern }
     }
     $frozen = $false
