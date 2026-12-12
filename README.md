@@ -4,27 +4,16 @@
   <img src="assets/Sloppy.gif" alt="Sloppy demo - animated desktop companion reacting to agent state" width="400">
 </p>
 
-# Sloppy
-
 [![CI](https://github.com/shahriarhaqueabir/Sloppy/actions/workflows/ci.yml/badge.svg)](https://github.com/shahriarhaqueabir/Sloppy/actions/workflows/ci.yml)
-
-A tiny desktop companion for Windows. Sloppy sits on your desktop as an animated pea, chats with you, and can act as a thin, safety-first front end for a local coding agent. It ships with its own small language model, so it works out of the box, and can route to [OpenCode](https://opencode.ai/) when you want agentic tools and permissions.
-
-Local-first by construction: the built-in brain is a `llama.cpp` server bound to loopback, and the OpenCode service, when connected, is reached over loopback HTTP too. Nothing is hosted; there is no telemetry.
 
 ## Meet Sloppy
 
-There's a little creature on your desktop. It blinks, stretches, wanders a few inches to the left, thinks better of it, and comes back. It's not a chat window you open once and forget about - it hangs out with you, the way a cat shares a room without needing anything from you.
+Sloppy is a little creature on your desktop. It blinks, stretches, wanders a few inches to the left, thinks better of its choices, and comes back. It's not a chat window you open once and forget about - it hangs out with you, the way a pet shares a room without needing anything from you most of the time.
 
-If you're old enough to have feelings about Clippy, you already have the shape of it:
+If you're old enough to have feelings about Clippy, you already have the idea of it:
 
-| The ancestor | What Sloppy kept from it |
-|---|---|
-| **Clippy** | The nerve to live on your desktop and offer to help |
-| **Tamagotchi** | A little life you keep - looks, moods, a personality you shape |
-| **Pokémon** | It's *yours*. You name it. You decide what it becomes |
 
-Sloppy is the face, not the whole machine: a WPF / PowerShell front end draws the pea, the chat surface and the state signals, and the brain does the thinking behind it.
+Sloppy is the face, not the whole machine: a WPF / PowerShell front end draws the pea, the chat surface and the state signals, and the LLM brain does the thinking behind it.
 
 - **Three views.** Ball (just the pea), Chat (Extended pane beside it), and Full (chat fills the work area of the display it's on, still draggable).
 - **One signal, one face.** Incoming agent events are stored with an identity, priority and lifetime, then resolved into a single effective signal - lower priority wins, newest breaks ties. Colour, shape and motion all follow that one signal, so the pea can't disagree with the agent it represents.
@@ -36,7 +25,6 @@ Sloppy is the face, not the whole machine: a WPF / PowerShell front end draws th
 
 - People who like a bit of company while they work.
 - People who want something small and friendly, not another giant chat window.
-- People who enjoy poking at settings until a thing feels like theirs.
 - People who secretly miss Clippy and are finally ready to admit it.
 
 ## How to install
@@ -54,7 +42,7 @@ You can also grab [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/
 2. The fallback is a git bootstrap: clone, `git lfs pull`, Start Menu shortcut. That path needs `git` and `git-lfs` on PATH.
 3. Pick one folder. Everything lives there: app, runtime, models, and Sloppy's `data\` folder (`config.json`, `persona.md`).
 4. Setup downloads and SHA-256-verifies the brains: `Qwen3.5-2B-Q4_K_M.gguf` and `ggml-small.bin` for voice input. Budget about 2 GB.
-5. Launch from the Start Menu. No console window; you get the pea and a tray icon.
+5. Launch from the Start Menu. No console window; you get SLOPPY and a tray icon.
 
 To skip the folder picker and add a desktop shortcut, pass parameters to the same one-liner: `-InstallDir 'D:\Sloppy' -DesktopShortcut`.
 
@@ -76,7 +64,7 @@ Uninstall later from Apps & Features. `data\config.json` and `data\persona.md` a
 
 The front end is PowerShell 7.6 running a WPF application (`src/Slop.ps1` is the entry point). It is one process drawing two surfaces:
 
-- **The pea** - a compact, always-on-top window with an organic membrane body (`Slop.Frame.ps1`), a particle "face" (`Slop.Face.ps1`), idle life and tricks (`Slop.Motion.ps1`), and a tray icon.
+- **The body** - a compact, always-on-top window with an organic membrane body (`Slop.Frame.ps1`), a particle "face" (`Slop.Face.ps1`), idle life and tricks (`Slop.Motion.ps1`), and a tray icon.
 - **The chat surface** (`Slop.ChatWindow.ps1`) - three views: Ball (pea only), Chat (Extended pane beside the pea) and Full (chat fills the work area of the current display). It holds the transcript, the composer, approval cards, and the control deck.
 - **One deck.** Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood and Exit all render inside the same deck body - there is no separate overlay page. The Privacy page opens from the pet's shortcut strip and lands in the same deck.
 
