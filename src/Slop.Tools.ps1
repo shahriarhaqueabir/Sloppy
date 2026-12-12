@@ -411,10 +411,15 @@ function Search-SlopText {
     $root = $resolved.Path
     if (-not (Test-Path -LiteralPath $root)) { return "error: search root not found: $root" }
     $namePattern = if ([string]::IsNullOrWhiteSpace([string]$Arguments.name_pattern)) { '*' } else { [string]$Arguments.name_pattern }
+    # Fetch one past the cap so truncation is exact: a full list of exactly the
+    # cap size is not truncated, one more file is. Reporting truncated:false
+    # while silently dropping files made "not found" lie.
+    $cap = [int]$Caps.GrepFiles
     $files = @(Get-ChildItem -LiteralPath $root -File -Filter $namePattern -Recurse -ErrorAction SilentlyContinue |
-        Select-Object -First ([int]$Caps.GrepFiles))
+        Select-Object -First ($cap + 1))
+    $truncated = $files.Count -gt $cap
+    if ($truncated) { $files = @($files | Select-Object -First $cap) }
     $matches = [Collections.Generic.List[object]]::new()
-    $truncated = $false
     foreach ($file in $files) {
         if ($matches.Count -ge [int]$Caps.GrepHits) { $truncated = $true; break }
         try {

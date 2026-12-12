@@ -595,3 +595,33 @@ Describe 'Adapter tool loop end-to-end (loopback listener)' {
         $script:ListenerReport | Should -Match 'served=2'
     }
 }
+
+Describe 'grep_text file cap honesty' {
+    BeforeAll {
+        $root = Join-Path $env:TEMP ('slopgrep-' + [Guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $root -Force | Out-Null
+        foreach ($n in 1..3) { Set-Content -LiteralPath (Join-Path $root ("file$n.txt")) -Value 'no match here' }
+        $script:GrepRoot = $root
+    }
+    AfterAll {
+        if ($script:GrepRoot -and (Test-Path -LiteralPath $script:GrepRoot)) {
+            Remove-Item -LiteralPath $script:GrepRoot -Recurse -Force
+        }
+    }
+    It 'flags truncation when the file list hits the GrepFiles cap' {
+        $caps = Get-SlopTier1ToolCaps
+        $caps.GrepFiles = 2
+        $out = Search-SlopText -Arguments @{ pattern = 'needle'; root = $script:GrepRoot } `
+            -Caps $caps -Policy @{ WorkspaceRoot = $script:GrepRoot } | ConvertFrom-Json
+        $out.files_scanned | Should -Be 2
+        $out.truncated | Should -BeTrue
+    }
+    It 'does not flag truncation when every file fits under the cap' {
+        $caps = Get-SlopTier1ToolCaps
+        $caps.GrepFiles = 3
+        $out = Search-SlopText -Arguments @{ pattern = 'needle'; root = $script:GrepRoot } `
+            -Caps $caps -Policy @{ WorkspaceRoot = $script:GrepRoot } | ConvertFrom-Json
+        $out.files_scanned | Should -Be 3
+        $out.truncated | Should -BeFalse
+    }
+}
