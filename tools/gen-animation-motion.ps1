@@ -27,18 +27,30 @@ function Get-Cases([object[]]$Lines, [int]$Start, [int]$End, [int]$Indent) {
     return $out
 }
 
-# trick switch, stopping before the switch close (which precedes the orb hook)
+# Trick switch: stop at its own closing brace. Reaching for the next landmark
+# made the last case swallow whatever followed the switch (the hop timeline),
+# and every added case silently re-attributed that block.
 $tStart = Find-LineIdx $motion { param($l) $l -match '^\s*switch \(\$State\.Trick\) \{' }
-$hook = Find-LineIdx $motion { param($l) $l -match '# Orb choreography runs last' }
-$tEnd = $hook - 1
-if ($motion[$tEnd].Trim() -ne '}') { throw "unexpected switch end: $($motion[$tEnd])" }
+$tEnd = Find-LineIdx $motion { param($l) $l -match '^ {8}\}$' } ($tStart + 1)
+if ($tEnd -lt 0) { throw 'trick switch close not found' }
 $trickCases = Get-Cases $motion ($tStart + 1) $tEnd 12
 
-$durations = @{}
+# Trick names, durations and doc order all come from the duration table, in
+# source order. The previous hand-kept name list drifted every time a trick was
+# added (the new trick silently vanished) and durations were never parsed at all.
+$durations = [ordered]@{}
+$inDur = $false
 foreach ($l in $motion) {
-    $m = [regex]::Match($l, "^\s*'([a-z0-9-]+)'\s*\{\s*([0-9.]+)\s*\}")
-    if ($m.Success) { $durations[$m.Groups[1].Value] = $m.Groups[2].Value }
+    if ($l -match '^\$script:SlopTrickDurations') { $inDur = $true; continue }
+    if ($inDur -and $l.Trim() -eq '}') { break }
+    if (-not $inDur) { continue }
+    foreach ($m in [regex]::Matches($l, "(?:'([a-z0-9-]+)'|([a-z0-9-]+))\s*=\s*([0-9.]+)")) {
+        $name = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
+        $durations[$name] = $m.Groups[3].Value
+    }
 }
+$trickOrder = @($durations.Keys)
+if ($trickOrder.Count -eq 0) { throw 'no tricks found in the duration table' }
 
 $invoke = Find-LineIdx $motion { param($l) $l -match '^function Invoke-SlopTrick' }
 $stStart = Find-LineIdx $motion { param($l) $l -match '^\s*switch \(\$Trick\) \{' } $invoke
@@ -115,7 +127,6 @@ foreach ($l in $face) {
     if ($inPal) { $paletteLines += $l }
 }
 
-$trickOrder = @('jump','dance','spin','wave','nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon','pop','heartbeat','saturn','tornado')
 $patternOrder = @('scattered','ring','cluster','line','spiral','wave','orbit','pulse','double-ring','grid','cross','star','heart','figure8','vortex','random-walk','breath','zigzag','flower','helix','diamond','triangle','crescent','burst','smile','spiro-calm','spiro-orbit','spiro-tight','spiro-draw','spiro-helix','spiro-rose','spiro-fade','spiro-shard','spiro-bloom','spiro-heavy','spiro-fever','spiro-contract','spiro-scan')
 
 $doc = [Collections.Generic.List[string]]::new()

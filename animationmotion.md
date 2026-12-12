@@ -1,6 +1,6 @@
 # Animation and motion - every trick and orb pattern
 
-Generated from `src/Slop.Motion.ps1` and `src/Slop.Face.ps1` on 2026-12-12 11:29. Regenerate with `pwsh -File tools/gen-animation-motion.ps1`.
+Generated from `src/Slop.Motion.ps1` and `src/Slop.Face.ps1` on 2026-12-12 18:59. Regenerate with `pwsh -File tools/gen-animation-motion.ps1`.
 
 Resolution order in `$script:SlopSendAction` (`src/Slop.ps1`): tricks first (`Resolve-SlopTrickCommand`), then orb patterns (`Resolve-SlopOrbCommand`: one command per pattern plus `/orb <pattern>`), then feel states (`Resolve-SlopFeelCommand`). Because tricks win, `/wave` is the trick; the orb is `/orb wave`.
 
@@ -8,32 +8,39 @@ Resolution order in `$script:SlopSendAction` (`src/Slop.ps1`): tricks first (`Re
 
 | Command | Duration | Orb phases (pattern: time range, speed) |
 |---|---:|---|
-| `/jump` | s | `ring` 0.00-0.75s (speed 0.8) -> `burst` 0.75-end (speed 1.6) |
-| `/dance` | s | `ring` 0.00-0.75s (speed 1.2) -> `burst` 0.75-1.40s (speed 1.8) -> `spiro-bloom` 1.40-end (speed 0.9) |
-| `/spin` | s | `spiral` 0.00-0.75s (speed 1.4) -> `vortex` 0.75-end (speed 1.8) |
-| `/wave` | s | `spiral` 0.00-0.75s (speed 0.8) -> `wave` 0.75-2.80s (speed 0.8) -> `orbit` 2.80-end (speed 0.7) |
-| `/nod` | s | `ring` 0.00-0.90s (speed 1.0) -> `double-ring` 0.90-end (speed 0.7) |
-| `/no` | s | `x` 0.00-end (speed 0.9) |
-| `/wiggle` | s | `zigzag` 0.00-1.20s (speed 1.2) -> `wave` 1.20-3.00s (speed 1.0) -> `zigzag` 3.00-end (speed 1.3) |
-| `/bow` | s | `crescent` 0.00-0.75s (speed 0.6) -> `cluster` 0.75-end (speed 0.5) |
-| `/startle` | s | `burst` 0.00-0.75s (speed 2.0) -> `cross` 0.75-end (speed 1.0) |
-| `/sleepy` | s | `breath` 0.00-1.00s (speed 0.4) -> `crescent` 1.00-end (speed 0.3) |
-| `/peekaboo` | s | `cluster` 0.00-0.75s (speed 0.6) -> `scattered` 0.75-1.00s (speed 0.8) -> `burst` 1.00-end (speed 1.4) |
-| `/celebrate` | s | `burst` 0.00-0.75s (speed 1.6) -> `star` 0.75-1.50s (speed 1.2) -> `spiro-bloom` 1.50-end (speed 0.9) |
-| `/flip` | s | `line` 0.00-0.75s (speed 1.2) -> `helix` 0.75-end (speed 1.0) |
-| `/stretch` | s | `helix` 0.00-0.75s (speed 0.8) -> `pulse` 0.75-end (speed 0.8) |
-| `/squish` | s | `pulse` 0.00-0.75s (speed 1.0) -> `cluster` 0.75-end (speed 0.6) |
-| `/beckon` | s | `heart` 0.00-0.75s (speed 0.8) -> `orbit` 0.75-end (speed 0.9) |
-| `/pop` | s | `cluster` 0.00-0.75s (speed 0.6) -> `pulse` 0.75-0.87s (speed 1.2) -> `burst` 0.87-2.20s (speed 2.4) -> `spiro-bloom` 2.20-end (speed 1.0) |
-| `/heartbeat` | s | `heart` 0.00-0.80s (speed 1.0) -> `pulse` 0.80-end (speed 0.9) |
-| `/saturn` | s | `orbit` 0.00-1.20s (speed 1.2) -> `double-ring` 1.20-end (speed 0.8) |
-| `/tornado` | s | `spiral` 0.00-0.80s (speed 1.6) -> `vortex` 0.80-end (speed 2.2) |
+| `/jump` | 3.0s | `ring` 0.00-0.75s (speed 0.8) -> `burst` 0.75-end (speed 1.6) |
+| `/dance` | 3.0s | `ring` 0.00-0.75s (speed 1.2) -> `burst` 0.75-1.40s (speed 1.8) -> `spiro-bloom` 1.40-end (speed 0.9) |
+| `/spin` | 3.0s | `spiral` 0.00-0.75s (speed 1.4) -> `vortex` 0.75-end (speed 1.8) |
+| `/wave` | 4.0s | `spiral` 0.00-0.75s (speed 0.8) -> `wave` 0.75-2.80s (speed 0.8) -> `orbit` 2.80-end (speed 0.7) |
+| `/nod` | 3.0s | `ring` 0.00-0.90s (speed 1.0) -> `double-ring` 0.90-end (speed 0.7) |
+| `/no` | 3.0s | `x` 0.00-end (speed 0.9) |
+| `/wiggle` | 5.0s | `zigzag` 0.00-1.20s (speed 1.2) -> `wave` 1.20-3.00s (speed 1.0) -> `zigzag` 3.00-end (speed 1.3) |
+| `/bow` | 3.0s | `crescent` 0.00-0.75s (speed 0.6) -> `cluster` 0.75-end (speed 0.5) |
+| `/startle` | 3.0s | `burst` 0.00-0.75s (speed 2.0) -> `cross` 0.75-end (speed 1.0) |
+| `/sleepy` | 3.0s | `breath` 0.00-1.00s (speed 0.4) -> `crescent` 1.00-end (speed 0.3) |
+| `/peekaboo` | 3.0s | `cluster` 0.00-0.75s (speed 0.6) -> `scattered` 0.75-1.00s (speed 0.8) -> `burst` 1.00-end (speed 1.4) |
+| `/celebrate` | 3.0s | `burst` 0.00-0.75s (speed 1.6) -> `star` 0.75-1.50s (speed 1.2) -> `spiro-bloom` 1.50-end (speed 0.9) |
+| `/flip` | 3.0s | `line` 0.00-0.75s (speed 1.2) -> `helix` 0.75-end (speed 1.0) |
+| `/stretch` | 3.0s | `helix` 0.00-0.75s (speed 0.8) -> `pulse` 0.75-end (speed 0.8) |
+| `/squish` | 3.0s | `pulse` 0.00-0.75s (speed 1.0) -> `cluster` 0.75-end (speed 0.6) |
+| `/beckon` | 3.0s | `heart` 0.00-0.75s (speed 0.8) -> `orbit` 0.75-end (speed 0.9) |
+| `/pop` | 3.0s | `cluster` 0.00-0.75s (speed 0.6) -> `pulse` 0.75-0.87s (speed 1.2) -> `burst` 0.87-2.20s (speed 2.4) -> `spiro-bloom` 2.20-end (speed 1.0) |
+| `/heartbeat` | 5.0s | `heart` 0.00-0.80s (speed 1.0) -> `pulse` 0.80-end (speed 0.9) |
+| `/saturn` | 5.0s | `orbit` 0.00-1.20s (speed 1.2) -> `double-ring` 1.20-end (speed 0.8) |
+| `/tornado` | 5.0s | `spiral` 0.00-0.80s (speed 1.6) -> `vortex` 0.80-end (speed 2.2) |
+| `/rosette` | 5.0s | `spiro-calm` 0.00-0.90s (speed 0.9) -> `spiro-rose` 0.90-end (speed 0.7) |
+| `/lotus` | 5.0s | `spiro-contract` 0.00-0.90s (speed 0.9) -> `spiro-bloom` 0.90-end (speed 0.7) |
+| `/weave` | 5.0s | `spiro-draw` 0.00-1.10s (speed 1.3) -> `spiro-helix` 1.10-end (speed 1.0) |
+| `/bloom` | 5.0s | `spiro-bloom` 0.00-1.30s (speed 0.7) -> `flower` 1.30-end (speed 0.8) |
+| `/comet` | 5.0s | `spiro-shard` 0.00-1.20s (speed 1.8) -> `spiro-scan` 1.20-end (speed 1.2) |
+| `/strobe` | 5.0s | `burst` 0.00-0.80s (speed 2.4) -> `star` 0.80-1.60s (speed 1.6) -> `pulse` 1.60-end (speed 1.8) |
+| `/cascade` | 5.0s | `vortex` 0.00-1.00s (speed 1.6) -> `double-ring` 1.00-2.60s (speed 1.0) -> `zigzag` 2.60-end (speed 1.4) |
 
 **Aliases:** /come, /come here -> /beckon · /party, /yay -> /celebrate · /shake -> /no · /yes -> /nod · /sleep -> /sleepy · /scared -> /startle
 
 **Retired:** `/dizzy`, `/excited` (go to the model as chat).
 
-### `/jump` - s
+### `/jump` - 3.0s
 Orbs: `ring` 0.00-0.75s (speed 0.8) -> `burst` 0.75-end (speed 1.6)
 
 _No pea-timeline branch: the hop phase machine owns this trick._
@@ -50,7 +57,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/dance` - s
+### `/dance` - 3.0s
 Orbs: `ring` 0.00-0.75s (speed 1.2) -> `burst` 0.75-1.40s (speed 1.8) -> `spiro-bloom` 1.40-end (speed 0.9)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -86,7 +93,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/spin` - s
+### `/spin` - 3.0s
 Orbs: `spiral` 0.00-0.75s (speed 1.4) -> `vortex` 0.75-end (speed 1.8)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -128,7 +135,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/wave` - s
+### `/wave` - 4.0s
 Orbs: `spiral` 0.00-0.75s (speed 0.8) -> `wave` 0.75-2.80s (speed 0.8) -> `orbit` 2.80-end (speed 0.7)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -151,7 +158,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/nod` - s
+### `/nod` - 3.0s
 Orbs: `ring` 0.00-0.90s (speed 1.0) -> `double-ring` 0.90-end (speed 0.7)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -172,7 +179,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/no` - s
+### `/no` - 3.0s
 Orbs: `x` 0.00-end (speed 0.9)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -192,7 +199,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/wiggle` - s
+### `/wiggle` - 5.0s
 Orbs: `zigzag` 0.00-1.20s (speed 1.2) -> `wave` 1.20-3.00s (speed 1.0) -> `zigzag` 3.00-end (speed 1.3)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -213,7 +220,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/bow` - s
+### `/bow` - 3.0s
 Orbs: `crescent` 0.00-0.75s (speed 0.6) -> `cluster` 0.75-end (speed 0.5)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -244,7 +251,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/startle` - s
+### `/startle` - 3.0s
 Orbs: `burst` 0.00-0.75s (speed 2.0) -> `cross` 0.75-end (speed 1.0)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -278,7 +285,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/sleepy` - s
+### `/sleepy` - 3.0s
 Orbs: `breath` 0.00-1.00s (speed 0.4) -> `crescent` 1.00-end (speed 0.3)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -300,7 +307,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/peekaboo` - s
+### `/peekaboo` - 3.0s
 Orbs: `cluster` 0.00-0.75s (speed 0.6) -> `scattered` 0.75-1.00s (speed 0.8) -> `burst` 1.00-end (speed 1.4)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -337,7 +344,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/celebrate` - s
+### `/celebrate` - 3.0s
 Orbs: `burst` 0.00-0.75s (speed 1.6) -> `star` 0.75-1.50s (speed 1.2) -> `spiro-bloom` 1.50-end (speed 0.9)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -365,7 +372,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/flip` - s
+### `/flip` - 3.0s
 Orbs: `line` 0.00-0.75s (speed 1.2) -> `helix` 0.75-end (speed 1.0)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -392,7 +399,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/stretch` - s
+### `/stretch` - 3.0s
 Orbs: `helix` 0.00-0.75s (speed 0.8) -> `pulse` 0.75-end (speed 0.8)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -415,7 +422,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/squish` - s
+### `/squish` - 3.0s
 Orbs: `pulse` 0.00-0.75s (speed 1.0) -> `cluster` 0.75-end (speed 0.6)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -438,7 +445,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/beckon` - s
+### `/beckon` - 3.0s
 Orbs: `heart` 0.00-0.75s (speed 0.8) -> `orbit` 0.75-end (speed 0.9)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -459,7 +466,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/pop` - s
+### `/pop` - 3.0s
 Orbs: `cluster` 0.00-0.75s (speed 0.6) -> `pulse` 0.75-0.87s (speed 1.2) -> `burst` 0.87-2.20s (speed 2.4) -> `spiro-bloom` 2.20-end (speed 1.0)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -505,7 +512,7 @@ Start state (`Invoke-SlopTrick`):
         }
 ```
 
-### `/heartbeat` - s
+### `/heartbeat` - 5.0s
 Orbs: `heart` 0.00-0.80s (speed 1.0) -> `pulse` 0.80-end (speed 0.9)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -519,7 +526,7 @@ Pea timeline (`Update-SlopTrickState`):
 ```
 _No start-state branch: begins from the current pose._
 
-### `/saturn` - s
+### `/saturn` - 5.0s
 Orbs: `orbit` 0.00-1.20s (speed 1.2) -> `double-ring` 1.20-end (speed 0.8)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -532,7 +539,7 @@ Pea timeline (`Update-SlopTrickState`):
 ```
 _No start-state branch: begins from the current pose._
 
-### `/tornado` - s
+### `/tornado` - 5.0s
 Orbs: `spiral` 0.00-0.80s (speed 1.6) -> `vortex` 0.80-end (speed 2.2)
 
 Pea timeline (`Update-SlopTrickState`):
@@ -547,76 +554,110 @@ Pea timeline (`Update-SlopTrickState`):
                 $State.Squash.Target = 1.04
                 if (-not $State.TrickHopFired -and $t -gt 0.15 -and $State.TrickPhase -eq 'idle') { $State.TrickHopFired = $true; $State.TrickPhase = 'anticipate'; $State.TrickPhaseTime = 0.0 }
             }
-        }
-        # Trick-owned hop timeline: independent of the ambient idle/hop phase.
-        if ($State.TrickPhase -ne 'idle') {
-            $State.TrickPhaseTime += $Dt
-            $trickJump = ($State.Trick -in $script:SlopJumpTricks)
-            $trickHop = ($State.Trick -in $script:SlopHopTricks)
-            switch ($State.TrickPhase) {
-                'anticipate' {
-                    $anticipateFor = if ($trickHop) { 0.14 } else { 0.12 }
-                    # A jump holds the crouch for a beat so the launch reads.
-                    if ($State.Trick -eq 'jump') { $anticipateFor += 0.12 }
-                    if ($trickHop) {
-                        $State.Squash.Target = if ($trickJump) { 0.40 } else { 0.50 }
-                        $State.ShadowScale.Target = 0.66
-                        $State.ShadowAlpha.Target = 0.55
-                        if ($trickJump) { $State.Lean.Target = 0.0 }
-                    }
-                    if ($State.TrickPhaseTime -ge $anticipateFor) {
-                        $State.TrickPhase = 'airborne'
-                        $State.TrickPhaseTime = 0.0
-                        $State.TrickY = 0.0
-                        $State.TrickVY = if ($trickJump) { -460.0 } elseif ($trickHop) { -300.0 } else { -165.0 }
-                        if ($trickHop) {
-                            $State.Squash.Target = if ($trickJump) { 1.50 } else { 1.30 }
-                            $State.Wobble.Target = 0.26
-                            $State.Puff.Target = if ($trickJump) { 1.30 } else { 1.16 }
-                        }
-                    }
-                }
-                'airborne' {
-                    # A jump hangs at the apex for a beat (inertia), then falls.
-                    if ($State.Trick -eq 'jump' -and -not $State.TrickApexHeld -and $State.TrickVY -ge 0) {
-                        $State.TrickVY = 0.0
-                        $State.TrickApexHold += $Dt
-                        if ($State.TrickApexHold -ge 0.12) { $State.TrickApexHeld = $true }
-                    } else {
-                        $State.TrickVY += 620.0 * $Dt
-                        $State.TrickY += $State.TrickVY * $Dt
-                    }
-                    if ($trickHop) {
-                        $State.Squash.Target = if ($State.TrickVY -lt 0) { $(if ($trickJump) { 1.42 } else { 1.26 }) } else { 0.88 }
-                        $State.ShadowScale.Target = 0.72
-                        $State.ShadowAlpha.Target = 0.18
-                    }
-                    if ($State.TrickY -ge 0 -and $State.TrickVY -gt 0) {
-                        $State.TrickY = 0.0
-                        $State.TrickPhase = 'land'
-                        $State.TrickPhaseTime = 0.0
-                        $State.Squash.Target = if ($trickHop) { $(if ($trickJump) { 0.38 } else { 0.48 }) } else { 0.72 }
-                        $State.Wobble.Target = if ($trickHop) { $(if ($trickJump) { 0.42 } else { 0.30 }) } else { 0.18 }
-                        $State.ShadowScale.Target = if ($trickHop) { 1.42 } else { 1.22 }
-                        $State.ShadowAlpha.Target = if ($trickHop) { 0.70 } else { 0.60 }
-                        if ($State.Mood -ne 'thinking' -and $State.Trick -ne 'spin') { $State.Lean.Target = 0.0 }
-                        if ($trickHop) { $State.Puff.Target = 1.0 }
-                    }
-                }
-                'land' {
-                    $landFor = if ($trickHop) { 0.18 } else { 0.10 }
-                    if ($State.TrickPhaseTime -ge $landFor) {
-                        $State.TrickPhase = 'idle'
-                        $State.TrickPhaseTime = 0.0
-                        # Landing impact is over: hand the springs back neutral,
-                        # as the ambient machine's Complete-SlopIdleAction does.
-                        $State.Squash.Target = 1.0
-                        $State.Puff.Target = 1.0
-                        $State.Wobble.Target = 0.0
-                        $State.ShadowScale.Target = 1.0
-                        $State.ShadowAlpha.Target = 0.4
-                    }
-                }
+            # Spiro spectacles: each traces its rosette with a slow, readable
+            # body sway. All lean drives stay under ~2 Hz so the underdamped
+            # spring can actually follow the curve instead of sitting still.
+```
+_No start-state branch: begins from the current pose._
+
+### `/rosette` - 5.0s
+Orbs: `spiro-calm` 0.00-0.90s (speed 0.9) -> `spiro-rose` 0.90-end (speed 0.7)
+
+Pea timeline (`Update-SlopTrickState`):
+```powershell
+            'rosette' {
+                $t = $State.TrickTime
+                $State.Lean.Target = 18.0 * [Math]::Sin(1.9 * $t)
+                $State.Squash.Target = 1.03 + 0.03 * [Math]::Sin(3.8 * $t)
+                $State.Wobble.Target = 0.08
+            }
+```
+_No start-state branch: begins from the current pose._
+
+### `/lotus` - 5.0s
+Orbs: `spiro-contract` 0.00-0.90s (speed 0.9) -> `spiro-bloom` 0.90-end (speed 0.7)
+
+Pea timeline (`Update-SlopTrickState`):
+```powershell
+            'lotus' {
+                $t = $State.TrickTime
+                $State.Puff.Target = 1.0 + 0.12 * [Math]::Sin(1.6 * $t)
+                $State.Squash.Target = 1.02
+                $State.Lean.Target = 6.0 * [Math]::Sin(0.9 * $t)
+            }
+```
+_No start-state branch: begins from the current pose._
+
+### `/weave` - 5.0s
+Orbs: `spiro-draw` 0.00-1.10s (speed 1.3) -> `spiro-helix` 1.10-end (speed 1.0)
+
+Pea timeline (`Update-SlopTrickState`):
+```powershell
+            'weave' {
+                $t = $State.TrickTime
+                $State.Lean.Target = 16.0 * [Math]::Sin(2.4 * $t)
+                $State.ShadowScale.Target = 1.06
+                $State.Squash.Target = 1.05
+            }
+```
+_No start-state branch: begins from the current pose._
+
+### `/bloom` - 5.0s
+Orbs: `spiro-bloom` 0.00-1.30s (speed 0.7) -> `flower` 1.30-end (speed 0.8)
+
+Pea timeline (`Update-SlopTrickState`):
+```powershell
+            'bloom' {
+                $t = $State.TrickTime
+                $State.Puff.Target = 1.0 + 0.18 * [Math]::Sin(1.2 * $t)
+                $State.Squash.Target = 1.0 - 0.06 * [Math]::Sin(1.2 * $t)
+                $State.ShadowScale.Target = 1.12
+            }
+```
+_No start-state branch: begins from the current pose._
+
+### `/comet` - 5.0s
+Orbs: `spiro-shard` 0.00-1.20s (speed 1.8) -> `spiro-scan` 1.20-end (speed 1.2)
+
+Pea timeline (`Update-SlopTrickState`):
+```powershell
+            'comet' {
+                $t = $State.TrickTime
+                $State.Lean.Target = 22.0 * [Math]::Sin(2.0 * $t)
+                $State.Squash.Target = 1.04
+                $State.Wobble.Target = 0.12
+                # One launch, late in the performance: the comet leaves and
+                # comes home. Fired once, then the timeline owns the hop.
+                if (-not $State.TrickHopFired -and $t -gt 1.2 -and $State.TrickPhase -eq 'idle') { $State.TrickHopFired = $true; $State.TrickPhase = 'anticipate'; $State.TrickPhaseTime = 0.0 }
+            }
+            # Other-family spectacles: particle bursts rather than rosettes.
+```
+_No start-state branch: begins from the current pose._
+
+### `/strobe` - 5.0s
+Orbs: `burst` 0.00-0.80s (speed 2.4) -> `star` 0.80-1.60s (speed 1.6) -> `pulse` 1.60-end (speed 1.8)
+
+Pea timeline (`Update-SlopTrickState`):
+```powershell
+            'strobe' {
+                $t = $State.TrickTime
+                $State.Puff.Target = 1.0 + 0.16 * (0.5 + 0.5 * [Math]::Sin(11.0 * $t))
+                $State.Lean.Target = 4.0 * [Math]::Sin(7.0 * $t)
+                $State.Wobble.Target = 0.20
+            }
+```
+_No start-state branch: begins from the current pose._
+
+### `/cascade` - 5.0s
+Orbs: `vortex` 0.00-1.00s (speed 1.6) -> `double-ring` 1.00-2.60s (speed 1.0) -> `zigzag` 2.60-end (speed 1.4)
+
+Pea timeline (`Update-SlopTrickState`):
+```powershell
+            'cascade' {
+                $t = $State.TrickTime
+                $State.Lean.Target = 20.0 * [Math]::Sin(1.7 * $t)
+                $State.Wobble.Target = 0.24
+                $State.Squash.Target = 1.06 - 0.10 * [Math]::Sin(3.1 * $t)
             }
 ```
 _No start-state branch: begins from the current pose._

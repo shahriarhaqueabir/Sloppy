@@ -32,17 +32,28 @@ function Get-Cases([object[]]$Lines, [int]$Start, [int]$End, [int]$Indent) {
 }
 
 # ---- trick switch ----
+# Stop at the switch's own closing brace; reaching for the next landmark made
+# the last case swallow the hop timeline that follows the switch.
 $tStart = Find-LineIdx $motion { param($l) $l -match '^\s*switch \(\$State\.Trick\) \{' }
-$hook = Find-LineIdx $motion { param($l) $l -match '# Orb choreography runs last' }
-$tEnd = $hook - 1
+$tEnd = Find-LineIdx $motion { param($l) $l -match '^ {8}\}$' } ($tStart + 1)
+if ($tEnd -lt 0) { throw 'trick switch close not found' }
 $trickCases = Get-Cases $motion ($tStart + 1) $tEnd 12
 
 # ---- durations ----
-$durations = @{}
+# Names, durations and order all come from the duration table in source order.
+$durations = [ordered]@{}
+$inDur = $false
 foreach ($l in $motion) {
-    $m = [regex]::Match($l, "^\s*'([a-z0-9-]+)'\s*\{\s*([0-9.]+)\s*\}")
-    if ($m.Success) { $durations[$m.Groups[1].Value] = $m.Groups[2].Value }
+    if ($l -match '^\$script:SlopTrickDurations') { $inDur = $true; continue }
+    if ($inDur -and $l.Trim() -eq '}') { break }
+    if (-not $inDur) { continue }
+    foreach ($m in [regex]::Matches($l, "(?:'([a-z0-9-]+)'|([a-z0-9-]+))\s*=\s*([0-9.]+)")) {
+        $name = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
+        $durations[$name] = $m.Groups[3].Value
+    }
 }
+$trickOrder = @($durations.Keys)
+if ($trickOrder.Count -eq 0) { throw 'no tricks found in the duration table' }
 
 # ---- start states ----
 $invoke = Find-LineIdx $motion { param($l) $l -match '^function Invoke-SlopTrick' }
@@ -97,7 +108,7 @@ for ($i = 0; $i -lt $face.Count; $i++) {
     if ($m.Success) { $spiro[$m.Groups[1].Value] = $m.Groups[2].Value; $spiroLines[$m.Groups[1].Value] = $i + 1 }
 }
 
-$trickOrder = @('jump','dance','spin','wave','nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon','pop','heartbeat','saturn','tornado')
+$trickOrder = @($durations.Keys)
 $patternOrder = @('scattered','ring','cluster','line','spiral','wave','orbit','pulse','double-ring','grid','cross','star','heart','figure8','vortex','random-walk','breath','zigzag','flower','helix','diamond','triangle','crescent','burst','smile','spiro-calm','spiro-orbit','spiro-tight','spiro-draw','spiro-helix','spiro-rose','spiro-fade','spiro-shard','spiro-bloom','spiro-heavy','spiro-fever','spiro-contract','spiro-scan')
 
 $doc = [Collections.Generic.List[string]]::new()

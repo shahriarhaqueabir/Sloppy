@@ -4,6 +4,19 @@ Every emotion, feeling and state in Sloppy, mapped to the body motion, face anim
 
 Source of truth: `src/Slop.Motion.ps1` (moods, feels, idle actions, tricks, springs), `src/Slop.Face.ps1` (orb patterns and transitions), `src/Slop.ps1` (signals, triggers, startup greeting). Detailed per-trick code is in `animationmotion.md`; every tuning knob is in `animationtuning.md`.
 
+## Body amplitude gain
+
+Every body motion is authored as a deviation from its rest pose (1.0 for the scale-like springs, 0 for lean and wobble). The draw call in `Apply-SlopMotion` scales that deviation by `$script:SlopBodyAmplitudeGain` (currently **1.4**), so the whole body reads 40% bolder than the numbers below.
+
+| Property | Behaviour |
+|---|---|
+| Applies to | Squash, Puff, Wobble, Lean, ShadowScale, ShadowAlpha, idle lateral sway |
+| Rest poses | Fixed points: `1.0` stays `1.0`, `0` stays `0` |
+| Untouched | Spring stiffness/damping, hold times, durations, hop velocities, orb speeds |
+| Scope | Compact pea body. The expanded membrane keeps its own C# physics |
+
+So a `Squash 0.85` target on screen is `0.79`, and a `Lean 20` is `28` degrees. Change the one constant to retune the whole body.
+
 ## Duration ladder
 
 | Range | Layer |
@@ -20,7 +33,7 @@ Source of truth: `src/Slop.Motion.ps1` (moods, feels, idle actions, tricks, spri
 |---|---:|---|---|
 | Mood | 4 | Persistent state set by the status signal (`idle`, `thinking`, `success`, `error`) | Until the signal changes; success/error pulse decays |
 | Feel | 31 | One-shot emotional/cognitive/system identity: orb sequence + one body behaviour | 3.0-4.0 s |
-| Trick | 20 | Command-driven performance with its own orb choreography | 3.0-5.0 s |
+| Trick | 27 | Command-driven performance with its own orb choreography | 3.0-5.0 s |
 | Idle action | 9 | Random ambient behaviour while mood is `idle` | 3.0 s |
 | Face pattern | 39 | Orb expression (formations, dynamic particles, rosettes) | Until the next pattern |
 
@@ -203,6 +216,13 @@ Command performances. Aliases: `/yes` -> `/nod`, `/shake` -> `/no`, `/sleep` -> 
 | `/heartbeat` | Affection | none | heart 1.0 -> pulse 0.9 | `beat = max(0, sin(9t))`; squash `-0.18*beat`, puff `+0.10*beat`, lean `8*beat` |
 | `/saturn` | Orbit | none | orbit 1.2 -> double-ring 0.8 | Lean `20*sin(2.2t)`, squash 1.06 |
 | `/tornado` | Chaos | hop (-300) | spiral 1.6 -> vortex 2.2 | Chirped lean `24*sin(8t + 0.5t^2)`, wobble 0.30 |
+| `/rosette` | Grace | none | spiro-calm 0.9 -> spiro-rose 0.7 | Sway `18*sin(1.9t)`, squash `1.03 + 0.03*sin(3.8t)`, wobble 0.08 |
+| `/lotus` | Calm unfolding | none | spiro-contract 0.9 -> spiro-bloom 0.7 | Petal breath `1 + 0.12*sin(1.6t)` on Puff, lean `6*sin(0.9t)` |
+| `/weave` | Craft | none | spiro-draw 1.3 -> spiro-helix 1.0 | Sway `16*sin(2.4t)`, shadow 1.06, squash 1.05 |
+| `/bloom` | Warmth | none | spiro-bloom 0.7 -> flower 0.8 | Swell `1 + 0.18*sin(1.2t)` on Puff with counter-squash, shadow 1.12 |
+| `/comet` | Flight | hop (-300), fired once at 1.2 s | spiro-shard 1.8 -> spiro-scan 1.2 | Sway `22*sin(2.0t)`, wobble 0.12, one late launch |
+| `/strobe` | Electricity | none | burst 2.4 -> star 1.6 -> pulse 1.8 | Puff flicker `1 + 0.16*(0.5 + 0.5*sin(11t))`, lean `4*sin(7t)`, wobble 0.20 |
+| `/cascade` | Descent | none | vortex 1.6 -> double-ring 1.0 -> zigzag 1.4 | Sway `20*sin(1.7t)`, wobble 0.24, squash `1.06 - 0.10*sin(3.1t)` |
 
 ## 5. Face and orb vocabulary
 

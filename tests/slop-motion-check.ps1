@@ -462,7 +462,7 @@ foreach ($a in $aliases) {
 }
 
 # Kept spectacle tricks: resolve, animate, move the orb field, settle.
-$choreographed = @('heartbeat','saturn','tornado')
+$choreographed = @('heartbeat','saturn','tornado','rosette','lotus','weave','bloom','comet','strobe','cascade')
 foreach ($name in $choreographed) {
     $rt = Resolve-SlopTrickCommand -Text "/$name"
     Assert-True ($rt -eq $name) "choreographed trick '$name' resolves (got '$rt')"
@@ -472,11 +472,19 @@ foreach ($name in $choreographed) {
     Assert-True ($tw.State.Phase -eq 'idle') "$name trick settles to idle phase (phase=$($tw.State.Phase))"
     $faces = @($tw.Samples | ForEach-Object { $_.Face } | Sort-Object -Unique)
     Assert-True ($faces.Count -ge 2) "$name trick moves the orbs through $($faces.Count) patterns ($($faces -join ','))"
-    if ($name -eq 'tornado') {
+    if ($name -in @('tornado', 'comet')) {
         $minY = ($tw.Samples | Measure-Object -Property TrickY -Minimum).Minimum
         Assert-True ($minY -lt -20.0) "$name trick actually leaves the ground (minY=$([Math]::Round($minY,1)))"
     }
 }
+
+# Body amplitude gain: one knob at the draw call raises every authored
+# amplitude by the same factor, so rest poses stay fixed and the springs,
+# holds and durations are untouched.
+Assert-True ($script:SlopBodyAmplitudeGain -eq 1.4) 'body amplitude gain is the +40% pass'
+Assert-True ([Math]::Abs((Get-SlopBodyAmplitude -Value 1.0 -Rest 1.0) - 1.0) -lt 1e-9) 'rest pose is a fixed point of the gain'
+Assert-True ([Math]::Abs((Get-SlopBodyAmplitude -Value 0.85 -Rest 1.0) - 0.79) -lt 1e-9) 'scale amplitude widens its deviation from rest'
+Assert-True ([Math]::Abs((Get-SlopBodyAmplitude -Value 10.0) - 14.0) -lt 1e-9) 'lean amplitude scales from zero'
 
 # A trick is foreground: invoking it mid-ambient-action must still hop.
 $midAmbient = New-SlopMotionState

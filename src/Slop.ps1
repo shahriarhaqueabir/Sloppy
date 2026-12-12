@@ -1286,9 +1286,13 @@ function Apply-SlopMotion {
     $m = $script:Motion
     $changed = Sync-SlopSignal -State $script:Motion
     if ($changed) { Set-SlopVisualFromSignal -Signal $changed }
-    $sx = 1.0 / [Math]::Max(0.4, $m.Squash.Value)
-    $sy = $m.Squash.Value + $m.Wobble.Value
-    $angle = $m.Lean.Value
+    # The gain multiplies a deviation from rest, so an authored 0 (the /pop
+    # vanish) would land at a negative scale and mirror the shape instead of
+    # hiding it. Floor the rendered scale at 0.
+    $sx = 1.0 / [Math]::Max(0.4, (Get-SlopBodyAmplitude -Value $m.Squash.Value -Rest 1.0))
+    $sy = [Math]::Max(0.0, (Get-SlopBodyAmplitude -Value $m.Squash.Value -Rest 1.0) + (Get-SlopBodyAmplitude -Value $m.Wobble.Value))
+    $angle = Get-SlopBodyAmplitude -Value $m.Lean.Value
+    $puff = [Math]::Max(0.0, (Get-SlopBodyAmplitude -Value $m.Puff.Value -Rest 1.0))
 
     for ($i = 0; $i -lt 4; $i++) {
         $shape = $script:Shapes[$i]
@@ -1297,20 +1301,21 @@ function Apply-SlopMotion {
         $shape.Visibility = if ($w -gt 0.01) { 'Visible' } else { 'Collapsed' }
         $g = Get-ShapeTransform $shape
         # fade and shrink together: outgoing shape collapses as it disappears
-        $g.Children[0].ScaleX = $sx * $m.Puff.Value * $w
-        $g.Children[0].ScaleY = $sy * $m.Puff.Value * $w
+        $g.Children[0].ScaleX = $sx * $puff * $w
+        $g.Children[0].ScaleY = $sy * $puff * $w
         $g.Children[1].Angle = $angle
     }
 
-    $x = if ($script:ReducedMotion) { 0.0 } else { 1.6 * [Math]::Sin([DateTime]::UtcNow.Ticks / 10000000.0 * 0.9) }
+    $x = if ($script:ReducedMotion) { 0.0 } else { Get-SlopBodyAmplitude -Value (1.6 * [Math]::Sin([DateTime]::UtcNow.Ticks / 10000000.0 * 0.9)) }
     $script:PeaTranslate.X = $x
     # The active timeline owns the vertical position: a trick's own hop while it
     # runs, the ambient hop otherwise.
     $script:PeaTranslate.Y = Get-SlopRenderY -State $m
 
-    $script:ShadowScaleTransform.ScaleX = $m.ShadowScale.Value
+    $script:ShadowScaleTransform.ScaleX = Get-SlopBodyAmplitude -Value $m.ShadowScale.Value -Rest 1.0
     $script:ShadowScaleTransform.ScaleY = 1.0
-    $GroundShadow.Opacity = $m.ShadowAlpha.Value
+    $shadowAlpha = Get-SlopBodyAmplitude -Value $m.ShadowAlpha.Value -Rest 0.40
+    $GroundShadow.Opacity = [Math]::Min(1.0, [Math]::Max(0.0, $shadowAlpha))
 
     # OpenPulse is already stepped in Update-SlopMotionState; render it here
     # instead of adding a new membrane/C# pulse API.
@@ -2789,6 +2794,13 @@ $script:SlopSendAction = {
             'heartbeat' { 'does a heartbeat' }
             'saturn'    { 'orbits like Saturn' }
             'tornado'   { 'spins up a tornado' }
+            'rosette'   { 'draws a rosette' }
+            'lotus'     { 'blooms like a lotus' }
+            'weave'     { 'weaves a helix' }
+            'bloom'     { 'blooms wide' }
+            'comet'     { 'flies like a comet' }
+            'strobe'    { 'strobe-lights the orbs' }
+            'cascade'   { 'cascades' }
             default     { $trick }
         }
         Add-Bubble -Text "*$verb*" -IsUser $false

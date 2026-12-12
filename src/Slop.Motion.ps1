@@ -67,7 +67,7 @@ function Step-SlopSpring {
 $script:SlopJumpTricks = @('jump', 'flip')
 $script:SlopHopTricks = @(
     'jump', 'dance', 'spin', 'celebrate', 'startle', 'peekaboo', 'flip',
-    'tornado'
+    'tornado', 'comet'
 )
 
 # Every trick runs at least 3 s: short performances were unreadable.
@@ -76,6 +76,24 @@ $script:SlopTrickDurations = @{
     wiggle = 5.0; bow = 3.0; startle = 3.0; sleepy = 3.0; peekaboo = 3.0
     celebrate = 3.0; flip = 3.0; stretch = 3.0; squish = 3.0; beckon = 3.0; pop = 3.0
     heartbeat = 5.0; saturn = 5.0; tornado = 5.0
+    rosette = 5.0; lotus = 5.0; weave = 5.0; bloom = 5.0; comet = 5.0
+    strobe = 5.0; cascade = 5.0
+}
+
+# Body amplitude gain. Every body motion is authored as a deviation from its
+# rest pose (1.0 for the scale-like springs, 0 for lean and wobble). The render
+# step scales that deviation here, so one knob raises the read of the whole
+# body - idle, moods, feels and tricks - without touching spring rates, hold
+# times or durations. 1.4 is the deliberate "+40% bolder" pass.
+$script:SlopBodyAmplitudeGain = 1.4
+
+function Get-SlopBodyAmplitude {
+    param(
+        [Parameter(Mandatory)][double]$Value,
+        [double]$Rest = 0.0,
+        [double]$Gain = $script:SlopBodyAmplitudeGain
+    )
+    return $Rest + ($Value - $Rest) * $Gain
 }
 
 function New-SlopMotionState {
@@ -737,6 +755,55 @@ function Update-SlopTrickState {
                 $State.Squash.Target = 1.04
                 if (-not $State.TrickHopFired -and $t -gt 0.15 -and $State.TrickPhase -eq 'idle') { $State.TrickHopFired = $true; $State.TrickPhase = 'anticipate'; $State.TrickPhaseTime = 0.0 }
             }
+            # Spiro spectacles: each traces its rosette with a slow, readable
+            # body sway. All lean drives stay under ~2 Hz so the underdamped
+            # spring can actually follow the curve instead of sitting still.
+            'rosette' {
+                $t = $State.TrickTime
+                $State.Lean.Target = 18.0 * [Math]::Sin(1.9 * $t)
+                $State.Squash.Target = 1.03 + 0.03 * [Math]::Sin(3.8 * $t)
+                $State.Wobble.Target = 0.08
+            }
+            'lotus' {
+                $t = $State.TrickTime
+                $State.Puff.Target = 1.0 + 0.12 * [Math]::Sin(1.6 * $t)
+                $State.Squash.Target = 1.02
+                $State.Lean.Target = 6.0 * [Math]::Sin(0.9 * $t)
+            }
+            'weave' {
+                $t = $State.TrickTime
+                $State.Lean.Target = 16.0 * [Math]::Sin(2.4 * $t)
+                $State.ShadowScale.Target = 1.06
+                $State.Squash.Target = 1.05
+            }
+            'bloom' {
+                $t = $State.TrickTime
+                $State.Puff.Target = 1.0 + 0.18 * [Math]::Sin(1.2 * $t)
+                $State.Squash.Target = 1.0 - 0.06 * [Math]::Sin(1.2 * $t)
+                $State.ShadowScale.Target = 1.12
+            }
+            'comet' {
+                $t = $State.TrickTime
+                $State.Lean.Target = 22.0 * [Math]::Sin(2.0 * $t)
+                $State.Squash.Target = 1.04
+                $State.Wobble.Target = 0.12
+                # One launch, late in the performance: the comet leaves and
+                # comes home. Fired once, then the timeline owns the hop.
+                if (-not $State.TrickHopFired -and $t -gt 1.2 -and $State.TrickPhase -eq 'idle') { $State.TrickHopFired = $true; $State.TrickPhase = 'anticipate'; $State.TrickPhaseTime = 0.0 }
+            }
+            # Other-family spectacles: particle bursts rather than rosettes.
+            'strobe' {
+                $t = $State.TrickTime
+                $State.Puff.Target = 1.0 + 0.16 * (0.5 + 0.5 * [Math]::Sin(11.0 * $t))
+                $State.Lean.Target = 4.0 * [Math]::Sin(7.0 * $t)
+                $State.Wobble.Target = 0.20
+            }
+            'cascade' {
+                $t = $State.TrickTime
+                $State.Lean.Target = 20.0 * [Math]::Sin(1.7 * $t)
+                $State.Wobble.Target = 0.24
+                $State.Squash.Target = 1.06 - 0.10 * [Math]::Sin(3.1 * $t)
+            }
         }
         # Trick-owned hop timeline: independent of the ambient idle/hop phase.
         if ($State.TrickPhase -ne 'idle') {
@@ -1193,7 +1260,7 @@ function Get-SlopMotionIntervalMs {
 function Invoke-SlopTrick {
     param(
         [Parameter(Mandatory)][hashtable]$State,
-        [Parameter(Mandatory)][ValidateSet('jump','dance','spin','wave','nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon','pop','heartbeat','saturn','tornado')][string]$Trick
+        [Parameter(Mandatory)][ValidateSet('jump','dance','spin','wave','nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon','pop','heartbeat','saturn','tornado','rosette','lotus','weave','bloom','comet','strobe','cascade')][string]$Trick
     )
     # Capture the mood the pet was in so the trick can hand it back. A trick is
     # a bounded performance, not a new base state. Preserve the original baseline
@@ -1326,7 +1393,7 @@ function Invoke-SlopTrick {
 function Resolve-SlopTrickCommand {
     param([AllowEmptyString()][string]$Text)
     if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
-    $pattern = '^/(?:trick\s+)?(jump|dance|spin|wave|nod|yes|no|shake|wiggle|bow|startle|scared|sleepy|sleep|peekaboo|celebrate|yay|party|flip|stretch|squish|beckon|come(?:\s+here)?|pop|heartbeat|saturn|tornado)\s*$'
+    $pattern = '^/(?:trick\s+)?(jump|dance|spin|wave|nod|yes|no|shake|wiggle|bow|startle|scared|sleepy|sleep|peekaboo|celebrate|yay|party|flip|stretch|squish|beckon|come(?:\s+here)?|pop|heartbeat|saturn|tornado|rosette|lotus|weave|bloom|comet|strobe|cascade)\s*$'
     $match = [regex]::Match($Text.Trim().ToLowerInvariant(), $pattern)
     if (-not $match.Success) { return $null }
     $raw = $match.Groups[1].Value
@@ -1377,6 +1444,15 @@ $script:SlopTrickOrbPhases = @{
     'heartbeat'      = @(@{ Until = 0.8; Pattern = 'heart'; Speed = 1.0 }, @{ Until = 99; Pattern = 'pulse'; Speed = 0.9 })
     'saturn'         = @(@{ Until = 1.2; Pattern = 'orbit'; Speed = 1.2 }, @{ Until = 99; Pattern = 'double-ring'; Speed = 0.8 })
     'tornado'        = @(@{ Until = 0.8; Pattern = 'spiral'; Speed = 1.6 }, @{ Until = 99; Pattern = 'vortex'; Speed = 2.2 })
+    # Spiro spectacles: two-phase rosette tours, five seconds each.
+    'rosette'        = @(@{ Until = 0.9; Pattern = 'spiro-calm'; Speed = 0.9 }, @{ Until = 99; Pattern = 'spiro-rose'; Speed = 0.7 })
+    'lotus'          = @(@{ Until = 0.9; Pattern = 'spiro-contract'; Speed = 0.9 }, @{ Until = 99; Pattern = 'spiro-bloom'; Speed = 0.7 })
+    'weave'          = @(@{ Until = 1.1; Pattern = 'spiro-draw'; Speed = 1.3 }, @{ Until = 99; Pattern = 'spiro-helix'; Speed = 1.0 })
+    'bloom'          = @(@{ Until = 1.3; Pattern = 'spiro-bloom'; Speed = 0.7 }, @{ Until = 99; Pattern = 'flower'; Speed = 0.8 })
+    'comet'          = @(@{ Until = 1.2; Pattern = 'spiro-shard'; Speed = 1.8 }, @{ Until = 99; Pattern = 'spiro-scan'; Speed = 1.2 })
+    # Other-family spectacles: particle bursts instead of rosettes.
+    'strobe'         = @(@{ Until = 0.8; Pattern = 'burst'; Speed = 2.4 }, @{ Until = 1.6; Pattern = 'star'; Speed = 1.6 }, @{ Until = 99; Pattern = 'pulse'; Speed = 1.8 })
+    'cascade'        = @(@{ Until = 1.0; Pattern = 'vortex'; Speed = 1.6 }, @{ Until = 2.6; Pattern = 'double-ring'; Speed = 1.0 }, @{ Until = 99; Pattern = 'zigzag'; Speed = 1.4 })
 }
 
 function Get-SlopTrickFacePattern {
