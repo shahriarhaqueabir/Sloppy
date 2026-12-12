@@ -2738,6 +2738,18 @@ $script:SlopSendAction = {
     if ([string]::IsNullOrWhiteSpace($text)) { return }
     $script:InputBox.Text = ''
     if (Invoke-SlopShutdownRequest -Text $text) { return }
+    # Dev-only: force any signal kind to eyeball its animation. Guarded so it is
+    # never part of the normal command surface.
+    if ($env:SLOP_DEBUG_SIGNALS -eq '1' -and $text -match '^/signal\s+([a-z-]+)$') {
+        $debugKind = $Matches[1]
+        try {
+            Set-SlopSignalEvent -State $script:Motion -Id "debug:$debugKind" -Kind $debugKind
+            Add-Bubble -Text "*debug signal: $debugKind*" -IsUser $false
+        } catch {
+            Add-Bubble -Text "Unknown signal '$debugKind'." -IsUser $false
+        }
+        return
+    }
     $trick = Resolve-SlopTrickCommand -Text $text
     if ($trick) {
         # A trick takes over the field; drop any /orb preview still holding it.
