@@ -110,13 +110,11 @@ function New-SlopDefaultConfig {
         modelName         = 'Gemma-4-E2B Q4_0'
         autostart         = $false
 
-        # Tier 1 bundled local brain (Gemma-4-E2B Q4_0). Readiness flags stay
-        # hooks; Tier 1 voice resolves through Slop.Audio.ps1 paths.
+        # Tier 1 bundled local brain (Gemma-4-E2B Q4_0). Text and voice only:
+        # there is no vision/projector hook. Voice resolves through Slop.Audio.ps1.
         localModelName    = 'Gemma-4-E2B Q4_0'
         localModelFile    = 'runtime\models\gemma-4-E2B_q4_0-it.gguf'
-        localMmprojFile   = ''
         localContextSize  = 8192
-        localVisionReady  = $true
         localAudioReady   = $true
 
         # Tier 1 voice input, opt-in and local only.
@@ -271,9 +269,7 @@ function Test-SlopConfig {
     if (([string]$Config.model).Length -gt 120) { $errors.Add('model is too long') }
     if (([string]$Config.localModelName).Length -gt 120) { $errors.Add('localModelName is too long') }
     if (([string]$Config.localModelFile).Length -gt 260) { $errors.Add('localModelFile is too long') }
-    if (([string]$Config.localMmprojFile).Length -gt 260) { $errors.Add('localMmprojFile is too long') }
     if (@(8192, 16384, 32768) -notcontains [int]$Config.localContextSize) { $errors.Add('localContextSize must be 8192, 16384, or 32768') }
-    if ($Config.localVisionReady -isnot [bool]) { $errors.Add('localVisionReady must be a boolean') }
     if ($Config.localAudioReady -isnot [bool]) { $errors.Add('localAudioReady must be a boolean') }
     if ($Config.voiceEnabled -isnot [bool]) { $errors.Add('voiceEnabled must be a boolean') }
     if ([string]::IsNullOrWhiteSpace([string]$Config.whisperRuntimeFile) -or ([string]$Config.whisperRuntimeFile).Length -gt 260) {
@@ -345,15 +341,13 @@ function Read-SlopConfig {
         # normalise JSON booleans and strings without accepting arbitrary values
         $cfg.autostart = [bool]$cfg.autostart
     }
-    # Local bundled brain readiness hooks: keep backward-compatible defaults and
+    # Local bundled brain limits: keep backward-compatible defaults and
     # normalize invalid enum/bool values to safe defaults.
     $allowedLocalCtx = @(8192, 16384, 32768)
     if ($allowedLocalCtx -notcontains [int]$cfg.localContextSize) { $cfg.localContextSize = 8192 }
-    $cfg.localVisionReady = [bool]$cfg.localVisionReady
     $cfg.localAudioReady = [bool]$cfg.localAudioReady
     if ([string]::IsNullOrWhiteSpace([string]$cfg.localModelName)) { $cfg.localModelName = $defaults.localModelName }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.localModelFile)) { $cfg.localModelFile = $defaults.localModelFile }
-    if ([string]::IsNullOrWhiteSpace([string]$cfg.localMmprojFile)) { $cfg.localMmprojFile = $defaults.localMmprojFile }
     # Tier 2 with a blank model is observed real-world drift: coerce to the tier
     # default so the deck fallback and the route preflight both have a value.
     if ([string]$cfg.brain -eq 'opencode' -and [string]::IsNullOrWhiteSpace([string]$cfg.model)) {

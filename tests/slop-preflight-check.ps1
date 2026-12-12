@@ -32,7 +32,7 @@ Describe 'Slop preflight' {
         @($report.Errors).Count | Should -Be 0
         ($report.Lines -join "`n") | Should -Match '\[OK\] config: config version 3'
         ($report.Lines -join "`n") | Should -Match '\[OK\] Whisper model SHA-256'
-        ($report.Lines -join "`n") | Should -Match '\[OK\] Qwen model'
+        ($report.Lines -join "`n") | Should -Match '\[OK\] local model'
     }
 
     It 'names a missing Whisper CLI and fails closed' {

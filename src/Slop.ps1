@@ -3322,8 +3322,7 @@ $window.Add_Closed({
         try {
             $shutdownPaths = Get-SlopRuntimePaths `
                 -InstallRoot (Split-Path $PSScriptRoot -Parent) `
-                -ModelFile ([string]$script:SlopConfigResult.Config.localModelFile) `
-                -MmprojFile ([string]$script:SlopConfigResult.Config.localMmprojFile)
+                -ModelFile ([string]$script:SlopConfigResult.Config.localModelFile)
             if (Test-SlopOwnedModelProcess -Paths $shutdownPaths -Process $script:LocalModelProcess) {
                 Stop-SlopLocalModel -Process $script:LocalModelProcess
             }

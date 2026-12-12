@@ -158,7 +158,7 @@ function Get-SlopRoutePlan {
     # The bundled runtime lives under the app root the caller passed in, not
     # a hard-coded install directory. This is the same root used when Sloppy is
     # installed under LOCALAPPDATA and when it is launched straight from a clone.
-    $paths = Get-SlopRuntimePaths -InstallRoot $RepoRootPath -ModelFile ([string]$Config.localModelFile) -MmprojFile ([string]$Config.localMmprojFile)
+    $paths = Get-SlopRuntimePaths -InstallRoot $RepoRootPath -ModelFile ([string]$Config.localModelFile)
     $pre = Test-SlopLocalModelPaths -Paths $paths
     if (-not $pre.Ok) { return @{ Ok=$false; Kind=$kind; Reason=$pre.Reason } }
     if ($LocalModelProcess -and -not (Test-SlopOwnedModelProcess -Paths $paths -Process $LocalModelProcess)) {

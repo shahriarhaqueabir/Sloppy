@@ -46,18 +46,14 @@ Describe 'Slop.Config' {
         $cfg = New-SlopDefaultConfig
         $cfg.localModelName | Should -Be 'Gemma-4-E2B Q4_0'
         $cfg.localModelFile | Should -Match 'gemma-4-E2B_q4_0-it\.gguf$'
-        $cfg.localMmprojFile | Should -Be ''
         $cfg.localContextSize | Should -Be 8192
-        $cfg.localVisionReady | Should -BeTrue
         $cfg.localAudioReady | Should -BeTrue
     }
 
-    It 'accepts an empty or configured localMmprojFile as valid config' {
+    It 'carries no vision or projector hook in config' {
         $cfg = New-SlopDefaultConfig
-        $cfg.localMmprojFile = ''
-        (Test-SlopConfig -Config $cfg).Ok | Should -BeTrue
-        $cfg.localMmprojFile = 'models\custom-mmproj.gguf'
-        (Test-SlopConfig -Config $cfg).Ok | Should -BeTrue
+        $cfg.ContainsKey('localVisionReady') | Should -BeFalse
+        $cfg.ContainsKey('localMmprojFile') | Should -BeFalse
     }
 
     It 'accepts allowed localContextSize values and normalizes invalid ones' {
