@@ -13,6 +13,23 @@ function Get-SlopCapabilityToggleMap {
     }
 }
 
+function Get-SlopCapabilityToggleControlName {
+    # One mapping for the deck's initialize and save paths: a missing entry
+    # here silently drops a toggle on save.
+    param([Parameter(Mandatory)][string]$Key)
+    $names = @{
+        workspaceFiles  = 'WorkspaceFilesToggle'
+        webAccess       = 'WebAccessToggle'
+        shellCommands   = 'ShellCommandsToggle'
+        skillsPlugins   = 'SkillsPluginsToggle'
+        subagentsTasks  = 'SubagentsTasksToggle'
+        externalFolders = 'ExternalFoldersToggle'
+        systemTools     = 'SystemToolsToggle'
+    }
+    if ($names.ContainsKey($Key)) { return $names[$Key] }
+    return $null
+}
+
 function Get-SlopDefaultCapabilityToggles {
     $result = @{}
     foreach ($key in (Get-SlopCapabilityToggleMap).Keys) { $result[$key] = $false }

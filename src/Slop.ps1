@@ -1030,32 +1030,16 @@ function Initialize-SlopControlDeckToggles {
     $visible = @(Get-SlopVisibleToggleIds -TierId $tierId)
     $toggles = $script:SlopConfigResult.Config.capabilityToggles
     foreach ($entry in (Get-SlopCapabilityToggleMap).GetEnumerator()) {
-        $controlName = switch ($entry.Key) {
-            'workspaceFiles'  { 'WorkspaceFilesToggle' }
-            'webAccess'       { 'WebAccessToggle' }
-            'shellCommands'   { 'ShellCommandsToggle' }
-            'skillsPlugins'   { 'SkillsPluginsToggle' }
-            'subagentsTasks'  { 'SubagentsTasksToggle' }
-            'externalFolders' { 'ExternalFoldersToggle' }
-            'systemTools'     { 'SystemToolsToggle' }
-        }
-        $control = $script:ChatWindow.FindName($controlName)
+        $controlName = Get-SlopCapabilityToggleControlName -Key $entry.Key
+        $control = if ($controlName) { $script:ChatWindow.FindName($controlName) } else { $null }
         if ($null -ne $control) {
             $control.IsChecked = [bool]$toggles[$entry.Key]
             $control.Visibility = if ($visible -contains $controlName) { 'Visible' } else { 'Collapsed' }
         }
     }
     foreach ($entry in (Get-SlopCapabilityToggleMap).GetEnumerator()) {
-        $controlName = switch ($entry.Key) {
-            'workspaceFiles'  { 'WorkspaceFilesToggle' }
-            'webAccess'       { 'WebAccessToggle' }
-            'shellCommands'   { 'ShellCommandsToggle' }
-            'skillsPlugins'   { 'SkillsPluginsToggle' }
-            'subagentsTasks'  { 'SubagentsTasksToggle' }
-            'externalFolders' { 'ExternalFoldersToggle' }
-            'systemTools'     { 'SystemToolsToggle' }
-        }
-        $control = $script:ChatWindow.FindName($controlName)
+        $controlName = Get-SlopCapabilityToggleControlName -Key $entry.Key
+        $control = if ($controlName) { $script:ChatWindow.FindName($controlName) } else { $null }
         if ($null -ne $control) { $control.IsEnabled = -not $tier2 }
     }
     if ($script:DeckStatusText) {
@@ -1085,6 +1069,25 @@ function Initialize-SlopControlDeckToggles {
         }
         else { $readOnly.Visibility = 'Collapsed' }
     }
+    # Show the truth: what the app would actually offer this turn.
+    if ($tier2) {
+        Set-SlopToolsStatus -Text 'OpenCode owns the tools on this tier.'
+    } else {
+        $enabled = @(Get-SlopTier1EnabledTools -Toggles $toggles)
+        Set-SlopToolsStatus -Text ('Enabled now: ' + $(if ($enabled.Count -gt 0) { $enabled -join ', ' } else { 'none - flip a switch' }))
+    }
+}
+
+function Set-SlopToolsStatus {
+    # The Tools section owns its own status line: the Settings status text is
+    # not visible here, which made a failed save look like nothing happened.
+    param([AllowEmptyString()][string]$Text, [ValidateSet('info','success','error')][string]$Tone = 'info')
+    if (-not $script:ChatWindow) { return }
+    $label = $script:ChatWindow.FindName('DeckToolsStatusText')
+    if ($null -eq $label) { return }
+    $label.Text = $Text
+    $color = switch ($Tone) { 'success' { '#86EFAC' } 'error' { '#FCA5A5' } default { '#93A4BD' } }
+    $label.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($color)
 }
 
 function Save-SlopControlDeckToggles {
@@ -1093,22 +1096,13 @@ function Save-SlopControlDeckToggles {
     }
     $toggles = @{}
     foreach ($entry in (Get-SlopCapabilityToggleMap).GetEnumerator()) {
-        $controlName = switch ($entry.Key) {
-            'workspaceFiles'  { 'WorkspaceFilesToggle' }
-            'webAccess'       { 'WebAccessToggle' }
-            'shellCommands'   { 'ShellCommandsToggle' }
-            'skillsPlugins'   { 'SkillsPluginsToggle' }
-            'subagentsTasks'  { 'SubagentsTasksToggle' }
-            'externalFolders' { 'ExternalFoldersToggle' }
-        }
-        $control = $script:ChatWindow.FindName($controlName)
+        $controlName = Get-SlopCapabilityToggleControlName -Key $entry.Key
+        $control = if ($controlName) { $script:ChatWindow.FindName($controlName) } else { $null }
         $toggles[$entry.Key] = if ($null -ne $control) { [bool]$control.IsChecked } else { $false }
     }
     $check = Test-SlopCapabilityToggles -Toggles $toggles
     if (-not $check.Ok) {
-        if ($script:DeckStatusText) {
-            $script:DeckStatusText.Text = 'Capability settings invalid: ' + ($check.Errors -join '; ')
-        }
+        Set-SlopToolsStatus -Text ('Capability settings invalid: ' + ($check.Errors -join '; ')) -Tone 'error'
         return $false
     }
     # Verify the generated deny-first contract before writing: a bad profile
@@ -1123,9 +1117,7 @@ function Save-SlopControlDeckToggles {
     $denyFirst = $permissions.Count -gt 0 -and $permissions[0].action -eq '*' -and $permissions[0].effect -eq 'deny'
     $hardDeny = @($permissions | Where-Object { $_.effect -eq 'deny' -and $_.resource -ne '*' }).Count -gt 0
     if (-not $denyFirst -or -not $hardDeny) {
-        if ($script:DeckStatusText) {
-            $script:DeckStatusText.Text = 'Capability verification failed; previous settings kept.'
-        }
+        Set-SlopToolsStatus -Text 'Capability verification failed; previous settings kept.' -Tone 'error'
         return $false
     }
 
@@ -1136,12 +1128,10 @@ function Save-SlopControlDeckToggles {
     if (-not (Save-SlopSettings)) {
         $script:SlopConfigResult.Config.capabilityToggles = $previous
         $script:SlopConfigResult.Config.capabilityProfile = $previousProfile
-        if ($script:DeckStatusText) {
-            $script:DeckStatusText.Text = 'Capability changes were not saved; previous settings kept.'
-        }
+        Set-SlopToolsStatus -Text 'Capability changes were not saved; previous settings kept.' -Tone 'error'
         return $false
     }
-    if ($script:DeckStatusText) { $script:DeckStatusText.Text = 'Capability settings saved. OpenCode owns active permissions; this is a profile preview.' }
+    Set-SlopToolsStatus -Text 'Saved. OpenCode owns active permissions; this is a profile preview.' -Tone 'success'
     Update-SlopControlDeckState
     return $true
 }

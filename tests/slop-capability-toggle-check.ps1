@@ -11,6 +11,17 @@ Describe 'Slop capability toggles' {
         foreach ($value in $defaults.Values) { $value | Should -BeFalse }
     }
 
+    It 'maps every toggle key to a unique deck control' {
+        $names = @()
+        foreach ($key in (Get-SlopCapabilityToggleMap).Keys) {
+            $name = Get-SlopCapabilityToggleControlName -Key $key
+            $name | Should -Not -BeNullOrEmpty
+            $names += $name
+        }
+        @($names | Sort-Object -Unique).Count | Should -Be $names.Count
+        Get-SlopCapabilityToggleControlName -Key 'systemTools' | Should -Be 'SystemToolsToggle'
+    }
+
     It 'rejects unknown toggles and non-boolean values' {
         (Test-SlopCapabilityToggles -Toggles @{ bogus = $true }).Ok | Should -BeFalse
         (Test-SlopCapabilityToggles -Toggles @{ workspaceFiles = 'yes' }).Ok | Should -BeFalse

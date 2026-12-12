@@ -538,6 +538,44 @@ function Invoke-SlopFileTool {
     }
 }
 
+function ConvertFrom-SlopTextToolCalls {
+    # Recover tool calls a model emitted as text instead of structured
+    # tool_calls. Handles the XML form
+    #   <tool_call><function=NAME><parameter=KEY>VALUE</parameter></function></tool_call>
+    # and the JSON form <tool_call>{"name":...,"arguments":...}</tool_call>.
+    # Returns the text with the markup removed plus normalized call objects.
+    param([AllowEmptyString()][string]$Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return @{ Text = $Text; ToolCalls = @() } }
+    $calls = [Collections.Generic.List[object]]::new()
+    $clean = $Text
+    $xmlPattern = '(?s)<tool_call>\s*<function=([A-Za-z0-9_.-]+)>(.*?)</function>\s*</tool_call>'
+    foreach ($m in [regex]::Matches($Text, $xmlPattern)) {
+        $toolArgs = @{}
+        foreach ($p in [regex]::Matches($m.Groups[2].Value, '(?s)<parameter=([A-Za-z0-9_.-]+)>(.*?)</parameter>')) {
+            $toolArgs[$p.Groups[1].Value] = $p.Groups[2].Value.Trim()
+        }
+        $calls.Add(@{
+            id        = "text-call-$($calls.Count + 1)"
+            name      = $m.Groups[1].Value
+            arguments = ($toolArgs | ConvertTo-Json -Compress)
+        })
+        $clean = $clean.Replace($m.Value, '')
+    }
+    if ($calls.Count -eq 0) {
+        $jsonPattern = '(?s)<tool_call>\s*(\{.*?\})\s*</tool_call>'
+        foreach ($m in [regex]::Matches($Text, $jsonPattern)) {
+            try {
+                $obj = $m.Groups[1].Value | ConvertFrom-Json
+                if ([string]::IsNullOrWhiteSpace([string]$obj.name)) { continue }
+                $argText = if ($obj.arguments -is [string]) { [string]$obj.arguments } else { ($obj.arguments | ConvertTo-Json -Compress) }
+                $calls.Add(@{ id = "text-call-$($calls.Count + 1)"; name = [string]$obj.name; arguments = $argText })
+                $clean = $clean.Replace($m.Value, '')
+            } catch { }
+        }
+    }
+    return @{ Text = $clean.Trim(); ToolCalls = @($calls) }
+}
+
 function Invoke-SlopToolLoop {
     param(
         [Parameter(Mandatory)][AllowEmptyCollection()][array]$Messages,
@@ -573,6 +611,15 @@ function Invoke-SlopToolLoop {
         # @() wraps the whole statement: an empty if/else output would flatten
         # to $null and $null-tool-call handling would then rely on luck.
         $tcs = @(if ($null -ne $resp) { $resp.ToolCalls })
+        # A model that emits the chat template's tool-call markup as plain text
+        # would otherwise be mistaken for a final answer and leak the markup.
+        if ($tcs.Count -eq 0 -and @($activeTools).Count -gt 0) {
+            $recovered = ConvertFrom-SlopTextToolCalls -Text $content
+            if (@($recovered.ToolCalls).Count -gt 0) {
+                $content = [string]$recovered.Text
+                $tcs = @($recovered.ToolCalls)
+            }
+        }
         if (@($activeTools).Count -eq 0 -or $tcs.Count -eq 0) {
             return @{
                 Ok = $true; Text = $content; Executed = $executed

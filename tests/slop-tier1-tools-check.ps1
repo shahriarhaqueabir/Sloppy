@@ -41,6 +41,47 @@ Describe 'Tier 1 tool schemas' {
     }
 }
 
+Describe 'Text-emitted tool calls' {
+    It 'parses the XML tool_call form and removes it from the text' {
+        $raw = "Let me check.`n<tool_call>`n<function=memory_read>`n<parameter=name>`nstate.md`n</parameter>`n</function>`n</tool_call>"
+        $r = ConvertFrom-SlopTextToolCalls -Text $raw
+        @($r.ToolCalls).Count | Should -Be 1
+        $r.ToolCalls[0].name | Should -Be 'memory_read'
+        ($r.ToolCalls[0].arguments | ConvertFrom-Json).name | Should -Be 'state.md'
+        $r.Text | Should -Not -Match '<tool_call>'
+        $r.Text | Should -Match 'Let me check'
+    }
+    It 'parses the JSON tool_call form' {
+        $raw = '<tool_call>{"name":"get_time","arguments":{}}</tool_call>'
+        $r = ConvertFrom-SlopTextToolCalls -Text $raw
+        @($r.ToolCalls).Count | Should -Be 1
+        $r.ToolCalls[0].name | Should -Be 'get_time'
+        $r.Text | Should -Be ''
+    }
+    It 'leaves ordinary text alone' {
+        $r = ConvertFrom-SlopTextToolCalls -Text 'Just a normal answer.'
+        @($r.ToolCalls).Count | Should -Be 0
+        $r.Text | Should -Be 'Just a normal answer.'
+    }
+    It 'runs a text-emitted tool in the loop so the markup never becomes the answer' {
+        $script:fakeCalls = 0
+        $requestFn = {
+            param($msgs, $tools)
+            $script:fakeCalls++
+            if ($script:fakeCalls -eq 1) {
+                return @{ Content = "Let me check the time.`n<tool_call>`n<function=get_time>`n</function>`n</tool_call>"; ToolCalls = @() }
+            }
+            return @{ Content = 'It is noon.'; ToolCalls = @() }
+        }
+        $offered = @(@{ type='function'; function=@{ name='get_time'; description='Get time'; parameters=@{ type='object'; properties=@{}; required=@() } } })
+        $loop = Invoke-SlopToolLoop -Messages @(@{ role='user'; content='what time is it' }) -Tools $offered -RequestFn $requestFn
+        $loop.Ok | Should -BeTrue
+        $loop.Executed | Should -Contain 'get_time'
+        $loop.Text | Should -Not -Match '<tool_call>'
+        $loop.Text | Should -Match 'noon'
+    }
+}
+
 Describe 'Invoke-SlopFileTool executors' {
     BeforeAll {
         $root = Join-Path $env:TEMP ('sloptools-' + [Guid]::NewGuid().ToString('N'))
