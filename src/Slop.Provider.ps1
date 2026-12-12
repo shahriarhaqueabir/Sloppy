@@ -124,7 +124,7 @@ function New-SlopChatRequestBody {
         model       = 'sloppy'
         messages    = $messages.ToArray()
         stream      = $true
-        temperature = 0.8
+        temperature = 0.4
         max_tokens  = $MaxTokens
     }
     if (@($Tools).Count -gt 0) { $result.tools = @($Tools) }

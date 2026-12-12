@@ -57,6 +57,7 @@ Describe 'Slop.Provider' {
         $body = New-SlopChatRequestBody -SystemPrompt 'sp' -UserText 'u' `
             -Tools @(@{ type = 'function'; function = @{ name = 'search_files' } }) -MaxTokens 2048 | ConvertFrom-Json
         $body.max_tokens | Should -Be 2048
+        $body.temperature | Should -Be 0.4
         @($body.tools).Count | Should -Be 1
         $body.tools[0].function.name | Should -Be 'search_files'
     }
