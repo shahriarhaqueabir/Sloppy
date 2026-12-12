@@ -251,6 +251,8 @@ function Get-SlopChatWindowXaml {
                   <CheckBox x:Name="ExternalFoldersToggle" Content="External folders" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
                   <CheckBox x:Name="SystemToolsToggle" Content="System info tools" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,8"
                             ToolTip="Can read local system status: time, CPU, battery, ports, processes."/>
+                  <TextBlock x:Name="DeckToolsStatusText" Text="" Foreground="#93A4BD" FontSize="10"
+                             TextWrapping="Wrap" Margin="0,2,0,6" IsHitTestVisible="False"/>
                   <TextBox x:Name="DeckToolsReadOnlyText" Visibility="Collapsed" IsReadOnly="True" IsReadOnlyCaretVisible="True"
                            AcceptsReturn="True" TextWrapping="Wrap" Height="150" FontSize="10"
                            Background="#F2263348" Foreground="#B8B8C0" BorderBrush="#44FFFFFF" Padding="6,4"/>
