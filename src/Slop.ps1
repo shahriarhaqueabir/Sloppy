@@ -3212,7 +3212,7 @@ $script:MotionTimer.Add_Tick({
     $nowTs = [DateTime]::UtcNow
     # Idle clock: only a settled, untricked, override-free field advances the
     # breathe -> smile -> heart -> wave sequence; anything else restarts it.
-    $idleNow = ($sig.Kind -eq 'idle') -and ($script:Motion.FaceExpression -eq 'scattered') -and ($nowTs -ge $script:FaceOverrideUntil)
+    $idleNow = ($sig.Kind -in @('idle','chat-open')) -and ($script:Motion.FaceExpression -eq 'scattered') -and ($nowTs -ge $script:FaceOverrideUntil)
     if ($idleNow) { $script:IdleSeconds += $dt } else { $script:IdleSeconds = 0.0 }
     $overrideActive = ($nowTs -lt $script:FaceOverrideUntil) -and ($sig.Kind -notin @('error','critical','approval'))
     $pattern = switch -Exact ($sig.Kind) {
@@ -3225,7 +3225,7 @@ $script:MotionTimer.Add_Tick({
         'stalled'   { 'spiro-fade' }
         'warning'   { 'spiro-shard' }
         'thinking'  { 'spiro-tight' }
-        'chat-open' { 'spiro-orbit' }
+        'chat-open' { Get-SlopChatFacePattern -Seconds $script:IdleSeconds }
         'cancelled' { if ($script:Motion.HeldTime -lt 1.2) { 'cluster' } else { 'breath' } }
         'idle'      { if ($script:Motion.FaceExpression -ne 'scattered') { $script:Motion.FaceExpression } else { Get-SlopIdleFacePattern -Seconds $script:IdleSeconds } }
         default     { $script:Motion.FaceExpression }

@@ -84,14 +84,28 @@ $frozenOpacityB = @($face.Children | ForEach-Object { '{0:F4}' -f $_.Opacity }) 
 Assert-True ($frozenOpacityA -eq $frozenOpacityB) 'frozen radial opacity is stable across time'
 
 foreach ($case in @(
-    @{ T = 0.0;    Want = 'spiro-calm' }, @{ T = 4.99;  Want = 'spiro-calm' },
-    @{ T = 5.0;    Want = 'smile' },      @{ T = 14.99; Want = 'smile' },
-    @{ T = 15.0;   Want = 'heart' },      @{ T = 29.99; Want = 'heart' },
-    @{ T = 30.0;   Want = 'wave' },       @{ T = 44.99; Want = 'wave' },
-    @{ T = 45.0;   Want = 'spiro-calm' }, @{ T = 50.0;  Want = 'smile' },
-    @{ T = 3600.0; Want = 'spiro-calm' })) {
+    @{ T = 0.0;    Want = 'spiro-calm' }, @{ T = 3.99;  Want = 'spiro-calm' },
+    @{ T = 4.0;    Want = 'heart' },      @{ T = 13.99; Want = 'heart' },
+    @{ T = 14.0;   Want = 'flower' },     @{ T = 23.99; Want = 'flower' },
+    @{ T = 24.0;   Want = 'breath' },     @{ T = 33.99; Want = 'breath' },
+    @{ T = 34.0;   Want = 'spiro-rose' }, @{ T = 45.99; Want = 'spiro-rose' },
+    @{ T = 46.0;   Want = 'wave' },       @{ T = 55.99; Want = 'wave' },
+    @{ T = 56.0;   Want = 'orbit' },      @{ T = 65.99; Want = 'orbit' },
+    @{ T = 66.0;   Want = 'spiro-bloom' },@{ T = 77.99; Want = 'spiro-bloom' },
+    @{ T = 78.0;   Want = 'figure8' },    @{ T = 87.99; Want = 'figure8' },
+    @{ T = 88.0;   Want = 'double-ring' },@{ T = 97.99; Want = 'double-ring' },
+    @{ T = 98.0;   Want = 'helix' },      @{ T = 107.99; Want = 'helix' },
+    @{ T = 108.0;  Want = 'star' },       @{ T = 117.99; Want = 'star' },
+    @{ T = 118.0;  Want = 'spiro-scan' }, @{ T = 127.99; Want = 'spiro-scan' },
+    @{ T = 128.0;  Want = 'diamond' },    @{ T = 137.99; Want = 'diamond' },
+    @{ T = 138.0;  Want = 'crescent' },   @{ T = 149.99; Want = 'crescent' },
+    @{ T = 150.0;  Want = 'spiro-calm' }, @{ T = 3600.0; Want = 'spiro-calm' })) {
     Assert-True ((Get-SlopIdleFacePattern -Seconds $case.T) -eq $case.Want) "idle at $($case.T)s is $($case.Want)"
 }
+
+Assert-True ((Get-SlopChatFacePattern -Seconds 0.0) -eq 'spiro-orbit') 'chat-open opens with its orbit accent'
+Assert-True ((Get-SlopChatFacePattern -Seconds 2.99) -eq 'spiro-orbit') 'chat-open accent holds for 3 s'
+Assert-True ((Get-SlopChatFacePattern -Seconds 5.0) -eq (Get-SlopIdleFacePattern -Seconds 5.0)) 'chat-open then shares the idle repertoire'
 
 $spiroPatterns = @('smile','spiro-calm','spiro-orbit','spiro-tight','spiro-draw','spiro-helix',
     'spiro-rose','spiro-fade','spiro-shard','spiro-bloom','spiro-heavy','spiro-fever',
@@ -155,7 +169,7 @@ foreach ($pattern in @('smile','heart','cross','grid')) {
 
 # Orb catalog and the /orb resolver
 $patterns = @(Get-SlopFacePatternNames)
-Assert-True ($patterns.Count -eq 38) "orb catalog has 38 patterns (got $($patterns.Count))"
+Assert-True ($patterns.Count -eq 39) "orb catalog has 39 patterns (got $($patterns.Count))"
 foreach ($p in @('scattered','heart','burst','spiro-bloom','spiro-scan')) {
     Assert-True ($patterns -contains $p) "orb catalog contains $p"
 }
@@ -184,6 +198,109 @@ $catalogText = Get-SlopOrbCatalogText
 Assert-True ($catalogText -match 'shapes:' -and $catalogText -match 'motion:' -and $catalogText -match 'rosettes:') 'orb catalog is grouped'
 foreach ($p in $patterns) { Assert-True ($catalogText -match [regex]::Escape($p)) "orb catalog lists $p" }
 Assert-True ($catalogText -match '/wave is a trick') 'orb catalog notes the /wave shadow'
+
+# Particle behaviours: burst expands, vortex pulls inward and accelerates,
+# random-walk is deterministic and per-dot distinct, everything stays bounded.
+Initialize-SlopFaceDots -Seed 7
+function Reset-Particles { foreach ($d in $script:FaceDots) { $d.PX = $d.X; $d.PY = $d.Y; $d.VX = 0.0; $d.VY = 0.0; $d.ParticleMode = '' } }
+function Get-MeanRadius { return ($script:FaceDots | ForEach-Object { [Math]::Sqrt([Math]::Pow($_.PX - 0.5, 2) + [Math]::Pow($_.PY - 0.5, 2)) } | Measure-Object -Average).Average }
+function Get-MeanSpeed { return ($script:FaceDots | ForEach-Object { [Math]::Sqrt([Math]::Pow($_.VX, 2) + [Math]::Pow($_.VY, 2)) } | Measure-Object -Average).Average }
+function Get-MeanAngularSpeed {
+    return ($script:FaceDots | ForEach-Object {
+        $dx = $_.PX - 0.5; $dy = $_.PY - 0.5
+        $r2 = [Math]::Max(0.0001, $dx * $dx + $dy * $dy)
+        ($dx * $_.VY - $dy * $_.VX) / $r2
+    } | Measure-Object -Average).Average
+}
+
+Reset-Particles
+$r0 = Get-MeanRadius
+for ($k = 0; $k -lt 120; $k++) { Update-SlopFaceParticles -Dots $script:FaceDots -Mode 'burst' -Time ($k / 60.0) -Dt (1.0 / 60.0) -Speed 1.0 }
+Assert-True ((Get-MeanRadius) -gt $r0) "burst expands outward ($([Math]::Round($r0,2)) -> $([Math]::Round((Get-MeanRadius),2)))"
+
+Reset-Particles
+for ($k = 0; $k -lt 30; $k++) { Update-SlopFaceParticles -Dots $script:FaceDots -Mode 'vortex' -Time ($k / 60.0) -Dt (1.0 / 60.0) -Speed 1.0 }
+$rEarly = Get-MeanRadius; $aEarly = Get-MeanAngularSpeed
+for ($k = 30; $k -lt 150; $k++) { Update-SlopFaceParticles -Dots $script:FaceDots -Mode 'vortex' -Time ($k / 60.0) -Dt (1.0 / 60.0) -Speed 1.0 }
+Assert-True ((Get-MeanRadius) -lt $rEarly) "vortex pulls inward ($([Math]::Round($rEarly,2)) -> $([Math]::Round((Get-MeanRadius),2)))"
+Assert-True ((Get-MeanAngularSpeed) -gt $aEarly) "vortex accelerates angularly as it pulls inward ($([Math]::Round($aEarly,2)) -> $([Math]::Round((Get-MeanAngularSpeed),2)))"
+
+function Invoke-WalkRun {
+    Reset-Particles
+    for ($k = 0; $k -lt 60; $k++) { Update-SlopFaceParticles -Dots $script:FaceDots -Mode 'random-walk' -Time ($k / 60.0) -Dt (1.0 / 60.0) -Speed 1.0 }
+    return @($script:FaceDots | ForEach-Object { '{0:F4},{1:F4}' -f $_.PX, $_.PY })
+}
+$walkA = Invoke-WalkRun
+$walkB = Invoke-WalkRun
+Assert-True (($walkA -join '|') -eq ($walkB -join '|')) 'random-walk is deterministic for a seed'
+Assert-True ($walkA[0] -ne $walkA[1]) 'random-walk dots follow independent paths'
+
+foreach ($mode in @('burst', 'vortex', 'random-walk')) {
+    Reset-Particles
+    for ($k = 0; $k -lt 600; $k++) { Update-SlopFaceParticles -Dots $script:FaceDots -Mode $mode -Time ($k / 60.0) -Dt (1.0 / 60.0) -Speed 1.0 }
+    $bad = @($script:FaceDots | Where-Object { [double]::IsNaN($_.PX) -or [double]::IsNaN($_.PY) -or $_.PX -lt 0 -or $_.PX -gt 1 -or $_.PY -lt 0 -or $_.PY -gt 1 })
+    Assert-True ($bad.Count -eq 0) "$mode stays bounded and finite after 10 s"
+}
+
+# /feel catalog: every state maps to real orb patterns and a bounded duration.
+. (Join-Path $PSScriptRoot '..\src\Slop.Motion.ps1')
+$feelNames = @($script:SlopFeelCatalog.Keys)
+Assert-True ($feelNames.Count -ge 30) "feel catalog covers emotional, cognitive and system states (got $($feelNames.Count))"
+foreach ($feelName in $feelNames) {
+    $spec = $script:SlopFeelCatalog[$feelName]
+    Assert-True (@($spec.Orbs).Count -ge 1) "$feelName has at least one orb"
+    foreach ($feelOrb in @($spec.Orbs)) { Assert-True ($patterns -contains $feelOrb) "$feelName orb '$feelOrb' is in the face catalog" }
+    Assert-True ([double]$spec.Duration -ge 1.5 -and [double]$spec.Duration -le 6.0) "$feelName duration is bounded ($($spec.Duration))"
+    Assert-True ([string]$spec.Body -in @('bounce','lean','still','startle','tilt','deflate','tense','calm','hop')) "$feelName body behaviour is known"
+}
+Assert-True ((Resolve-SlopFeelCommand -Text '/feel happy') -eq 'happy') '/feel happy resolves'
+Assert-True ((Resolve-SlopFeelCommand -Text '/feels') -eq '__list__') '/feels lists'
+Assert-True ((Resolve-SlopFeelCommand -Text '/feel') -eq '__list__') 'bare /feel lists'
+Assert-True ($null -eq (Resolve-SlopFeelCommand -Text '/feel nope')) 'unknown feel resolves to nothing'
+Assert-True ($null -eq (Resolve-SlopFeelCommand -Text '/dance')) 'a trick is not a feel command'
+
+# Angular multipliers and draw-on timing (Phase 3 tuning).
+Assert-True ((Get-SlopFacePatternAngular -Pattern 'ring') -eq 0.55) 'ring angular multiplier'
+Assert-True ((Get-SlopFacePatternAngular -Pattern 'spiral') -eq 0.35) 'spiral angular multiplier'
+Assert-True ((Get-SlopFacePatternAngular -Pattern 'orbit') -eq 0.45) 'orbit angular multiplier'
+Assert-True ((Get-SlopFacePatternAngular -Pattern 'star') -eq 0.30) 'star angular multiplier'
+Assert-True ((Get-SlopFacePatternAngular -Pattern 'helix') -eq 0.45) 'helix angular multiplier'
+Assert-True ((Get-SlopFacePatternAngular -Pattern 'heart') -eq 1.0) 'unlisted patterns keep their own formula value'
+Assert-True ($script:FaceDrawSeconds -eq 0.75) 'rosette draw-on shortened to 0.75 s'
+
+# Burst must expand even when the app has been running a long time: the
+# particle clock is elapsed-since-pattern, not wall-clock epoch.
+for ($tt = 3600.0; $tt -le 3600.5; $tt += 0.1) { Update-SlopFaceLayer -Target $face -Time $tt -Speed 1.0 -Width 96 -Height 96 -Pattern 'scattered' }
+$scatteredPos = @($face.Children | ForEach-Object { [System.Windows.Controls.Canvas]::GetLeft($_) }) -join ','
+for ($tt = 3600.6; $tt -le 3602.0; $tt += 0.1) { Update-SlopFaceLayer -Target $face -Time $tt -Speed 1.0 -Width 96 -Height 96 -Pattern 'burst' }
+$burstPos = @($face.Children | ForEach-Object { [System.Windows.Controls.Canvas]::GetLeft($_) }) -join ','
+Assert-True ($scatteredPos -ne $burstPos) 'burst expands at large wall-clock time'
+
+# Every orb a trick can show must exist in the renderer catalog.
+foreach ($trickName in $script:SlopTrickOrbPhases.Keys) {
+    foreach ($orbPhase in @($script:SlopTrickOrbPhases[$trickName])) {
+        Assert-True ($patterns -contains $orbPhase.Pattern) "trick $trickName orb '$($orbPhase.Pattern)' exists in the face catalog"
+    }
+}
+
+# Pattern kinds: formations stay geometric, three patterns get particle physics.
+Assert-True ((Get-SlopFacePatternKind -Pattern 'heart') -eq 'formation') 'heart is a formation'
+Assert-True ((Get-SlopFacePatternKind -Pattern 'burst') -eq 'dynamic') 'burst is dynamic'
+Assert-True ((Get-SlopFacePatternKind -Pattern 'vortex') -eq 'dynamic') 'vortex is dynamic'
+Assert-True ((Get-SlopFacePatternKind -Pattern 'random-walk') -eq 'dynamic') 'random-walk is dynamic'
+Assert-True ((Get-SlopFacePatternKind -Pattern 'spiro-rose') -eq 'rosette') 'spiro-rose is a rosette'
+Assert-True ((Get-SlopFaceTransitionSeconds -Style 'fast') -eq 0.20) 'fast transition profile'
+Assert-True ((Get-SlopFaceTransitionSeconds -Style 'normal') -eq 0.35) 'normal transition profile'
+Assert-True ((Get-SlopFaceTransitionSeconds -Style 'elaborate') -eq 0.55) 'elaborate transition profile'
+
+# The blend uses the profile: a dynamic switch settles quickly, a formation does not.
+Update-SlopFaceLayer -Target $face -Time 20.0 -Speed 1.0 -Width 96 -Height 96 -Pattern 'scattered'
+Update-SlopFaceLayer -Target $face -Time 20.1 -Speed 1.0 -Width 96 -Height 96 -Pattern 'burst'
+for ($tt = 20.2; $tt -le 20.5; $tt += 0.1) { Update-SlopFaceLayer -Target $face -Time $tt -Speed 1.0 -Width 96 -Height 96 -Pattern 'burst' }
+Assert-True ($script:FaceTransition -ge 1.0) "fast blend completes within 0.4 s (got $([Math]::Round($script:FaceTransition,2)))"
+Update-SlopFaceLayer -Target $face -Time 20.6 -Speed 1.0 -Width 96 -Height 96 -Pattern 'heart'
+Update-SlopFaceLayer -Target $face -Time 20.7 -Speed 1.0 -Width 96 -Height 96 -Pattern 'heart'
+Assert-True ($script:FaceTransition -lt 1.0) "formation blend is slower (got $([Math]::Round($script:FaceTransition,2)))"
 
 # smile must curve downward in the middle (a smile, not an arch)
 Update-SlopFaceLayer -Target $face -Time 1.0 -Speed 0.4 -Width 200 -Height 200 -Frozen $true -Pattern 'smile'
