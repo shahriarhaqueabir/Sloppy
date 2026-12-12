@@ -399,6 +399,34 @@ Describe 'Invoke-SlopToolLoop' {
         $script:passes | Should -Be 1
     }
 
+    It 'retries once when a path question is answered without any tool call' {
+        $script:passes = 0
+        $rf = { param($Messages, $Tools)
+            $script:passes++
+            if ($script:passes -eq 1) { return @{ Content = 'The file says hello'; ToolCalls = @() } }
+            if ($script:passes -eq 2) {
+                $reminder = @($Messages | Where-Object { $_.role -eq 'user' -and [string]$_.content -match 'reminder' }).Count
+                if ($reminder -lt 1) { throw 'no corrective reminder in the retry' }
+                return @{ Content = ''; ToolCalls = @(@{ id = 'c1'; name = 'list_dir'
+                    arguments = '{"path": "' + ($env:TEMP -replace '\\','\\') + '"}' }) }
+            }
+            return @{ Content = 'listed'; ToolCalls = @() }
+        }
+        $r = Invoke-SlopToolLoop -Messages @(@{ role = 'user'; content = 'what files are in my Downloads folder?' }) `
+            -Tools @(Get-SlopTier1ToolDefinitions) -RequestFn $rf
+        $r.Text | Should -Be 'listed'
+        $script:passes | Should -Be 3
+    }
+
+    It 'retries at most once, then accepts the answer' {
+        $script:passes = 0
+        $rf = { param($Messages, $Tools) $script:passes++; @{ Content = 'no tools for you'; ToolCalls = @() } }
+        $r = Invoke-SlopToolLoop -Messages @(@{ role = 'user'; content = 'read C:\temp\x.txt' }) `
+            -Tools @(Get-SlopTier1ToolDefinitions) -RequestFn $rf
+        $r.Text | Should -Be 'no tools for you'
+        $script:passes | Should -Be 2
+    }
+
     It 'executes tool calls, feeds results back, ends on text' {
         $script:calls = 0
         $rf = { param($Messages, $Tools)

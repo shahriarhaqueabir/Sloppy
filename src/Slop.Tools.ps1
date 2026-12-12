@@ -598,6 +598,15 @@ function Invoke-SlopToolLoop {
     # Structural gate: the model may only call tools this request offered.
     $allowedNames = @($Tools | ForEach-Object { [string]$_.function.name })
     $msgs = [Collections.Generic.List[object]]::new([object[]]$Messages)
+    # The last human message decides whether a no-tool answer is suspicious.
+    # Small models sometimes answer a path question from imagination instead
+    # of calling the tool; one corrective retry is cheaper than a wrong answer.
+    $lastUser = ''
+    for ($i = $msgs.Count - 1; $i -ge 0; $i--) {
+        if ([string]$msgs[$i].role -eq 'user' -and $msgs[$i].content -is [string]) { $lastUser = [string]$msgs[$i].content; break }
+    }
+    $looksLikeLookup = $lastUser -match '(?i)\b[A-Za-z]:|\\\\|\w[/\\]\w|\b(downloads|documents|desktop)\b'
+    $retriedForTool = $false
     $executed = @()
     $callsUsed = 0
     $deadline = (Get-Date).AddSeconds($LoopSeconds)
@@ -626,6 +635,11 @@ function Invoke-SlopToolLoop {
             }
         }
         if (@($activeTools).Count -eq 0 -or $tcs.Count -eq 0) {
+            if (-not $retriedForTool -and $looksLikeLookup -and @($executed).Count -eq 0 -and @($activeTools).Count -gt 0) {
+                $retriedForTool = $true
+                $msgs.Add(@{ role = 'user'; content = '[reminder from the app: if this needs file contents, a folder listing or machine state, call the tool now with the exact path the human gave. Never invent file contents.]' }) | Out-Null
+                continue
+            }
             return @{
                 Ok = $true; Text = $content; Executed = $executed
                 StoppedOnCap = $stoppedOnCap; StoppedOnDeadline = $stoppedOnDeadline

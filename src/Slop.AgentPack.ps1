@@ -160,8 +160,15 @@ function Get-SlopResolvedAgentPack {
         }
     }
     if (Test-Path -LiteralPath $AppRoot) { $envLines.Add("Workspace: $AppRoot") }
+    # Real local drive roots, so the model stops assuming only the paths above
+    # exist. Mapped network drives are excluded: their DisplayRoot is a UNC path
+    # and the file tools refuse network paths.
+    $driveRoots = @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue |
+        Where-Object { $_.Root -match '^[A-Za-z]:\\$' -and [string]$_.DisplayRoot -notmatch '^\\\\' } |
+        ForEach-Object { $_.Root })
+    if ($driveRoots.Count -gt 0) { $envLines.Add('Local drives: ' + ($driveRoots -join ', ')) }
     if ($envLines.Count -gt 0) {
-        $envLines.Add('When the human names one of these folders, use the exact path shown here as the tool root.') | Out-Null
+        $envLines.Add('When the human names one of these folders, use the exact path shown here. For any other local path - including a drive root like D:\ - try the tool with it first: the tool returns the real reason if it is not allowed.') | Out-Null
         $sections.Add("Environment anchors`n" + ($envLines -join "`n"))
         $sources.Add('runtime:environment')
     }
