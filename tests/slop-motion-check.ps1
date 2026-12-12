@@ -95,11 +95,51 @@ $script:m = $s
 Set-SlopBaseCondition -State $m -Streaming $false -ChatOpen $false -Stalled $false
 Assert-Signal 'idle' 'circle' 'idle'
 Set-SlopBaseCondition -State $m -Streaming $false -ChatOpen $true -Stalled $false
-Assert-Signal 'idle' 'square' 'chat-open changes shape only'
+Assert-Signal 'idle' 'circle' 'chat-open stays round'
 Set-SlopBaseCondition -State $m -Streaming $true -ChatOpen $true -Stalled $false
 Assert-Signal 'working' 'triangle' 'streaming outranks chat-open'
 Set-SlopBaseCondition -State $m -Streaming $true -ChatOpen $false -Stalled $true
 Assert-Signal 'thinking' 'rect' 'stalled signals attention in amber'
+
+# 7b. held-state calibration: each long-lived state gets its own cadence.
+$heldApproval = New-SlopMotionState
+$heldApproval.NextHopIn = 1000.0
+Set-SlopSignalEvent -State $heldApproval -Id 'test:approval' -Kind approval -Sticky
+$maxPuff = 0.0; $maxLean = 0.0
+for ($i = 0; $i -lt 480; $i++) {
+    Update-SlopMotionState -State $heldApproval -Dt (1.0 / 30.0)
+    $maxPuff = [Math]::Max($maxPuff, $heldApproval.Puff.Target)
+    $maxLean = [Math]::Max($maxLean, [Math]::Abs($heldApproval.Lean.Target))
+}
+Assert-True ($maxPuff -gt 1.05) "approval pulses for attention (max puff=$([Math]::Round($maxPuff,2)))"
+Assert-True ($maxLean -le 3.0) "approval rocks slowly (max lean=$([Math]::Round($maxLean,2)))"
+
+$heldStall = New-SlopMotionState
+$heldStall.NextHopIn = 1000.0
+Set-SlopSignalEvent -State $heldStall -Id 'test:stalled' -Kind stalled -Sticky
+$minSquash = 1.0
+for ($i = 0; $i -lt 300; $i++) {
+    Update-SlopMotionState -State $heldStall -Dt (1.0 / 30.0)
+    $minSquash = [Math]::Min($minSquash, $heldStall.Squash.Target)
+}
+Assert-True ($minSquash -lt 0.99) "stalled blinks lazily (min squash=$([Math]::Round($minSquash,2)))"
+
+$heldCrit = New-SlopMotionState
+$heldCrit.NextHopIn = 1000.0
+Set-SlopSignalEvent -State $heldCrit -Id 'test:critical' -Kind critical -Sticky
+$rearms = 0; $wasLow = $false
+for ($i = 0; $i -lt 300; $i++) {
+    Update-SlopMotionState -State $heldCrit -Dt (1.0 / 30.0)
+    if ($heldCrit.MoodPulse.Value -lt 0.2) { $wasLow = $true }
+    elseif ($wasLow -and $heldCrit.MoodPulse.Value -gt 0.6) { $rearms++; $wasLow = $false }
+}
+Assert-True ($rearms -ge 1) "critical re-arms its alarm pulse ($rearms re-arms)"
+
+$heldWarn = New-SlopMotionState
+$heldWarn.NextHopIn = 1000.0
+Set-SlopSignalEvent -State $heldWarn -Id 'test:warning' -Kind warning
+for ($i = 0; $i -lt 6; $i++) { Update-SlopMotionState -State $heldWarn -Dt (1.0 / 30.0) }
+Assert-True ($heldWarn.Lean.Target -lt -5.0) "warning glances toward the problem (lean=$([Math]::Round($heldWarn.Lean.Target,1)))"
 
 # 8. transient overlay wins, expires, and returns to base
 Set-SlopSignal -State $m -Color 'success' -Shape 'square' -HoldSeconds 1.0
@@ -179,12 +219,40 @@ Complete-SlopIdleAction -State $m2
 Assert-True ($m2.NextHopIn -ge 1.0 -and $m2.NextHopIn -le 3.0) "idle gap is 1-3s (got $([Math]::Round($m2.NextHopIn,2)))"
 Assert-True ($m2.FaceExpression -eq 'scattered') 'settle resets the face expression'
 
+# Seeded RNG: the idle schedule is deterministic per seed.
+$seedA = New-SlopMotionState -Seed 42
+$seedB = New-SlopMotionState -Seed 42
+$seedC = New-SlopMotionState -Seed 43
+$seqA = @(); $seqB = @(); $seqC = @()
+for ($i = 0; $i -lt 8; $i++) {
+    Complete-SlopIdleAction -State $seedA; $seqA += $seedA.NextHopIn
+    Complete-SlopIdleAction -State $seedB; $seqB += $seedB.NextHopIn
+    Complete-SlopIdleAction -State $seedC; $seqC += $seedC.NextHopIn
+}
+Assert-True (($seqA -join ',') -eq ($seqB -join ',')) 'same seed replays the idle schedule'
+Assert-True (($seqA -join ',') -ne ($seqC -join ',')) 'different seeds diverge'
+$rngTest = [System.Random]::new(7)
+$actionSample = @(1..60 | ForEach-Object { Get-SlopIdleAction -NextHopIn 1.0 -Random $rngTest })
+Assert-True (@($actionSample | Sort-Object -Unique).Count -gt 1) 'seeded idle action still varies'
+
+# Expanded chat state keeps a safe subset of ambient life: no hop, no window move.
+$rngExpanded = [System.Random]::new(11)
+$expandedActions = @(1..300 | ForEach-Object { Get-SlopIdleAction -NextHopIn 1.0 -Random $rngExpanded -Expanded })
+Assert-True (($expandedActions | Where-Object { $_ -in @('anticipate','wander') }).Count -eq 0) 'expanded idle never hops or wanders'
+Assert-True (@($expandedActions | Sort-Object -Unique).Count -ge 4) "expanded idle still varies ($(@($expandedActions | Sort-Object -Unique).Count) kinds)"
+$expandedState = New-SlopMotionState -Seed 7
+$expandedState.Open.Snap(1.0)
+$expandedState.NextHopIn = -1.0
+Update-SlopMotionState -State $expandedState -Dt (1.0 / 30.0)
+Assert-True ($expandedState.Phase -ne 'idle') "an idle action starts while expanded (phase=$($expandedState.Phase))"
+Assert-True ($expandedState.Phase -notin @('anticipate','wander')) "expanded action is safe (phase=$($expandedState.Phase))"
+
 # 11. command-driven tricks
 # A trick is a bounded performance: it must be visible (the idle phase keeps
 # rewriting Lean/Face every frame, so any trick that only sets targets once is
 # erased on the next frame) and it must settle back to a plain idle pet.
 function Invoke-TrickWindow {
-    param([string]$Trick, [double]$Seconds = 3.0, [double]$Dt = 1.0 / 30.0)
+    param([string]$Trick, [double]$Seconds = 8.0, [double]$Dt = 1.0 / 30.0)
     $t = New-SlopMotionState
     $t.NextHopIn = 1000.0
     Update-SlopMotionState -State $t -Dt $Dt
@@ -207,6 +275,7 @@ function Invoke-TrickWindow {
         $elapsed += $Dt
         $samples.Add([pscustomobject]@{
             T = $elapsed; Phase = $t.Phase; Y = $t.Y; Lean = $t.Lean.Value
+            TrickPhase = $t.TrickPhase; TrickY = $t.TrickY
             Wobble = $t.Wobble.Value; Face = $t.FaceExpression; Mood = $t.Mood
             Active = (Test-SlopMotionActive -State $t)
         })
@@ -215,12 +284,12 @@ function Invoke-TrickWindow {
 }
 
 $jump = Invoke-TrickWindow -Trick 'jump'
-Assert-True (($jump.Samples | Where-Object { $_.Phase -eq 'airborne' }).Count -gt 0) 'jump trick leaves the ground'
-$jumpPeak = ($jump.Samples | Measure-Object -Property Y -Minimum).Minimum
+Assert-True (($jump.Samples | Where-Object { $_.TrickPhase -eq 'airborne' }).Count -gt 0) 'jump trick leaves the ground'
+$jumpPeak = ($jump.Samples | Measure-Object -Property TrickY -Minimum).Minimum
 Assert-True ($jumpPeak -lt -60.0) "jump trick gives a dramatic lift (min y=$([Math]::Round($jumpPeak,1)))"
 Assert-True (($jump.Samples | Where-Object { $_.Active }).Count -gt 0) 'jump trick keeps the motion timer hot'
-$jumpIdle = ($jump.Samples | Where-Object { $_.Phase -eq 'idle' } | Select-Object -First 1)
-Assert-True ($null -ne $jumpIdle -and $jumpIdle.T -lt 2.5) 'jump trick lands and releases idle'
+$jumpIdle = ($jump.Samples | Where-Object { $_.TrickPhase -eq 'idle' } | Select-Object -First 1)
+Assert-True ($null -ne $jumpIdle -and $jumpIdle.T -lt 4.0) 'jump trick lands and releases idle'
 Assert-True (-not $jump.State.Trick) 'jump trick clears itself'
 
 $dance = Invoke-TrickWindow -Trick 'dance'
@@ -285,9 +354,9 @@ Invoke-SlopTrick -State $spinTilt -Trick 'spin'
 $spinTiltHopped = $false
 for ($i = 0; $i -lt 120; $i++) {
     Update-SlopMotionState -State $spinTilt -Dt (1.0 / 30.0)
-    if ($spinTilt.Phase -eq 'airborne' -or $spinTilt.Y -lt -5) { $spinTiltHopped = $true }
+    if ($spinTilt.TrickPhase -eq 'airborne' -or $spinTilt.TrickY -lt -5) { $spinTiltHopped = $true }
 }
-Assert-True $spinTiltHopped "spin launches its pop hop when started mid-ambient-action (phase=$($spinTilt.Phase) y=$([Math]::Round($spinTilt.Y,1)))"
+Assert-True $spinTiltHopped "spin launches its pop hop when started mid-ambient-action (phase=$($spinTilt.TrickPhase) y=$([Math]::Round($spinTilt.TrickY,1)))"
 
 # Activity detector must keep ticking while visible springs are still settling (F-07).
 $movingSpring = New-SlopMotionState
@@ -330,7 +399,7 @@ Assert-True ($reducedDance.NextHopIn -lt 3.5) `
 
 # New trick pack: every named trick should be command-resolvable through the
 # explicit slash phrase, produce visible motion, and settle back to a resting pet.
-$newTricks = @('nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon')
+$newTricks = @('nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon','pop')
 foreach ($name in $newTricks) {
     $rt = Resolve-SlopTrickCommand -Text "/$name"
     Assert-True ($rt -eq $name) "new trick command '$name' resolves (got '$rt')"
@@ -338,29 +407,32 @@ foreach ($name in $newTricks) {
     Assert-True (($tw.Samples | Where-Object { $_.Active }).Count -gt 0) "$name trick keeps motion active"
     Assert-True (-not $tw.State.Trick) "$name trick clears itself"
     Assert-True ($tw.State.Phase -eq 'idle') "$name trick settles to idle phase (phase=$($tw.State.Phase))"
-    Assert-True ([Math]::Abs($tw.State.Y) -lt 1.0) "$name trick settles near origin (y=$([Math]::Round($tw.State.Y,2)))"
+    Assert-True ([Math]::Abs($tw.State.TrickY) -lt 1.0) "$name trick settles near origin (y=$([Math]::Round($tw.State.TrickY,2)))"
     Assert-True ([Math]::Abs($tw.State.Lean.Value) -lt 3.0) "$name trick settles lean (lean=$([Math]::Round($tw.State.Lean.Value,2)))"
     Assert-True ([Math]::Abs($tw.State.Wobble.Value) -lt 0.05) "$name trick settles wobble (wobble=$([Math]::Round($tw.State.Wobble.Value,3)))"
 }
+$pop = Invoke-TrickWindow -Trick 'pop'
+$popFaces = @($pop.Samples | ForEach-Object { $_.Face } | Sort-Object -Unique)
+Assert-True ($popFaces -contains 'burst') "/pop ends in a burst ($($popFaces -join ','))"
 $aliases = @(@{Text='shake'; Trick='no'}, @{Text='yes'; Trick='nod'}, @{Text='come here'; Trick='beckon'}, @{Text='scared'; Trick='startle'}, @{Text='sleep'; Trick='sleepy'}, @{Text='yay'; Trick='celebrate'})
 foreach ($a in $aliases) {
     $rt = Resolve-SlopTrickCommand -Text "/$($a.Text)"
     Assert-True ($rt -eq $a.Trick) "alias '/$($a.Text)' resolves to $($a.Trick) (got '$rt')"
 }
 
-# Ten choreographed tricks: resolve, animate, move the orb field, settle.
-$choreographed = @('supernova','black-hole','heartbeat','saturn','fireworks','jellyfish','constellation','tornado','peekaboo-storm','meteor-shower')
+# Kept spectacle tricks: resolve, animate, move the orb field, settle.
+$choreographed = @('heartbeat','saturn','tornado')
 foreach ($name in $choreographed) {
     $rt = Resolve-SlopTrickCommand -Text "/$name"
     Assert-True ($rt -eq $name) "choreographed trick '$name' resolves (got '$rt')"
     Assert-True ((Resolve-SlopTrickCommand -Text "/trick $name") -eq $name) "choreographed trick '/trick $name' resolves"
-    $tw = Invoke-TrickWindow -Trick $name -Seconds 6.0
+    $tw = Invoke-TrickWindow -Trick $name
     Assert-True (-not $tw.State.Trick) "$name trick clears itself"
     Assert-True ($tw.State.Phase -eq 'idle') "$name trick settles to idle phase (phase=$($tw.State.Phase))"
     $faces = @($tw.Samples | ForEach-Object { $_.Face } | Sort-Object -Unique)
     Assert-True ($faces.Count -ge 2) "$name trick moves the orbs through $($faces.Count) patterns ($($faces -join ','))"
-    if ($name -in @('supernova','black-hole','fireworks','jellyfish','tornado','peekaboo-storm','meteor-shower')) {
-        $minY = ($tw.Samples | Measure-Object -Property Y -Minimum).Minimum
+    if ($name -eq 'tornado') {
+        $minY = ($tw.Samples | Measure-Object -Property TrickY -Minimum).Minimum
         Assert-True ($minY -lt -20.0) "$name trick actually leaves the ground (minY=$([Math]::Round($minY,1)))"
     }
 }
@@ -373,21 +445,21 @@ Invoke-SlopTrick -State $midAmbient -Trick 'startle'
 $midMinY = 0.0
 for ($i = 0; $i -lt 150; $i++) {
     Update-SlopMotionState -State $midAmbient -Dt (1.0 / 30.0)
-    if ($midAmbient.Y -lt $midMinY) { $midMinY = $midAmbient.Y }
+    if ($midAmbient.TrickY -lt $midMinY) { $midMinY = $midAmbient.TrickY }
     if (-not $midAmbient.Trick) { break }
 }
 Assert-True ($midMinY -lt -20.0) "a trick invoked mid-wander still hops (minY=$([Math]::Round($midMinY,1)))"
 
-# Distinct hop shapes: fireworks repeats, meteor-shower launches once and dodges.
+# Distinct hop shapes: dance keeps bouncing, tornado launches once.
 function Get-HopEpisodes($Samples) {
     $n = 0; $was = $false
-    foreach ($s in $Samples) { $is = ($s.Y -lt -5.0); if ($is -and -not $was) { $n++ }; $was = $is }
+    foreach ($s in $Samples) { $is = ($s.TrickY -lt -5.0); if ($is -and -not $was) { $n++ }; $was = $is }
     return $n
 }
-$fw = Invoke-TrickWindow -Trick 'fireworks' -Seconds 6.0
-$mt = Invoke-TrickWindow -Trick 'meteor-shower' -Seconds 6.0
-Assert-True ((Get-HopEpisodes $fw.Samples) -ge 2) "fireworks repeats its hops ($(Get-HopEpisodes $fw.Samples) episodes)"
-Assert-True ((Get-HopEpisodes $mt.Samples) -eq 1) "meteor-shower launches once then dodges ($(Get-HopEpisodes $mt.Samples) episodes)"
+$dn = Invoke-TrickWindow -Trick 'dance'
+$tr = Invoke-TrickWindow -Trick 'tornado'
+Assert-True ((Get-HopEpisodes $dn.Samples) -ge 2) "dance repeats its hops ($(Get-HopEpisodes $dn.Samples) episodes)"
+Assert-True ((Get-HopEpisodes $tr.Samples) -eq 1) "tornado launches once ($(Get-HopEpisodes $tr.Samples) episodes)"
 
 # Every opening orb phase must outlast the ~0.7 s crossfade, and phases increase.
 foreach ($name in $script:SlopTrickOrbPhases.Keys) {
@@ -396,6 +468,130 @@ foreach ($name in $script:SlopTrickOrbPhases.Keys) {
     for ($p = 1; $p -lt $phases.Count; $p++) {
         Assert-True ($phases[$p].Until -gt $phases[$p - 1].Until) "$name orb phases increase"
     }
+}
+
+# /feel walks its orb sequence and hands the face back when it finishes.
+$feelState = New-SlopMotionState
+$feelState.NextHopIn = 1000.0
+$feelState.Feel = 'happy'
+$feelState.FeelTime = 0.0
+$feelFaces = @()
+for ($i = 0; $i -lt 600; $i++) {
+    Update-SlopMotionState -State $feelState -Dt (1.0 / 30.0)
+    $feelFaces += [string]$feelState.FaceExpression
+    if (-not $feelState.Feel) { break }
+}
+Assert-True (@($feelFaces | Sort-Object -Unique).Count -ge 2) "feel moves through its orb sequence ($(@($feelFaces | Sort-Object -Unique) -join ','))"
+Assert-True ($null -eq $feelState.Feel -and $feelState.FaceExpression -eq 'scattered') 'feel clears back to the resting face'
+
+# E2: a trick starts from a clean hop timeline, never inheriting a mid-air pose.
+$midAir = New-SlopMotionState
+$midAir.Phase = 'airborne'
+$midAir.PhaseTime = 0.2
+$midAir.Y = -50.0
+$midAir.VY = -120.0
+Invoke-SlopTrick -State $midAir -Trick 'heartbeat'
+Assert-True ($midAir.Phase -eq 'idle' -and $midAir.Y -eq 0.0 -and $midAir.VY -eq 0.0) `
+    "a trick invoked mid-hop starts from a clean timeline (phase=$($midAir.Phase) y=$($midAir.Y) vy=$($midAir.VY))"
+
+# Render arbitration: the running trick owns the vertical position.
+$renderState = New-SlopMotionState
+$renderState.Y = -30.0
+$renderState.TrickY = -70.0
+$renderState.Trick = 'jump'
+Assert-True ((Get-SlopRenderY -State $renderState) -eq -70.0) 'renderer uses the trick timeline during a trick'
+$renderState.Trick = $null
+Assert-True ((Get-SlopRenderY -State $renderState) -eq -30.0) 'renderer uses the ambient timeline otherwise'
+
+# Every hop lands before its trick ends (no mid-air snap).
+foreach ($name in @('dance','celebrate','peekaboo','tornado')) {
+    $hopState = New-SlopMotionState
+    $hopState.NextHopIn = 1000.0
+    Invoke-SlopTrick -State $hopState -Trick $name
+    $prevPhase = ''; $lastY = 0.0
+    for ($i = 0; $i -lt 1500 -and $hopState.Trick; $i++) {
+        $prevPhase = $hopState.TrickPhase
+        $lastY = $hopState.TrickY
+        Update-SlopMotionState -State $hopState -Dt (1.0 / 120.0)
+        $hopState.NextHopIn = 1000.0
+    }
+    Assert-True ($prevPhase -notin @('airborne','anticipate')) "$name does not end mid-air (last phase=$prevPhase)"
+    Assert-True ([Math]::Abs($lastY) -lt 2.0) "$name is grounded on its last trick frame (y=$([Math]::Round($lastY,1)))"
+}
+
+# Landing impact hands the springs back neutral.
+$landState = New-SlopMotionState
+$landState.NextHopIn = 1000.0
+Invoke-SlopTrick -State $landState -Trick 'tornado'
+$sawLanding = $false
+$sawAir = $false
+for ($i = 0; $i -lt 900 -and $landState.Trick; $i++) {
+    Update-SlopMotionState -State $landState -Dt (1.0 / 120.0)
+    $landState.NextHopIn = 1000.0
+    if ($landState.TrickPhase -eq 'airborne') { $sawAir = $true }
+    if ($sawAir -and $landState.TrickPhase -eq 'idle' -and $landState.Trick) {
+        $sawLanding = $true
+        Assert-True ($landState.Wobble.Target -eq 0.0 -and $landState.ShadowScale.Target -eq 1.0) 'landing resets the impact targets'
+        break
+    }
+}
+Assert-True $sawLanding 'tornado spends time landed before it ends'
+
+# A feel's hop latch is re-armed by the feel itself.
+$feelHopState = New-SlopMotionState
+$feelHopState.NextHopIn = 1000.0
+for ($round = 1; $round -le 2; $round++) {
+    Invoke-SlopFeel -State $feelHopState -Name 'excited'
+    for ($i = 0; $i -lt 300 -and $feelHopState.Feel; $i++) {
+        Update-SlopMotionState -State $feelHopState -Dt (1.0 / 30.0)
+        $feelHopState.NextHopIn = 1000.0
+    }
+}
+Assert-True ($feelHopState.HopCount -ge 2) "a feel can hop twice in a row (hops=$($feelHopState.HopCount))"
+
+# Reduced motion cancels a feel instead of freezing it.
+$reducedFeel = New-SlopMotionState
+$reducedFeel.Feel = 'happy'
+$reducedFeel.FeelTime = 0.0
+Update-SlopMotionState -State $reducedFeel -Dt (1.0 / 30.0) -ReducedMotion
+Assert-True ($null -eq $reducedFeel.Feel -and $reducedFeel.FaceExpression -eq 'scattered') 'reduced motion cancels a feel'
+
+# The ambient hop machine stays parked during a trick.
+$gateState = New-SlopMotionState
+Invoke-SlopTrick -State $gateState -Trick 'heartbeat'
+$gateState.NextHopIn = 0.0
+for ($i = 0; $i -lt 30; $i++) { Update-SlopMotionState -State $gateState -Dt (1.0 / 30.0) }
+Assert-True ($gateState.Phase -eq 'idle' -and $gateState.Y -eq 0.0) 'ambient hop machine stays idle during a trick'
+Set-SlopTargetShape -State $gateState -Shape 'triangle'
+Assert-True ($gateState.NextHopIn -ne -1.0) 'a shape change does not queue an ambient hop during a trick'
+
+# E3: during a trick, the orb table is the only face owner.
+$motionSrc = Get-Content (Join-Path $PSScriptRoot '..' 'src' 'Slop.Motion.ps1') -Raw
+$trickFn = [regex]::Match($motionSrc, 'function Update-SlopTrickState[\s\S]*?(?=\r?\nfunction )').Value
+$startFn = [regex]::Match($motionSrc, 'function Invoke-SlopTrick[\s\S]*?(?=\r?\nfunction )').Value
+foreach ($fnText in @($trickFn, $startFn)) {
+    $offenders = @([regex]::Matches($fnText, '(?m)^[ \t]*\$State\.FaceExpression[ \t]*=[ \t]*(.+)$') | Where-Object {
+        $value = $_.Groups[1].Value.Trim()
+        $value -ne "'scattered'" -and $value -notmatch '^\[string\]\$orbStep'
+    })
+    Assert-True ($offenders.Count -eq 0) "no dead face writes in the trick path (found $($offenders.Count))"
+}
+
+# Slow-character tricks keep a halved orb speed; everyone else runs full.
+foreach ($name in @('sleepy', 'heartbeat')) {
+    Assert-True ((Get-SlopTrickFaceSpeedScale -Trick $name) -eq 0.5) "$name keeps a slower orb character"
+}
+Assert-True ((Get-SlopTrickFaceSpeedScale -Trick 'tornado') -eq 1.0) 'other tricks run their orbs at full speed'
+
+# Every terminal rosette phase must have time to finish drawing (0.75 s).
+$durationMap = $script:SlopTrickDurations
+foreach ($name in $script:SlopTrickOrbPhases.Keys) {
+    $phases = @($script:SlopTrickOrbPhases[$name])
+    $last = $phases[$phases.Count - 1]
+    if ($last.Pattern -notlike 'spiro-*') { continue }
+    $start = if ($phases.Count -ge 2) { [double]$phases[$phases.Count - 2].Until } else { 0.0 }
+    $available = $durationMap[$name] - $start
+    Assert-True ($available -ge $script:FaceDrawSeconds) "$name's final rosette finishes drawing ($([Math]::Round($available,2))s >= $($script:FaceDrawSeconds)s)"
 }
 
 # Reduced motion ends an ambient action instead of freezing it forever.
@@ -413,10 +609,13 @@ try { Invoke-SlopTrick -State (New-SlopMotionState) -Trick 'dizzy' } catch { $re
 Assert-True $retiredThrew 'retired /dizzy is rejected by the trick machine'
 
 # Every surviving trick was retrofitted with orb phases, all from the face catalog.
-foreach ($name in @('jump','dance','spin','wave','nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon')) {
+foreach ($name in @('jump','dance','spin','wave','nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon','pop')) {
     $faces = @(0..30 | ForEach-Object { (Get-SlopTrickFacePattern -Trick $name -T ($_ * 0.1)).Pattern } | Where-Object { $_ } | Sort-Object -Unique)
-    Assert-True ($faces.Count -ge 2) "existing trick $name was retrofitted with orb phases ($($faces -join ','))"
+    # /no is deliberately one sustained X, so it only needs one pattern.
+    $minPatterns = if ($name -eq 'no') { 1 } else { 2 }
+    Assert-True ($faces.Count -ge $minPatterns) "existing trick $name was retrofitted with orb phases ($($faces -join ','))"
 }
+Assert-True ((Get-SlopTrickFacePattern -Trick 'no' -T 0.5).Pattern -eq 'x') '/no forms an X with its orbs'
 Assert-True ($null -eq (Get-SlopTrickFacePattern -Trick 'not-a-trick' -T 0.5)) 'unknown trick has no orb phase'
 
 # Trick command resolution: only the explicit slash phrase performs a trick.
@@ -429,6 +628,7 @@ $cases = @(
     @{ Text = '/nod'; Trick = 'nod' }
     @{ Text = '/celebrate'; Trick = 'celebrate' }
     @{ Text = '/bow'; Trick = 'bow' }
+    @{ Text = '/pop'; Trick = 'pop' }
     @{ Text = '/dance please'; Trick = $null }
     @{ Text = 'dance'; Trick = $null }
     @{ Text = 'no'; Trick = $null }
