@@ -49,6 +49,27 @@ function Get-SlopAppRoot {
 function Get-SlopUserDataPath { return Join-Path (Get-SlopAppRoot) 'data' }
 function Get-SlopConfigPath    { return Join-Path (Get-SlopUserDataPath) 'config.json' }
 function Get-SlopPersonaPath   { return Join-Path (Get-SlopUserDataPath) 'persona.md' }
+
+function Update-SlopDiagnosticLog {
+    # Swallowed dispatcher exceptions used to vanish into a hidden console: the
+    # app looked healthy while a feature quietly stopped working. Keep a bounded
+    # plain-text trail the user can attach to a bug report.
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Message,
+        [ValidateSet('error', 'warn', 'info')][string]$Level = 'error'
+    )
+    try {
+        $dir = Get-SlopUserDataPath
+        if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        $path = Join-Path $dir 'error.log'
+        if ((Test-Path -LiteralPath $path) -and (Get-Item -LiteralPath $path).Length -gt 512KB) {
+            Move-Item -LiteralPath $path -Destination "$path.old" -Force
+        }
+        $line = '{0:o} [{1}] {2}' -f (Get-Date), $Level, ($Message -replace "`r?`n", ' | ')
+        Add-Content -LiteralPath $path -Value $line -Encoding utf8
+    } catch { }
+}
+
 function Get-SlopIdentityColors { return @{} + $script:SlopIdentityColors }
 function Get-SlopPersonalities  { return @($script:SlopPersonalities) }
 function Get-SlopPersonalityVoice {

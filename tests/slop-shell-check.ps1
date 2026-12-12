@@ -149,6 +149,9 @@ if ($m.Success) {
     }
 }
 Assert-True ($src -notmatch '\$Frame\.RenderTransform\s*=') 'content frame is never transformed by motion'
+Assert-True ($src -match "\. \(Join-Path \`$PSScriptRoot 'Slop\.Tools\.ps1'\)") 'the launcher loads the Tier 1 tool module before the deck reads the enabled-tool list'
+Assert-True ($src -match 'Update-SlopDiagnosticLog') 'unhandled UI exceptions leave a diagnostic trace'
+Assert-True (Test-Path (Join-Path $PSScriptRoot '../src/Slop.Tools.ps1')) 'Tier 1 tool module exists next to the launcher'
 Assert-True ($src -match 'Slop\.Frame\.ps1') 'membrane engine module is dot-sourced'
 Assert-True ($src -match '\[SlopFrame\]::new') 'membrane engine is instantiated by the shell'
 Assert-True ($src -notmatch '\$script:Frame\s*=') 'engine variable does not shadow the XAML Frame grid'

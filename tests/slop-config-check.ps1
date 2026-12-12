@@ -540,4 +540,24 @@ Describe 'Tier 2 config drift guards' {
         Get-SlopUserPersonaText -Text 'Always answer in metric units.' | Should -Be 'Always answer in metric units.'
         Get-SlopUserPersonaText -Text '' | Should -Be ''
     }
+
+    It 'writes swallowed UI exceptions to a bounded diagnostic log' {
+        $previous = $env:SLOP_TEST_INSTALL_ROOT
+        try {
+            $env:SLOP_TEST_INSTALL_ROOT = $script:TestRoot
+            Update-SlopDiagnosticLog -Message "boom`r`nsecond line"
+            $log = Join-Path $script:TestRoot 'data\error.log'
+            Test-Path -LiteralPath $log | Should -BeTrue
+            $text = Get-Content -LiteralPath $log -Raw
+            $text | Should -Match '\[error\] boom \| second line'
+            # Rotation: an oversized log is moved aside instead of growing forever.
+            Set-Content -LiteralPath $log -Value ('x' * 600000) -Encoding utf8
+            Update-SlopDiagnosticLog -Message 'after rotation'
+            Test-Path -LiteralPath "$log.old" | Should -BeTrue
+            (Get-Content -LiteralPath $log -Raw) | Should -Match 'after rotation'
+        } finally {
+            if ($null -eq $previous) { Remove-Item Env:SLOP_TEST_INSTALL_ROOT -ErrorAction SilentlyContinue }
+            else { $env:SLOP_TEST_INSTALL_ROOT = $previous }
+        }
+    }
 }

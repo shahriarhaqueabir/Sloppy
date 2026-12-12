@@ -18,6 +18,10 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 # Config owns paths and identity; AgentPack resolves the tracked persona pack.
 . (Join-Path $PSScriptRoot 'Slop.Config.ps1')
 . (Join-Path $PSScriptRoot 'Slop.ModelCatalog.ps1')
+# The control deck reports the live Tier 1 tool set the moment the chat window
+# opens, before any request has been routed. Load the pure tool module here so
+# that first-open path never depends on a route having run.
+. (Join-Path $PSScriptRoot 'Slop.Tools.ps1')
 . (Join-Path $PSScriptRoot 'Slop.AgentPack.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Audio.ps1')
 . (Join-Path (Split-Path $PSScriptRoot -Parent) 'tools/slop-preflight.ps1')
@@ -222,7 +226,15 @@ $xaml = @'
 '@
 
 $window = [System.Windows.Markup.XamlReader]::Parse($xaml)
-$window.Dispatcher.Add_UnhandledException({ param($s,$e) Write-Warning $e.Exception.Message; $e.Handled = $true })
+$window.Dispatcher.Add_UnhandledException({
+    param($s, $e)
+    # Keep the app alive on a stray UI exception, but leave a trace: a silent
+    # swallow made a broken click handler indistinguishable from a dead click.
+    $detail = if ($e.Exception.InnerException) { $e.Exception.InnerException.Message } else { $e.Exception.Message }
+    Update-SlopDiagnosticLog -Message ("{0}: {1}" -f $e.Exception.GetType().Name, $detail)
+    Write-Warning $detail
+    $e.Handled = $true
+})
 
 $Frame = $window.FindName('Frame')
 $StatusDot = $window.FindName('StatusDot')
@@ -1436,6 +1448,7 @@ function Open-SlopChatWindow {
     try {
         $chat = [System.Windows.Markup.XamlReader]::Parse((Get-SlopChatWindowXaml))
     } catch {
+        Update-SlopDiagnosticLog -Message ("chat window could not open: {0}" -f $_.Exception.Message)
         Add-Bubble -Text "[error: chat window could not open: $($_.Exception.Message)]" -IsUser $false
         return
     }
