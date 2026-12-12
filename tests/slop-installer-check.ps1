@@ -117,6 +117,8 @@ Describe 'Slop installer contracts' {
         $src | Should -Match 'function Install-SlopFromGit'
         $src | Should -Match 'git clone'
         $src | Should -Match 'lfs pull'
+        $src | Should -Match 'slop-fetch-assets\.ps1'
+        $src | Should -Match 'slop-assets\.json'
     }
 
     It 'launches from the script folder with no console window' {

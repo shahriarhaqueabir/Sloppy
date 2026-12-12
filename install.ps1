@@ -4,7 +4,9 @@
 .DESCRIPTION
   Prefers the packaged SloppySetup.exe from a GitHub release. When the release
   has no setup asset (or the download fails), falls back to the git bootstrap:
-  clone or update the repo, pull the Git LFS artifacts, and create a Start Menu
+  clone or update the repo, pull the Git LFS binaries, download the model
+  weights from tools/slop-assets.json (the Sloppy release for the bundled
+  voice, Google's official Gemma repo for the brain), and create a Start Menu
   shortcut. The bootstrap needs git and git-lfs on PATH.
 .EXAMPLE
   $installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main/install.ps1
@@ -79,9 +81,24 @@ function Install-SlopFromGit {
         git clone $RepoUrl $TargetDir
     }
     if ($LASTEXITCODE -ne 0) { throw "git failed with exit code $LASTEXITCODE" }
-    Write-Host 'Fetching large runtime and model files (Git LFS) ...' -ForegroundColor Cyan
+    Write-Host 'Fetching large runtime binaries (Git LFS) ...' -ForegroundColor Cyan
     git -C $TargetDir lfs pull
     if ($LASTEXITCODE -ne 0) { throw "git lfs pull failed with exit code $LASTEXITCODE" }
+
+    # Model weights are not stored in the repo: the manifest points at the
+    # Sloppy release (bundled voice) and Google's official Gemma repo (brain).
+    Write-Host 'Downloading bundled models ...' -ForegroundColor Cyan
+    $fetch = Join-Path $TargetDir 'tools\slop-fetch-assets.ps1'
+    $manifest = Join-Path $TargetDir 'tools\slop-assets.json'
+    if ($PSVersionTable.PSVersion.Major -ge 7) {
+        & $fetch -InstallRoot $TargetDir -ManifestPath $manifest
+    } else {
+        if (-not (Test-SlopCommand pwsh)) {
+            throw 'PowerShell 7.6+ (pwsh) is required to download the bundled models. Install it from https://aka.ms/powershell and re-run.'
+        }
+        & pwsh -NoProfile -File $fetch -InstallRoot $TargetDir -ManifestPath $manifest
+    }
+    if ($LASTEXITCODE -ne 0) { throw "model download failed with exit code $LASTEXITCODE" }
 
     $startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
     New-SlopShortcut -targetDir $TargetDir -linkPath (Join-Path $startMenu 'Sloppy.lnk')

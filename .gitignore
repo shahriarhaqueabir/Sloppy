@@ -36,6 +36,10 @@ docs/superpowers/
 # Local icon drafts
 /assets/icons/
 
+# Downloaded model weights (fetched from tools/slop-assets.json; never tracked)
+runtime/models/*.gguf
+runtime/whisper/models/*.bin
+
 # Bundled runtime/model caches (large binaries/models are tracked via LFS)
 runtime/models/.cache/
 runtime/models/**/.cache/

@@ -39,7 +39,7 @@ $installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main
 You can also grab [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/releases/tag/v0.4.1) directly from the release and double-click it.
 
 1. The bootstrap downloads `SloppySetup.exe` from the `v0.4.1` release and verifies it against the release's `SHA256SUMS.txt`. If the asset is missing, unverified, or the download fails, it falls back to the git bootstrap.
-2. The fallback is a git bootstrap: clone, `git lfs pull`, Start Menu shortcut. That path needs `git` and `git-lfs` on PATH.
+2. The fallback is a git bootstrap: clone, `git lfs pull` for the runtime binaries, download the models (bundled voice from the Sloppy release, Gemma from Google's official repo), Start Menu shortcut. That path needs `git`, `git-lfs` and PowerShell 7.6+.
 3. Pick one folder. Everything lives there: app, runtime, models, and Sloppy's `data\` folder (`config.json`, `persona.md`).
 4. Setup downloads and SHA-256-verifies the brains: `gemma-4-E2B_q4_0-it.gguf` and `ggml-small.bin` for voice input. Budget about 4 GB.
 5. Launch from the Start Menu. No console window; you get SLOPPY and a tray icon.
@@ -168,7 +168,7 @@ The request lifecycle has a generation guard at both enqueue and dequeue, token-
 Sloppy/
   src/         PowerShell + WPF app (Slop.ps1 entry point, one module per concern)
   agent/       Sloppy's identity pack: SLOPPY.md, BRAND.md, abilities/
-  runtime/     bundled llama.cpp builds, downloaded GGUF models, Whisper CLI/model (Git LFS)
+  runtime/     bundled llama.cpp builds (Git LFS), downloaded model weights
   installer/   Inno Setup script (Sloppy.iss)
   tools/       install, asset fetch, preflight, process control, verifiers
   tests/       Pester 6 suites (*-check.ps1)
