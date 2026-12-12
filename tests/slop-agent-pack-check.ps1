@@ -79,8 +79,9 @@ Describe 'Sloppy agent pack resolver' {
         @($r.Errors).Count | Should -Be 0
         @($r.Sources)[0] | Should -Be 'agent/SLOPPY.md'
         @($r.Sources)[1] | Should -BeLike 'agent/abilities/*.md'
-        @($r.Sources)[-4] | Should -Be 'agent/BRAND.md'
-        @($r.Sources)[-3] | Should -Be 'identity:config'
+        @($r.Sources)[-5] | Should -Be 'agent/BRAND.md'
+        @($r.Sources)[-4] | Should -Be 'identity:config'
+        @($r.Sources)[-3] | Should -Be 'identity:personality'
         @($r.Sources)[-2] | Should -Be 'runtime:environment'
         @($r.Sources)[-1] | Should -Be 'user:persona.md'
         $r.Text | Should -Match 'You are Sloppy'
@@ -143,5 +144,21 @@ Describe 'Sloppy agent pack resolver' {
         $r = Test-SlopAgentOverlay -Text ('x' * 1201)
         $r.Ok | Should -BeFalse
         $r.Errors | Should -Contain 'persona overlay must be at most 1200 characters'
+    }
+
+    It 'carries the selected personality and still ends with the user overlay' {
+        $r = Get-SlopResolvedAgentPack -AppRoot $script:root `
+            -Identity @{ name='Mochi'; ownerName='Hawk'; color='plum'; personality='curious' } `
+            -PersonaText 'Keep it short.'
+        $r.Ok | Should -BeTrue
+        $r.Text | Should -Match 'Personality preset \(curious\)'
+        $r.Text | Should -Match ([regex]::Escape((Get-SlopPersonalityVoice -Personality 'curious')))
+        $r.Text | Should -Match 'User customization'
+        @($r.Sources)[-1] | Should -Be 'user:persona.md'
+    }
+
+    It 'omits the personality section when no personality is given' {
+        $r = Get-SlopResolvedAgentPack -AppRoot $script:root -Identity @{ name='Mochi' } -PersonaText ''
+        $r.Text | Should -Not -Match 'Personality preset'
     }
 }

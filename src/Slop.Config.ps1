@@ -27,6 +27,12 @@ $script:SlopIdentityColors = @{
 $script:SlopBrains = @('builtin', 'custom', 'opencode')
 $script:SlopPersonalities = @('calm', 'playful', 'curious', 'professional')
 $script:SlopCapabilityProfiles = @('companion', 'workspace', 'power')
+$script:SlopPersonalityVoices = @{
+    calm         = 'Stay calm and unhurried. Let the user set the pace; keep replies short and steady.'
+    playful      = 'Be warm, light and playful. A small flourish now and then - never overdone.'
+    curious      = 'Lead with genuine curiosity and ask one good follow-up question.'
+    professional = 'Be concise and precise. Name trade-offs plainly.'
+}
 
 function Get-SlopAppRoot {
     # Hidden CI/headless isolation only. Never surfaced in the UI or docs as a
@@ -45,6 +51,12 @@ function Get-SlopConfigPath    { return Join-Path (Get-SlopUserDataPath) 'config
 function Get-SlopPersonaPath   { return Join-Path (Get-SlopUserDataPath) 'persona.md' }
 function Get-SlopIdentityColors { return @{} + $script:SlopIdentityColors }
 function Get-SlopPersonalities  { return @($script:SlopPersonalities) }
+function Get-SlopPersonalityVoice {
+    param([AllowEmptyString()][string]$Personality)
+    $key = ([string]$Personality).Trim().ToLowerInvariant()
+    if ($script:SlopPersonalityVoices.ContainsKey($key)) { return [string]$script:SlopPersonalityVoices[$key] }
+    return ''
+}
 function Get-SlopBrains         { return @($script:SlopBrains) }
 function Get-SlopCapabilityProfiles { return @($script:SlopCapabilityProfiles) }
 function Get-SlopIdentityColor {

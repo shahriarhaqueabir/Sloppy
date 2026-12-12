@@ -133,6 +133,20 @@ function Get-SlopResolvedAgentPack {
         $sources.Add('identity:config')
     }
 
+    # The personality preset is a voice layer on top of the tracked identity;
+    # it is applied here so switching presets changes the prompt immediately
+    # without rewriting the user's editable persona.md.
+    $personalityVoice = ''
+    $personalityName = ''
+    if ($Identity.ContainsKey('personality')) {
+        $personalityName = ([string]$Identity['personality']).Trim().ToLowerInvariant()
+        $personalityVoice = Get-SlopPersonalityVoice -Personality $personalityName
+    }
+    if (-not [string]::IsNullOrWhiteSpace($personalityVoice)) {
+        $sections.Add("Personality preset ($personalityName)`n$personalityVoice")
+        $sources.Add('identity:personality')
+    }
+
     # Environment anchors: computed at runtime only, never committed. Small
     # local models cannot map folder names like "Downloads" onto absolute paths,
     # so give them the real roots for the file tools.

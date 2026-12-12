@@ -25,12 +25,7 @@ function New-SlopPersonaMarkdown {
         [string]$OwnerName = '',
         [AllowEmptyString()][string]$CustomText = ''
     )
-    $voice = @{
-        calm         = 'Keep it calm and short. Let the user set the pace; never rush them.'
-        playful      = 'Be warm, light and playful. A small flourish now and then - never overdone.'
-        curious      = 'Lead with genuine curiosity and one follow-up question.'
-        professional = 'Be concise and precise. When there are trade-offs, name them plainly.'
-    }[$Preset]
+    $voice = Get-SlopPersonalityVoice -Personality $Preset
     $lines = [Collections.Generic.List[string]]::new()
     $lines.Add("You are $Name, a small kawaii digital companion who lives on this desktop.")
     if (-not [string]::IsNullOrWhiteSpace($OwnerName)) {

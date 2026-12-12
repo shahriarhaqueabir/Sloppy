@@ -518,4 +518,15 @@ Describe 'Tier 2 config drift guards' {
             $r.Config.model | Should -Be 'big-pickle'
         } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
     }
+
+    It 'gives each personality its own voice paragraph' {
+        $voices = @{}
+        foreach ($p in Get-SlopPersonalities) {
+            $v = Get-SlopPersonalityVoice -Personality $p
+            $v | Should -Not -BeNullOrEmpty
+            $voices[$p] = $v
+        }
+        @($voices.Values | Sort-Object -Unique).Count | Should -Be $voices.Count
+        Get-SlopPersonalityVoice -Personality 'nope' | Should -Be ''
+    }
 }
