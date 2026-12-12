@@ -606,7 +606,7 @@ ratchet baseline, not approval of the listed copy or literals.
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 193 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
 | Slop | src/Slop.ps1 | 106 | token.literal | 162,0,0,0 | baselined | legacy literal; reduce surface by surface |
 | Slop | src/Slop.ps1 | 107 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 108 | copy.literal | Local · bundled · Qwen3.5-2B Q4_K_M | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 108 | copy.literal | Local · bundled · Gemma-4-E2B Q4_0 | baselined | static copy not mapped to canonical key |
 | Slop | src/Slop.ps1 | 112 | token.literal | 0,0,14,0 | baselined | legacy literal; reduce surface by surface |
 | Slop | src/Slop.ps1 | 113 | token.literal | #221E293B | baselined | legacy literal; reduce surface by surface |
 | Slop | src/Slop.ps1 | 113 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |

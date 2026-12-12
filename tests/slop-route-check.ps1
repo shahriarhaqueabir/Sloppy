@@ -88,14 +88,14 @@ Describe 'Slop.Route' {
             New-Item -ItemType Directory -Path (Join-Path $repoRoot 'runtime\llama-b12676-bin-win-cpu-x64') -Force | Out-Null
             New-Item -ItemType Directory -Path (Join-Path $repoRoot 'runtime\models') -Force | Out-Null
             Set-Content -LiteralPath (Join-Path $repoRoot 'runtime\llama-b12676-bin-win-cpu-x64\llama-server.exe') -Value ('x' * 2048) -NoNewline
-            Set-Content -LiteralPath (Join-Path $repoRoot 'runtime\models\Qwen3.5-2B-Q4_K_M.gguf') -Value ('x' * 2048) -NoNewline
+            Set-Content -LiteralPath (Join-Path $repoRoot 'runtime\models\gemma-4-E2B_q4_0-it.gguf') -Value ('x' * 2048) -NoNewline
             $env:LOCALAPPDATA = $emptyLocal
 
             $plan = Get-SlopRoutePlan -Config @{ brain='builtin' } -UserText 'hello' `
                 -ScriptRootPath (Join-Path $repoRoot 'src') -RepoRootPath $repoRoot
             $plan.Ok | Should -BeTrue
             $plan.LocalModelPaths.ServerExe | Should -Be (Join-Path $repoRoot 'runtime\llama-b12676-bin-win-cpu-x64\llama-server.exe')
-            $plan.LocalModelPaths.ModelFile | Should -Be (Join-Path $repoRoot 'runtime\models\Qwen3.5-2B-Q4_K_M.gguf')
+            $plan.LocalModelPaths.ModelFile | Should -Be (Join-Path $repoRoot 'runtime\models\gemma-4-E2B_q4_0-it.gguf')
         } finally {
             $env:LOCALAPPDATA = $savedLocal
             if (Test-Path -LiteralPath $repoRoot) { Remove-Item -LiteralPath $repoRoot -Recurse -Force }

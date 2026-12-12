@@ -4,11 +4,11 @@
   "baseUrl": "https://github.com/shahriarhaqueabir/Sloppy/releases/download/v0.4.1",
   "assets": [
     {
-      "name": "Qwen3.5-2B-Q4_K_M.gguf",
-      "url": "https://github.com/shahriarhaqueabir/Sloppy/releases/download/v0.4.1/Qwen3.5-2B-Q4_K_M.gguf",
-      "destination": "runtime\\models\\Qwen3.5-2B-Q4_K_M.gguf",
-      "bytes": 1312164352,
-      "sha256": "4E936E9D3DEDC45FA4CADB4A271FA50F8D6F3DB3BE0EADDC01DC4D6D356AA327"
+      "name": "gemma-4-E2B_q4_0-it.gguf",
+      "url": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/main/gemma-4-E2B_q4_0-it.gguf",
+      "destination": "runtime\\models\\gemma-4-E2B_q4_0-it.gguf",
+      "bytes": 3349516256,
+      "sha256": "FA401B55B07EE70A54C6DAE3903C783A6E65064312529EA57175CB5F8DEC6634"
     },
     {
       "name": "ggml-small.bin",

@@ -116,7 +116,7 @@ Describe 'Slop.Onboarding' {
         $docs | Should -Not -Match 'Tier 3'
         $docs | Should -Match 'Tier 1'
         $docs | Should -Match 'app-root'
-        $docs | Should -Match 'Qwen3\.5-2B-Q4_K_M\.gguf'
+        $docs | Should -Match 'gemma-4-E2B_q4_0-it\.gguf'
         $docs | Should -Match 'local llama\.cpp loopback'
         $docs | Should -Match 'Tier 2'
         $docs | Should -Match 'loopback OpenCode service'

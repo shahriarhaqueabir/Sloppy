@@ -104,7 +104,7 @@ function Resolve-SlopLocalContextSize {
     return 8192
 }
 
-function Get-SlopBundledModelName { return 'Qwen3.5-2B Q4_K_M' }
+function Get-SlopBundledModelName { return 'Gemma-4-E2B Q4_0' }
 
 function Resolve-SlopRuntimeFilePath {
     param(
@@ -120,7 +120,7 @@ function Resolve-SlopRuntimeFilePath {
 function Get-SlopRuntimePaths {
     param(
         [string]$InstallRoot = (Get-SlopAppRoot),
-        [AllowEmptyString()][string]$ModelFile = 'runtime\models\Qwen3.5-2B-Q4_K_M.gguf',
+        [AllowEmptyString()][string]$ModelFile = 'runtime\models\gemma-4-E2B_q4_0-it.gguf',
         [AllowEmptyString()][string]$MmprojFile = ''
     )
     $resolvedMmproj = ''
@@ -145,7 +145,7 @@ function Get-SlopRuntimePaths {
     return @{
         InstallRoot = $InstallRoot
         ServerExe   = $serverExe
-        ModelFile   = (Resolve-SlopRuntimeFilePath -InstallRoot $InstallRoot -File $ModelFile -DefaultRelativePath 'runtime\models\Qwen3.5-2B-Q4_K_M.gguf')
+        ModelFile   = (Resolve-SlopRuntimeFilePath -InstallRoot $InstallRoot -File $ModelFile -DefaultRelativePath 'runtime\models\gemma-4-E2B_q4_0-it.gguf')
         MmprojFile  = $resolvedMmproj
         Port        = $script:SlopModelPort
         BaseUrl     = "http://127.0.0.1:$script:SlopModelPort"

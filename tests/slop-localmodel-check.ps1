@@ -15,11 +15,11 @@ Describe 'Slop.LocalModel' {
         }
     }
 
-    It 'resolves Qwen runtime paths under a supplied install root' {
+    It 'resolves Gemma runtime paths under a supplied install root' {
         $paths = Get-SlopRuntimePaths -InstallRoot $script:TestRoot
         $paths.InstallRoot | Should -Be $script:TestRoot
         $paths.ServerExe | Should -Match 'runtime\\llama-b12676-bin-win-cuda-13\.5-x64\\llama-server\.exe$'
-        $paths.ModelFile | Should -Match 'models\\Qwen3\.5-2B-Q4_K_M\.gguf$'
+        $paths.ModelFile | Should -Match 'models\\gemma-4-E2B_q4_0-it\.gguf$'
         $paths.MmprojFile | Should -Be ''
         $paths.Port | Should -Be 18080
         $paths.BaseUrl | Should -Be 'http://127.0.0.1:18080'
@@ -176,7 +176,7 @@ Describe 'Slop.LocalModel' {
             $env:SLOP_TEST_INSTALL_ROOT = $script:TestRoot
             $paths = Get-SlopRuntimePaths
             $paths.InstallRoot | Should -Be ([IO.Path]::GetFullPath($script:TestRoot))
-            $paths.ModelFile | Should -Be (Join-Path ([IO.Path]::GetFullPath($script:TestRoot)) 'runtime\models\Qwen3.5-2B-Q4_K_M.gguf')
+            $paths.ModelFile | Should -Be (Join-Path ([IO.Path]::GetFullPath($script:TestRoot)) 'runtime\models\gemma-4-E2B_q4_0-it.gguf')
         }
         finally { $env:SLOP_TEST_INSTALL_ROOT = $previous }
     }

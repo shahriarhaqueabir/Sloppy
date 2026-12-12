@@ -42,10 +42,10 @@ Describe 'Slop.Config' {
         (New-SlopDefaultConfig).autostart | Should -BeFalse
     }
 
-    It 'defaults local bundled context and readiness for Qwen3.5-2B' {
+    It 'defaults local bundled context and readiness for Gemma-4-E2B' {
         $cfg = New-SlopDefaultConfig
-        $cfg.localModelName | Should -Be 'Qwen3.5-2B Q4_K_M'
-        $cfg.localModelFile | Should -Match 'Qwen3\.5-2B-Q4_K_M\.gguf$'
+        $cfg.localModelName | Should -Be 'Gemma-4-E2B Q4_0'
+        $cfg.localModelFile | Should -Match 'gemma-4-E2B_q4_0-it\.gguf$'
         $cfg.localMmprojFile | Should -Be ''
         $cfg.localContextSize | Should -Be 8192
         $cfg.localVisionReady | Should -BeTrue
@@ -374,7 +374,7 @@ Describe 'Slop.Config' {
     }
 
     It 'maps tier 1 and tier 2 to different model option sets' {
-        @(Get-SlopBrainModelOptions -Brain 'builtin') | Should -Be @('Qwen3.5-2B Q4_K_M')
+        @(Get-SlopBrainModelOptions -Brain 'builtin') | Should -Be @('Gemma-4-E2B Q4_0')
         @(Get-SlopBrainModelOptions -Brain 'opencode') | Should -Be @(
             'opencode/big-pickle', 'opencode/glm-5.3-flash', 'opencode-go/deepseek-v4.1-flash')
         @(Get-SlopBrainModelOptions -Brain 'custom') | Should -Be @()
@@ -441,7 +441,7 @@ Describe 'Slop.Config' {
         $tiers[0].Id | Should -Be 'tier-1'
         $tiers[0].Label | Should -Match 'Local LLM'
         $tiers[0].Brain | Should -Be 'builtin'
-        $tiers[0].DefaultModel | Should -Be 'Qwen3.5-2B Q4_K_M'
+        $tiers[0].DefaultModel | Should -Be 'Gemma-4-E2B Q4_0'
         $tiers[1].Id | Should -Be 'tier-2'
         $tiers[1].Label | Should -Match 'OpenCode'
         $tiers[1].Brain | Should -Be 'opencode'
@@ -454,7 +454,7 @@ Describe 'Slop.Config' {
         Resolve-SlopTierFromConfig @{ brain = 'custom' } | Should -Be ''
         Resolve-SlopTierFromConfig @{ brain = 'unknown' } | Should -Be ''
         Resolve-SlopTierFromConfig $null | Should -Be ''
-        Get-SlopTierDefaultModel -TierId 'tier-1' | Should -Be 'Qwen3.5-2B Q4_K_M'
+        Get-SlopTierDefaultModel -TierId 'tier-1' | Should -Be 'Gemma-4-E2B Q4_0'
         Get-SlopTierDefaultModel -TierId 'tier-2' | Should -Be 'big-pickle'
         Resolve-SlopTier -Brain 'builtin' | Should -Be 1
         Resolve-SlopTier -Brain 'opencode' | Should -Be 2
@@ -467,8 +467,8 @@ Describe 'Slop.Config' {
         $result = Set-SlopTierConfig -Config $cfg -TierId 'tier-1' -Model 'ignored'
         $result.Ok | Should -BeTrue
         $result.Config.brain | Should -Be 'builtin'
-        $result.Config.localModelName | Should -Be 'Qwen3.5-2B Q4_K_M'
-        $result.Config.localModelFile | Should -Be 'runtime\models\Qwen3.5-2B-Q4_K_M.gguf'
+        $result.Config.localModelName | Should -Be 'Gemma-4-E2B Q4_0'
+        $result.Config.localModelFile | Should -Be 'runtime\models\gemma-4-E2B_q4_0-it.gguf'
         $result.Config.endpointUrl | Should -Be ''
         $result.Config.provider | Should -Be ''
     }

@@ -105,8 +105,8 @@ $xaml = @'
       <TextBlock x:Name="RouteBadge" Grid.Row="0" HorizontalAlignment="Left"
                  VerticalAlignment="Center" Margin="162,0,0,0" MaxWidth="206"
                  TextTrimming="CharacterEllipsis" FontSize="9" Foreground="#B8B8C0"
-                 Text="Local · bundled · Qwen3.5-2B Q4_K_M"
-                 AutomationProperties.Name="Local · bundled · Qwen3.5-2B Q4_K_M" IsHitTestVisible="False"/>
+                 Text="Local · bundled · Gemma-4-E2B Q4_0"
+                 AutomationProperties.Name="Local · bundled · Gemma-4-E2B Q4_0" IsHitTestVisible="False"/>
       <!-- Three faint embedded dots near the wide head shelf; revealed on hover -->
       <Border x:Name="ControlDots" Grid.Row="0" HorizontalAlignment="Right"
               VerticalAlignment="Center" Margin="0,0,14,0" Padding="3"
@@ -1125,10 +1125,14 @@ function Save-SlopControlDeckToggles {
     $previousProfile = $script:SlopConfigResult.Config.capabilityProfile
     $script:SlopConfigResult.Config.capabilityToggles = $toggles
     $script:SlopConfigResult.Config.capabilityProfile = $profile
-    if (-not (Save-SlopSettings)) {
+    # Save the switches directly. Save-SlopSettings re-reads and re-validates
+    # the unrelated voice controls, so any voice-field problem used to roll the
+    # switches back with no visible error in this section.
+    try { Write-SlopConfig -Config $script:SlopConfigResult.Config }
+    catch {
         $script:SlopConfigResult.Config.capabilityToggles = $previous
         $script:SlopConfigResult.Config.capabilityProfile = $previousProfile
-        Set-SlopToolsStatus -Text 'Capability changes were not saved; previous settings kept.' -Tone 'error'
+        Set-SlopToolsStatus -Text ("Capability changes were not saved: " + $_.Exception.Message) -Tone 'error'
         return $false
     }
     Set-SlopToolsStatus -Text 'Saved. OpenCode owns active permissions; this is a profile preview.' -Tone 'success'
@@ -1955,7 +1959,7 @@ function Update-SlopRouteBadgeFromConfig {
     $agent = if ($cfg.agent) { $cfg.agent } else { @{} }
     $effective = Resolve-SlopEffectiveModel -Agent $agent -Config $cfg
     if ([string]::IsNullOrWhiteSpace($effective)) {
-        $bundled = if (Get-Command Get-SlopBundledModelName -ErrorAction SilentlyContinue) { Get-SlopBundledModelName } else { 'Qwen3.5-2B Q4_K_M' }
+        $bundled = if (Get-Command Get-SlopBundledModelName -ErrorAction SilentlyContinue) { Get-SlopBundledModelName } else { 'Gemma-4-E2B Q4_0' }
         $effective = if ($kind -eq 'local-bundled') { $bundled } else { 'unknown' }
     }
     $provider = if ($cfg.provider) { [string]$cfg.provider } else { 'bundled' }

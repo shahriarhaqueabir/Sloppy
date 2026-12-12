@@ -53,7 +53,7 @@ You can also grab [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/
 1. The bootstrap downloads `SloppySetup.exe` from the `v0.4.1` release and verifies it against the release's `SHA256SUMS.txt`. If the asset is missing, unverified, or the download fails, it falls back to the git bootstrap.
 2. The fallback is a git bootstrap: clone, `git lfs pull`, Start Menu shortcut. That path needs `git` and `git-lfs` on PATH.
 3. Pick one folder. Everything lives there: app, runtime, models, and Sloppy's `data\` folder (`config.json`, `persona.md`).
-4. Setup downloads and SHA-256-verifies the brains: `Qwen3.5-2B-Q4_K_M.gguf` and `ggml-small.bin` for voice input. Budget about 2 GB.
+4. Setup downloads and SHA-256-verifies the brains: `gemma-4-E2B_q4_0-it.gguf` and `ggml-small.bin` for voice input. Budget about 4 GB.
 5. Launch from the Start Menu. No console window; you get the pea and a tray icon.
 
 To skip the folder picker and add a desktop shortcut, pass parameters to the same one-liner: `-InstallDir 'D:\Sloppy' -DesktopShortcut`.
@@ -67,7 +67,7 @@ Uninstall later from Apps & Features. `data\config.json` and `data\persona.md` a
 | Layer | Technology | Notes |
 |---|---|---|
 | UI | PowerShell 7.6 + WPF/XAML | Native Windows companion |
-| Tier 1 | llama.cpp b12676 + Qwen3.5-2B Q4_K_M GGUF | Local default brain |
+| Tier 1 | llama.cpp b12676 + Gemma-4-E2B Q4_0 GGUF | Local default brain |
 | Tier 2 | OpenCode service + SSE | Agentic tools, permissions, audit |
 | Voice | whisper.cpp + ggml-small | Local speech-to-text only |
 | Tests | Pester 6 | Headless contracts + shell checks |
@@ -86,7 +86,7 @@ Everything is wired in `Slop.ps1`: window placement and dragging (`Slop.PaneMove
 
 "Backend" here means local processes and modules, not a server you log into:
 
-- **Tier 1 brain** - `runtime\llama-b12676-bin-win-*\llama-server.exe` serving `Qwen3.5-2B-Q4_K_M.gguf` on `127.0.0.1:18080`. `src/Slop.LocalModel.ps1` starts it, verifies it owns the process on that port (exe path, model argument, loopback listener, health probe), and stops only what it started or adopted.
+- **Tier 1 brain** - `runtime\llama-b12676-bin-win-*\llama-server.exe` serving `gemma-4-E2B_q4_0-it.gguf` on `127.0.0.1:18080`. `src/Slop.LocalModel.ps1` starts it, verifies it owns the process on that port (exe path, model argument, loopback listener, health probe), and stops only what it started or adopted.
 - **Tier 2 harness** - the OpenCode service (loopback HTTP + SSE, default `127.0.0.1:28894`), reached through `src/Slop.OpenCode.ps1` and `src/Slop.Adapter.OpenCode.ps1`.
 - **Voice** - `runtime\whisper\whisper-cli.exe` plus `ggml-small.bin`, invoked per utterance by `src/Slop.Audio.ps1`. Audio is written to a temp WAV, transcribed locally, and the WAV is deleted.
 - **State** - `data\config.json` (settings) and `data\persona.md` (your persona overlay), written atomically with a `.bak` copy.
@@ -95,7 +95,7 @@ Voice input: opt-in push-to-talk audio is transcribed locally by the bundled Whi
 
 ## Tier 1
 
-The built-in brain. `llama.cpp` b12676 serves Qwen3.5-2B Q4_K_M on loopback, so nothing you type, and nothing it reads, leaves this PC.
+The built-in brain. `llama.cpp` b12676 serves Gemma-4-E2B Q4_0 on loopback, so nothing you type, and nothing it reads, leaves this PC.
 
 It can call a read-only tool catalog, but only the parts your switches in **Tools & Skills** allow:
 
@@ -180,7 +180,7 @@ The request lifecycle has a generation guard at both enqueue and dequeue, token-
 Sloppy/
   src/         PowerShell + WPF app (Slop.ps1 entry point, one module per concern)
   agent/       Sloppy's identity pack: SLOPPY.md, BRAND.md, abilities/
-  runtime/     bundled llama.cpp builds, Qwen GGUF, Whisper CLI/model (Git LFS)
+  runtime/     bundled llama.cpp builds, Gemma GGUF, Whisper CLI/model (Git LFS)
   installer/   Inno Setup script (Sloppy.iss)
   tools/       install, asset fetch, preflight, process control, verifiers
   tests/       Pester 6 suites (*-check.ps1)

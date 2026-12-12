@@ -351,7 +351,7 @@ $env:OPENCODE_PASSWORD = $password
 $script:StandInModelPath = $null
 $script:StandInMmprojPath = $null
 $bundledServer = Join-Path $installRoot 'runtime\llama-b12676-bin-win-cuda-13.5-x64\llama-server.exe'
-$bundledModel = Join-Path $installRoot 'runtime\models\Qwen3.5-2B-Q4_K_M.gguf'
+$bundledModel = Join-Path $installRoot 'runtime\models\gemma-4-E2B_q4_0-it.gguf'
 if (-not (Test-Path -LiteralPath $bundledServer) -or
     -not (Test-Path -LiteralPath $bundledModel)) {
     $runtimeBin = $env:SLOP_LIVE_RUNTIME_DIR
@@ -377,11 +377,11 @@ if (-not (Test-Path -LiteralPath $bundledServer) -or
     New-Item -ItemType Junction -Path $standInRuntime -Target $runtimeBin -ErrorAction Stop | Out-Null
     $modelDir = Join-Path $standInRoot 'runtime\models'
     New-Item -ItemType Directory -Force -Path $modelDir | Out-Null
-    $script:StandInModelPath = Join-Path $modelDir 'Qwen3.5-2B-Q4_K_M.gguf'
+    $script:StandInModelPath = Join-Path $modelDir 'gemma-4-E2B_q4_0-it.gguf'
     Remove-Item -LiteralPath $script:StandInModelPath -Force -ErrorAction SilentlyContinue
     New-Item -ItemType SymbolicLink -Path $script:StandInModelPath -Target $modelFile -ErrorAction Stop | Out-Null
     if (-not [string]::IsNullOrWhiteSpace($mmprojFile)) {
-        $script:StandInMmprojPath = Join-Path $modelDir 'Qwen3.5-2B-mmproj.gguf'
+        $script:StandInMmprojPath = Join-Path $modelDir 'gemma-4-E2B-it-mmproj.gguf'
         Remove-Item -LiteralPath $script:StandInMmprojPath -Force -ErrorAction SilentlyContinue
         New-Item -ItemType SymbolicLink -Path $script:StandInMmprojPath -Target $mmprojFile -ErrorAction Stop | Out-Null
     }

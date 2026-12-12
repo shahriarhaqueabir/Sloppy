@@ -1329,7 +1329,7 @@
     "Rule": "token.literal",
     "Value": "0,2,0,6",
     "Severity": "baselined",
-    "Reason": "v0.5.0 UI addition (personality preview / relabelled persona field)"
+    "Reason": "legacy literal; reduce surface by surface"
   },
   {
     "Surface": "Slop.ChatWindow",
@@ -3255,7 +3255,7 @@
     "Rule": "copy.literal",
     "Value": "Your additions (applied on top of the personality)",
     "Severity": "baselined",
-    "Reason": "v0.5.0 UI addition (personality preview / relabelled persona field)"
+    "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
@@ -3858,7 +3858,7 @@
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
-    "Reason": "v0.5.0 UI addition (personality preview / relabelled persona field)"
+    "Reason": "font size below type.floor token"
   },
   {
     "Surface": "Slop.ChatWindow",
@@ -4200,7 +4200,7 @@
     "Rule": "token.literal",
     "Value": "6,0,6,8",
     "Severity": "baselined",
-    "Reason": "v0.5.0 UI addition (personality preview / relabelled persona field)"
+    "Reason": "legacy literal; reduce surface by surface"
   },
   {
     "Surface": "Slop.ChatWindow",
@@ -4254,7 +4254,7 @@
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
-    "Reason": "v0.5.0 UI addition (personality preview / relabelled persona field)"
+    "Reason": "font size below type.floor token"
   },
   {
     "Surface": "Slop.ChatWindow",
@@ -5395,9 +5395,9 @@
     "File": "src/Slop.ps1",
     "Line": 108,
     "Rule": "copy.literal",
-    "Value": "Local · bundled · Qwen3.5-2B Q4_K_M",
+    "Value": "Local · bundled · Gemma-4-E2B Q4_0",
     "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
+    "Reason": "v0.5.0 UI addition (personality preview / relabelled persona field)"
   },
   {
     "Surface": "Slop",

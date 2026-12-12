@@ -4,7 +4,7 @@ if (-not (Get-Command Get-SlopAppRoot -ErrorAction SilentlyContinue)) {
     throw 'Slop.Config.ps1 must be dot-sourced before Slop.AgentPack.ps1'
 }
 
-$script:SlopAgentPackMaxPrompt = 8000
+$script:SlopAgentPackMaxPrompt = 10000
 $script:SlopAgentOverlayMax = 1200
 $script:SlopAgentCoreFiles = @('agent/SLOPPY.md', 'agent/BRAND.md')
 $script:SlopAgentAbilityDir = 'agent/abilities'

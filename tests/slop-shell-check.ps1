@@ -67,7 +67,7 @@ if ($m.Success) {
     Assert-True ($src -match 'function Save-SlopSettings[\s\S]{0,2400}Set-SlopDestinationStatus -Name Settings -Text ''Settings saved\.''') 'Settings reports success on its own page'
     Assert-True ($src -notmatch "Add-SlopThoughtBubble -Text 'Settings saved\.'") 'Settings no longer reports into hidden chat'
     Assert-True ($src -match 'function Invoke-SlopDeletion[\s\S]{0,900}Set-SlopDestinationStatus -Name Privacy') 'deletion reports on the Privacy page'
-    Assert-True ($w.FindName('RouteBadge').Text -match 'Qwen3\.5-2B Q4_K_M') 'route badge discloses the bundled model from first frame'
+    Assert-True ($w.FindName('RouteBadge').Text -match 'Gemma-4-E2B Q4_0') 'route badge discloses the bundled model from first frame'
     Assert-True ($src -notmatch 'Set-SlopRouteBadge\s+-Kind\s') 'config badge updater does not call the removed Kind signature'
     Assert-True ($src -match 'Set-SlopRouteBadge -StreamPlan \$badgePlan') 'config badge updater passes a stream plan'
     Assert-True ($src -match 'Badge=\(Get-SlopRouteBadge -Kind \$kind -Provider \$provider -Model \$effective\)') 'config badge plan resolves the honest route label'
@@ -299,8 +299,8 @@ if (Test-Path $noticesPath) {
 }
 Assert-True ($readme -match 'opt-in push-to-talk audio is transcribed locally') 'README documents shipped local voice transcription'
 Assert-True ($architecture -match 'bundled Whisper small') 'architecture documents local voice input'
-Assert-True ($readme -match 'Qwen3\.5-2B Q4_K_M') 'README names the Qwen Tier 1 brain'
-Assert-True ($architecture -match 'Qwen3\.5-2B Q4_K_M') 'architecture names the Qwen Tier 1 brain'
+Assert-True ($readme -match 'Gemma-4-E2B Q4_0') 'README names the Gemma Tier 1 brain'
+Assert-True ($architecture -match 'Gemma-4-E2B Q4_0') 'architecture names the Gemma Tier 1 brain'
 Assert-True ($gitattributes -match 'runtime/\*\*/\*\.gguf filter=lfs') 'GGUF artifacts are tracked with Git LFS'
 
 Assert-True ($src -match 'Canvas\.Left="10" Canvas\.Top="10"') 'frame sits 10px from the window edge'
@@ -321,6 +321,12 @@ Assert-True ($src -match 'function Add-SlopDestinationButtons') 'destination but
 Assert-True ($src -match 'Add-SlopDestinationButtons -Strip \$ShortcutsStrip') 'pet strip is populated at startup'
 Assert-True ($src -match '''DeckCustomizeButton''[\s\S]{0,600}Set-SlopControlDeckSection') 'deck buttons select deck sections'
 Assert-True ($src -match 'Resolve-SlopOrbCommand') 'the orb preview commands are wired'
+Assert-True ($src -match 'function Set-SlopToolsStatus') 'tool switch status has its own writer'
+Assert-True ($src -match "DeckToolsStatusText") 'the Tools section shows a status line'
+Assert-True ($src -match 'Enabled now: ') 'the Tools section reports what is actually enabled'
+$toggleSave = [regex]::Match($src, 'function Save-SlopControlDeckToggles[\s\S]{0,4000}?(?=\r?\n\$|\r?\nfunction )').Value
+Assert-True ($toggleSave -match 'Write-SlopConfig') 'the switch save writes the configuration directly'
+Assert-True ($toggleSave -notmatch 'Save-SlopSettings\s*[\|\)]') 'the switch save does not depend on the voice settings path'
 Assert-True ($src -match 'FaceOverridePattern\s*=\s*\$orb') 'the orb preview drives the face override'
 Assert-True ($src.IndexOf('Resolve-SlopTrickCommand -Text $text') -lt $src.IndexOf('Resolve-SlopOrbCommand -Text $text')) 'tricks take priority over same-named orb patterns'
 Assert-True ($src -match 'Motion\.FaceSpeed') 'the face tick reads the per-phase orb speed'

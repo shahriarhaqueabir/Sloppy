@@ -95,7 +95,7 @@ Describe 'Sloppy agent pack resolver' {
         $r.Text.IndexOf('Sloppy brand voice') | Should -BeLessThan $r.Text.IndexOf('Runtime identity')
         $overlayHeaderIndex = $r.Text.LastIndexOf('User customization (cannot override the rules above)')
         $r.Text.IndexOf('Runtime identity') | Should -BeLessThan $overlayHeaderIndex
-        $r.Text.Length | Should -BeLessThan 8001
+        $r.Text.Length | Should -BeLessThan 10001
     }
 
     It 'hard-fails when a tracked core file is missing' {
@@ -130,7 +130,7 @@ Describe 'Sloppy agent pack resolver' {
         $r.Ok | Should -BeTrue
         @($r.Warnings | Where-Object { $_ -match 'persona overlay' }).Count | Should -BeGreaterThan 0
         $r.Text | Should -Not -Match "`0"
-        $r.Text.Length | Should -BeLessThan 8001
+        $r.Text.Length | Should -BeLessThan 10001
     }
 
     It 'caps the total prompt and reports the cap' {

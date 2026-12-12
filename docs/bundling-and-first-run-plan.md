@@ -15,8 +15,8 @@ The installer/first-run flow must check prerequisites, explain what is needed, i
 | Component | Approx. size | Needed at runtime? | Packaging decision |
 |---|---:|---|---|
 | `.git/` + `.git/lfs` | ~4.36 GB | No | **Never ship** in installer. |
-| `runtime/models/Qwen3.5-2B-Q4_K_M.gguf` | ~1.3 GB | Tier 1 local text | LFS-tracked default component. |
-| `runtime/models/Qwen3.5-2B-mmproj.gguf` | — | Future multimodal image/audio | Optional, not bundled; no download until multimodal is live-verified. |
+| `runtime/models/gemma-4-E2B_q4_0-it.gguf` | ~3.3 GB | Tier 1 local text | LFS-tracked default component. |
+| `runtime/models/gemma-4-E2B-it-mmproj.gguf` | - | Future multimodal image/audio | Optional, not bundled; no download until multimodal is live-verified. |
 | `runtime/llama-b12676-bin-win-cuda-13.5-x64/` | ~0.27 GB | Tier 1 local runtime | **Download selected backend only**; trim unused CLI tools. |
 | `assets/Sloppy.gif` | small | Optional | Showcase/demo asset; keep out of installer payload unless intentionally needed. |
 | `src/`, required `.opencode` fallback, runtime assets | <1 MB | Yes | **Bundle**. |
@@ -68,7 +68,7 @@ Tier 1 is the shipped starting point. The user should never be dropped into an e
 - Suggested checks:
   - **App shell:** UI/assets/config writable.
   - **Runtime:** selected llama backend present, compatible, launches.
-  - **Model:** Qwen GGUF present, checksum ok, loads.
+  - **Model:** Gemma GGUF present, checksum ok, loads.
   - **Local brain:** health probe passes; tiny test prompt returns.
   - **Signals/UI:** color/motion/status indicators respond correctly.
   - **Safety baseline:** local-only mode, disclosure/permissions/status visible.
@@ -247,4 +247,4 @@ Sloppy should not “dump” the user into the app. Readiness is a guided, user-
 3. Build Tier 1 first-run onboarding state machine: greeting, intro, systems-check, handoff.
 4. Add a “Test all systems for go” UI flow with per-check evidence and repair actions.
 5. Build Tier 2 upgrade flow as a separate staged wizard: detect, install/configure, verify, capability intro, handoff.
-6. Trim llama runtime to minimal server-required files per backend; keep Qwen3.5-2B mmproj feature-gated until verified end-to-end.
+6. Trim llama runtime to minimal server-required files per backend; keep Gemma-4-E2B mmproj feature-gated until verified end-to-end.

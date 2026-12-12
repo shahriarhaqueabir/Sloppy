@@ -86,13 +86,13 @@ function New-SlopDefaultConfig {
         instructions      = 'Be concise, honest, and helpful.'
         brain             = 'builtin'
         endpointUrl       = 'http://127.0.0.1:11434'
-        modelName         = 'Qwen3.5-2B Q4_K_M'
+        modelName         = 'Gemma-4-E2B Q4_0'
         autostart         = $false
 
-        # Tier 1 bundled local brain (Qwen3.5-2B Q4_K_M). Readiness flags stay
+        # Tier 1 bundled local brain (Gemma-4-E2B Q4_0). Readiness flags stay
         # hooks; Tier 1 voice resolves through Slop.Audio.ps1 paths.
-        localModelName    = 'Qwen3.5-2B Q4_K_M'
-        localModelFile    = 'runtime\models\Qwen3.5-2B-Q4_K_M.gguf'
+        localModelName    = 'Gemma-4-E2B Q4_0'
+        localModelFile    = 'runtime\models\gemma-4-E2B_q4_0-it.gguf'
         localMmprojFile   = ''
         localContextSize  = 8192
         localVisionReady  = $true
@@ -128,7 +128,7 @@ function Get-SlopBrainOrder { return @('builtin', 'opencode', 'custom') }
 function Get-SlopBrainModelOptions {
     param([Parameter(Mandatory)][AllowEmptyString()][string]$Brain)
     switch ([string]$Brain) {
-        'builtin'  { return @('Qwen3.5-2B Q4_K_M') }
+        'builtin'  { return @('Gemma-4-E2B Q4_0') }
         'opencode' {
             # Single source of truth with the deck picker: the tier-2 seed list,
             # as canonical provider/id refs the OpenCode adapter understands.

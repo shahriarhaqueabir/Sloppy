@@ -12,16 +12,18 @@ Describe 'Slop installer contracts' {
         foreach ($a in $manifest.assets) {
             $a.sha256 | Should -Match '^[0-9A-F]{64}$'
             $a.destination | Should -Not -Match '^\.'
-            $a.url | Should -Match '^https://github\.com/shahriarhaqueabir/Sloppy/releases/download/v0\.4\.1/'
+            $a.url | Should -Match '^https://'
         }
-        @($manifest.assets.name) | Should -Be @('Qwen3.5-2B-Q4_K_M.gguf','ggml-small.bin')
+        ($manifest.assets | Where-Object { $_.name -eq 'gemma-4-E2B_q4_0-it.gguf' }).url |
+            Should -Match '^https://huggingface\.co/google/gemma-4-E2B-it-qat-q4_0-gguf/'
+        @($manifest.assets.name) | Should -Be @('gemma-4-E2B_q4_0-it.gguf','ggml-small.bin')
     }
 
     It 'hashes the actual bundled asset sizes' {
         $manifest = Get-Content (Join-Path $root 'tools/slop-assets.json') -Raw | ConvertFrom-Json
-        $qwen = $manifest.assets | Where-Object { $_.name -eq 'Qwen3.5-2B-Q4_K_M.gguf' }
-        $qwen.bytes | Should -Be 1312164352
-        $qwen.sha256 | Should -Be '4E936E9D3DEDC45FA4CADB4A271FA50F8D6F3DB3BE0EADDC01DC4D6D356AA327'
+        $model = $manifest.assets | Where-Object { $_.name -eq 'gemma-4-E2B_q4_0-it.gguf' }
+        $model.bytes | Should -Be 3349516256
+        $model.sha256 | Should -Be 'FA401B55B07EE70A54C6DAE3903C783A6E65064312529EA57175CB5F8DEC6634'
         $whisper = $manifest.assets | Where-Object { $_.name -eq 'ggml-small.bin' }
         $whisper.bytes | Should -Be 487601967
         $whisper.sha256 | Should -Be '1BE3A9B2063867B937E64E2EC7483364A79917E157FA98C5D94B5C1FFFEA987B'

@@ -21,7 +21,7 @@ Describe 'Slop control leftover brain cleanup' {
 
     It 'recognizes a llama-server launched from this Sloppy runtime with the Sloppy alias' {
         $cmd = '"' + $script:RepoPath + '\runtime\llama-b12676-bin-win-cuda-13.5-x64\llama-server.exe" --model "' +
-            $script:RepoPath + '\runtime\models\Qwen3.5-2B-Q4_K_M.gguf" --host 127.0.0.1 --port 18080 --alias sloppy'
+            $script:RepoPath + '\runtime\models\gemma-4-E2B_q4_0-it.gguf" --host 127.0.0.1 --port 18080 --alias sloppy'
         Test-SlopOwnedBrainCommandLine -CommandLine $cmd -Repo $script:RepoPath | Should -BeTrue
     }
 
