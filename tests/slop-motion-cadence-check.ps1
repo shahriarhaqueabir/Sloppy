@@ -29,6 +29,8 @@ Check-Cadence 'fresh idle uses 15 fps' 66 (New-SlopMotionState)
 $opening = New-SlopMotionState
 Set-SlopFrameTarget -State $opening -Target 'open'
 Check-Cadence 'open spring in transit uses 30 fps' 33 $opening
+# Park the random idle scheduler so the settled cadence is deterministic.
+$opening.NextHopIn = 1000.0
 for ($i = 0; $i -lt 400; $i++) { Update-SlopMotionState -State $opening -Dt (1.0 / 120.0) }
 Check-Cadence 'settled open body returns to 15 fps' 66 $opening
 

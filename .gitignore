@@ -3,6 +3,7 @@
 Thumbs.db
 
 # Local configuration, memory, and credentials
+*.lnk
 .memory/
 .opencode/
 .env

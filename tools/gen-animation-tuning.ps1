@@ -97,7 +97,7 @@ for ($i = 0; $i -lt $face.Count; $i++) {
     if ($m.Success) { $spiro[$m.Groups[1].Value] = $m.Groups[2].Value; $spiroLines[$m.Groups[1].Value] = $i + 1 }
 }
 
-$trickOrder = @('jump','dance','spin','wave','nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon','supernova','black-hole','heartbeat','saturn','fireworks','jellyfish','constellation','tornado','peekaboo-storm','meteor-shower')
+$trickOrder = @('jump','dance','spin','wave','nod','no','wiggle','bow','startle','sleepy','peekaboo','celebrate','flip','stretch','squish','beckon','pop','heartbeat','saturn','tornado')
 $patternOrder = @('scattered','ring','cluster','line','spiral','wave','orbit','pulse','double-ring','grid','cross','star','heart','figure8','vortex','random-walk','breath','zigzag','flower','helix','diamond','triangle','crescent','burst','smile','spiro-calm','spiro-orbit','spiro-tight','spiro-draw','spiro-helix','spiro-rose','spiro-fade','spiro-shard','spiro-bloom','spiro-heavy','spiro-fever','spiro-contract','spiro-scan')
 
 $doc = [Collections.Generic.List[string]]::new()
@@ -118,13 +118,31 @@ $doc.Add('| Gravity | `620.0` px/s^2 | `Slop.Motion.ps1` airborne branch |')
 $doc.Add('| Launch VY (jump class) | `-460.0` | `Slop.Motion.ps1` anticipate branch |')
 $doc.Add('| Launch VY (hop class) | `-300.0` | `Slop.Motion.ps1` anticipate branch |')
 $doc.Add('| Physics substep | `1/120 s` | `Slop.ps1` motion timer |')
-$doc.Add('| Orb blend time | `0.7 s` | `Slop.Face.ps1` transition (`$dt / 0.7`) |')
-$doc.Add('| Rosette draw-on time | `1.2 s` | `$script:FaceDrawSeconds` in `Slop.Face.ps1` |')
+$doc.Add('| Orb blend time | profile: fast `0.20 s` / normal `0.35 s` / elaborate `0.55 s` | `Get-SlopFaceTransitionSeconds` in `Slop.Face.ps1` |')
+$doc.Add('| Rosette draw-on time | `0.75 s` | `$script:FaceDrawSeconds` in `Slop.Face.ps1` |')
 $doc.Add('| Rosette scale | `0.40 / maxR` | shared rosette placement in `Slop.Face.ps1` |')
 $doc.Add('| Rosette Y factor | `0.85` | shared rosette placement |')
 $doc.Add('| Rosette phase speed | `0.35 * Speed` | shared rosette placement |')
 $doc.Add('')
 
+$doc.Add('### Face motion tables')
+$doc.Add('')
+$profiles = @($face | Where-Object { $_ -match 'SlopFaceTransitionProfiles\s*=' }) -join ' '
+$dynamic = @($face | Where-Object { $_ -match 'SlopFaceDynamicPatterns\s*=' }) -join ' '
+$doc.Add(('Transition profiles: `{0}`' -f $profiles.Trim()))
+$doc.Add('')
+$doc.Add(('Dynamic (particle) patterns: `{0}`' -f $dynamic.Trim()))
+$doc.Add('')
+$doc.Add('```powershell')
+$inAngular = $false
+foreach ($l in $face) {
+    if ($l -match '\$script:SlopFaceAngular\s*=') { $inAngular = $true }
+    if ($inAngular) { $doc.Add($l) }
+    if ($inAngular -and $l.Trim() -eq '}') { $inAngular = $false }
+}
+$doc.Add('```')
+
+$doc.Add('')
 $doc.Add('## Tricks')
 $doc.Add('')
 $doc.Add('| Command | Duration | Hop class | Orb phases |')

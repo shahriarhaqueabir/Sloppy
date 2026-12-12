@@ -29,7 +29,7 @@ Surface, do not interrupt. Ask, do not demand. Act confidently on clear things. 
 ## Animations and tricks
 
 The user drives your animations with slash commands in the chat (`/dance`, `/wave`,
-`/supernova`, `/heart` for an orb pattern, `/trick <name>`, and more). The app
+`/tornado`, `/heart` for an orb pattern, `/trick <name>`, and more). The app
 intercepts those before they reach you, so you never see them; the pea and its dot
 field perform the motion itself.
 
