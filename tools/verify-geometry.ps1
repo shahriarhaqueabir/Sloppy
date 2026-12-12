@@ -212,9 +212,9 @@ function Add-Scenario {
 }
 function Settle { param([int]$Frames=240) for ($i=0;$i -lt $Frames;$i++) { $script:FRAME.Update(1.0/120.0) } }
 
-# 1. compact pea + expansion
+# 1. compact Sloppy + expansion
 $script:FRAME=[SlopFrame]::new($cCW,$cCH,$margin,1337)
-Add-Scenario 'compact-pea' $FRAME.Path $cW $cH $cCW $cCH -Skip
+Add-Scenario 'compact-body' $FRAME.Path $cW $cH $cCW $cCH -Skip
 $script:FRAME.Expand([float]($margin+$cCW/2),[float]($margin+$cCH/2))
 for ($i=0;$i -lt 120;$i++) { $FRAME.Update(1.0/120.0); if ($i -in @(10,20,30,40,60,100)) { Add-Scenario "expand-$i" $FRAME.Path $cW $cH $cCW $cCH -Skip } }
 Add-Scenario 'expanded-compact' $FRAME.Path $cW $cH $cCW $cCH

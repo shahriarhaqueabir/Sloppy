@@ -13,10 +13,10 @@ Sloppy is a little creature on your desktop. It blinks, stretches, wanders a few
 If you're old enough to have feelings about Clippy, you already have the idea of it:
 
 
-Sloppy is the face, not the whole machine: a WPF / PowerShell front end draws the pea, the chat surface and the state signals, and the LLM brain does the thinking behind it.
+Sloppy is the face, not the whole machine: a WPF / PowerShell front end draws Sloppy, the chat surface and the state signals, and the LLM brain does the thinking behind it.
 
-- **Three views.** Ball (just the pea), Chat (Extended pane beside it), and Full (chat fills the work area of the display it's on, still draggable).
-- **One signal, one face.** Incoming agent events are stored with an identity, priority and lifetime, then resolved into a single effective signal - lower priority wins, newest breaks ties. Colour, shape and motion all follow that one signal, so the pea can't disagree with the agent it represents.
+- **Three views.** Ball (just Sloppy), Chat (Extended pane beside it), and Full (chat fills the work area of the display it's on, still draggable).
+- **One signal, one face.** Incoming agent events are stored with an identity, priority and lifetime, then resolved into a single effective signal - lower priority wins, newest breaks ties. Colour, shape and motion all follow that one signal, so Sloppy can't disagree with the agent it represents.
 - **A control deck, not a config file hunt.** One toolbar - Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood, Exit - hidden until you open it from the header.
 - **Yours to shape.** Rename it, recolour it, pick a personality preset (calm, playful, curious, professional), and decide exactly what it can touch.
 - **A clean exit.** Say or type `Sloppy, shutdown`, then confirm with `yes`, `y` or `confirm`. Teardown stops timers, cancels the stream, rejects pending approvals, deletes the OpenCode session, closes chat, stops any local model it started, and shuts the app down. It never kills the process.
@@ -65,7 +65,7 @@ Uninstall later from Apps & Features. `data\config.json` and `data\persona.md` a
 The front end is PowerShell 7.6 running a WPF application (`src/Slop.ps1` is the entry point). It is one process drawing two surfaces:
 
 - **The body** - a compact, always-on-top window with an organic membrane body (`Slop.Frame.ps1`), a particle "face" (`Slop.Face.ps1`), idle life and tricks (`Slop.Motion.ps1`), and a tray icon.
-- **The chat surface** (`Slop.ChatWindow.ps1`) - three views: Ball (pea only), Chat (Extended pane beside the pea) and Full (chat fills the work area of the current display). It holds the transcript, the composer, approval cards, and the control deck.
+- **The chat surface** (`Slop.ChatWindow.ps1`) - three views: Ball (Sloppy only), Chat (Extended pane beside Sloppy) and Full (chat fills the work area of the current display). It holds the transcript, the composer, approval cards, and the control deck.
 - **One deck.** Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood and Exit all render inside the same deck body - there is no separate overlay page. The Privacy page opens from the pet's shortcut strip and lands in the same deck.
 
 Everything is wired in `Slop.ps1`: window placement and dragging (`Slop.PaneMovement.ps1`), the deck (`Slop.ControlDeck.ps1`), design tokens (`Slop.Design.ps1`), and the signal-to-colour/shape/motion mapping. There is no web view, no Electron, and no browser engine - plain WPF controls.
@@ -120,7 +120,7 @@ On Tier 2, every agent action passes through OpenCode's permission request, whic
 First launch opens a four-step wizard (`src/Slop.Onboarding.ps1`):
 
 1. **Name** - what to call your companion, and (optionally) what to call you.
-2. **Colour** - one of six identity swatches, with a live pea preview.
+2. **Colour** - one of six identity swatches, with a live Sloppy preview.
 3. **Voice** - a personality preset (calm, playful, curious, professional) with a sample line, plus free-text instructions to keep.
 4. **Brain** - Built-in (offline, recommended), Custom (local OpenAI-compatible endpoint), or OpenCode with a local or remote provider (remote shows a disclosure first), with an Advanced setup expander.
 
@@ -134,7 +134,7 @@ The result is written to `data\config.json` and `data\persona.md`. You can re-ru
 
 **Chat commands:**
 
-- Slash tricks - `/jump`, `/dance`, `/spin`, `/wave`, `/nod`, `/no`, `/wiggle`, `/bow`, `/startle`, `/sleepy`, `/peekaboo`, `/celebrate`, `/flip`, `/stretch`, `/squish`, `/beckon`, `/pop`, `/heartbeat`, `/saturn`, `/tornado`, `/rosette`, `/lotus`, `/weave`, `/bloom`, `/comet`, `/strobe`, `/cascade`, or `/trick <name>`. Each one choreographs the pea and the orb field together; the app intercepts them before they reach the model.
+- Slash tricks - `/jump`, `/dance`, `/spin`, `/wave`, `/nod`, `/no`, `/wiggle`, `/bow`, `/startle`, `/sleepy`, `/peekaboo`, `/celebrate`, `/flip`, `/stretch`, `/squish`, `/beckon`, `/pop`, `/heartbeat`, `/saturn`, `/tornado`, `/rosette`, `/lotus`, `/weave`, `/bloom`, `/comet`, `/strobe`, `/cascade`, or `/trick <name>`. Each one choreographs Sloppy and the orb field together; the app intercepts them before they reach the model.
 - Orb previews - every dot pattern is its own command (`/heart`, `/vortex`, `/spiro-rose`, ...), with `/orbs` to list them and `/orb <pattern>` as the explicit form. `/wave` stays a trick, so use `/orb wave` for the orb.
 - Feel states - `/feel <state>` plays one emotional, cognitive or system identity as an orb sequence plus a bounded body behaviour (`/feel happy`, `/feel thinking`, `/feel error`, ...); `/feels` lists them all.
 - `Sloppy, shutdown` - then `yes`, `y` or `confirm` to exit cleanly.
@@ -148,7 +148,7 @@ Sloppy is deliberately thin: it owns the face and the request lifecycle, not a s
 
 ```text
 WPF shell (Slop.ps1)
-  pea + chat + deck + signals
+  Sloppy + chat + deck + signals
         |
         |  route decision (Slop.Route.ps1)
         +--> Tier 1: llama-server 127.0.0.1:18080
@@ -188,7 +188,7 @@ pwsh -NoProfile -File tools/verify-motion.ps1   # live UI: expand, send, stream,
 
 ## CTA
 
-Install it, name the pea, and tell it what to do. If something feels off or a tool misbehaves, open an issue on the repo with the exact command and the output you saw - that is what gets fixed.
+Install it, name Sloppy, and tell it what to do. If something feels off or a tool misbehaves, open an issue on the repo with the exact command and the output you saw - that is what gets fixed.
 
 ## Links
 

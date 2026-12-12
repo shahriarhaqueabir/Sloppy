@@ -34,7 +34,7 @@ Sloppy sends your message to OpenCode on this PC. OpenCode sends the prompt, sel
     $termsLine = if ($verified) { "Verified terms and privacy information: $TermsUrl" } else { 'No verified terms link is available for this provider/model yet. Treat retention and training terms as unknown.' }
     return @"
 Route: Remote · $provider · $model
-Sloppy draws the pea and holds the conversation. Your message goes first to OpenCode on this PC. OpenCode, an open-source (MIT) harness, then sends your message, the selected agent's instructions, and any files or tool results you allow to the selected model provider. The selected provider processes that request under its own terms. Sloppy cannot set the provider's retention or model-training policy.
+Sloppy draws itself and holds the conversation. Your message goes first to OpenCode on this PC. OpenCode, an open-source (MIT) harness, then sends your message, the selected agent's instructions, and any files or tool results you allow to the selected model provider. The selected provider processes that request under its own terms. Sloppy cannot set the provider's retention or model-training policy.
 $termsLine
 Retention and training terms differ by provider and model and can change. We do not claim any model is permanently free.
 "@

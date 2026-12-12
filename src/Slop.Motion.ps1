@@ -111,7 +111,7 @@ function New-SlopMotionState {
         ShadowAlpha = New-SlopSpring 0.40 140 12
         FrameScale  = New-SlopSpring 1.0 190 19
         FrameAlpha  = New-SlopSpring 0.0 260 28
-        Open        = New-SlopSpring 0.0 150 19   # 0 = compact pea, 1 = expanded body
+        Open        = New-SlopSpring 0.0 150 19   # 0 = compact Sloppy, 1 = expanded body
         OpenPulse   = New-SlopSpring 0.0 200 16   # streaming / success body pulse
         MoodPulse   = New-SlopSpring 0.0 170 13
         Weights     = @(
@@ -719,7 +719,7 @@ function Update-SlopTrickState {
                     $State.ShadowScale.Target = 1.5
                     $State.Wobble.Target = 0.02
                 } elseif ($t -lt 0.95) {
-                    # Burst: gone. Snap so the pea actually disappears instead of
+                    # Burst: gone. Snap so Sloppy actually disappears instead of
                     # easing down, while the shadow and jelly take the impact.
                     $State.Puff.Snap(0.0)
                     $State.Squash.Target = 0.35
@@ -1205,7 +1205,7 @@ public static class SlopNativeMotion
 }
 
 function Get-SlopRenderY {
-    # Which vertical timeline is on screen: a running trick owns the pea's Y,
+    # Which vertical timeline is on screen: a running trick owns Sloppy's Y,
     # otherwise the ambient hop does.
     param([Parameter(Mandatory)][hashtable]$State)
     if ($State.Trick) { return [double]$State.TrickY }

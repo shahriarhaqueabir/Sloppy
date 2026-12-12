@@ -12,7 +12,7 @@ function Assert-True {
 $compact  = Get-SlopSilhouettePoints -Open 0
 $expanded = Get-SlopSilhouettePoints -Open 1
 Assert-True ($compact.Count -eq 8 -and $expanded.Count -eq 8) 'eight anchors in both silhouettes'
-Assert-True ([Math]::Abs($compact[0].X - 141.0) -lt 0.001) 'compact seed sits at pea upper-left'
+Assert-True ([Math]::Abs($compact[0].X - 141.0) -lt 0.001) 'compact seed sits at Sloppy upper-left'
 Assert-True ([Math]::Abs($expanded[0].X - 60.0) -lt 0.001 -and [Math]::Abs($expanded[0].Y - 2.0) -lt 0.001) 'expanded head shelf anchor'
 
 $mid = Get-SlopSilhouettePoints -Open 0.5

@@ -32,7 +32,7 @@ public sealed class SlopFrame
     float fw, fh;                          // target content size
     float cw, cwv, ch, chv;                // current (spring) size
     float open, openV, openT;              // 0 = blob at origin, 1 = full frame
-    float ox, oy;                          // growth origin (the pea), window coords
+    float ox, oy;                          // growth origin (Sloppy), window coords
     bool splashed;
 
     readonly float[] off = new float[N], vel = new float[N];
@@ -224,7 +224,7 @@ public sealed class SlopFrame
             // push the body into the content clip.
             float o = Soft(off[i] + asym[i]) * amp;
             float x = cx + bx + nxo * o, y = cy + by + nyo * o;
-            x = ox + (x - ox) * s; y = oy + (y - oy) * s;               // scale about the pea
+            x = ox + (x - ox) * s; y = oy + (y - oy) * s;               // scale about Sloppy
             px[i] = Clamp(x, loX, hiX); py[i] = Clamp(y, loY, hiY);      // hard safety: never clipped by the window
         }
 
@@ -276,7 +276,7 @@ public sealed class SlopFrame
 
         // Content fades in only once the grown body actually covers the content
         // rect. The old open/0.9 ramp showed chat text at 10% opacity while the
-        // blob was still a 66px pea, which read as a flash of floating content.
+        // blob was still a 66px Sloppy, which read as a flash of floating content.
         ContentOpacity = Clamp((s - 0.90f) / 0.10f, 0f, 1f);
     }
 }

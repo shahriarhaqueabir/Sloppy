@@ -153,12 +153,12 @@ foreach ($name in $trickOrder) {
     $doc.Add('Orbs: ' + (Format-OrbPhases $orb[$name]))
     $doc.Add('')
     if ($trickCases.ContainsKey($name)) {
-        $doc.Add('Pea timeline (`Update-SlopTrickState`):')
+        $doc.Add('Sloppy timeline (`Update-SlopTrickState`):')
         $doc.Add('```powershell')
         foreach ($l in $trickCases[$name]) { $doc.Add($l) }
         $doc.Add('```')
     } else {
-        $doc.Add('_No pea-timeline branch: the hop phase machine owns this trick._')
+        $doc.Add('_No Sloppy-timeline branch: the hop phase machine owns this trick._')
     }
     if ($startCases.ContainsKey($name)) {
         $doc.Add('Start state (`Invoke-SlopTrick`):')

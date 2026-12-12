@@ -84,7 +84,7 @@ Describe 'SlopFrame expand / collapse animation' {
     }
 
     It 'hides chat content until the body covers 80% of the content rect' {
-        $script:ExpandLeak | Should -BeNull -Because 'content must not float over a pea-sized blob'
+        $script:ExpandLeak | Should -BeNull -Because 'content must not float over a Sloppy-sized blob'
     }
 
     It 'fades out monotonically with no opacity ghost on collapse' {

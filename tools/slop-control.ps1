@@ -175,7 +175,7 @@ switch ($Action) {
         $proc = Start-Process -FilePath $pwsh `
             -ArgumentList @('-STA','-NoProfile','-File', ('"' + $App + '"')) `
             -WindowStyle Hidden -PassThru
-        # Hide the console host so only the WPF pea window appears on the taskbar.
+        # Hide the console host so only the WPF Sloppy window appears on the taskbar.
         # (Without this, pwsh opens a stray console window behind Slop.)
         "Slop started (PID $($proc.Id))"
     }

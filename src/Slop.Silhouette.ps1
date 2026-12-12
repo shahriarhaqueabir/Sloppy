@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 # Anchors are in frame-local coordinates: the content Grid is 300 x 420 at Canvas (10,10).
 # Clockwise from the head shelf. Eight anchors are enough for a soft, asymmetrical blob.
 # Ordered clockwise from the upper-left so the head shelf grows out of the
-# pea's upper-left instead of swinging around the body during opening.
+# Sloppy's upper-left instead of swinging around the body during opening.
 $SlopCompactAnchors = @(
     @{ X = 141.0; Y = 404.0 }   # upper-left  -> head shelf left
     @{ X = 150.0; Y = 400.0 }   # top         -> head shelf right
@@ -50,8 +50,8 @@ function Get-SlopSilhouettePoints {
     for ($i = 0; $i -lt 8; $i++) {
         $c = $SlopCompactAnchors[$i]
         $e = $SlopExpandedAnchors[$i]
-        # Compact pea stays pea-sized and centred; expanded body fills the frame.
-        # Interpolating between the two keeps the pea from stretching on wide frames.
+        # Compact Sloppy stays small and centred; expanded body fills the frame.
+        # Interpolating between the two keeps Sloppy from stretching on wide frames.
         $xCompact = $cx + ($c.X - 150.0)
         $xExpanded = $e.X * $sx
         $x = $xCompact + ($xExpanded - $xCompact) * $o

@@ -191,7 +191,7 @@ foreach ($name in $trickOrder) {
         }
     } else { $doc.Add('No orb phases.') }
     $doc.Add('')
-    $doc.Add('Pea knobs (`Update-SlopMotionState`):')
+    $doc.Add('Sloppy knobs (`Update-SlopMotionState`):')
     $doc.Add('')
     foreach ($line in $trickCases[$name]) {
         if ($line.Text -match '\$State\.' -and ($line.Text -match '\.Target\s*=' -or $line.Text -match '\$State\.(VY|Phase|FaceExpression)\s*=')) {

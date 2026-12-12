@@ -265,15 +265,15 @@ function Wait-DotBlue {
     } while ([DateTime]::UtcNow -lt $deadline)
     return $false
 }
-# the pea hops, so a fixed coordinate misses it mid-hop; find its blue centroid
-function Find-Pea {
+# Sloppy hops, so a fixed coordinate misses it mid-hop; find its blue centroid
+function Find-Sloppy {
     $b = Grab
     try {
         $accX=0.0; $accY=0.0; $n=0
         for ($ly=225; $ly -le 275; $ly+=2) {
             for ($lx=250; $lx -le 300; $lx+=2) {
                 $p = Pixel $b $lx $ly
-                # Any vivid colour: the pea can still be green/amber while a
+                # Any vivid colour: Sloppy can still be green/amber while a
                 # transient success/approval overlay is expiring after Esc.
                 $max = [Math]::Max($p.R, [Math]::Max($p.G, $p.B))
                 $min = [Math]::Min($p.R, [Math]::Min($p.G, $p.B))
@@ -430,12 +430,12 @@ for ($i=0;$i -lt 12;$i++) {
     Start-Sleep -Milliseconds 150
 }
 "IDLE blueSamples=$($counts -join ',') distinct=$(@($counts | Select-Object -Unique).Count)"
-if ($counts[-1] -le 0) { throw 'no blue pea pixels' }
+if ($counts[-1] -le 0) { throw 'no blue Sloppy pixels' }
 # the header (and its glyph) lives inside Frame, which is collapsed while idle,
-# so the pea is the only visible signal at this point.
+# so Sloppy is the only visible signal at this point.
 "SIGNAL idle peaBlue=$($counts[-1])"
 
-# Open the separate chat window. The pet stays a pea: there is no expanded
+# Open the separate chat window. The pet stays compact: there is no expanded
 # body to sample, so window presence and UIA geometry are the only reliable
 # signals here.
 $expanded = $false
@@ -464,7 +464,7 @@ foreach ($dest in @('Settings','Customize','Brain','Privacy')) {
 "SHORTCUTS buttons=Settings|Customize|Brain|Privacy"
 
 # T5 relocates the four destination surfaces into the chat window. Until that
-# lands, the pet's panels stay hidden while it is a pea, so these probes are
+# lands, the pet's panels stay hidden while it is compact, so these probes are
 # opt-in instead of failing on offscreen controls.
 $verifyDestinations = $env:SLOP_LIVE_DESTINATIONS -eq '1'
 if ($verifyDestinations) {
@@ -667,7 +667,7 @@ for ($i=0; $i -lt 400; $i++) {
 if ($chatAfter.Length -le $chatBefore.Length) { throw 'no new chat content after send' }
 if ($chatAfter -notmatch '\bOK\b') { throw 'brain answer did not render in the chat window' }
 
-# Close chat: the pet must stay a pea and keep its position.
+# Close chat: the pet must stay compact and keep its position.
 $petBeforeClose = (Get-PetWin).Current.BoundingRectangle
 Invoke-UiaIn (Get-ChatWin) 'ViewBallButton'
 $closed = $false
@@ -698,11 +698,11 @@ Start-Sleep -Milliseconds 500
 $before = WinRect
 $moved = $false
 for ($try=1; $try -le 4 -and -not $moved; $try++) {
-    $pea = Find-Pea
-    if (-not $pea) { "DRAG try=$try no pea found"; Start-Sleep -Milliseconds 200; continue }
-    "DRAG try=$try pea=$([int]$pea[0]),$([int]$pea[1])"
-    $a = Phys $pea[0] $pea[1]
-    $z = Phys ($pea[0]-60) ($pea[1]-20)
+    $sloppy = Find-Sloppy
+    if (-not $sloppy) { "DRAG try=$try no Sloppy found"; Start-Sleep -Milliseconds 200; continue }
+    "DRAG try=$try Sloppy=$([int]$sloppy[0]),$([int]$sloppy[1])"
+    $a = Phys $sloppy[0] $sloppy[1]
+    $z = Phys ($sloppy[0]-60) ($sloppy[1]-20)
     [VM]::SetCursorPos($a[0],$a[1]) | Out-Null
     Start-Sleep -Milliseconds 70
     [VM]::mouse_event([VM]::DOWN,0,0,0,0)

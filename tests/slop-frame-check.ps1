@@ -78,7 +78,7 @@ $f.SetMotionScale(0.0)
 $f.SetFrame($FW, $FH)
 $f.Collapse(242.0, 305.0)
 1..180 | ForEach-Object { $f.Update(1.0 / 60.0) }
-Assert-True $f.IsClosed 'collapse settles to the pea with reduced motion'
+Assert-True $f.IsClosed 'collapse settles to Sloppy with reduced motion'
 $f.Expand(242.0, 305.0)
 $f.Kick(5000.0)
 1..90 | ForEach-Object { $f.Update(1.0 / 60.0) }

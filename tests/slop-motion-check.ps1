@@ -72,7 +72,7 @@ Assert-True ($r.Y -eq 0.0 -and $r.Squash.Value -eq $r.Squash.Target) 'reduced mo
 Set-SlopFrameTarget -State $m -Target 'open'
 Assert-True ($m.Open.Target -eq 1.0) 'open target expands the organic body'
 Set-SlopFrameTarget -State $m -Target 'closed'
-Assert-True ($m.Open.Target -eq 0.0) 'closed target returns the body to the pea'
+Assert-True ($m.Open.Target -eq 0.0) 'closed target returns the body to Sloppy'
 $r2 = New-SlopMotionState
 Set-SlopFrameTarget -State $r2 -Target 'open'
 Update-SlopMotionState -State $r2 -Dt (1.0 / 120.0) -ReducedMotion
