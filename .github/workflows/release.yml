@@ -20,6 +20,10 @@ jobs:
         shell: pwsh
         run: git lfs pull
 
+      - name: Fetch model assets
+        shell: pwsh
+        run: pwsh -File tools/slop-fetch-assets.ps1 -InstallRoot . -ManifestPath tools/slop-assets.json
+
       - name: Pin Inno Setup 6.5.4
         shell: pwsh
         run: choco install InnoSetup --version 6.5.4 --yes --no-progress --allow-downgrade
@@ -55,14 +59,14 @@ jobs:
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
           $fixtures = Join-Path $env:RUNNER_TEMP 'sloppy-fixtures'
           New-Item -ItemType Directory -Force -Path $fixtures | Out-Null
-          Copy-Item runtime\models\Qwen3.5-2B-Q4_K_M.gguf $fixtures -Force
+          Copy-Item runtime\models\gemma-4-E2B_q4_0-it.gguf $fixtures -Force
           Copy-Item runtime\whisper\models\ggml-small.bin $fixtures -Force
           $env:SLOP_TEST_ASSET_FIXTURES = $fixtures
           $setup = Join-Path $pwd 'artifacts\SloppySetup.exe'
           $install = Start-Process -FilePath $setup -ArgumentList @("/DIR=$dir", '/TASKS=desktopicon', '/VERYSILENT', '/SUPPRESSMSGBOXES') -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "silent install failed with $($install.ExitCode)" }
           foreach ($p in @('src\Slop.ps1','run.vbs','tools\slop-fetch-assets.ps1',
-                           'runtime\models\Qwen3.5-2B-Q4_K_M.gguf',
+                           'runtime\models\gemma-4-E2B_q4_0-it.gguf',
                            'runtime\whisper\models\ggml-small.bin','data','.sloppy-install.json')) {
             if (-not (Test-Path -LiteralPath (Join-Path $dir $p))) { throw "missing after install: $p" }
           }
@@ -88,6 +92,5 @@ jobs:
         run: |
           gh release upload "$env:RELEASE_TAG" `
             artifacts/SloppySetup.exe `
-            runtime/models/Qwen3.5-2B-Q4_K_M.gguf `
             runtime/whisper/models/ggml-small.bin `
             SHA256SUMS.txt --clobber

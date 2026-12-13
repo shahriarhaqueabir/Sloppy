@@ -15,7 +15,7 @@
 param(
     [string]$InstallDir,
     [switch]$DesktopShortcut,
-    [string]$ReleaseTag = 'v0.4.1',
+    [string]$ReleaseTag = 'v0.5.0',
     [string]$RepoUrl = 'https://github.com/shahriarhaqueabir/Sloppy.git'
 )
 $ErrorActionPreference = 'Stop'
