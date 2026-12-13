@@ -113,7 +113,7 @@ if ($m.Success) {
     }
     foreach ($action in @(
         @{ Id = 'SettingsDot'; Name = 'Open chat window' },
-        @{ Id = 'PinDot'; Name = 'Collapse Slop to pea' },
+        @{ Id = 'PinDot'; Name = 'Collapse to compact Sloppy' },
         @{ Id = 'CloseDot'; Name = 'Exit Sloppy' }
     )) {
         $button = $w.FindName($action.Id)
@@ -131,16 +131,16 @@ if ($m.Success) {
     $pea = $w.FindName('PeaCanvas')
     $shadow = $w.FindName('GroundShadow')
     if ($pea -and $shadow) {
-        Assert-True ([System.Windows.Controls.Canvas]::GetLeft($pea) + $pea.Width -le $w.Width) 'idle pea fits inside the window horizontally'
-        Assert-True ([System.Windows.Controls.Canvas]::GetTop($pea) + $pea.Height -le $w.Height) 'idle pea fits inside the window vertically'
+        Assert-True ([System.Windows.Controls.Canvas]::GetLeft($pea) + $pea.Width -le $w.Width) 'idle Sloppy fits inside the window horizontally'
+        Assert-True ([System.Windows.Controls.Canvas]::GetTop($pea) + $pea.Height -le $w.Height) 'idle Sloppy fits inside the window vertically'
         Assert-True ([System.Windows.Controls.Canvas]::GetLeft($shadow) + $shadow.Width -le $w.Width) 'ground shadow fits inside the window horizontally'
         Assert-True ([System.Windows.Controls.Canvas]::GetTop($shadow) + $shadow.Height -le $w.Height) 'ground shadow fits inside the window vertically'
         Assert-True ($w.Width -eq 550 -and $w.Height -eq 500) 'the companion window opens at 550 x 500'
-        Assert-True ([Math]::Abs(([System.Windows.Controls.Canvas]::GetLeft($pea) + $pea.Width / 2) - ($w.Width / 2)) -le 1) 'idle pea is centred horizontally in the window'
-        Assert-True ([Math]::Abs(([System.Windows.Controls.Canvas]::GetTop($pea) + $pea.Height / 2) - ($w.Height / 2)) -le 1) 'idle pea is centred vertically in the window'
+        Assert-True ([Math]::Abs(([System.Windows.Controls.Canvas]::GetLeft($pea) + $pea.Width / 2) - ($w.Width / 2)) -le 1) 'idle Sloppy is centred horizontally in the window'
+        Assert-True ([Math]::Abs(([System.Windows.Controls.Canvas]::GetTop($pea) + $pea.Height / 2) - ($w.Height / 2)) -le 1) 'idle Sloppy is centred vertically in the window'
         $peaBottom = [System.Windows.Controls.Canvas]::GetTop($pea) + $pea.Height
         $shadowTop = [System.Windows.Controls.Canvas]::GetTop($shadow)
-        Assert-True ($shadowTop -ge ($peaBottom - 4) -and $shadowTop -le ($peaBottom + 8)) 'ground shadow sits just under the centred pea'
+        Assert-True ($shadowTop -ge ($peaBottom - 4) -and $shadowTop -le ($peaBottom + 8)) 'ground shadow sits just under the centred Sloppy'
     }
     $bodyPath = $w.FindName('BodyPath')
     if ($bodyPath) {
@@ -172,9 +172,9 @@ Assert-True ($src -notmatch 'EdgeMode="Aliased"') 'smooth vector curves are not 
 Assert-True ($src -match 'StrokeLineJoin="Round"') 'body outline uses round joins'
 Assert-True ($src -match 'Add_SizeChanged') 'window size changes relayout the organic body'
 Assert-True ($src -match '\$script:Membrane\.SetFrame') 'window resizes are forwarded to the membrane'
-Assert-True ($src -match 'function Update-PeaAnchor') 'pea anchor has a dedicated layout function'
-Assert-True ($src -match 'Update-PeaAnchor\s*\r?\n') 'pea anchor is called to set the initial position'
-Assert-True ($src -match 'Add_SizeChanged(?s:.*?)Update-PeaAnchor') 'pea anchor follows window resizes'
+Assert-True ($src -match 'function Update-PeaAnchor') 'Sloppy anchor has a dedicated layout function'
+Assert-True ($src -match 'Update-PeaAnchor\s*\r?\n') 'Sloppy anchor is called to set the initial position'
+Assert-True ($src -match 'Add_SizeChanged(?s:.*?)Update-PeaAnchor') 'Sloppy anchor follows window resizes'
 Assert-True ($src -match '\$ResizeGrip\.Add_MouseMove') 'resize grip has a live drag handler'
 Assert-True ($src -match 'function Insert-SlopShortcut') 'shortcut chips only insert text, never execute'
 Assert-True ($src -match "startslop.*stopslop.*slopstatus") 'profile helper shortcuts are present'
@@ -203,9 +203,9 @@ Assert-True ($src -match 'SenseAccumulator -ge 60\.0') 'sense runs once a minute
 Assert-True ($src -match 'MotionIntervalMs = 33') 'adaptive motion interval starts at the full 33 ms rate'
 Assert-True ($src -match 'Get-SlopMotionIntervalMs') 'timer selects cadence through the pure helper'
 Assert-True ($src -match 'MotionTimer\.Interval = \[TimeSpan\]::FromMilliseconds\(\$wantMs\)') 'timer interval is reassigned only when cadence changes'
-Assert-True (([regex]::Matches($src, '\$PeaCanvas\.RenderTransform\s*=')).Count -eq 1) 'pea transform is assigned once at initialization'
+Assert-True (([regex]::Matches($src, '\$PeaCanvas\.RenderTransform\s*=')).Count -eq 1) 'Sloppy transform is assigned once at initialization'
 Assert-True (([regex]::Matches($src, '\$GroundShadow\.RenderTransform\s*=')).Count -eq 1) 'shadow transform is assigned once at initialization'
-Assert-True ($src -match '\$script:PeaTranslate\.X\s*=') 'pea transform X updates in place'
+Assert-True ($src -match '\$script:PeaTranslate\.X\s*=') 'Sloppy transform X updates in place'
 Assert-True ($src -match '\$script:ShadowScaleTransform\.ScaleX\s*=') 'shadow scale updates in place'
 Assert-True ($src -match '\$bodyClosed = \$script:Membrane\.IsClosed') 'collapsed state is sampled once per tick'
 Assert-True ($src -match 'if \(-not \$bodyClosed\) \{\s*\$script:Membrane\.Update') 'membrane physics is skipped while collapsed'
@@ -236,7 +236,7 @@ Assert-True ($src -match '\$script:FaceRegion\.Width') 'motion tick uses the com
 Assert-True ($src -match 'face\.region\.compact') 'face region size comes from the design token'
 Assert-True ($src -match 'face\.inset\.compact') 'motion tick passes the configured inset'
 
-Assert-True ($src -match '\$x = if \(\$script:ReducedMotion\) \{ 0\.0 \}') 'reduced motion zeroes the pea sway'
+Assert-True ($src -match '\$x = if \(\$script:ReducedMotion\) \{ 0\.0 \}') 'reduced motion zeroes the Sloppy sway'
 Assert-True ($src -match 'if \(\$script:ReducedMotion\) \{\s*\$frozen = \$true;\s*\$speed = 0\.0\s*\}') 'reduced motion freezes the particle field'
 
 Assert-True ($src -match '\$BodyPath\.StrokeThickness = 0\.0') 'body path is fill-only so the top outline is the single stroke layer'

@@ -43,7 +43,7 @@ Resolution order in `$script:SlopSendAction` (`src/Slop.ps1`): tricks first (`Re
 ### `/jump` - 3.0s
 Orbs: `ring` 0.00-0.75s (speed 0.8) -> `burst` 0.75-end (speed 1.6)
 
-_No pea-timeline branch: the hop phase machine owns this trick._
+_No Sloppy-timeline branch: the hop phase machine owns this trick._
 Start state (`Invoke-SlopTrick`):
 ```powershell
         'jump' {
@@ -60,7 +60,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/dance` - 3.0s
 Orbs: `ring` 0.00-0.75s (speed 1.2) -> `burst` 0.75-1.40s (speed 1.8) -> `spiro-bloom` 1.40-end (speed 0.9)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'dance' {
                 $beat = $State.TrickTime * 12.0
@@ -96,7 +96,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/spin` - 3.0s
 Orbs: `spiral` 0.00-0.75s (speed 1.4) -> `vortex` 0.75-end (speed 1.8)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'spin' {
                 # A real spin: one full eased turn across the trick, assigned
@@ -138,7 +138,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/wave` - 4.0s
 Orbs: `spiral` 0.00-0.75s (speed 0.8) -> `wave` 0.75-2.80s (speed 0.8) -> `orbit` 2.80-end (speed 0.7)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'wave' {
                 $wave = $State.TrickTime * 11.0
@@ -161,7 +161,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/nod` - 3.0s
 Orbs: `ring` 0.00-0.90s (speed 1.0) -> `double-ring` 0.90-end (speed 0.7)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'nod' {
                 # Exaggerated agreement bob: deeper squash, bigger puff.
@@ -182,7 +182,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/no` - 3.0s
 Orbs: `x` 0.00-end (speed 0.9)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'no' {
                 $shake = $State.TrickTime * 14.0
@@ -202,7 +202,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/wiggle` - 5.0s
 Orbs: `zigzag` 0.00-1.20s (speed 1.2) -> `wave` 1.20-3.00s (speed 1.0) -> `zigzag` 3.00-end (speed 1.3)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'wiggle' {
                 $wig = $State.TrickTime * 16.0
@@ -223,7 +223,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/bow` - 3.0s
 Orbs: `crescent` 0.00-0.75s (speed 0.6) -> `cluster` 0.75-end (speed 0.5)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'bow' {
                 $t = $State.TrickTime
@@ -254,7 +254,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/startle` - 3.0s
 Orbs: `burst` 0.00-0.75s (speed 2.0) -> `cross` 0.75-end (speed 1.0)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'startle' {
                 $t = $State.TrickTime
@@ -288,7 +288,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/sleepy` - 3.0s
 Orbs: `breath` 0.00-1.00s (speed 0.4) -> `crescent` 1.00-end (speed 0.3)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'sleepy' {
                 $t = $State.TrickTime
@@ -310,7 +310,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/peekaboo` - 3.0s
 Orbs: `cluster` 0.00-0.75s (speed 0.6) -> `scattered` 0.75-1.00s (speed 0.8) -> `burst` 1.00-end (speed 1.4)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'peekaboo' {
                 $t = $State.TrickTime
@@ -347,7 +347,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/celebrate` - 3.0s
 Orbs: `burst` 0.00-0.75s (speed 1.6) -> `star` 0.75-1.50s (speed 1.2) -> `spiro-bloom` 1.50-end (speed 0.9)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'celebrate' {
                 $beat = $State.TrickTime * 13.0
@@ -375,7 +375,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/flip` - 3.0s
 Orbs: `line` 0.00-0.75s (speed 1.2) -> `helix` 0.75-end (speed 1.0)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'flip' {
                 $State.Lean.Target = 28.0 * [Math]::Sin($State.TrickTime * 18.0)
@@ -402,7 +402,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/stretch` - 3.0s
 Orbs: `helix` 0.00-0.75s (speed 0.8) -> `pulse` 0.75-end (speed 0.8)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'stretch' {
                 $t = $State.TrickTime
@@ -425,7 +425,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/squish` - 3.0s
 Orbs: `pulse` 0.00-0.75s (speed 1.0) -> `cluster` 0.75-end (speed 0.6)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'squish' {
                 $t = $State.TrickTime
@@ -448,7 +448,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/beckon` - 3.0s
 Orbs: `heart` 0.00-0.75s (speed 0.8) -> `orbit` 0.75-end (speed 0.9)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'beckon' {
                 $t = $State.TrickTime
@@ -469,7 +469,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/pop` - 3.0s
 Orbs: `cluster` 0.00-0.75s (speed 0.6) -> `pulse` 0.75-0.87s (speed 1.2) -> `burst` 0.87-2.20s (speed 2.4) -> `spiro-bloom` 2.20-end (speed 1.0)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'pop' {
                 $t = $State.TrickTime
@@ -487,7 +487,7 @@ Pea timeline (`Update-SlopTrickState`):
                     $State.ShadowScale.Target = 1.5
                     $State.Wobble.Target = 0.02
                 } elseif ($t -lt 0.95) {
-                    # Burst: gone. Snap so the pea actually disappears instead of
+                    # Burst: gone. Snap so Sloppy actually disappears instead of
                     # easing down, while the shadow and jelly take the impact.
                     $State.Puff.Snap(0.0)
                     $State.Squash.Target = 0.35
@@ -515,7 +515,7 @@ Start state (`Invoke-SlopTrick`):
 ### `/heartbeat` - 5.0s
 Orbs: `heart` 0.00-0.80s (speed 1.0) -> `pulse` 0.80-end (speed 0.9)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'heartbeat' {
                 $beat = [Math]::Max(0.0, [Math]::Sin($State.TrickTime * 9.0))
@@ -529,7 +529,7 @@ _No start-state branch: begins from the current pose._
 ### `/saturn` - 5.0s
 Orbs: `orbit` 0.00-1.20s (speed 1.2) -> `double-ring` 1.20-end (speed 0.8)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'saturn' {
                 $State.Lean.Target = 20.0 * [Math]::Sin($State.TrickTime * 2.2)
@@ -542,7 +542,7 @@ _No start-state branch: begins from the current pose._
 ### `/tornado` - 5.0s
 Orbs: `spiral` 0.00-0.80s (speed 1.6) -> `vortex` 0.80-end (speed 2.2)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'tornado' {
                 $t = $State.TrickTime
@@ -563,7 +563,7 @@ _No start-state branch: begins from the current pose._
 ### `/rosette` - 5.0s
 Orbs: `spiro-calm` 0.00-0.90s (speed 0.9) -> `spiro-rose` 0.90-end (speed 0.7)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'rosette' {
                 $t = $State.TrickTime
@@ -577,7 +577,7 @@ _No start-state branch: begins from the current pose._
 ### `/lotus` - 5.0s
 Orbs: `spiro-contract` 0.00-0.90s (speed 0.9) -> `spiro-bloom` 0.90-end (speed 0.7)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'lotus' {
                 $t = $State.TrickTime
@@ -591,7 +591,7 @@ _No start-state branch: begins from the current pose._
 ### `/weave` - 5.0s
 Orbs: `spiro-draw` 0.00-1.10s (speed 1.3) -> `spiro-helix` 1.10-end (speed 1.0)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'weave' {
                 $t = $State.TrickTime
@@ -605,7 +605,7 @@ _No start-state branch: begins from the current pose._
 ### `/bloom` - 5.0s
 Orbs: `spiro-bloom` 0.00-1.30s (speed 0.7) -> `flower` 1.30-end (speed 0.8)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'bloom' {
                 $t = $State.TrickTime
@@ -619,7 +619,7 @@ _No start-state branch: begins from the current pose._
 ### `/comet` - 5.0s
 Orbs: `spiro-shard` 0.00-1.20s (speed 1.8) -> `spiro-scan` 1.20-end (speed 1.2)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'comet' {
                 $t = $State.TrickTime
@@ -637,7 +637,7 @@ _No start-state branch: begins from the current pose._
 ### `/strobe` - 5.0s
 Orbs: `burst` 0.00-0.80s (speed 2.4) -> `star` 0.80-1.60s (speed 1.6) -> `pulse` 1.60-end (speed 1.8)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'strobe' {
                 $t = $State.TrickTime
@@ -651,7 +651,7 @@ _No start-state branch: begins from the current pose._
 ### `/cascade` - 5.0s
 Orbs: `vortex` 0.00-1.00s (speed 1.6) -> `double-ring` 1.00-2.60s (speed 1.0) -> `zigzag` 2.60-end (speed 1.4)
 
-Pea timeline (`Update-SlopTrickState`):
+Sloppy timeline (`Update-SlopTrickState`):
 ```powershell
             'cascade' {
                 $t = $State.TrickTime

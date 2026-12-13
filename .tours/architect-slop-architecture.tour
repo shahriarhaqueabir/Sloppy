@@ -19,7 +19,7 @@
       "file": "src/Slop.ps1",
       "line": 6,
       "title": "Composition Root: dot-source, then bind the visual tree",
-      "description": "**Situation:** the shell loads WPF assemblies and dotsources the six modules into script scope, then binds named elements from the XAML tree. **Mechanism:** the shell owns both the XAML and the mirroring of every downstream layer onto those elements. **Implication:** all layers converge here, so visual bugs surface here. **Gotcha:** the control dots are misnamed \u2014 SettingsDot maximizes, PinDot collapses to the pea, and CloseDot minimizes to tray."
+      "description": "**Situation:** the shell loads WPF assemblies and dotsources the six modules into script scope, then binds named elements from the XAML tree. **Mechanism:** the shell owns both the XAML and the mirroring of every downstream layer onto those elements. **Implication:** all layers converge here, so visual bugs surface here. **Gotcha:** the control dots are misnamed \u2014 SettingsDot maximizes, PinDot collapses to Sloppy, and CloseDot minimizes to tray."
     },
     {
       "file": "src/Slop.Motion.ps1",
@@ -43,13 +43,13 @@
       "file": "src/Slop.Frame.ps1",
       "line": 199,
       "title": "Frame by Frame: Build() morphs blob into frame",
-      "description": "**Situation:** Build runs on every membrane update at a fixed 1/120s substep. **Mechanism:** open eases the corner radius from near-circle to rounded rectangle, amplitude ramps with the opening, and each point is offset along its normal then hard-clamped inside the window. B\u00e9zier control points are clamped too, so the sampled curve cannot escape by the convex-hull property. Near-critically damped springs grow the body, while ContentOpacity delays chat until the body covers the content rect. **Implication:** the pea grows into the chat frame without clipped goo or flashing content. **Gotcha:** Slop.Silhouette.ps1 stores outline data but is not used at runtime; the live path comes from SlopFrame."
+      "description": "**Situation:** Build runs on every membrane update at a fixed 1/120s substep. **Mechanism:** open eases the corner radius from near-circle to rounded rectangle, amplitude ramps with the opening, and each point is offset along its normal then hard-clamped inside the window. B\u00e9zier control points are clamped too, so the sampled curve cannot escape by the convex-hull property. Near-critically damped springs grow the body, while ContentOpacity delays chat until the body covers the content rect. **Implication:** Sloppy grows into the chat frame without clipped goo or flashing content. **Gotcha:** Slop.Silhouette.ps1 stores outline data but is not used at runtime; the live path comes from SlopFrame."
     },
     {
       "file": "src/Slop.Face.ps1",
       "line": 280,
       "title": "Face Layer: twelve decorative 'alive' pixels",
-      "description": "**Situation:** New-SlopFaceLayer builds 12 hit-test-invisible ellipses seeded by tick count. **Mechanism:** Update-SlopFaceLayer repositions them by scattered/ring/cluster/line/spiral pattern and freezes them for attention signals. The shell centres the layer on the compact pea and fades it with a radial opacity mask instead of a hard clip. **Implication:** idle phases map to recognizable patterns without a literal face, and the golden-angle spiral carries thinking/approval states. **Gotcha:** these are decoration, not eyes/nose/mouth; the spec explicitly forbids reading them as a literal face."
+      "description": "**Situation:** New-SlopFaceLayer builds 12 hit-test-invisible ellipses seeded by tick count. **Mechanism:** Update-SlopFaceLayer repositions them by scattered/ring/cluster/line/spiral pattern and freezes them for attention signals. The shell centres the layer on the compact Sloppy and fades it with a radial opacity mask instead of a hard clip. **Implication:** idle phases map to recognizable patterns without a literal face, and the golden-angle spiral carries thinking/approval states. **Gotcha:** these are decoration, not eyes/nose/mouth; the spec explicitly forbids reading them as a literal face."
     },
     {
       "file": "src/Slop.Lifecycle.ps1",
@@ -91,7 +91,7 @@
       "file": "src/Slop.ps1",
       "line": 1596,
       "title": "Window Workflow: expand, collapse, maximize, tray",
-      "description": "**Situation:** the same pea becomes a 760x540 chat frame, a large preset inset from the work area, or a tray icon. **Mechanism:** Expand-Chat opens the membrane from the pea origin; Collapse-Chat reverses it; Minimize-ToTray creates the NotifyIcon. The deck can expand to the full chat height and hide chat until it collapses, then restores the exact pane height and mode. Header controls trigger these actions. **Implication:** manual resizes are remembered and compact size is restored after collapse. **Gotcha:** shortcut chips only insert text through Insert-SlopShortcut; they never execute a command."
+      "description": "**Situation:** the same Sloppy becomes a 760x540 chat frame, a large preset inset from the work area, or a tray icon. **Mechanism:** Expand-Chat opens the membrane from the Sloppy origin; Collapse-Chat reverses it; Minimize-ToTray creates the NotifyIcon. The deck can expand to the full chat height and hide chat until it collapses, then restores the exact pane height and mode. Header controls trigger these actions. **Implication:** manual resizes are remembered and compact size is restored after collapse. **Gotcha:** shortcut chips only insert text through Insert-SlopShortcut; they never execute a command."
     },
     {
       "file": "src/Slop.ps1",
@@ -103,7 +103,7 @@
       "file": "src/Slop.ps1",
       "line": 1284,
       "title": "Frame by Frame: Apply-SlopMotion is the draw call",
-      "description": "**Situation:** Apply-SlopMotion is the last step before pixels. **Mechanism:** it syncs the effective signal and animates brushes/glyph visibility, maps springs to scale and angle, translates the pea, updates membrane mood and BodyPath, toggles pea versus body at closure, and drives bubble entrance springs. **Implication:** every layer above is visible here in one place. **Gotcha:** reduced motion snaps springs and sets membrane motion scale to zero, so the same draw call stays still on request."
+      "description": "**Situation:** Apply-SlopMotion is the last step before pixels. **Mechanism:** it syncs the effective signal and animates brushes/glyph visibility, maps springs to scale and angle, translates Sloppy, updates membrane mood and BodyPath, toggles Sloppy versus body at closure, and drives bubble entrance springs. **Implication:** every layer above is visible here in one place. **Gotcha:** reduced motion snaps springs and sets membrane motion scale to zero, so the same draw call stays still on request."
     },
     {
       "title": "Next Steps",

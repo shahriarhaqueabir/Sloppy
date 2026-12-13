@@ -128,7 +128,7 @@ $xaml = @'
           <Button x:Name="PinDot" Width="18" Height="18" Margin="0,0,4,0"
                   Style="{StaticResource SlopButton}" Background="#33BFDBFE"
                   BorderThickness="1" BorderBrush="#55FFFFFF" Cursor="Hand" FontSize="9" FontWeight="Bold"
-                  Content="_" ToolTip="Minimize to blob" AutomationProperties.Name="Collapse Slop to pea"/>
+                  Content="_" ToolTip="Minimize to blob" AutomationProperties.Name="Collapse to compact Sloppy"/>
           <Button x:Name="CloseDot" Width="18" Height="18"
                   Style="{StaticResource SlopButton}" Background="#33BFDBFE"
                   BorderThickness="1" BorderBrush="#55FFFFFF" Cursor="Hand" FontSize="9" FontWeight="Bold"
@@ -196,7 +196,7 @@ $xaml = @'
             Background="Transparent" Cursor="SizeNWSE" ToolTip="Resize"/>
 
 
-    <!-- Idle pea shapes (only one visible) -->
+    <!-- Idle Sloppy shapes (only one visible) -->
     <Canvas x:Name="PeaCanvas" Width="26" Height="26" Canvas.Left="262" Canvas.Top="237" Cursor="Hand">
       <Rectangle x:Name="ShapeSquare" Width="26" Height="26" Fill="#3B82F6" Visibility="Visible" RenderTransformOrigin="0.5,0.5">
         <Rectangle.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Rectangle.RenderTransform>
@@ -334,7 +334,7 @@ function Update-SlopFrameClip {
     if ($script:Membrane) { $script:Membrane.SetFrame([float]$Frame.Width, [float]$Frame.Height) }
 }
 
-# The idle pea and its shadow must stay inside the window at every size.
+# The idle Sloppy and its shadow must stay inside the window at every size.
 # Hardcoded coordinates were left behind when the window was shrunk, which
 # clipped the only visible collapsed element entirely.
 function Update-PeaAnchor {
@@ -346,17 +346,17 @@ function Update-PeaAnchor {
     [System.Windows.Controls.Canvas]::SetTop($GroundShadow, [Math]::Max(0.0, ($h - 26.0) / 2.0 + 24.0))
 }
 
-# Growth origin used by the membrane: the pea's centre in window coordinates.
-# The pea sits at the window centre, so the body unfurls from the middle.
+# Growth origin used by the membrane: Sloppy's centre in window coordinates.
+# Sloppy sits at the window centre, so the body unfurls from the middle.
 function Get-SlopPeaOrigin {
     $w = [Math]::Max(26.0, $window.ActualWidth)
     $h = [Math]::Max(26.0, $window.ActualHeight)
     return @(([float](($w - 26.0) / 2.0 + 13.0)), ([float](($h - 26.0) / 2.0 + 13.0)))
 }
 
-# The particle layer follows the compact pea: a small aura square centred on
+# The particle layer follows the compact Sloppy: a small aura square centred on
 # it. Called from mode/size hooks and once per tick so the region tracks the
-# pea as it moves.
+# Sloppy as it moves.
 function Update-SlopFaceRegion {
     if (-not $script:FaceLayer) { return }
     $layer = $script:FaceLayer
@@ -365,8 +365,8 @@ function Update-SlopFaceRegion {
         if ($idx -lt 0) { $idx = 0 }
         $Stage.Children.Insert($idx, $layer)
     }
-    # The pea is the pet's only face surface now; chat has its own window, so
-    # the particle field always uses the compact aura around the pea.
+    # Sloppy is the pet's only face surface now; chat has its own window, so
+    # the particle field always uses the compact aura around Sloppy.
     $w = [double](Get-SlopDesignToken -Name 'face.region.compact')
     $h = $w
     $px = [System.Windows.Controls.Canvas]::GetLeft($PeaCanvas)
@@ -1227,7 +1227,7 @@ function Set-SlopVisualFromSignal {
     # 'working' reuses the thinking motion feel.
     $mood = if ($Signal.Color -eq 'working') { 'thinking' } else { $Signal.Color }
     Set-SlopMotionMood -State $script:Motion -Mood $mood
-    # Automatic pet reactions: let the pea react to real events, but never
+    # Automatic pet reactions: let Sloppy react to real events, but never
     # interrupt an explicit user-command trick.
     if ($script:Motion -and -not $script:ReducedMotion -and -not $script:Motion.Trick) {
         switch ($Signal.Color) {

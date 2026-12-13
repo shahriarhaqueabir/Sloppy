@@ -79,7 +79,7 @@ $script:SlopFaceAngular = @{
 | 0.00-0.75 | 0.75 | `ring` | 0.8 |
 | 0.75-end | 99 | `burst` | 1.6 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 
 Start state (`Invoke-SlopTrick`):
@@ -100,7 +100,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.75-1.40 | 1.4 | `burst` | 1.8 |
 | 1.40-end | 99 | `spiro-bloom` | 0.9 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:528` $State.Lean.Target = 22.0 * [Math]::Sin($beat)
 `Slop.Motion.ps1:531` $State.Wobble.Target = 0.18
@@ -121,7 +121,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.00-0.75 | 0.75 | `spiral` | 1.4 |
 | 0.75-end | 99 | `vortex` | 1.8 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:552` $State.Lean.Target = $State.Lean.Value
 `Slop.Motion.ps1:553` $State.Wobble.Target = 0.24 * (1.0 - $p)
@@ -145,7 +145,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.75-2.80 | 2.8 | `wave` | 0.8 |
 | 2.80-end | 99 | `orbit` | 0.7 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:572` $State.Lean.Target = 24.0 * [Math]::Sin($wave)
 `Slop.Motion.ps1:573` $State.Wobble.Target = 0.12
@@ -165,7 +165,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.00-0.90 | 0.9 | `ring` | 1.0 |
 | 0.90-end | 99 | `double-ring` | 0.7 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:580` $State.Squash.Target = 1.0 - 0.34 * [Math]::Abs([Math]::Sin($nod))
 `Slop.Motion.ps1:581` $State.Puff.Target = 1.0 + 0.16 * [Math]::Sin($nod)
@@ -182,7 +182,7 @@ Start state (`Invoke-SlopTrick`):
 |---|---:|---|---:|
 | 0.00-end | 99 | `x` | 0.9 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:586` $State.Lean.Target = 22.0 * [Math]::Sin($shake)
 `Slop.Motion.ps1:587` $State.Wobble.Target = 0.18
@@ -201,7 +201,7 @@ Start state (`Invoke-SlopTrick`):
 | 1.20-3.00 | 3 | `wave` | 1.0 |
 | 3.00-end | 99 | `zigzag` | 1.3 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:592` $State.Lean.Target = 16.0 * [Math]::Sin($wig)
 `Slop.Motion.ps1:593` $State.Wobble.Target = 0.28
@@ -220,7 +220,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.00-0.75 | 0.75 | `crescent` | 0.6 |
 | 0.75-end | 99 | `cluster` | 0.5 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:600` $State.Squash.Target = 0.68
 `Slop.Motion.ps1:601` $State.Lean.Target = 14.0
@@ -245,7 +245,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.00-0.75 | 0.75 | `burst` | 2.0 |
 | 0.75-end | 99 | `cross` | 1.0 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:616` $State.Squash.Target = 0.50
 `Slop.Motion.ps1:617` $State.Wobble.Target = 0.34
@@ -269,7 +269,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.00-1.00 | 1 | `breath` | 0.4 |
 | 1.00-end | 99 | `crescent` | 0.3 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:633` $State.Lean.Target = 8.0 + 2.0 * [Math]::Sin($t * 1.5)
 `Slop.Motion.ps1:634` $State.Squash.Target = 0.84
@@ -290,7 +290,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.75-1.00 | 1 | `scattered` | 0.8 |
 | 1.00-end | 99 | `burst` | 1.4 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:641` $State.Lean.Target = -24.0
 `Slop.Motion.ps1:642` $State.Squash.Target = 0.86
@@ -317,7 +317,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.75-1.50 | 1.5 | `star` | 1.2 |
 | 1.50-end | 99 | `spiro-bloom` | 0.9 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:663` $State.Lean.Target = 18.0 * [Math]::Sin($beat)
 `Slop.Motion.ps1:664` $State.Wobble.Target = 0.24
@@ -338,7 +338,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.00-0.75 | 0.75 | `line` | 1.2 |
 | 0.75-end | 99 | `helix` | 1.0 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:674` $State.Lean.Target = 28.0 * [Math]::Sin($State.TrickTime * 18.0)
 `Slop.Motion.ps1:675` $State.Wobble.Target = 0.20
@@ -359,7 +359,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.00-0.75 | 0.75 | `helix` | 0.8 |
 | 0.75-end | 99 | `pulse` | 0.8 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:687` $State.Squash.Target = if ($t -lt 2.0) { 1.45 } else { 1.0 }
 `Slop.Motion.ps1:688` $State.Puff.Target = if ($t -lt 2.0) { 1.18 } else { 1.0 }
@@ -379,7 +379,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.00-0.75 | 0.75 | `pulse` | 1.0 |
 | 0.75-end | 99 | `cluster` | 0.6 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:695` $State.Squash.Target = if ($t -lt 2.0) { 0.40 } else { 1.0 }
 `Slop.Motion.ps1:696` $State.Wobble.Target = if ($t -lt 0.4) { 0.30 } else { 0.08 }
@@ -399,7 +399,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.00-0.75 | 0.75 | `heart` | 0.8 |
 | 0.75-end | 99 | `orbit` | 0.9 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:702` $State.Lean.Target = -18.0 * [Math]::Sin($t * 6.0)
 `Slop.Motion.ps1:703` $State.Squash.Target = 1.0 + 0.08 * [Math]::Sin($t * 10.0)
@@ -420,7 +420,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.87-2.20 | 2.2 | `burst` | 2.4 |
 | 2.20-end | 99 | `spiro-bloom` | 1.0 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:711` $State.Puff.Target = 1.0 + 1.5 * $g
 `Slop.Motion.ps1:712` $State.Squash.Target = 1.0 + 0.08 * $g
@@ -451,7 +451,7 @@ Start state (`Invoke-SlopTrick`):
 | 0.00-0.80 | 0.8 | `heart` | 1.0 |
 | 0.80-end | 99 | `pulse` | 0.9 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:739` $State.Squash.Target = 1.0 - 0.18 * $beat
 `Slop.Motion.ps1:740` $State.Puff.Target = 1.0 + 0.10 * $beat
@@ -466,7 +466,7 @@ No start-state branch - it begins from the current pose.
 | 0.00-1.20 | 1.2 | `orbit` | 1.2 |
 | 1.20-end | 99 | `double-ring` | 0.8 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:744` $State.Lean.Target = 20.0 * [Math]::Sin($State.TrickTime * 2.2)
 `Slop.Motion.ps1:745` $State.Squash.Target = 1.06
@@ -481,7 +481,7 @@ No start-state branch - it begins from the current pose.
 | 0.00-0.80 | 0.8 | `spiral` | 1.6 |
 | 0.80-end | 99 | `vortex` | 2.2 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:753` $State.Lean.Target = 24.0 * [Math]::Sin(8.0 * $t + 0.5 * $t * $t)
 `Slop.Motion.ps1:754` $State.Wobble.Target = 0.30
@@ -496,7 +496,7 @@ No start-state branch - it begins from the current pose.
 | 0.00-0.90 | 0.9 | `spiro-calm` | 0.9 |
 | 0.90-end | 99 | `spiro-rose` | 0.7 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:763` $State.Lean.Target = 18.0 * [Math]::Sin(1.9 * $t)
 `Slop.Motion.ps1:764` $State.Squash.Target = 1.03 + 0.03 * [Math]::Sin(3.8 * $t)
@@ -511,7 +511,7 @@ No start-state branch - it begins from the current pose.
 | 0.00-0.90 | 0.9 | `spiro-contract` | 0.9 |
 | 0.90-end | 99 | `spiro-bloom` | 0.7 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:769` $State.Puff.Target = 1.0 + 0.12 * [Math]::Sin(1.6 * $t)
 `Slop.Motion.ps1:770` $State.Squash.Target = 1.02
@@ -526,7 +526,7 @@ No start-state branch - it begins from the current pose.
 | 0.00-1.10 | 1.1 | `spiro-draw` | 1.3 |
 | 1.10-end | 99 | `spiro-helix` | 1.0 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:775` $State.Lean.Target = 16.0 * [Math]::Sin(2.4 * $t)
 `Slop.Motion.ps1:776` $State.ShadowScale.Target = 1.06
@@ -541,7 +541,7 @@ No start-state branch - it begins from the current pose.
 | 0.00-1.30 | 1.3 | `spiro-bloom` | 0.7 |
 | 1.30-end | 99 | `flower` | 0.8 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:781` $State.Puff.Target = 1.0 + 0.18 * [Math]::Sin(1.2 * $t)
 `Slop.Motion.ps1:782` $State.Squash.Target = 1.0 - 0.06 * [Math]::Sin(1.2 * $t)
@@ -556,7 +556,7 @@ No start-state branch - it begins from the current pose.
 | 0.00-1.20 | 1.2 | `spiro-shard` | 1.8 |
 | 1.20-end | 99 | `spiro-scan` | 1.2 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:787` $State.Lean.Target = 22.0 * [Math]::Sin(2.0 * $t)
 `Slop.Motion.ps1:788` $State.Squash.Target = 1.04
@@ -572,7 +572,7 @@ No start-state branch - it begins from the current pose.
 | 0.80-1.60 | 1.6 | `star` | 1.6 |
 | 1.60-end | 99 | `pulse` | 1.8 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:797` $State.Puff.Target = 1.0 + 0.16 * (0.5 + 0.5 * [Math]::Sin(11.0 * $t))
 `Slop.Motion.ps1:798` $State.Lean.Target = 4.0 * [Math]::Sin(7.0 * $t)
@@ -588,7 +588,7 @@ No start-state branch - it begins from the current pose.
 | 1.00-2.60 | 2.6 | `double-ring` | 1.0 |
 | 2.60-end | 99 | `zigzag` | 1.4 |
 
-Pea knobs (`Update-SlopMotionState`):
+Sloppy knobs (`Update-SlopMotionState`):
 
 `Slop.Motion.ps1:803` $State.Lean.Target = 20.0 * [Math]::Sin(1.7 * $t)
 `Slop.Motion.ps1:804` $State.Wobble.Target = 0.24

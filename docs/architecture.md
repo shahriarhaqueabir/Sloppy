@@ -42,7 +42,7 @@ an HTTP API.
 
 Slop is the **face**. OpenCode is the **brain and hands**.
 
-Slop keeps the pea, its visual language, the chat surface, and the input box. It does
+Slop keeps Sloppy, its visual language, the chat surface, and the input box. It does
 not implement tools, permissions, memory storage, web search, browser automation, or
 workflow orchestration. A thin bridge connects Slop's existing streaming request path
 to `opencode serve`, translating OpenCode events into the deltas and signals Slop
@@ -104,7 +104,7 @@ are per-session config, so local stays the default).
 
 ```
 Slop (WPF, pwsh -STA)
-  pea + bubble + input + signals
+  Sloppy + bubble + input + signals
         │  route decision
         ├─ local (Tier 1) ── llama.cpp b12676 ── Gemma-4-E2B Q4_0 (downloaded GGUF)
         │   localhost:18080, model + optional mmproj, ctx 8192/16384/32768
@@ -286,11 +286,11 @@ tokens and acknowledgement cards remain future work.
 
 Other current visual behavior:
 
-- the compact pea has no literal face: its ~12 drifting pixels are decorative
+- the compact Sloppy has no literal face: its ~12 drifting pixels are decorative
   "alive" dots, not eyes/nose/mouth. Chat bubbles and System Sense alerts may use
   emoji;
 - the ~12 decorative pixels are confined to a rounded 48x48 region around the
-  compact pea or clipped to the membrane path when expanded, and follow the
+  compact Sloppy or clipped to the membrane path when expanded, and follow the
   golden-angle `spiral` pattern while thinking or awaiting approval;
 - the expanded chat surface is a 48-point coupled-spring membrane
   (`src/Slop.Frame.ps1`) with an 18 px goo margin. Every point is hard-clamped
@@ -317,10 +317,10 @@ Thought bubbles are reserved for these alerts — no canned facts, jokes or tips
 
 ### Pane views, capability deck and confirmed exit
 
-The WPF shell owns three views: the compact pea, `Extended` chat (the pet stays
+The WPF shell owns three views: the compact Sloppy, `Extended` chat (the pet stays
 visible at the exact click point), and `Full` chat — fills the work area of the display the window is on. Both chat panes drag by a
 transparent top grip; `src/Slop.PaneMovement.ps1` clamps only the pane and stores
-and restores the pet rect, so entering Full hides the pea and leaving restores
+and restores the pet rect, so entering Full hides Sloppy and leaving restores
 it exactly.
 
 The chat pane has four rows: chrome, control deck, transcript, composer. The
@@ -405,7 +405,7 @@ the request and does not depend on a machine-level personality file.
   (Unresolved. Provider/model remain per-session OpenCode config; local is default.)
 - Should reminders use the experimental automations API, or a simpler local timer?
   (Unresolved; belongs to Phase 4.)
-- Should approval requests surface in the pea, or stay in the OpenCode TUI for v1?
+- Should approval requests surface in Sloppy, or stay in the OpenCode TUI for v1?
   (**Resolved:** in-chat approval card, `Allow once` / `Reject` only.)
 - Does the companion persona need its own memory store, or are session history plus
   `AGENTS.md`/skills sufficient? (**Resolved for this slice:** no Slop-owned store;

@@ -13,7 +13,7 @@ Every body motion is authored as a deviation from its rest pose (1.0 for the sca
 | Applies to | Squash, Puff, Wobble, Lean, ShadowScale, ShadowAlpha, idle lateral sway |
 | Rest poses | Fixed points: `1.0` stays `1.0`, `0` stays `0` |
 | Untouched | Spring stiffness/damping, hold times, durations, hop velocities, orb speeds |
-| Scope | Compact pea body. The expanded membrane keeps its own C# physics |
+| Scope | Compact Sloppy body. The expanded membrane keeps its own C# physics |
 
 So a `Squash 0.85` target on screen is `0.79`, and a `Lean 20` is `28` degrees. Change the one constant to retune the whole body.
 

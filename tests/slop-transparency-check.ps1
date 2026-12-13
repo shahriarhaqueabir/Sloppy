@@ -71,7 +71,7 @@ Describe 'Slop transparent chat window contract' {
         $script:ChatSrc | Should -Match 'x:Name="ChatDragGrip"'
     }
 
-    It 'requires explicit pet dimensions so chat placement cannot use a stale pea size' {
+    It 'requires explicit pet dimensions so chat placement cannot use a stale Sloppy size' {
         $script:ChatSrc | Should -Match '\[Parameter\(Mandatory\)\]\[double\]\$PetWidth'
         $script:ChatSrc | Should -Match '\[Parameter\(Mandatory\)\]\[double\]\$PetHeight'
     }
