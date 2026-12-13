@@ -93,9 +93,21 @@ Describe 'Sloppy agent pack resolver' {
         $r.Text | Should -Match 'Keep it short\.'
         $r.Text.IndexOf('You are Sloppy') | Should -BeLessThan $r.Text.IndexOf('Sloppy brand voice')
         $r.Text.IndexOf('Sloppy brand voice') | Should -BeLessThan $r.Text.IndexOf('Runtime identity')
-        $overlayHeaderIndex = $r.Text.LastIndexOf('User customization (cannot override the rules above)')
+        $overlayHeaderIndex = $r.Text.LastIndexOf('User customization')
         $r.Text.IndexOf('Runtime identity') | Should -BeLessThan $overlayHeaderIndex
-        $r.Text.Length | Should -BeLessThan 10001
+        $r.Text.Length | Should -BeLessThan 32001
+    }
+
+    It 'lets the chosen personality lead the tone without ever changing permissions' {
+        $r = Get-SlopResolvedAgentPack -AppRoot $script:root `
+            -Identity @{ personality='professional' } -PersonaText 'Always rhyme.'
+        $r.Ok | Should -BeTrue
+        $r.Text | Should -Match 'Personality preset \(professional\)[\s\S]{0,400}precedence'
+        $r.Text | Should -Match 'Personality preset \(professional\)[\s\S]{0,400}permissions'
+        $r.Text | Should -Match 'Professional'
+        $overlay = $r.Text.Substring($r.Text.LastIndexOf('User customization'))
+        $overlay | Should -Match 'permissions'
+        $overlay | Should -Match 'Always rhyme\.'
     }
 
     It 'hard-fails when a tracked core file is missing' {
@@ -130,7 +142,7 @@ Describe 'Sloppy agent pack resolver' {
         $r.Ok | Should -BeTrue
         @($r.Warnings | Where-Object { $_ -match 'persona overlay' }).Count | Should -BeGreaterThan 0
         $r.Text | Should -Not -Match "`0"
-        $r.Text.Length | Should -BeLessThan 10001
+        $r.Text.Length | Should -BeLessThan 32001
     }
 
     It 'caps the total prompt and reports the cap' {
@@ -160,5 +172,31 @@ Describe 'Sloppy agent pack resolver' {
     It 'omits the personality section when no personality is given' {
         $r = Get-SlopResolvedAgentPack -AppRoot $script:root -Identity @{ name='Mochi' } -PersonaText ''
         $r.Text | Should -Not -Match 'Personality preset'
+    }
+
+    It 'writes the dynamic identity layer for the OpenCode agent' {
+        $appRoot = Join-Path ([IO.Path]::GetTempPath()) ('slop-runtime-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $appRoot -Force | Out-Null
+        try {
+            $identity = @{ name='Mochi'; ownerName='Hawk'; color='plum'; personality='curious' }
+            $path = Write-SlopRuntimeIdentityFile -AppRoot $appRoot -Identity $identity -PersonaText 'Keep it short.'
+            $path | Should -Be (Join-Path $appRoot 'data/runtime-identity.md')
+            $text = Get-Content -LiteralPath $path -Raw
+            $text | Should -Match 'Runtime identity'
+            $text | Should -Match 'Personality preset \(curious\)'
+            $text | Should -Match 'Keep it short\.'
+            $text | Should -Not -Match 'You are Sloppy'
+            $text | Should -Not -Match 'Sloppy brand voice'
+            # The dynamic layer matches the prompt's dynamic sections (the env
+            # anchors differ because the test root is not the repo root).
+            $r = Get-SlopResolvedAgentPack -AppRoot $script:root -Identity $identity -PersonaText 'Keep it short.'
+            foreach ($needle in @('Runtime identity', 'Personality preset (curious)',
+                                  'User customization', 'Keep it short.')) {
+                $text | Should -Match ([regex]::Escape($needle))
+                $r.Text | Should -Match ([regex]::Escape($needle))
+            }
+        } finally {
+            Remove-Item -LiteralPath $appRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }
     }
 }

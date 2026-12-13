@@ -9,7 +9,7 @@ Describe 'Slop control deck' {
     It 'exposes exactly the six accepted sections' {
         $sections = Get-SlopControlDeckSections
         @($sections).Count | Should -Be 6
-        @($sections).Name | Should -Be @('Overview','Settings','Data','Tools & Skills','Under the hood','Exit')
+        @($sections).Name | Should -Be @('Overview','Settings','Customize','Privacy','Tools & Skills','Exit')
     }
 
     It 'declares the six capability toggles in the deck' {
@@ -71,7 +71,7 @@ Describe 'Slop control deck' {
     }
 
     It 'declares six section buttons and six toggle controls in chat XAML' {
-        foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckDataButton','DeckToolsButton','DeckExitButton',
+        foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckExitButton',
                             'WorkspaceFilesToggle','WebAccessToggle','ShellCommandsToggle','SkillsPluginsToggle','SubagentsTasksToggle','ExternalFoldersToggle','SystemToolsToggle')) {
             $script:ChatSrc | Should -Match ([regex]::Escape('x:Name="' + $name + '"'))
         }
@@ -182,22 +182,19 @@ Describe 'Slop control deck' {
     It 'keeps the deck body independent of the view and section switches away from transcript visibility' {
         $script:ShellSrc | Should -Not -Match '\$script:ChatDeckOpen\s*=\s*\(\$Mode -eq ''Full''\)'
         $section = [regex]::Match($script:ShellSrc,
-            'function Set-SlopControlDeckSection[\s\S]{0,2400}(?=\r?\nfunction )').Value
+            'function Set-SlopControlDeckSection[\s\S]{0,4200}(?=\r?\nfunction )').Value
         $section | Should -Not -Match 'ChatScroll\.Visibility'
         $section | Should -Match 'DeckOverviewButton'
         $section | Should -Match 'Background'
     }
 
-    It 'wires deck collapse, voice save and model save handlers' {
-        foreach ($fragment in @('DeckCollapseButton','DeckVoiceSaveButton','DeckModelSaveButton',
-                                'Save-SlopDeckVoice','Save-SlopDeckModel','Update-SlopDeckSettingsUi')) {
+    It 'wires deck collapse and model save handlers' {
+        foreach ($fragment in @('DeckCollapseButton','DeckModelSaveButton',
+                                'Save-SlopDeckModel','Update-SlopDeckSettingsUi')) {
             $script:ShellSrc | Should -Match ([regex]::Escape($fragment))
         }
-        $voiceSave = [regex]::Match($script:ShellSrc,
-            'function Save-SlopDeckVoice[\s\S]{0,2400}(?=\r?\nfunction )').Value
         $modelSave = [regex]::Match($script:ShellSrc,
             'function Save-SlopDeckModel[\s\S]{0,2400}(?=\r?\nfunction )').Value
-        $voiceSave | Should -Not -Match 'Show-SlopDestination|Open-SlopChatWindow'
         $modelSave | Should -Match 'Set-SlopTierConfig'
         $modelSave | Should -Not -Match 'Show-SlopDestination|Open-SlopChatWindow'
     }
@@ -309,7 +306,7 @@ Describe 'Slop control deck' {
 
     It 'never changes transcript visibility from a section switch' {
         $section = [regex]::Match($script:ShellSrc,
-            'function Set-SlopControlDeckSection[\s\S]{0,2400}(?=\r?\nfunction )').Value
+            'function Set-SlopControlDeckSection[\s\S]{0,4200}(?=\r?\nfunction )').Value
         $section | Should -Not -Match 'ChatScroll\.Visibility'
         $section | Should -Not -Match 'ChatInputChrome\.Visibility'
     }
@@ -362,7 +359,7 @@ Describe 'Slop control deck' {
 
     It 'refreshes the switches when Tools opens or the brain is saved' {
         $section = [regex]::Match($script:ShellSrc,
-            'function Set-SlopControlDeckSection[\s\S]{0,2600}(?=\r?\nfunction )').Value
+            'function Set-SlopControlDeckSection[\s\S]{0,4200}(?=\r?\nfunction )').Value
         $section | Should -Match 'Initialize-SlopControlDeckToggles'
         $brain = [regex]::Match($script:ShellSrc,
             'function Save-SlopBrain[\s\S]{0,3200}(?=\r?\nfunction )').Value

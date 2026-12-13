@@ -1,6 +1,6 @@
 # Animation and motion - every trick and orb pattern
 
-Generated from `src/Slop.Motion.ps1` and `src/Slop.Face.ps1` on 2026-12-12 18:59. Regenerate with `pwsh -File tools/gen-animation-motion.ps1`.
+Generated from `src/Slop.Motion.ps1` and `src/Slop.Face.ps1` on 2026-12-13 01:10. Regenerate with `pwsh -File tools/gen-animation-motion.ps1`.
 
 Resolution order in `$script:SlopSendAction` (`src/Slop.ps1`): tricks first (`Resolve-SlopTrickCommand`), then orb patterns (`Resolve-SlopOrbCommand`: one command per pattern plus `/orb <pattern>`), then feel states (`Resolve-SlopFeelCommand`). Because tricks win, `/wave` is the trick; the orb is `/orb wave`.
 

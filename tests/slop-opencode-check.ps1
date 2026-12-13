@@ -40,6 +40,8 @@ Assert-True ($agent.system -match '\{file:\.\./agent/SLOPPY\.md\}') 'fallback co
 Assert-True ($agent.system -match '\{file:\.\./agent/BRAND\.md\}') 'fallback config loads Sloppy brand voice from the app root'
 Assert-True ($agent.system -notmatch 'jes-e-(personality|index)\.md') 'fallback config does not inherit Jes-E identity files'
 Assert-True ($agent.system -match 'Sloppy') 'fallback config still names Sloppy'
+Assert-True ($agent.system -match '\{file:\.\./data/runtime-identity\.md\}') 'fallback config loads the runtime identity layer'
+Assert-True ($agent.system -match 'abilities/companion-voice\.md') 'fallback config loads the ability cards'
 
 $allows = @($agent.permissions | Where-Object { $_.effect -eq 'allow' })
 Assert-True ($allows.Count -eq 1) 'agent has exactly one allow rule'

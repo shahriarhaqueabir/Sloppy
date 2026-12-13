@@ -84,28 +84,19 @@ $frozenOpacityB = @($face.Children | ForEach-Object { '{0:F4}' -f $_.Opacity }) 
 Assert-True ($frozenOpacityA -eq $frozenOpacityB) 'frozen radial opacity is stable across time'
 
 foreach ($case in @(
-    @{ T = 0.0;    Want = 'spiro-calm' }, @{ T = 3.99;  Want = 'spiro-calm' },
-    @{ T = 4.0;    Want = 'heart' },      @{ T = 13.99; Want = 'heart' },
-    @{ T = 14.0;   Want = 'flower' },     @{ T = 23.99; Want = 'flower' },
-    @{ T = 24.0;   Want = 'breath' },     @{ T = 33.99; Want = 'breath' },
-    @{ T = 34.0;   Want = 'spiro-rose' }, @{ T = 45.99; Want = 'spiro-rose' },
-    @{ T = 46.0;   Want = 'wave' },       @{ T = 55.99; Want = 'wave' },
-    @{ T = 56.0;   Want = 'orbit' },      @{ T = 65.99; Want = 'orbit' },
-    @{ T = 66.0;   Want = 'spiro-bloom' },@{ T = 77.99; Want = 'spiro-bloom' },
-    @{ T = 78.0;   Want = 'figure8' },    @{ T = 87.99; Want = 'figure8' },
-    @{ T = 88.0;   Want = 'double-ring' },@{ T = 97.99; Want = 'double-ring' },
-    @{ T = 98.0;   Want = 'helix' },      @{ T = 107.99; Want = 'helix' },
-    @{ T = 108.0;  Want = 'star' },       @{ T = 117.99; Want = 'star' },
-    @{ T = 118.0;  Want = 'spiro-scan' }, @{ T = 127.99; Want = 'spiro-scan' },
-    @{ T = 128.0;  Want = 'diamond' },    @{ T = 137.99; Want = 'diamond' },
-    @{ T = 138.0;  Want = 'crescent' },   @{ T = 149.99; Want = 'crescent' },
-    @{ T = 150.0;  Want = 'spiro-calm' }, @{ T = 3600.0; Want = 'spiro-calm' })) {
+    @{ T = 0.0;    Want = 'spiro-calm' }, @{ T = 9.99;  Want = 'spiro-calm' },
+    @{ T = 10.0;   Want = 'flower' },     @{ T = 19.99; Want = 'flower' },
+    @{ T = 20.0;   Want = 'spiro-rose' }, @{ T = 29.99; Want = 'spiro-rose' },
+    @{ T = 30.0;   Want = 'spiro-bloom' },@{ T = 39.99; Want = 'spiro-bloom' },
+    @{ T = 40.0;   Want = 'double-ring' },@{ T = 49.99; Want = 'double-ring' },
+    @{ T = 50.0;   Want = 'spiro-scan' }, @{ T = 59.99; Want = 'spiro-scan' },
+    @{ T = 60.0;   Want = 'spiro-calm' }, @{ T = 3600.0; Want = 'spiro-calm' })) {
     Assert-True ((Get-SlopIdleFacePattern -Seconds $case.T) -eq $case.Want) "idle at $($case.T)s is $($case.Want)"
 }
 
-Assert-True ((Get-SlopChatFacePattern -Seconds 0.0) -eq 'spiro-orbit') 'chat-open opens with its orbit accent'
-Assert-True ((Get-SlopChatFacePattern -Seconds 2.99) -eq 'spiro-orbit') 'chat-open accent holds for 3 s'
-Assert-True ((Get-SlopChatFacePattern -Seconds 5.0) -eq (Get-SlopIdleFacePattern -Seconds 5.0)) 'chat-open then shares the idle repertoire'
+Assert-True ((Get-SlopChatFacePattern -Seconds 0.0) -eq (Get-SlopIdleFacePattern -Seconds 0.0)) 'chat-open shares the idle repertoire from the start'
+Assert-True ((Get-SlopChatFacePattern -Seconds 2.99) -eq (Get-SlopIdleFacePattern -Seconds 2.99)) 'chat-open has no separate opening accent'
+Assert-True ((Get-SlopChatFacePattern -Seconds 5.0) -eq (Get-SlopIdleFacePattern -Seconds 5.0)) 'chat-open keeps sharing the idle repertoire'
 
 $spiroPatterns = @('smile','spiro-calm','spiro-orbit','spiro-tight','spiro-draw','spiro-helix',
     'spiro-rose','spiro-fade','spiro-shard','spiro-bloom','spiro-heavy','spiro-fever',
@@ -289,17 +280,17 @@ Assert-True ((Get-SlopFacePatternKind -Pattern 'burst') -eq 'dynamic') 'burst is
 Assert-True ((Get-SlopFacePatternKind -Pattern 'vortex') -eq 'dynamic') 'vortex is dynamic'
 Assert-True ((Get-SlopFacePatternKind -Pattern 'random-walk') -eq 'dynamic') 'random-walk is dynamic'
 Assert-True ((Get-SlopFacePatternKind -Pattern 'spiro-rose') -eq 'rosette') 'spiro-rose is a rosette'
-Assert-True ((Get-SlopFaceTransitionSeconds -Style 'fast') -eq 0.20) 'fast transition profile'
-Assert-True ((Get-SlopFaceTransitionSeconds -Style 'normal') -eq 0.35) 'normal transition profile'
-Assert-True ((Get-SlopFaceTransitionSeconds -Style 'elaborate') -eq 0.55) 'elaborate transition profile'
+Assert-True ((Get-SlopFaceTransitionSeconds -Style 'fast') -eq 1.00) 'fast transition profile'
+Assert-True ((Get-SlopFaceTransitionSeconds -Style 'normal') -eq 1.00) 'normal transition profile'
+Assert-True ((Get-SlopFaceTransitionSeconds -Style 'elaborate') -eq 1.60) 'elaborate transition profile'
 
-# The blend uses the profile: a dynamic switch settles quickly, a formation does not.
+# The blend uses the profile: a dynamic switch settles sooner, a formation does not.
 Update-SlopFaceLayer -Target $face -Time 20.0 -Speed 1.0 -Width 96 -Height 96 -Pattern 'scattered'
 Update-SlopFaceLayer -Target $face -Time 20.1 -Speed 1.0 -Width 96 -Height 96 -Pattern 'burst'
-for ($tt = 20.2; $tt -le 20.5; $tt += 0.1) { Update-SlopFaceLayer -Target $face -Time $tt -Speed 1.0 -Width 96 -Height 96 -Pattern 'burst' }
-Assert-True ($script:FaceTransition -ge 1.0) "fast blend completes within 0.4 s (got $([Math]::Round($script:FaceTransition,2)))"
-Update-SlopFaceLayer -Target $face -Time 20.6 -Speed 1.0 -Width 96 -Height 96 -Pattern 'heart'
-Update-SlopFaceLayer -Target $face -Time 20.7 -Speed 1.0 -Width 96 -Height 96 -Pattern 'heart'
+for ($tt = 20.2; $tt -le 21.1; $tt += 0.1) { Update-SlopFaceLayer -Target $face -Time $tt -Speed 1.0 -Width 96 -Height 96 -Pattern 'burst' }
+Assert-True ($script:FaceTransition -ge 1.0) "fast blend completes within 1.0 s (got $([Math]::Round($script:FaceTransition,2)))"
+Update-SlopFaceLayer -Target $face -Time 21.2 -Speed 1.0 -Width 96 -Height 96 -Pattern 'heart'
+Update-SlopFaceLayer -Target $face -Time 21.4 -Speed 1.0 -Width 96 -Height 96 -Pattern 'heart'
 Assert-True ($script:FaceTransition -lt 1.0) "formation blend is slower (got $([Math]::Round($script:FaceTransition,2)))"
 
 # smile must curve downward in the middle (a smile, not an arch)

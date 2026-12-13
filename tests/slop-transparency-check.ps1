@@ -136,6 +136,47 @@ Describe 'Slop transparent chat window contract' {
         } finally { $win.Close() }
     }
 
+    It 'lowers chat surface alpha by the transparency knob without crossing the readable floor' {
+        Get-SlopChatSurfaceAlpha -Transparency 0.0 | Should -Be 0xF2
+        (Get-SlopChatSurfaceAlpha -Transparency 0.2) | Should -BeLessThan 0xF2
+        (Get-SlopChatSurfaceAlpha -Transparency 0.2) | Should -BeGreaterOrEqual 0x8C
+        Get-SlopChatSurfaceAlpha -Transparency 0.45 | Should -BeGreaterOrEqual 0x8C
+        Get-SlopChatSurfaceAlpha -Transparency 9.0 | Should -Be 0x8C
+        Get-SlopChatSurfaceAlpha -Transparency -1.0 | Should -Be 0xF2
+    }
+
+    It 'applies the transparency knob to the chat surfaces at runtime' {
+        Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
+        $win = [System.Windows.Markup.XamlReader]::Parse((Get-SlopChatWindowXaml))
+        try {
+            $plate = $win.FindName('ChatBackplate')
+            $before = $plate.Background.Color
+            Set-SlopChatSurfaceTransparency -Target $win -Transparency 0.2
+            $after = $plate.Background.Color
+            $after.A | Should -Be (Get-SlopChatSurfaceAlpha -Transparency 0.2)
+            $after.R | Should -Be $before.R
+            $after.G | Should -Be $before.G
+            $after.B | Should -Be $before.B
+            foreach ($name in @('ChatChrome','ChatInputChrome')) {
+                $win.FindName($name).Background.Color.A | Should -Be (Get-SlopChatSurfaceAlpha -Transparency 0.2)
+            }
+            Set-SlopChatSurfaceTransparency -Target $win -Transparency 0.0
+            $win.FindName('ChatBackplate').Background.Color.A | Should -Be 0xF2
+        } finally { $win.Close() }
+    }
+
+    It 'offers the transparency knob in Settings and saves it' {
+        $script:ChatSrc | Should -Match 'x:Name="ChatTransparencySlider"'
+        $script:ChatSrc | Should -Match 'x:Name="ChatTransparencySaveButton"'
+        $script:AppSrc | Should -Match 'function Save-SlopChatAppearance'
+        $script:AppSrc | Should -Match 'Set-SlopChatSurfaceTransparency -Target \$script:ChatWindow -Transparency \$value'
+    }
+
+    It 'reads the transparency knob from config when opening the chat' {
+        $script:AppSrc | Should -Match 'Set-SlopChatSurfaceTransparency -Target \$chat -Transparency'
+        $script:AppSrc | Should -Match 'chatTransparency'
+    }
+
     It 'uses opaque panel fills for chat chrome and composer' {
         $xaml = Get-SlopChatWindowXaml
         $xaml | Should -Not -Match '#221E293B'
@@ -198,7 +239,7 @@ Describe 'Slop transparent chat window contract' {
         $body = [regex]::Match($xaml, 'x:Name="DeckBody"[\s\S]*?x:Name="SettingsPanel"').Value
         $body | Should -Match 'x:Name="DeckSectionsStack"'
         $xaml | Should -Match 'x:Name="DeckStatusText"'
-        foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckDataButton','DeckToolsButton','DeckExitButton')) {
+        foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckExitButton')) {
             $xaml | Should -Match ([regex]::Escape($name + '"'))
         }
         foreach ($gone in @('DeckBrainButton','DeckUnderHoodButton')) {
@@ -206,10 +247,9 @@ Describe 'Slop transparent chat window contract' {
         }
     }
 
-    It 'exposes Voice, Model and read-only Data cards in the deck Settings section' {
+    It 'exposes Model and read-only Data cards, and the folded Brain controls, in the deck Settings section' {
         $xaml = Get-SlopChatWindowXaml
-        foreach ($name in @('DeckVoiceEnabledCheck','DeckVoiceLanguageCombo','DeckVoiceMaxSecondsBox',
-                            'DeckVoiceReadyText','DeckVoiceSaveButton','DeckTierCombo',
+        foreach ($name in @('DeckTierCombo',
                             'DeckModelCombo','DeckModelRefreshButton','DeckModelRouteText',
                             'DeckModelSaveButton','DeckDataPathText')) {
             $xaml | Should -Match ([regex]::Escape('x:Name="' + $name + '"'))

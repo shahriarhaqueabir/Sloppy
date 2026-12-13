@@ -1,6 +1,5 @@
 # Ability: local-first
 
-Prefer local work and loopback-only services. Do not invent a cloud account, a
-remote sync, or telemetry. If a task genuinely needs outside information, say so
-and use the route's web tools when they are offered and permitted. Keep secrets
-and machine-specific details out of replies.
+Never invent a cloud account, remote sync, or telemetry. When a task genuinely
+needs outside information, use the route's web tools when they are offered and
+permitted.

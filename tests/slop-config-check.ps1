@@ -72,6 +72,28 @@ Describe 'Slop.Config' {
         $r.Config.localContextSize | Should -Be 8192
     }
 
+    It 'defaults chat transparency off and validates its range' {
+        (New-SlopDefaultConfig).chatTransparency | Should -Be 0.0
+        $cfg = New-SlopDefaultConfig
+        $cfg.chatTransparency = 0.3
+        (Test-SlopConfig -Config $cfg).Ok | Should -BeTrue
+        foreach ($badValue in @(-0.1, 0.9, 'lots')) {
+            $bad = New-SlopDefaultConfig
+            $bad.chatTransparency = $badValue
+            (Test-SlopConfig -Config $bad).Ok | Should -BeFalse
+        }
+    }
+
+    It 'repairs a malformed chat transparency to off when reading' {
+        [IO.File]::WriteAllText($script:ConfigPath, '{"chatTransparency":9.5}', [Text.UTF8Encoding]::new($false))
+        $r = Read-SlopConfig -ConfigPath $script:ConfigPath
+        $r.Ok | Should -BeTrue
+        $r.Config.chatTransparency | Should -Be 0.0
+        [IO.File]::WriteAllText($script:ConfigPath, '{"chatTransparency":0.25}', [Text.UTF8Encoding]::new($false))
+        $r2 = Read-SlopConfig -ConfigPath $script:ConfigPath
+        $r2.Config.chatTransparency | Should -Be 0.25
+    }
+
     It 'returns twelve identity colors, none of which is a semantic signal hex' {
         $colors = Get-SlopIdentityColors
         @($colors.Keys).Count | Should -Be 12
@@ -116,14 +138,6 @@ Describe 'Slop.Config' {
         $cfg.model = 'qwen3:8b'
         $cfg.capabilityProfile = 'companion'
         (Test-SlopConfig -Config $cfg).Ok | Should -BeTrue
-    }
-
-    It 'rejects instructions longer than 1200 characters' {
-        $cfg = New-SlopDefaultConfig
-        $cfg.instructions = 'x' * 1201
-        $result = Test-SlopConfig -Config $cfg
-        $result.Ok | Should -BeFalse
-        $result.Errors | Should -Contain 'instructions must be at most 1200 characters'
     }
 
     It 'accepts a loopback openCodeBaseUrl and rejects non-loopback or credentialed values' {

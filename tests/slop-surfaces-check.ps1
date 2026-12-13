@@ -27,7 +27,7 @@ Describe 'Slop.Surfaces' {
         $expected = @{
             Settings  = @{ Status='SettingsStatusText';  Editable=@('VoiceEnabledCheck','VoiceLanguageCombo','VoiceMaxSecondsBox'); Actions=@('SettingsSaveButton','AutostartButton','VoiceRepairButton','SettingsBack') }
             Customize = @{ Status='CustomizeStatusText'; Editable=@('CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox'); Actions=@('CustomizeSaveButton','CustomizeBack') }
-            Brain     = @{ Status='BrainStatusText';     Editable=@('BrainTypeCombo','BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo'); Actions=@('BrainSaveButton','BrainBack') }
+            Brain     = @{ Status='BrainStatusText';     Editable=@('BrainTypeCombo','BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo'); Actions=@('BrainSaveButton') }
             Privacy   = @{ Status='PrivacyStatusText';   Editable=@(); Actions=@('DeleteConversationButton','DeleteSessionButton','DeleteLocalDataButton','PrivacyBack') }
         }
         foreach ($name in $expected.Keys) {

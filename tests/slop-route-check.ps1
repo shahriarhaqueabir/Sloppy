@@ -207,7 +207,7 @@ Describe 'Tier 2 route plan (thin front)' {
         $ocCfg = @{ brain = 'opencode'; provider = 'opencode'; providerLocality = ''; endpointUrl = ''
             model = 'big-pickle'; agentId = 'sloppy'; capabilityProfile = 'companion'
             openCodeBaseUrl = 'http://127.0.0.1:28894'; serviceConfigPath = ''; agent = @{}
-            instructions = ''; name = 'Sloppy'; ownerName = 'H'; openCodeSessionId = '' }
+            name = 'Sloppy'; ownerName = 'H'; openCodeSessionId = '' }
     }
     It 'ReadyToSend is true with no permission evidence supplied' {
         $saved = $env:OPENCODE_PASSWORD; $env:OPENCODE_PASSWORD = 'plan-test'

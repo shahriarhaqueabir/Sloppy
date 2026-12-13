@@ -104,11 +104,15 @@ function New-SlopDefaultConfig {
         ownerName         = 'friend'
         color             = 'ocean'
         personality       = 'calm'
-        instructions      = 'Be concise, honest, and helpful.'
         brain             = 'builtin'
         endpointUrl       = 'http://127.0.0.1:11434'
         modelName         = 'Gemma-4-E2B Q4_0'
         autostart         = $false
+
+        # Appearance. Extra transparency for the chat surfaces on top of the
+        # readable near-opaque default; 0 keeps today's look. Capped at 0.45 so
+        # text contrast never drops below the readable floor.
+        chatTransparency  = 0.0
 
         # Tier 1 bundled local brain (Gemma-4-E2B Q4_0). Text and voice only:
         # there is no vision/projector hook. Voice resolves through Slop.Audio.ps1.
@@ -245,7 +249,6 @@ function Test-SlopConfig {
         $errors.Add('name must be 1-40 characters')
     }
     if (([string]$Config.ownerName).Length -gt 40) { $errors.Add('ownerName must be at most 40 characters') }
-    if ($Config.ContainsKey('instructions') -and ([string]$Config.instructions).Length -gt 1200) { $errors.Add('instructions must be at most 1200 characters') }
     if (-not $script:SlopIdentityColors.ContainsKey([string]$Config.color)) { $errors.Add('color is not an identity swatch') }
     if ($script:SlopPersonalities -notcontains [string]$Config.personality) { $errors.Add('personality preset is unknown') }
     if ($script:SlopBrains -notcontains [string]$Config.brain) { $errors.Add('brain choice is unknown') }
@@ -256,6 +259,13 @@ function Test-SlopConfig {
         }
     }
     if ($Config.autostart -isnot [bool]) { $errors.Add('autostart must be a boolean') }
+    $numericTransparency = $Config.chatTransparency -is [double] -or $Config.chatTransparency -is [int] -or
+        $Config.chatTransparency -is [long] -or $Config.chatTransparency -is [decimal]
+    if (-not $numericTransparency) {
+        $errors.Add('chatTransparency must be a number')
+    } elseif ([double]$Config.chatTransparency -lt 0.0 -or [double]$Config.chatTransparency -gt 0.45) {
+        $errors.Add('chatTransparency must be between 0 and 0.45')
+    }
 
     # Route fields: keep them bounded and enumerable so a tampered config cannot
     # silently escalate a route or a capability profile.
@@ -364,6 +374,13 @@ function Read-SlopConfig {
     }
     else { $cfg.voiceMaxSeconds = 30 }
     if ($cfg.voiceMaxSeconds -lt 10 -or $cfg.voiceMaxSeconds -gt 120) { $cfg.voiceMaxSeconds = 30 }
+    # Appearance: a malformed or out-of-range transparency falls back to off.
+    $transparency = $cfg.chatTransparency
+    if ($transparency -is [double] -or $transparency -is [int] -or $transparency -is [long] -or $transparency -is [decimal]) {
+        $transparency = [double]$transparency
+        if ($transparency -lt 0.0 -or $transparency -gt 0.45) { $transparency = 0.0 }
+    } else { $transparency = 0.0 }
+    $cfg.chatTransparency = $transparency
     # A JSON object for 'agent' arrives as PSCustomObject; the route resolver
     # only needs hashtable-style member access, so normalise it explicitly.
     if ($cfg.agent -isnot [hashtable]) {

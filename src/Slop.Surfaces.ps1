@@ -31,7 +31,7 @@ function Get-SlopDestinationContract {
             return @{
                 Status   = 'BrainStatusText'
                 Editable = @('BrainTypeCombo','BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo')
-                Actions  = @('BrainSaveButton','BrainBack')
+                Actions  = @('BrainSaveButton')
             }
         }
         'Privacy' {

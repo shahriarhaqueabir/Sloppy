@@ -18,30 +18,6 @@ function Get-SlopPersonaPresets {
     })
 }
 
-function New-SlopPersonaMarkdown {
-    param(
-        [Parameter(Mandatory)][ValidateSet('calm','playful','curious','professional')][string]$Preset,
-        [Parameter(Mandatory)][string]$Name,
-        [string]$OwnerName = '',
-        [AllowEmptyString()][string]$CustomText = ''
-    )
-    $voice = Get-SlopPersonalityVoice -Personality $Preset
-    $lines = [Collections.Generic.List[string]]::new()
-    $lines.Add("You are $Name, a small kawaii digital companion who lives on this desktop.")
-    if (-not [string]::IsNullOrWhiteSpace($OwnerName)) {
-        $lines.Add("The person you talk to goes by $OwnerName. Use it only when it feels natural.")
-    }
-    $lines.Add($voice)
-    $lines.Add("You live on the user's computer - no accounts, no cloud. OpenCode tools may be available through the permissions shown to you; use them only for the task in front of you.")
-    $lines.Add('Be honest about what you can and cannot do. Keep replies short enough to read at a glance: a little warmth, never a wall of text.')
-    if (-not [string]::IsNullOrWhiteSpace($CustomText)) {
-        $lines.Add('')
-        $lines.Add('Additional instructions from the user:')
-        $lines.Add($CustomText.Trim())
-    }
-    return ($lines -join "`n") + "`n"
-}
-
 # A first-run dismissal still needs a usable default persona. Kept headless so
 # the shell bootstrap can call it without opening a second window. personaText
 # is the user overlay only: the preset voice is composed at request time.
@@ -49,7 +25,7 @@ function New-SlopFallbackOnboardingResult {
     param([Parameter(Mandatory)][hashtable]$Config)
     $result = @{} + (New-SlopDefaultConfig)
     foreach ($key in $Config.Keys) { if ($result.ContainsKey($key)) { $result[$key] = $Config[$key] } }
-    $result.personaText = [string]$result.instructions
+    $result.personaText = ''
     return $result
 }
 
@@ -243,7 +219,7 @@ function Show-SlopOnboarding {
     $defaults = New-SlopDefaultConfig
     $NameBox.Text = if ($Config.name) { [string]$Config.name } else { [string]$defaults.name }
     $OwnerBox.Text = if ($Config.ownerName) { [string]$Config.ownerName } else { [string]$defaults.ownerName }
-    $CustomBox.Text = if ($Config.instructions) { [string]$Config.instructions } else { [string]$defaults.instructions }
+    $CustomBox.Text = Read-SlopUserPersona
     $EndpointBox.Text = if ($Config.endpointUrl) { [string]$Config.endpointUrl } else { [string]$defaults.endpointUrl }
     $ModelBox.Text = if ($Config.modelName) { [string]$Config.modelName } elseif ($Config.model) { [string]$Config.model } else { [string]$defaults.modelName }
     $ProviderBox.Text = if ($Config.provider) { [string]$Config.provider } else { [string]$defaults.provider }
@@ -351,7 +327,6 @@ function Show-SlopOnboarding {
         $result = @{} + (New-SlopDefaultConfig)
         $result.name = $NameBox.Text.Trim()
         $result.ownerName = $OwnerBox.Text.Trim()
-        $result.instructions = $CustomBox.Text.Trim()
         $result.color = $script:SelectedColor
         $result.personality = $script:SelectedPreset
         $result.autostart = [bool]$Config.autostart

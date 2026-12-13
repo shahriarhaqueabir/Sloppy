@@ -1,6 +1,6 @@
 # Animation tuning reference
 
-Generated from `src/Slop.Motion.ps1` and `src/Slop.Face.ps1` on 2026-12-12 19:00. Regenerate with `pwsh -File tools/gen-animation-tuning.ps1` after editing the source.
+Generated from `src/Slop.Motion.ps1` and `src/Slop.Face.ps1` on 2026-12-13 01:10. Regenerate with `pwsh -File tools/gen-animation-tuning.ps1` after editing the source.
 
 Every value below is the value that ships. Line numbers point at the source line to edit.
 
@@ -22,7 +22,7 @@ Every value below is the value that ships. Line numbers point at the source line
 
 ### Face motion tables
 
-Transition profiles: `$script:SlopFaceTransitionProfiles = @{ fast = 0.20; normal = 0.35; elaborate = 0.55 }`
+Transition profiles: `$script:SlopFaceTransitionProfiles = @{ fast = 1.00; normal = 1.00; elaborate = 1.60 }`
 
 Dynamic (particle) patterns: `$script:SlopFaceDynamicPatterns = @('burst', 'vortex', 'random-walk')`
 

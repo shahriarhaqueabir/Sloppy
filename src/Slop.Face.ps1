@@ -69,7 +69,8 @@ function Get-SlopFacePatternKind {
 }
 
 # Transition profiles: a reaction should land fast, a rosette deserves time.
-$script:SlopFaceTransitionProfiles = @{ fast = 0.20; normal = 0.35; elaborate = 0.55 }
+# Long holds (10 s per pattern) earn long, overlapping blends.
+$script:SlopFaceTransitionProfiles = @{ fast = 1.00; normal = 1.00; elaborate = 1.60 }
 
 function Get-SlopFaceTransitionSeconds {
     param([AllowEmptyString()][string]$Style = 'normal')
@@ -245,35 +246,29 @@ function Initialize-SlopFaceDots {
     $script:FaceDots = $dots
 }
 
-# Idle repertoire. A 150 s loop that tours the interesting patterns - warm
+# Idle repertoire. A 60 s loop that tours the interesting patterns - warm
 # shapes, moving formations and rosettes - so a long idle stretch keeps
-# changing character instead of repeating one motif. Any non-idle signal resets
-# the clock in the shell, so the sequence always starts fresh.
+# changing character instead of repeating one motif. Each pattern holds for
+# 10 s. Any non-idle signal resets the clock in the shell, so the sequence
+# always starts fresh.
+$script:IdleFacePatternSeconds = 10.0
+$script:IdleFaceRepertoire = @(
+    'spiro-calm', 'flower', 'spiro-rose',
+    'spiro-bloom', 'double-ring', 'spiro-scan'
+)
 function Get-SlopIdleFacePattern {
     param([double]$Seconds = 0.0)
-    $phase = if ($Seconds -lt 0) { 0.0 } else { $Seconds % 150.0 }
-    if ($phase -lt 4.0)   { return 'spiro-calm' }
-    if ($phase -lt 14.0)  { return 'heart' }
-    if ($phase -lt 24.0)  { return 'flower' }
-    if ($phase -lt 34.0)  { return 'breath' }
-    if ($phase -lt 46.0)  { return 'spiro-rose' }
-    if ($phase -lt 56.0)  { return 'wave' }
-    if ($phase -lt 66.0)  { return 'orbit' }
-    if ($phase -lt 78.0)  { return 'spiro-bloom' }
-    if ($phase -lt 88.0)  { return 'figure8' }
-    if ($phase -lt 98.0)  { return 'double-ring' }
-    if ($phase -lt 108.0) { return 'helix' }
-    if ($phase -lt 118.0) { return 'star' }
-    if ($phase -lt 128.0) { return 'spiro-scan' }
-    if ($phase -lt 138.0) { return 'diamond' }
-    return 'crescent'
+    $loop = $script:IdleFacePatternSeconds * $script:IdleFaceRepertoire.Count
+    $phase = if ($Seconds -lt 0) { 0.0 } else { $Seconds % $loop }
+    $index = [int][Math]::Floor($phase / $script:IdleFacePatternSeconds)
+    if ($index -ge $script:IdleFaceRepertoire.Count) { $index = $script:IdleFaceRepertoire.Count - 1 }
+    return $script:IdleFaceRepertoire[$index]
 }
 
 function Get-SlopChatFacePattern {
-    # The expanded chat keeps its opening orbit accent, then joins the idle
-    # repertoire so the face keeps changing character while you talk.
+    # The expanded chat shares the idle repertoire exactly: one 5 s pattern at a
+    # time, no extra opening accent that would shift the sequence.
     param([double]$Seconds = 0.0)
-    if ($Seconds -lt 3.0) { return 'spiro-orbit' }
     return Get-SlopIdleFacePattern -Seconds $Seconds
 }
 

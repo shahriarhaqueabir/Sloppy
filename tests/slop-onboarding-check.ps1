@@ -12,42 +12,9 @@ Describe 'Slop.Onboarding' {
         foreach ($p in $presets) { [string]::IsNullOrWhiteSpace([string]$p.Sample) | Should -BeFalse }
     }
 
-    It 'writes the companion name, owner, preset voice and custom instructions' {
-        $md = New-SlopPersonaMarkdown -Preset 'curious' -Name 'Mochi' -OwnerName 'the user' -CustomText '  Keep it short.  '
-        $md | Should -Match 'You are Mochi'
-        $md | Should -Match 'kawaii digital companion'
-        $md | Should -Match 'goes by the user'
-        $md | Should -Match 'Lead with genuine curiosity'
-        $md | Should -Match 'Additional instructions'
-        $md | Should -Match 'Keep it short\.'
-        $md | Should -Not -Match '\sKeep it short\.  '
-    }
-
-    It 'describes tools through permissions instead of claiming none' {
-        $md = New-SlopPersonaMarkdown -Preset 'calm' -Name 'Sloppy'
-        $md | Should -Not -Match 'no tools'
-        $md | Should -Match 'OpenCode tools may be available'
-        $md | Should -Match 'permissions shown to you'
-    }
-
-    It 'omits the owner sentence and custom header when neither was supplied' {
-        $md = New-SlopPersonaMarkdown -Preset 'calm' -Name 'Sloppy' -CustomText ''
-        $md | Should -Not -Match 'goes by'
-        $md | Should -Not -Match 'Additional instructions'
-    }
-
     It 'produces a distinct voice for every preset' {
-        $bodies = @(Get-SlopPersonaPresets | ForEach-Object {
-            New-SlopPersonaMarkdown -Preset $_.Id -Name 'X'
-        })
-        ($bodies | Select-Object -Unique).Count | Should -Be 4
-    }
-
-    It 'ends with one newline and never emits CRLF' {
-        $md = New-SlopPersonaMarkdown -Preset 'professional' -Name 'X'
-        $md.EndsWith("`n") | Should -BeTrue
-        $md.EndsWith("`n`n") | Should -BeFalse
-        $md | Should -Not -Match "`r"
+        $voices = @(Get-SlopPersonaPresets | ForEach-Object { Get-SlopPersonalityVoice -Personality $_.Id })
+        ($voices | Select-Object -Unique).Count | Should -Be 4
     }
 
     It 'generates the swatches from the config palette and keeps the honest brain note' {
@@ -65,9 +32,9 @@ Describe 'Slop.Onboarding' {
     It 'returns a complete fallback result when a first run is dismissed' {
         $result = New-SlopFallbackOnboardingResult -Config @{ name = 'Pip' }
         (Test-SlopConfig -Config $result).Ok | Should -BeTrue
-        # personaText is the user overlay (the default instruction text);
-        # the preset voice is composed at runtime.
-        $result.personaText | Should -Be 'Be concise, honest, and helpful.'
+        # personaText is the user overlay only; with nothing typed it stays
+        # empty and the preset voice is composed at runtime.
+        $result.personaText | Should -Be ''
         $result.personality | Should -Be 'calm'
         $result.brain | Should -Be 'builtin'
     }

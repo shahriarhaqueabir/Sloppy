@@ -29,7 +29,7 @@ if ($m.Success) {
     . (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1')
     $cw = [System.Windows.Markup.XamlReader]::Parse((Get-SlopChatWindowXaml))
     Assert-True ($null -eq $w.FindName('SettingsPanel')) 'pet XAML no longer hosts the destination panels'
-    foreach ($name in @('SettingsPanel','CustomizePanel','BrainPanel','PrivacyPanel','AdvancedStack',
+    foreach ($name in @('SettingsPanel','CustomizePanel','PrivacyPanel','AdvancedStack',
                         'PrivacyRouteText','PrivacyTermsLink','PrivacyConversationCopy','PrivacySessionCopy','PrivacyLocalDataCopy',
                         'VoiceEnabledCheck','VoiceLanguageCombo','VoiceMaxSecondsBox','VoiceRepairButton','VoiceReadyText')) {
         Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
@@ -381,6 +381,8 @@ Assert-True ($architecture -match 'agent/SLOPPY\.md') 'architecture documents th
 
 Assert-True ($src -match '\$script:IdleSeconds\s*=\s*0\.0') 'idle sequence clock is initialised'
 Assert-True ($src -match 'Get-SlopIdleFacePattern -Seconds \$script:IdleSeconds') 'idle face follows the idle sequence'
+Assert-True ($src -match 'if \(\$idleMood\) \{ \$script:IdleSeconds \+= \$dt \} else \{ \$script:IdleSeconds = 0\.0 \}') 'idle clock runs on wall time while idle'
+Assert-True ($src -match "'idle'\s+\{ Get-SlopIdleFacePattern") 'idle face always follows the idle sequence'
 Assert-True ($src -match "'working'\s*\{\s*'spiro-draw'") 'working draws a rosette'
 Assert-True ($src -match "'thinking'\s*\{\s*'spiro-tight'") 'thinking tightens the rosette'
 Assert-True ($src -match "'approval'\s*\{\s*'spiro-rose'") 'approval pulses a rose'

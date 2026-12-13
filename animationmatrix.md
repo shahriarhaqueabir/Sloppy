@@ -21,7 +21,7 @@ So a `Squash 0.85` target on screen is `0.79`, and a `Lean 20` is `28` degrees. 
 
 | Range | Layer |
 |---|---|
-| 0.20-0.75 s | Face transitions (0.20 fast / 0.35 normal / 0.55 elaborate) and rosette draw-on (0.75 s) |
+| 0.75-1.60 s | Face transitions (1.00 fast / 1.00 normal / 1.60 elaborate) and rosette draw-on (0.75 s) |
 | 3.0 s | Ambient idle actions (each) |
 | 3.0-5.0 s | Command tricks (3.0 minimum) |
 | 3.0-4.0 s | Feel states |
@@ -64,7 +64,7 @@ Every frame resolves in this order. The first match wins.
 | `working` | 4 | Until cleared | `spiro-draw` | thinking |
 | `tool` | 4 | Until cleared | `spiro-helix` | thinking |
 | `cancelled` | 6 | 2.5 s | `cluster` for 1.2 s, then `breath` | idle |
-| `idle` | 7 | Baseline | Idle repertoire (150 s loop) | idle |
+| `idle` | 7 | Baseline | Idle repertoire (60 s loop) | idle |
 | `chat-open` | 7 | Baseline | `spiro-orbit`; stays a circle | idle |
 
 ### Held-state cadence
@@ -232,13 +232,13 @@ Command performances. Aliases: `/yes` -> `/nod`, `/shake` -> `/no`, `/sleep` -> 
 |---|---|---|---|
 | Formation | ring, cluster, line, spiral, wave, orbit, pulse, double-ring, grid, cross, x, star, heart, figure8, breath, zigzag, flower, helix (double), diamond, triangle, crescent, smile, scattered | Closed-form placement; the whole shape sways like a pendulum (`0.12*sin(0.7t)` rad) and each dot orbits its slot (`0.020` jitter) | 0.35 s |
 | Dynamic | burst, vortex, random-walk | Per-dot particle physics driven by seeded phase/frequency | 0.20 s |
-| Rosette | spiro-calm, spiro-orbit, spiro-tight, spiro-draw, spiro-helix, spiro-rose, spiro-fade, spiro-shard, spiro-bloom, spiro-heavy, spiro-fever, spiro-contract, spiro-scan | Hypotrochoid drawn on in curve order over 0.75 s; palette per rosette role | 0.55 s |
+| Rosette | spiro-calm, spiro-orbit, spiro-tight, spiro-draw, spiro-helix, spiro-rose, spiro-fade, spiro-shard, spiro-bloom, spiro-heavy, spiro-fever, spiro-contract, spiro-scan | Hypotrochoid drawn on in curve order over 0.75 s; palette per rosette role | 1.60 s |
 
 Default pattern speeds: slow `spiro-fade 0.15`, `smile 0.2`, `spiro-heavy 0.2`, `spiro-calm 0.25`, `heart 0.25`; baseline `0.3` for everything else; `spiro-contract 0.4`, `spiral 0.5`, `wave 0.5`, `spiro-rose 0.5`, `spiro-shard 0.6`, `spiro-scan 0.6`, `spiro-tight 0.8`, `cross 0.8`, `ring 1.0`, `line 1.0`, `spiro-fever 1.0`, `spiro-bloom 1.2`, `spiro-draw 1.5`, `spiro-helix 1.5`.
 
 Angular multipliers (calmer rotation): `ring 0.55`, `spiral 0.35`, `orbit 0.45`, `star 0.30`, `helix 0.45`; all other patterns 1.0.
 
-Idle face repertoire, looping every 150 s: `spiro-calm` 0-4 s, `heart` 4-14 s, `flower` 14-24 s, `breath` 24-34 s, `spiro-rose` 34-46 s, `wave` 46-56 s, `orbit` 56-66 s, `spiro-bloom` 66-78 s, `figure8` 78-88 s, `double-ring` 88-98 s, `helix` 98-108 s, `star` 108-118 s, `spiro-scan` 118-128 s, `diamond` 128-138 s, `crescent` 138-150 s.
+Idle face repertoire, looping every 60 s with each pattern held for 10 s: `spiro-calm` 0-10 s, `flower` 10-20 s, `spiro-rose` 20-30 s, `spiro-bloom` 30-40 s, `double-ring` 40-50 s, `spiro-scan` 50-60 s.
 
 ## 6. Physics constants
 

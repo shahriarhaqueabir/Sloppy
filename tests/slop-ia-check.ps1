@@ -49,13 +49,12 @@ Describe 'Slop information architecture' {
         $save | Should -Match '\$cfg\.voiceMaxSeconds\s*=\s*\$seconds'
     }
 
-    It 'Brain leads with a plain tier choice and keeps raw fields in Advanced' {
-        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="PrivacyPanel")').Value
-        $brain | Should -Match 'Text="Where answers come from"'
-        $brain | Should -Match 'x:Name="BrainTypeCombo"'
-        ([regex]::Matches($brain, 'Text="Where answers come from"'))[0].Index |
-            Should -BeLessThan ([regex]::Matches($brain, 'x:Name="BrainTypeCombo"'))[0].Index
-        $advanced = [regex]::Match($brain, '<Expander Header="Advanced"[\s\S]*?</Expander>').Value
+    It 'Brain leads with the effective route and keeps raw fields in Advanced' {
+        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $settings | Should -Match 'x:Name="SettingsRouteText"'
+        $settings | Should -Match 'x:Name="BrainTypeCombo"'
+        $settings.IndexOf('x:Name="SettingsRouteText"') | Should -BeLessThan $settings.IndexOf('x:Name="BrainTypeCombo"')
+        $advanced = [regex]::Match($settings, '<Expander Header="Advanced \(brain\)"[\s\S]*?</Expander>').Value
         $advanced | Should -Not -BeNullOrEmpty
         foreach ($id in @('BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo')) {
             $advanced | Should -Match ('x:Name="' + $id + '"')
@@ -63,7 +62,7 @@ Describe 'Slop information architecture' {
     }
 
     It 'Customize is the only writable identity home' {
-        $customize = [regex]::Match($script:ChatSrc, 'x:Name="CustomizePanel"[\s\S]*?(?=x:Name="BrainPanel")').Value
+        $customize = [regex]::Match($script:ChatSrc, 'x:Name="CustomizePanel"[\s\S]*?(?=x:Name="PrivacyPanel")').Value
         $customize | Should -Match 'only place'
         foreach ($id in @('CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox')) {
             $customize | Should -Match ('x:Name="' + $id + '"')
@@ -71,7 +70,7 @@ Describe 'Slop information architecture' {
     }
 
     It 'Privacy keeps three deletion actions and explains that they cannot be undone' {
-        $privacy = [regex]::Match($script:ChatSrc, 'x:Name="PrivacyPanel"[\s\S]*?</StackPanel>').Value
+        $privacy = [regex]::Match($script:ChatSrc, 'x:Name="PrivacyPanel"[\s\S]*?(?=x:Name="DeckStatusText")').Value
         foreach ($id in @('DeleteConversationButton','DeleteSessionButton','DeleteLocalDataButton','PrivacyStatusText')) {
             $privacy | Should -Match ('x:Name="' + $id + '"')
         }

@@ -508,11 +508,6 @@ function Use-SlopChatControls {
     $script:DeckUnderHoodText = $Target.FindName('DeckUnderHoodText')
     $script:DeckBody = $Target.FindName('DeckBody')
     $script:DeckCollapseButton = $Target.FindName('DeckCollapseButton')
-    $script:DeckVoiceEnabledCheck = $Target.FindName('DeckVoiceEnabledCheck')
-    $script:DeckVoiceLanguageCombo = $Target.FindName('DeckVoiceLanguageCombo')
-    $script:DeckVoiceMaxSecondsBox = $Target.FindName('DeckVoiceMaxSecondsBox')
-    $script:DeckVoiceReadyText = $Target.FindName('DeckVoiceReadyText')
-    $script:DeckVoiceSaveButton = $Target.FindName('DeckVoiceSaveButton')
     $script:DeckModelRouteText = $Target.FindName('DeckModelRouteText')
     $script:DeckTierCombo = $Target.FindName('DeckTierCombo')
     $script:DeckModelCombo = $Target.FindName('DeckModelCombo')
@@ -523,9 +518,6 @@ function Use-SlopChatControls {
     # otherwise call methods on $null on the first open of the chat window.
     $script:AdvancedStack = $Target.FindName('AdvancedStack')
     $script:VoiceLanguageCombo = $Target.FindName('VoiceLanguageCombo')
-    foreach ($language in Get-SlopWhisperLanguages) {
-        $script:DeckVoiceLanguageCombo.Items.Add($language) | Out-Null
-    }
     foreach ($language in Get-SlopWhisperLanguages) {
         $script:VoiceLanguageCombo.Items.Add($language) | Out-Null
     }
@@ -548,7 +540,6 @@ foreach ($cmd in $script:ShortcutCommands) {
     Move-SlopChatBubbles -From $script:PetControls.ChatStack -To $script:ChatStack
     $script:SettingsPanel = $Target.FindName('SettingsPanel')
     $script:CustomizePanel = $Target.FindName('CustomizePanel')
-    $script:BrainPanel = $Target.FindName('BrainPanel')
     $script:PrivacyPanel = $Target.FindName('PrivacyPanel')
     $script:AdvancedStack = $Target.FindName('AdvancedStack')
     $script:AutostartButton = $Target.FindName('AutostartButton')
@@ -585,6 +576,9 @@ foreach ($cmd in $script:ShortcutCommands) {
     $script:PrivacyConversationCopy = $Target.FindName('PrivacyConversationCopy')
     $script:PrivacySessionCopy = $Target.FindName('PrivacySessionCopy')
     $script:PrivacyLocalDataCopy = $Target.FindName('PrivacyLocalDataCopy')
+    $script:ChatTransparencySlider = $Target.FindName('ChatTransparencySlider')
+    $script:ChatTransparencyValueText = $Target.FindName('ChatTransparencyValueText')
+    $script:ChatTransparencySaveButton = $Target.FindName('ChatTransparencySaveButton')
 }
 
 function Restore-SlopMainChatControls {
@@ -604,11 +598,6 @@ function Restore-SlopMainChatControls {
     $script:DeckUnderHoodText = $null
     $script:DeckBody = $null
     $script:DeckCollapseButton = $null
-    $script:DeckVoiceEnabledCheck = $null
-    $script:DeckVoiceLanguageCombo = $null
-    $script:DeckVoiceMaxSecondsBox = $null
-    $script:DeckVoiceReadyText = $null
-    $script:DeckVoiceSaveButton = $null
     $script:DeckModelRouteText = $null
     $script:DeckTierCombo = $null
     $script:DeckModelCombo = $null
@@ -617,7 +606,6 @@ function Restore-SlopMainChatControls {
     $script:DeckDataPathText = $null
     $script:SettingsPanel = $null
     $script:CustomizePanel = $null
-    $script:BrainPanel = $null
     $script:PrivacyPanel = $null
     $script:AdvancedStack = $null
     $script:AutostartButton = $null
@@ -654,6 +642,9 @@ function Restore-SlopMainChatControls {
     $script:PrivacyConversationCopy = $null
     $script:PrivacySessionCopy = $null
     $script:PrivacyLocalDataCopy = $null
+    $script:ChatTransparencySlider = $null
+    $script:ChatTransparencyValueText = $null
+    $script:ChatTransparencySaveButton = $null
     Move-SlopChatBubbles -From $previousStack -To $script:ChatStack
 }
 
@@ -692,13 +683,14 @@ function Update-SlopDeckSettingsUi {
     }
     $snapshot = Get-SlopDeckSettingsSnapshot -Config $cfg -ConfigPath $configPath `
         -Route $route -Readiness $ready
-    if ($script:DeckVoiceEnabledCheck) { $script:DeckVoiceEnabledCheck.IsChecked = $snapshot.VoiceEnabled }
-    if ($script:DeckVoiceLanguageCombo) { $script:DeckVoiceLanguageCombo.Text = $snapshot.VoiceLanguage }
-    if ($script:DeckVoiceMaxSecondsBox) { $script:DeckVoiceMaxSecondsBox.Text = [string]$snapshot.VoiceMaxSeconds }
-    if ($script:DeckVoiceReadyText) { $script:DeckVoiceReadyText.Text = 'Whisper readiness: ' + $snapshot.VoiceReadyText }
     if ($script:DeckModelRouteText) { $script:DeckModelRouteText.Text = 'Route: ' + $snapshot.RouteText }
     Update-SlopDeckModelUi
     if ($script:DeckDataPathText) { $script:DeckDataPathText.Text = $snapshot.DataPath }
+    if ($script:ChatTransparencySlider) {
+        $transparency = if ($cfg) { [double]$cfg.chatTransparency } else { 0.0 }
+        $script:ChatTransparencySlider.Value = $transparency
+        if ($script:ChatTransparencyValueText) { $script:ChatTransparencyValueText.Text = '{0:0}%' -f ($transparency * 100) }
+    }
 }
 
 function Get-SlopDeckTierIdFromUi {
@@ -840,33 +832,28 @@ function Set-SlopDeckStatus {
     if ($script:DeckStatusText) { $script:DeckStatusText.Text = $Text }
 }
 
-function Save-SlopDeckVoice {
-    $edit = Get-SlopDeckVoiceEdit -Config $script:SlopConfigResult.Config `
-        -Language ([string]$script:DeckVoiceLanguageCombo.Text) `
-        -MaxSeconds ([string]$script:DeckVoiceMaxSecondsBox.Text)
-    if (-not $edit.Ok) {
-        Set-SlopDeckStatus -Text ($edit.Errors -join ' ')
-        return $false
-    }
-    $edit.Config.voiceEnabled = [bool]$script:DeckVoiceEnabledCheck.IsChecked
-    $check = Test-SlopConfig -Config $edit.Config
+function Save-SlopChatAppearance {
+    if (-not $script:ChatTransparencySlider) { return $false }
+    $value = [Math]::Min(0.45, [Math]::Max(0.0, [double]$script:ChatTransparencySlider.Value))
+    $cfg = $script:SlopConfigResult.Config
+    if ($null -eq $cfg) { return $false }
+    $cfg.chatTransparency = $value
+    $check = Test-SlopConfig -Config $cfg
     if (-not $check.Ok) {
-        Set-SlopDeckStatus -Text ("Settings invalid: " + ($check.Errors -join '; '))
+        Set-SlopDestinationStatus -Name Settings -Text ("Appearance invalid: " + ($check.Errors -join '; ')) -Tone 'error'
         return $false
     }
-    try { Write-SlopConfig -Config $edit.Config }
+    try { Write-SlopConfig -Config $cfg }
     catch {
-        Set-SlopDeckStatus -Text "Voice settings could not be saved: $($_.Exception.Message)"
+        Set-SlopDestinationStatus -Name Settings -Text "Appearance could not be saved: $($_.Exception.Message)" -Tone 'error'
         return $false
     }
-    $script:SlopConfigResult.Config = $edit.Config
+    $script:SlopConfigResult.Config = $cfg
     $script:SlopConfigResult.Ok = $true
     $script:SlopConfigResult.Exists = $true
-    Update-SlopVoiceReadinessUi
-    Initialize-SlopDestinationPanels
-    Update-SlopRouteBadgeFromConfig
-    Update-SlopDeckSettingsUi
-    Set-SlopDeckStatus -Text 'Voice settings saved.'
+    if ($script:ChatWindow) { Set-SlopChatSurfaceTransparency -Target $script:ChatWindow -Transparency $value }
+    Sync-SlopRuntimeIdentity
+    Set-SlopDestinationStatus -Name Settings -Text 'Chat appearance saved.' -Tone 'success'
     return $true
 }
 
@@ -932,34 +919,51 @@ function Set-SlopControlDeckSection {
     $map = @{
         Overview     = 'DeckOverviewSection'
         Settings     = 'SettingsPanel'
+        Brain        = 'SettingsPanel'
         Customize    = 'CustomizePanel'
-        Brain        = 'BrainPanel'
         Privacy      = 'PrivacyPanel'
-        Data         = 'DeckDataSection'
+        Data         = 'PrivacyPanel'
         Tools        = 'DeckToolsSection'
-        UnderTheHood = 'DeckUnderHoodSection'
+        UnderTheHood = 'SettingsPanel'
         Exit         = 'DeckExitSection'
     }
     if (-not $map.ContainsKey($Name)) { return }
-    foreach ($entry in $map.GetEnumerator()) {
-        $panel = $script:ChatWindow.FindName($entry.Value)
-        if ($null -ne $panel) { $panel.Visibility = if ($entry.Key -eq $Name) { 'Visible' } else { 'Collapsed' } }
+    # Several names can share one panel now (Brain and Under the hood are folded
+    # into Settings, Data into Privacy). Show the target panel once, hide the rest.
+    $targetPanel = $map[$Name]
+    foreach ($panelName in @($map.Values | Select-Object -Unique)) {
+        $panel = $script:ChatWindow.FindName($panelName)
+        if ($null -ne $panel) { $panel.Visibility = if ($panelName -eq $targetPanel) { 'Visible' } else { 'Collapsed' } }
     }
     $buttonMap = @{
         Overview     = 'DeckOverviewButton'
         Settings     = 'DeckSettingsButton'
+        Brain        = 'DeckSettingsButton'
         Customize    = 'DeckCustomizeButton'
-        Data         = 'DeckDataButton'
+        Privacy      = 'DeckPrivacyButton'
+        Data         = 'DeckPrivacyButton'
         Tools        = 'DeckToolsButton'
+        UnderTheHood = 'DeckSettingsButton'
         Exit         = 'DeckExitButton'
     }
     $converter = [System.Windows.Media.BrushConverter]::new()
     $selectedBrush = $converter.ConvertFromString('#334155')
     $idleBrush = $converter.ConvertFromString('#F2263348')
+    $activeAccent = $converter.ConvertFromString('#A5B4FC')
+    $idleAccent = $converter.ConvertFromString('#55FFFFFF')
+    # A shared button is active when any of its names is the current section.
+    $buttonActive = @{}
     foreach ($entry in $buttonMap.GetEnumerator()) {
-        $button = $script:ChatWindow.FindName($entry.Value)
+        if ($entry.Key -eq $Name) { $buttonActive[$entry.Value] = $true }
+        elseif (-not $buttonActive.ContainsKey($entry.Value)) { $buttonActive[$entry.Value] = $false }
+    }
+    foreach ($buttonName in $buttonActive.Keys) {
+        $button = $script:ChatWindow.FindName($buttonName)
         if ($null -eq $button) { continue }
-        $button.Background = if ($entry.Key -eq $Name) { $selectedBrush } else { $idleBrush }
+        $active = [bool]$buttonActive[$buttonName]
+        $button.Background = if ($active) { $selectedBrush } else { $idleBrush }
+        $button.BorderBrush = if ($active) { $activeAccent } else { $idleAccent }
+        $button.BorderThickness = if ($active) { [System.Windows.Thickness]::new(1, 1, 1, 2) } else { [System.Windows.Thickness]::new(1) }
     }
     Update-SlopControlDeckState
     if ($Name -in @('Settings', 'Customize', 'Brain', 'Privacy')) { Initialize-SlopDestinationPanels }
@@ -1459,6 +1463,8 @@ function Open-SlopChatWindow {
     }
     $script:ChatWindow = $chat
     $script:ChatMode = 'Extended'
+    $transparency = if ($script:SlopConfigResult -and $script:SlopConfigResult.Config) { [double]$script:SlopConfigResult.Config.chatTransparency } else { 0.0 }
+    Set-SlopChatSurfaceTransparency -Target $chat -Transparency $transparency
     Use-SlopChatControls -Target $chat
     # Destination pages are opened from the deck strip buttons.
     Initialize-SlopControlDeckToggles
@@ -1492,7 +1498,7 @@ function Open-SlopChatWindow {
     $chat.FindName('DeckCollapseButton').Add_Click({
         Set-SlopDeckExpandedState -Open $false
     })
-    foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckDataButton','DeckToolsButton','DeckExitButton')) {
+    foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckExitButton')) {
         $button = $chat.FindName($name)
         if ($null -eq $button) { continue }
         $button.Add_Click({
@@ -1508,26 +1514,18 @@ function Open-SlopChatWindow {
             Set-SlopControlDeckSection -Name ([string]$s.Tag)
         })
     }
-    $chat.FindName('DeckVoiceSaveButton').Add_Click({ Save-SlopDeckVoice | Out-Null })
+    $transparencySlider = $chat.FindName('ChatTransparencySlider')
+    if ($transparencySlider) {
+        $transparencySlider.Add_ValueChanged({
+            param($s, $e)
+            if ($script:ChatTransparencyValueText) { $script:ChatTransparencyValueText.Text = '{0:0}%' -f ([double]$s.Value * 100) }
+        })
+    }
+    $transparencySave = $chat.FindName('ChatTransparencySaveButton')
+    if ($transparencySave) { $transparencySave.Add_Click({ Save-SlopChatAppearance | Out-Null }) }
     foreach ($name in @('WorkspaceFilesToggle','WebAccessToggle','ShellCommandsToggle','SkillsPluginsToggle','SubagentsTasksToggle','ExternalFoldersToggle','SystemToolsToggle')) {
         $toggle = $chat.FindName($name)
         if ($null -ne $toggle) { $toggle.Add_Click({ Save-SlopControlDeckToggles | Out-Null }) }
-    }
-    $deckDelete = @{
-        DeckDeleteConversationButton = 'conversation'
-        DeckDeleteSessionButton      = 'session'
-        DeckDeleteLocalDataButton    = 'local-data'
-    }
-    foreach ($entry in $deckDelete.GetEnumerator()) {
-        $button = $chat.FindName($entry.Key)
-        if ($null -ne $button) {
-            $button.Add_Click({
-                param($s, $e)
-                Invoke-SlopDeletion -Action $s.Tag
-                Update-SlopControlDeckState
-            })
-            $button.Tag = $entry.Value
-        }
     }
     $deckShutdown = $chat.FindName('DeckShutdownButton')
     if ($null -ne $deckShutdown) {
@@ -1933,6 +1931,7 @@ function Save-SlopCustomize {
     $script:SlopConfigResult.Config = $result.Config
     $script:SlopConfigResult.Ok = $true
     $script:SlopConfigResult.Exists = $true
+    Sync-SlopRuntimeIdentity
     Update-SlopIdentityFromConfig
     Initialize-SlopDestinationPanels
     Update-SlopRouteBadgeFromConfig
@@ -2002,6 +2001,17 @@ function Update-SlopIdentityFromConfig {
     if ($script:ColorBrushes) {
         $sig = Get-SlopSignal -State $script:Motion
         if ($sig.Color -eq 'idle') { Set-SlopVisualFromSignal -Signal $sig }
+    }
+}
+
+function Sync-SlopRuntimeIdentity {
+    # Keep the file the OpenCode agent loads in step with config and persona.
+    # A failure here must never take down the app or a save.
+    try {
+        Write-SlopRuntimeIdentityFile -Identity $script:SlopConfigResult.Config `
+            -PersonaText (Read-SlopUserPersona) | Out-Null
+    } catch {
+        Update-SlopDiagnosticLog -Message ("runtime identity file: {0}" -f $_.Exception.Message) -Level 'warn'
     }
 }
 
@@ -2086,7 +2096,8 @@ function Initialize-SlopDestinationPanels {
 function Show-SlopDestination {
     param([Parameter(Mandatory)][string]$Name)
     $map = Get-SlopDestinationMap
-    if ($Name -ne '__chat__' -and -not $map.ContainsKey($Name)) { throw "unknown destination: $Name" }
+    $deckSections = @('Overview', 'Settings', 'Customize', 'Privacy', 'Tools', 'Exit', 'Brain', 'Data', 'UnderTheHood')
+    if ($Name -ne '__chat__' -and -not $map.ContainsKey($Name) -and $Name -notin $deckSections) { throw "unknown destination: $Name" }
     # The panels live in the chat window; nothing to show without it.
     if (-not $script:ChatWindow) { return }
     if ($Name -eq '__chat__') {
@@ -2094,13 +2105,12 @@ function Show-SlopDestination {
         return
     }
     Set-SlopDeckExpandedState -Open $true
-    Set-SlopDestinationStatus -Name $Name -Text '' -Tone 'info'
+    if ($map.ContainsKey($Name)) { Set-SlopDestinationStatus -Name $Name -Text '' -Tone 'info' }
     Set-SlopControlDeckSection -Name $Name
 }
 
-# The strip carries only the four destinations. Developer commands are one
-# level down, under Settings -> Advanced / developer.
-$script:SlopDestinations = @('Settings','Customize','Brain','Privacy')
+# The strip mirrors the deck tabs so both surfaces lead to the same places.
+$script:SlopDestinations = @('Overview','Settings','Customize','Privacy','Tools','Exit')
 function Add-SlopDestinationButtons {
     param([Parameter(Mandatory)]$Strip, [Parameter(Mandatory)]$Window)
     if ($Strip.Children.Count -gt 0) { return }
@@ -3119,6 +3129,7 @@ function Save-SlopOnboardingResult {
     if (-not $check.Ok) { throw "refusing to save onboarding: $($check.Errors -join '; ')" }
     Write-SlopConfig -Config $cfg
     Write-SlopPersona -Text ([string]$Result.personaText)
+    Sync-SlopRuntimeIdentity
     return $cfg
 }
 
@@ -3159,6 +3170,7 @@ Set-SlopMicUiState -State idle
 $script:LocalModelProcess = $null
 $script:OpenCodeBaseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $script:SlopConfigResult.Config
 Update-SlopIdentityFromConfig
+Sync-SlopRuntimeIdentity
 
 # Show the configured route from the very first frame, not just after a send.
 Update-SlopRouteBadgeFromConfig
@@ -3243,10 +3255,12 @@ $script:MotionTimer.Add_Tick({
     Update-SlopFaceRegion
     $sig = Get-SlopSignal -State $script:Motion
     $nowTs = [DateTime]::UtcNow
-    # Idle clock: only a settled, untricked, override-free field advances the
-    # breathe -> smile -> heart -> wave sequence; anything else restarts it.
-    $idleNow = ($sig.Kind -in @('idle','chat-open')) -and ($script:Motion.FaceExpression -eq 'scattered') -and ($nowTs -ge $script:FaceOverrideUntil)
-    if ($idleNow) { $script:IdleSeconds += $dt } else { $script:IdleSeconds = 0.0 }
+    # Idle clock: a settled, untricked, override-free field advances the
+    # pattern sequence on wall time, so each pattern holds its full 5 s even
+    # while an ambient idle action plays. Only a non-idle signal, an override
+    # or a trick restarts it.
+    $idleMood = ($sig.Kind -in @('idle','chat-open')) -and ($nowTs -ge $script:FaceOverrideUntil) -and (-not $script:Motion.Trick)
+    if ($idleMood) { $script:IdleSeconds += $dt } else { $script:IdleSeconds = 0.0 }
     $overrideActive = ($nowTs -lt $script:FaceOverrideUntil) -and ($sig.Kind -notin @('error','critical','approval'))
     $pattern = switch -Exact ($sig.Kind) {
         'working'   { 'spiro-draw' }
@@ -3258,9 +3272,9 @@ $script:MotionTimer.Add_Tick({
         'stalled'   { 'spiro-fade' }
         'warning'   { 'spiro-shard' }
         'thinking'  { 'spiro-tight' }
-        'chat-open' { Get-SlopChatFacePattern -Seconds $script:IdleSeconds }
+        'chat-open' { Get-SlopIdleFacePattern -Seconds $script:IdleSeconds }
         'cancelled' { if ($script:Motion.HeldTime -lt 1.2) { 'cluster' } else { 'breath' } }
-        'idle'      { if ($script:Motion.FaceExpression -ne 'scattered') { $script:Motion.FaceExpression } else { Get-SlopIdleFacePattern -Seconds $script:IdleSeconds } }
+        'idle'      { Get-SlopIdleFacePattern -Seconds $script:IdleSeconds }
         default     { $script:Motion.FaceExpression }
     }
     # A user-invoked trick owns the orb story unless the agent is in an

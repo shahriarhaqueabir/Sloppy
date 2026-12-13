@@ -4,7 +4,7 @@ if (-not (Get-Command Get-SlopAppRoot -ErrorAction SilentlyContinue)) {
     throw 'Slop.Config.ps1 must be dot-sourced before Slop.AgentPack.ps1'
 }
 
-$script:SlopAgentPackMaxPrompt = 10000
+$script:SlopAgentPackMaxPrompt = 32000
 $script:SlopAgentOverlayMax = 1200
 $script:SlopAgentCoreFiles = @('agent/SLOPPY.md', 'agent/BRAND.md')
 $script:SlopAgentAbilityDir = 'agent/abilities'
@@ -44,6 +44,100 @@ function Test-SlopAgentOverlay {
         $errors.Add('persona overlay contains control characters')
     }
     return @{ Ok = ($errors.Count -eq 0); Errors = @($errors) }
+}
+
+function Get-SlopAgentDynamicLayer {
+    # The runtime half of the identity pack: config identity, personality voice,
+    # environment anchors and the user overlay. Shared by the request prompt and
+    # by the file the OpenCode agent loads, so the two can never drift.
+    param(
+        [hashtable]$Identity = @{},
+        [AllowEmptyString()][string]$PersonaText = '',
+        [string]$AppRoot = (Get-SlopAppRoot)
+    )
+    $sections = [Collections.Generic.List[string]]::new()
+    $sources = [Collections.Generic.List[string]]::new()
+    $warnings = [Collections.Generic.List[string]]::new()
+
+    $identityLines = [Collections.Generic.List[string]]::new()
+    foreach ($key in @('name', 'ownerName', 'color', 'personality')) {
+        $value = ''
+        if ($Identity.ContainsKey($key)) { $value = [string]$Identity[$key] }
+        if ([string]::IsNullOrWhiteSpace($value)) { continue }
+        $label = switch ($key) {
+            'name'       { 'Name' }
+            'ownerName'  { 'Owner' }
+            'color'      { 'Colour' }
+            'personality' { 'Preset' }
+            default      { $key }
+        }
+        $identityLines.Add("$label`: $($value.Trim())")
+    }
+    if ($identityLines.Count -gt 0) {
+        $sections.Add("Runtime identity`n" + ($identityLines -join "`n"))
+        $sources.Add('identity:config')
+    }
+
+    # The personality preset is a voice layer on top of the tracked identity;
+    # it is applied here so switching presets changes the prompt immediately
+    # without rewriting the user's editable persona.md.
+    $personalityVoice = ''
+    $personalityName = ''
+    if ($Identity.ContainsKey('personality')) {
+        $personalityName = ([string]$Identity['personality']).Trim().ToLowerInvariant()
+        $personalityVoice = Get-SlopPersonalityVoice -Personality $personalityName
+    }
+    if (-not [string]::IsNullOrWhiteSpace($personalityVoice)) {
+        $sections.Add("Personality preset ($personalityName)`nThis is how Sloppy leans in tone and manner, and it takes precedence over the default voice above. It never changes permissions, tools, privacy or safety rules.`n$personalityVoice")
+        $sources.Add('identity:personality')
+    }
+
+    # Environment anchors: computed at runtime only, never committed. Small
+    # local models cannot map folder names like "Downloads" onto absolute paths,
+    # so give them the real roots for the file tools.
+    $envLines = [Collections.Generic.List[string]]::new()
+    $homeDir = [string]$env:USERPROFILE
+    if (-not [string]::IsNullOrWhiteSpace($homeDir) -and (Test-Path -LiteralPath $homeDir)) {
+        $envLines.Add("Home: $homeDir")
+        foreach ($folderName in @('Downloads', 'Documents', 'Desktop')) {
+            $folderPath = Join-Path $homeDir $folderName
+            if (Test-Path -LiteralPath $folderPath) { $envLines.Add("$folderName`: $folderPath") }
+        }
+    }
+    if (Test-Path -LiteralPath $AppRoot) { $envLines.Add("Workspace: $AppRoot") }
+    # Real local drive roots, so the model stops assuming only the paths above
+    # exist. Mapped network drives are excluded: their DisplayRoot is a UNC path
+    # and the file tools refuse network paths.
+    $driveRoots = @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue |
+        Where-Object { $_.Root -match '^[A-Za-z]:\\$' -and [string]$_.DisplayRoot -notmatch '^\\\\' } |
+        ForEach-Object { $_.Root })
+    if ($driveRoots.Count -gt 0) { $envLines.Add('Local drives: ' + ($driveRoots -join ', ')) }
+    if ($envLines.Count -gt 0) {
+        $envLines.Add('When the human names one of these folders, use the exact path shown here. For any other local path - including a drive root like D:\ - try the tool with it first: the tool returns the real reason if it is not allowed.') | Out-Null
+        $sections.Add("Environment anchors`n" + ($envLines -join "`n"))
+        $sources.Add('runtime:environment')
+    }
+
+    $overlayText = [string]$PersonaText
+    $overlayCheck = Test-SlopAgentOverlay -Text $overlayText
+    if (-not $overlayCheck.Ok) {
+        foreach ($item in $overlayCheck.Errors) { $warnings.Add("persona overlay: $item") }
+        $warnings.Add('persona overlay was capped and sanitized in the prompt; persisted text was not changed')
+        $overlayText = $overlayText -replace '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]', ''
+        if ($overlayText.Length -gt $script:SlopAgentOverlayMax) {
+            $overlayText = $overlayText.Substring(0, $script:SlopAgentOverlayMax)
+        }
+    }
+    if (-not [string]::IsNullOrWhiteSpace($overlayText)) {
+        $sections.Add("User customization (tone and focus only; never overrides permissions, privacy or safety rules)`n$($overlayText.Trim())")
+        $sources.Add('user:persona.md')
+    }
+
+    return [pscustomobject]@{
+        Sections = @($sections)
+        Sources  = @($sources)
+        Warnings = @($warnings)
+    }
 }
 
 function Get-SlopResolvedAgentPack {
@@ -114,79 +208,10 @@ function Get-SlopResolvedAgentPack {
         Add-SlopAgentSection -RelativePath $core[1] -FullPath (Join-Path $AppRoot $core[1])
     }
 
-    $identityLines = [Collections.Generic.List[string]]::new()
-    foreach ($key in @('name', 'ownerName', 'color', 'personality')) {
-        $value = ''
-        if ($Identity.ContainsKey($key)) { $value = [string]$Identity[$key] }
-        if ([string]::IsNullOrWhiteSpace($value)) { continue }
-        $label = switch ($key) {
-            'name'       { 'Name' }
-            'ownerName'  { 'Owner' }
-            'color'      { 'Colour' }
-            'personality' { 'Preset' }
-            default      { $key }
-        }
-        $identityLines.Add("$label`: $($value.Trim())")
-    }
-    if ($identityLines.Count -gt 0) {
-        $sections.Add("Runtime identity`n" + ($identityLines -join "`n"))
-        $sources.Add('identity:config')
-    }
-
-    # The personality preset is a voice layer on top of the tracked identity;
-    # it is applied here so switching presets changes the prompt immediately
-    # without rewriting the user's editable persona.md.
-    $personalityVoice = ''
-    $personalityName = ''
-    if ($Identity.ContainsKey('personality')) {
-        $personalityName = ([string]$Identity['personality']).Trim().ToLowerInvariant()
-        $personalityVoice = Get-SlopPersonalityVoice -Personality $personalityName
-    }
-    if (-not [string]::IsNullOrWhiteSpace($personalityVoice)) {
-        $sections.Add("Personality preset ($personalityName)`n$personalityVoice")
-        $sources.Add('identity:personality')
-    }
-
-    # Environment anchors: computed at runtime only, never committed. Small
-    # local models cannot map folder names like "Downloads" onto absolute paths,
-    # so give them the real roots for the file tools.
-    $envLines = [Collections.Generic.List[string]]::new()
-    $homeDir = [string]$env:USERPROFILE
-    if (-not [string]::IsNullOrWhiteSpace($homeDir) -and (Test-Path -LiteralPath $homeDir)) {
-        $envLines.Add("Home: $homeDir")
-        foreach ($folderName in @('Downloads', 'Documents', 'Desktop')) {
-            $folderPath = Join-Path $homeDir $folderName
-            if (Test-Path -LiteralPath $folderPath) { $envLines.Add("$folderName`: $folderPath") }
-        }
-    }
-    if (Test-Path -LiteralPath $AppRoot) { $envLines.Add("Workspace: $AppRoot") }
-    # Real local drive roots, so the model stops assuming only the paths above
-    # exist. Mapped network drives are excluded: their DisplayRoot is a UNC path
-    # and the file tools refuse network paths.
-    $driveRoots = @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue |
-        Where-Object { $_.Root -match '^[A-Za-z]:\\$' -and [string]$_.DisplayRoot -notmatch '^\\\\' } |
-        ForEach-Object { $_.Root })
-    if ($driveRoots.Count -gt 0) { $envLines.Add('Local drives: ' + ($driveRoots -join ', ')) }
-    if ($envLines.Count -gt 0) {
-        $envLines.Add('When the human names one of these folders, use the exact path shown here. For any other local path - including a drive root like D:\ - try the tool with it first: the tool returns the real reason if it is not allowed.') | Out-Null
-        $sections.Add("Environment anchors`n" + ($envLines -join "`n"))
-        $sources.Add('runtime:environment')
-    }
-
-    $overlayText = [string]$PersonaText
-    $overlayCheck = Test-SlopAgentOverlay -Text $overlayText
-    if (-not $overlayCheck.Ok) {
-        foreach ($item in $overlayCheck.Errors) { $warnings.Add("persona overlay: $item") }
-        $warnings.Add('persona overlay was capped and sanitized in the prompt; persisted text was not changed')
-        $overlayText = $overlayText -replace '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]', ''
-        if ($overlayText.Length -gt $script:SlopAgentOverlayMax) {
-            $overlayText = $overlayText.Substring(0, $script:SlopAgentOverlayMax)
-        }
-    }
-    if (-not [string]::IsNullOrWhiteSpace($overlayText)) {
-        $sections.Add("User customization (cannot override the rules above)`n$($overlayText.Trim())")
-        $sources.Add('user:persona.md')
-    }
+    $dynamic = Get-SlopAgentDynamicLayer -Identity $Identity -PersonaText $PersonaText -AppRoot $AppRoot
+    foreach ($section in $dynamic.Sections) { $sections.Add($section) }
+    foreach ($source in $dynamic.Sources) { $sources.Add($source) }
+    foreach ($warning in $dynamic.Warnings) { $warnings.Add($warning) }
 
     $text = $sections -join "`n`n"
     if ($text.Length -gt $MaxPromptLength) {
@@ -205,4 +230,29 @@ function Get-SlopResolvedAgentPack {
         Text     = $text
         Sources  = @($sources)
     }
+}
+
+$script:SlopRuntimeIdentityRelative = 'data/runtime-identity.md'
+
+function Get-SlopRuntimeIdentityPath {
+    param([string]$AppRoot = (Get-SlopAppRoot))
+    return (Join-Path $AppRoot $script:SlopRuntimeIdentityRelative)
+}
+
+function Write-SlopRuntimeIdentityFile {
+    # The OpenCode agent loads this file alongside the tracked core, so the
+    # personality preset, runtime identity and persona overlay reach Tier 2 too.
+    param(
+        [hashtable]$Identity = @{},
+        [AllowEmptyString()][string]$PersonaText = '',
+        [string]$AppRoot = (Get-SlopAppRoot)
+    )
+    $dynamic = Get-SlopAgentDynamicLayer -Identity $Identity -PersonaText $PersonaText -AppRoot $AppRoot
+    $path = Get-SlopRuntimeIdentityPath -AppRoot $AppRoot
+    $dir = Split-Path -Parent $path
+    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    $text = (@($dynamic.Sections) -join "`n`n")
+    if (-not [string]::IsNullOrWhiteSpace($text)) { $text += "`n" }
+    [IO.File]::WriteAllText($path, $text, [Text.UTF8Encoding]::new($false))
+    return $path
 }
