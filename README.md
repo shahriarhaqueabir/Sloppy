@@ -17,8 +17,8 @@ Sloppy is the face, not the whole machine: a WPF / PowerShell front end draws Sl
 
 - **Three views.** Ball (just Sloppy), Chat (Extended pane beside it), and Full (chat fills the work area of the display it's on, still draggable).
 - **One signal, one face.** Incoming agent events are stored with an identity, priority and lifetime, then resolved into a single effective signal - lower priority wins, newest breaks ties. Colour, shape and motion all follow that one signal, so Sloppy can't disagree with the agent it represents.
-- **A control deck, not a config file hunt.** One toolbar - Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood, Exit - hidden until you open it from the header.
-- **Yours to shape.** Rename it, recolour it, pick a personality preset (calm, playful, curious, professional), and decide exactly what it can touch.
+- **A control deck, not a config file hunt.** One toolbar - Overview, Settings, Customize, Privacy, Tools & Skills, Exit - hidden until you open it from the header. Brain and Under the hood live inside Settings; Data lives inside Privacy.
+- **Yours to shape.** Rename it, recolour it, pick a personality preset (calm, playful, curious, professional), dial the chat surface's transparency, and decide exactly what it can touch.
 - **A clean exit.** Say or type `Sloppy, shutdown`, then confirm with `yes`, `y` or `confirm`. Teardown stops timers, cancels the stream, rejects pending approvals, deletes the OpenCode session, closes chat, stops any local model it started, and shuts the app down. It never kills the process.
 
 ## Who it's for
@@ -66,7 +66,7 @@ The front end is PowerShell 7.6 running a WPF application (`src/Slop.ps1` is the
 
 - **The body** - a compact, always-on-top window with an organic membrane body (`Slop.Frame.ps1`), a particle "face" (`Slop.Face.ps1`), idle life and tricks (`Slop.Motion.ps1`), and a tray icon.
 - **The chat surface** (`Slop.ChatWindow.ps1`) - three views: Ball (Sloppy only), Chat (Extended pane beside Sloppy) and Full (chat fills the work area of the current display). It holds the transcript, the composer, approval cards, and the control deck.
-- **One deck.** Overview, Settings, Customize, Brain, Tools & Skills, Data, Under the hood and Exit all render inside the same deck body - there is no separate overlay page. The Privacy page opens from the pet's shortcut strip and lands in the same deck.
+- **One deck.** Overview, Settings, Customize, Privacy, Tools & Skills and Exit all render inside the same deck body - there is no separate overlay page. Brain and Under the hood are folded into Settings, and Data into Privacy.
 
 Everything is wired in `Slop.ps1`: window placement and dragging (`Slop.PaneMovement.ps1`), the deck (`Slop.ControlDeck.ps1`), design tokens (`Slop.Design.ps1`), and the signal-to-colour/shape/motion mapping. There is no web view, no Electron, and no browser engine - plain WPF controls.
 
@@ -77,7 +77,7 @@ Everything is wired in `Slop.ps1`: window placement and dragging (`Slop.PaneMove
 - **Tier 1 brain** - `runtime\llama-b12676-bin-win-*\llama-server.exe` serving `gemma-4-E2B_q4_0-it.gguf` on `127.0.0.1:18080`. `src/Slop.LocalModel.ps1` starts it, verifies it owns the process on that port (exe path, model argument, loopback listener, health probe), and stops only what it started or adopted.
 - **Tier 2 harness** - the OpenCode service (loopback HTTP + SSE, default `127.0.0.1:28894`), reached through `src/Slop.OpenCode.ps1` and `src/Slop.Adapter.OpenCode.ps1`.
 - **Voice** - `runtime\whisper\whisper-cli.exe` plus `ggml-small.bin`, invoked per utterance by `src/Slop.Audio.ps1`. Audio is written to a temp WAV, transcribed locally, and the WAV is deleted.
-- **State** - `data\config.json` (settings) and `data\persona.md` (your persona overlay), written atomically with a `.bak` copy.
+- **State** - `data\config.json` (settings) and `data\persona.md` (your persona overlay), written atomically with a `.bak` copy, plus `data\runtime-identity.md` (generated: the runtime identity layer the OpenCode agent loads).
 
 Voice input: opt-in push-to-talk audio is transcribed locally by the bundled Whisper small setup before it goes through the same text path. No spoken replies.
 
@@ -130,7 +130,7 @@ The result is written to `data\config.json` and `data\persona.md`. You can re-ru
 
 **Tray menu:** Restore · System Sense (on/off) · Edit personality · Change brain · Restart onboarding · Autostart (on/off) · Sleep model · Exit.
 
-**Control deck** (header toggle, hidden until opened): Overview, Settings, Customize, Data, Tools & Skills, Exit. Brain, Privacy and Under the hood are panels inside Settings. On Tier 2 the Tools & Skills switches are replaced by a read-only summary of OpenCode's agent, MCP servers, skill roots and permission rules.
+**Control deck** (header toggle, hidden until opened): Overview, Settings, Customize, Privacy, Tools & Skills, Exit. Brain and Under the hood are folded into Settings, Data into Privacy. On Tier 2 the Tools & Skills switches are replaced by a read-only summary of OpenCode's agent, MCP servers, skill roots and permission rules.
 
 **Chat commands:**
 
@@ -173,7 +173,7 @@ Sloppy/
   tools/       install, asset fetch, preflight, process control, verifiers
   tests/       Pester 6 suites (*-check.ps1)
   docs/        architecture, product direction, security notes, plans
-  data/        local user data: config.json, persona.md (created at runtime)
+  data/        local user data: config.json, persona.md, runtime-identity.md (created at runtime)
   assets/      hero art and sloppy.ico
 install.ps1, install.cmd, run.cmd, run.vbs   bootstrap and launchers at the root
 ```
