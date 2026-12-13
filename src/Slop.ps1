@@ -262,6 +262,34 @@ $StopBtn = $window.FindName('StopBtn')
 $PeaCanvas = $window.FindName('PeaCanvas')
 $GroundShadow = $window.FindName('GroundShadow')
 
+function Get-SlopWindowIconPath {
+    $iconPath = Join-Path $PSScriptRoot 'assets\sloppy.ico'
+    if (-not (Test-Path -LiteralPath $iconPath)) { $iconPath = Join-Path $PSScriptRoot '..\assets\sloppy.ico' }
+    return $iconPath
+}
+
+function Set-SlopWindowIcon {
+    # The process is pwsh, so Windows would show the PowerShell icon in the
+    # taskbar and Alt-Tab. Every Sloppy window carries the app icon instead.
+    param([Parameter(Mandatory)]$Target)
+    try {
+        $iconPath = Get-SlopWindowIconPath
+        if (-not (Test-Path -LiteralPath $iconPath)) { return }
+        $icon = [System.Drawing.Icon]::new($iconPath)
+        try {
+            $Target.Icon = [System.Windows.Interop.Imaging]::CreateBitmapSourceFromHIcon(
+                $icon.Handle,
+                [System.Windows.Int32Rect]::Empty,
+                [System.Windows.Media.Imaging.BitmapSizeOptions]::FromEmptyOptions())
+        } finally {
+            $icon.Dispose()
+        }
+    } catch {
+        Write-Warning ("window icon could not be set: {0}" -f $_.Exception.Message)
+    }
+}
+Set-SlopWindowIcon -Target $window
+
 $GlyphCircle = $window.FindName('GlyphCircle')
 $GlyphSquare = $window.FindName('GlyphSquare')
 $GlyphTri = $window.FindName('GlyphTri')
@@ -275,19 +303,30 @@ $ShapeRect = $window.FindName('ShapeRect')
 
 # park on the primary monitor, top-left area so it is always visible
 $script:WorkArea = [System.Windows.SystemParameters]::WorkArea
+# Placement limits apply to the visible pet anchor, not the transparent window:
+# the creature keeps a taskbar-sized gap from every work-area edge while the
+# empty window margin may overhang the screen.
+$script:SlopPetAnchorSize = 120.0
+$script:SlopEdgeGap = 48.0
 $window.Left = 100
 $window.Top = 100
 
-function Set-SlopPetRectInWorkArea {
+function Get-SlopPetPlacementLimit {
+    param([double]$Left, [double]$Top)
     $wa = [System.Windows.SystemParameters]::WorkArea
-    $r = Get-SlopWorkAreaClampedRect -Left $window.Left -Top $window.Top `
-        -Width $window.ActualWidth -Height $window.ActualHeight -WorkArea $wa
-    $leftNeeded = Test-SlopPaneClampNeeded -Value ([double]$window.Left) -Minimum ([double]$wa.X) `
-        -Maximum ([double]($wa.X + $wa.Width - $window.ActualWidth)) -Tolerance 4
-    $topNeeded = Test-SlopPaneClampNeeded -Value ([double]$window.Top) -Minimum ([double]$wa.Y) `
-        -Maximum ([double]($wa.Y + $wa.Height - $window.ActualHeight)) -Tolerance 4
-    if ($leftNeeded -or $topNeeded) {
+    return Get-SlopAnchorLimitedRect -Left $Left -Top $Top `
+        -Width $window.ActualWidth -Height $window.ActualHeight `
+        -WorkArea @{ X = $wa.X; Y = $wa.Y; Width = $wa.Width; Height = $wa.Height } `
+        -Gap $script:SlopEdgeGap `
+        -AnchorWidth $script:SlopPetAnchorSize -AnchorHeight $script:SlopPetAnchorSize
+}
+
+function Set-SlopPetRectInWorkArea {
+    $r = Get-SlopPetPlacementLimit -Left $window.Left -Top $window.Top
+    if (Test-SlopPaneClampNeeded -Value ([double]$window.Left) -Minimum ([double]$r.Left) -Maximum ([double]$r.Left) -Tolerance 4) {
         $window.Left = $r.Left
+    }
+    if (Test-SlopPaneClampNeeded -Value ([double]$window.Top) -Minimum ([double]$r.Top) -Maximum ([double]$r.Top) -Tolerance 4) {
         $window.Top = $r.Top
     }
 }
@@ -1463,6 +1502,7 @@ function Open-SlopChatWindow {
     }
     $script:ChatWindow = $chat
     $script:ChatMode = 'Extended'
+    Set-SlopWindowIcon -Target $chat
     $transparency = if ($script:SlopConfigResult -and $script:SlopConfigResult.Config) { [double]$script:SlopConfigResult.Config.chatTransparency } else { 0.0 }
     Set-SlopChatSurfaceTransparency -Target $chat -Transparency $transparency
     Use-SlopChatControls -Target $chat
@@ -1653,8 +1693,7 @@ function Initialize-SlopTrayIcon {
     if ($script:TrayIcon) { return }
     $script:TrayIcon = New-Object System.Windows.Forms.NotifyIcon
     $script:TrayIcon.Text = 'Sloppy'
-    $iconPath = Join-Path $PSScriptRoot 'assets\sloppy.ico'
-    if (-not (Test-Path -LiteralPath $iconPath)) { $iconPath = Join-Path $PSScriptRoot '..\assets\sloppy.ico' }
+    $iconPath = Get-SlopWindowIconPath
     try {
         if (Test-Path -LiteralPath $iconPath) {
             $script:TrayIcon.Icon = [System.Drawing.Icon]::new($iconPath)
@@ -3215,10 +3254,8 @@ $script:MotionTimer.Add_Tick({
     Apply-SlopMotion -Dt $dt
     # idle wander: nudge horizontally, but never off the visible work area
     if ($script:Motion.Phase -eq 'wander' -and -not $script:ChatWindow) {
-        $wa = $script:WorkArea
-        $maxLeft = [Math]::Max($wa.X, $wa.Right - $window.ActualWidth)
         $nextLeft = $window.Left + ($script:Motion.WanderDx / 4.0) * $dt
-        $window.Left = [Math]::Min($maxLeft, [Math]::Max($wa.X, $nextLeft))
+        $window.Left = (Get-SlopPetPlacementLimit -Left $nextLeft -Top $window.Top).Left
     }
     # System Sense: one cached evaluation per minute when opted in.
     if ($script:SenseEnabled) {

@@ -100,4 +100,43 @@ Describe 'Slop pane movement' {
         $full.ChatOpen | Should -BeTrue
         $full.ChatMode | Should -Be 'Full'
     }
+
+    It 'centres the visible pet anchor inside the window' {
+        $anchor = Get-SlopPetAnchorRect -WindowRect @{ Left = 100; Top = 50; Width = 550; Height = 500 }
+        $anchor.Left | Should -Be 315
+        $anchor.Top | Should -Be 240
+        $anchor.Width | Should -Be 120
+        $anchor.Height | Should -Be 120
+    }
+
+    It 'lets the transparent window overhang while the pet keeps a taskbar gap' {
+        $wa = @{ X = 0; Y = 0; Width = 1280; Height = 720 }
+        $r = Get-SlopAnchorLimitedRect -Left -500 -Top -500 -Width 550 -Height 500 -WorkArea $wa -Gap 48
+        $anchor = Get-SlopPetAnchorRect -WindowRect $r
+        $anchor.Left | Should -Be 48
+        $anchor.Top | Should -Be 48
+    }
+
+    It 'reaches the opposite corner without the anchor crossing the gap' {
+        $wa = @{ X = 0; Y = 0; Width = 1280; Height = 720 }
+        $r = Get-SlopAnchorLimitedRect -Left 5000 -Top 5000 -Width 550 -Height 500 -WorkArea $wa -Gap 48
+        $anchor = Get-SlopPetAnchorRect -WindowRect $r
+        ($anchor.Left + $anchor.Width) | Should -Be (1280 - 48)
+        ($anchor.Top + $anchor.Height) | Should -Be (720 - 48)
+    }
+
+    It 'keeps the gap when the taskbar sits on another edge' {
+        $wa = @{ X = 0; Y = 0; Width = 1280; Height = 688 }
+        $r = Get-SlopAnchorLimitedRect -Left 5000 -Top 5000 -Width 550 -Height 500 -WorkArea $wa -Gap 48
+        $anchor = Get-SlopPetAnchorRect -WindowRect $r
+        ($anchor.Top + $anchor.Height) | Should -Be (688 - 48)
+    }
+
+    It 'shrinks the anchor instead of crossing the gap on a tiny work area' {
+        $wa = @{ X = 0; Y = 0; Width = 200; Height = 150 }
+        $r = Get-SlopAnchorLimitedRect -Left 5000 -Top 5000 -Width 550 -Height 500 -WorkArea $wa -Gap 48
+        $anchor = Get-SlopPetAnchorRect -WindowRect $r
+        ($anchor.Left + $anchor.Width / 2) | Should -Be 100
+        ($anchor.Top + $anchor.Height / 2) | Should -Be 75
+    }
 }

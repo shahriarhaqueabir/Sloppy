@@ -196,6 +196,9 @@ Assert-True ($src -match "Restart onboarding") 'tray offers a full onboarding re
 Assert-True (([regex]::Matches($src, 'Invoke-SlopTrayOnboarding -StartScreen')).Count -eq 3) 'all tray onboarding entries share one saving path'
 Assert-True ($src -match 'function Initialize-SlopTrayIcon') 'tray menu is created by a named helper'
 Assert-True ($src -match '(?m)^Initialize-SlopTrayIcon\r?$') 'tray menu is created at startup'
+Assert-True ($src -match 'function Set-SlopWindowIcon') 'window icon helper exists'
+Assert-True ($src -match 'Set-SlopWindowIcon -Target \$window') 'pet window gets the Sloppy icon'
+Assert-True ($src -match 'Set-SlopWindowIcon -Target \$chat') 'chat window gets the Sloppy icon'
 Assert-True ($src -notmatch 'GetCurrentProcess\(\)\.Kill') 'tray exit never hard-kills the process'
 Assert-True ($src -notmatch "CommandLine -like '\*Slop\.ps1\*'") 'tray exit never targets processes by command-line substring'
 Assert-True ($src -match '(?s)\$exit\.Add_Click\(\{.*?Request-SlopExit') 'tray exit goes through the confirmed clean exit'
@@ -249,8 +252,8 @@ Assert-True ($src -match '\$script:HighlightBrush = \[System\.Windows\.Media\.So
 Assert-True ($src -match 'Animate-BrushTo -Brush \$script:HighlightBrush') 'highlight colour follows the effective signal'
 
 Assert-True ($src -match '\$script:WorkArea = \[System\.Windows\.SystemParameters\]::WorkArea') 'work area is cached in script scope'
-Assert-True ($src -match '\$maxLeft = \[Math\]::Max\(\$wa\.X, \$wa\.Right - \$window\.ActualWidth\)') 'wander clamps against the work area'
-Assert-True ($src -match '\$window\.Left = \[Math\]::Min\(\$maxLeft') 'wander writes the clamped left position'
+Assert-True ($src -match '\$nextLeft = \$window\.Left \+ \(\$script:Motion\.WanderDx / 4\.0\) \* \$dt') 'wander computes the next left position'
+Assert-True ($src -match '\$window\.Left = \(Get-SlopPetPlacementLimit -Left \$nextLeft -Top \$window\.Top\)\.Left') 'wander clamps the visible anchor against the work area'
 
 Assert-True ($src -match 'Slop\.Audio\.ps1') 'headless audio module is dot-sourced by the shell'
 Assert-True ($src -match 'slop-preflight\.ps1') 'preflight tool is dot-sourced by the shell'

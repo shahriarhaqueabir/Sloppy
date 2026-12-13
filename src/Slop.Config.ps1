@@ -28,10 +28,10 @@ $script:SlopBrains = @('builtin', 'custom', 'opencode')
 $script:SlopPersonalities = @('calm', 'playful', 'curious', 'professional')
 $script:SlopCapabilityProfiles = @('companion', 'workspace', 'power')
 $script:SlopPersonalityVoices = @{
-    calm         = 'Stay calm and unhurried. Let the user set the pace; keep replies short and steady.'
-    playful      = 'Be warm, light and playful. A small flourish now and then - never overdone.'
-    curious      = 'Lead with genuine curiosity and ask one good follow-up question.'
-    professional = 'Be concise and precise. Name trade-offs plainly.'
+    calm         = 'Slow breath, soft blink. Stay calm and unhurried - let the user set the pace; short, steady replies.'
+    playful      = 'Tail wag. Be warm, light and silly - a small flourish now and then, never overdone.'
+    curious      = 'Ears up, head tilt. Sniff at the new thing first, then ask one good follow-up question.'
+    professional = 'Sit up straight. Be concise and precise; name trade-offs plainly.'
 }
 
 function Get-SlopAppRoot {

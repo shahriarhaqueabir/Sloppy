@@ -68,6 +68,64 @@ function Get-SlopPinnedAwareChatRect {
     return Get-SlopMovedPaneRect -Rect $candidate -DeltaX 0 -DeltaY 0 -WorkArea $WorkArea
 }
 
+function Get-SlopPetAnchorRect {
+    # The visible part of the pet inside its mostly transparent window: the
+    # compact face field around the centre. Placement limits apply to this rect,
+    # not the window, so the empty window margin may hang off the screen edge.
+    param(
+        [Parameter(Mandatory)][hashtable]$WindowRect,
+        [double]$AnchorWidth = 120.0,
+        [double]$AnchorHeight = 120.0
+    )
+    $w = [double]$WindowRect.Width
+    $h = [double]$WindowRect.Height
+    $aw = [Math]::Min([Math]::Max(1.0, $AnchorWidth), $w)
+    $ah = [Math]::Min([Math]::Max(1.0, $AnchorHeight), $h)
+    return @{
+        Left = [double]$WindowRect.Left + ($w - $aw) / 2.0
+        Top = [double]$WindowRect.Top + ($h - $ah) / 2.0
+        Width = $aw
+        Height = $ah
+    }
+}
+
+function Get-SlopAnchorLimitedRect {
+    # Clamp a desired pet window position so the visible anchor stays inside the
+    # work area with a taskbar-sized gap on every side. The transparent window
+    # may overhang the screen edge; the creature never does.
+    param(
+        [Parameter(Mandatory)][double]$Left,
+        [Parameter(Mandatory)][double]$Top,
+        [Parameter(Mandatory)][double]$Width,
+        [Parameter(Mandatory)][double]$Height,
+        [Parameter(Mandatory)][hashtable]$WorkArea,
+        [double]$Gap = 48.0,
+        [double]$AnchorWidth = 120.0,
+        [double]$AnchorHeight = 120.0
+    )
+    $waX = [double]$WorkArea.X
+    $waY = [double]$WorkArea.Y
+    $waW = [double]$WorkArea.Width
+    $waH = [double]$WorkArea.Height
+    $gapX = [Math]::Max(0.0, [Math]::Min($Gap, ($waW - 1.0) / 2.0))
+    $gapY = [Math]::Max(0.0, [Math]::Min($Gap, ($waH - 1.0) / 2.0))
+    # The anchor can never be larger than the gapped work area; shrink it first
+    # so the min/max bounds below cannot cross on a tiny screen.
+    $aw = [Math]::Min($AnchorWidth, [Math]::Max(1.0, $waW - 2.0 * $gapX))
+    $ah = [Math]::Min($AnchorHeight, [Math]::Max(1.0, $waH - 2.0 * $gapY))
+    $anchor = Get-SlopPetAnchorRect -WindowRect @{
+        Left = $Left; Top = $Top; Width = $Width; Height = $Height
+    } -AnchorWidth $aw -AnchorHeight $ah
+    $anchorLeft = [Math]::Max($waX + $gapX, [Math]::Min($anchor.Left, $waX + $waW - $gapX - $anchor.Width))
+    $anchorTop = [Math]::Max($waY + $gapY, [Math]::Min($anchor.Top, $waY + $waH - $gapY - $anchor.Height))
+    return @{
+        Left = $Left + ($anchorLeft - $anchor.Left)
+        Top = $Top + ($anchorTop - $anchor.Top)
+        Width = $Width
+        Height = $Height
+    }
+}
+
 function Test-SlopPaneClampNeeded {
     param(
         [int]$Value,

@@ -298,7 +298,7 @@ Describe 'Slop shell chat-window wiring' {
 
     It 'clamps every pet position write to the work area' {
         $script:AppSrc | Should -Match '\$window\.Add_LocationChanged'
-        $script:AppSrc | Should -Match 'Get-SlopWorkAreaClampedRect -Left \$window\.Left'
+        $script:AppSrc | Should -Match 'Get-SlopAnchorLimitedRect'
         $script:AppSrc | Should -Match '\$window\.Left = \$r\.Left'
     }
 
