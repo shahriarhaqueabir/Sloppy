@@ -78,6 +78,57 @@ function Get-SlopPersonalityVoice {
     if ($script:SlopPersonalityVoices.ContainsKey($key)) { return [string]$script:SlopPersonalityVoices[$key] }
     return ''
 }
+
+function Get-SlopInstalledVersion {
+    # The installer writes .sloppy-install.json at the app root. A git clone has
+    # none, so it reports a dev build instead of pretending to be a release.
+    param([string]$AppRoot = (Get-SlopAppRoot))
+    $marker = Join-Path $AppRoot '.sloppy-install.json'
+    if (-not (Test-Path -LiteralPath $marker -PathType Leaf)) { return @{ Version = 'dev'; Source = 'dev' } }
+    try {
+        $json = Get-Content -LiteralPath $marker -Raw | ConvertFrom-Json
+        $version = ([string]$json.appVersion).Trim().TrimStart('v')
+        if ($version -match '^\d+(\.\d+)*$') { return @{ Version = $version; Source = 'installer' } }
+    } catch { }
+    return @{ Version = 'dev'; Source = 'dev' }
+}
+
+function Compare-SlopVersionText {
+    # Numeric dotted versions only; returns -1/0/1, or $null when either side is
+    # not a plain dotted number (a dev build has nothing to compare).
+    param([AllowEmptyString()][string]$Local, [AllowEmptyString()][string]$Latest)
+    $a = ([string]$Local).Trim().TrimStart('v')
+    $b = ([string]$Latest).Trim().TrimStart('v')
+    if ($a -notmatch '^\d+(\.\d+)*$' -or $b -notmatch '^\d+(\.\d+)*$') { return $null }
+    $ap = @($a.Split('.') | ForEach-Object { [int]$_ })
+    $bp = @($b.Split('.') | ForEach-Object { [int]$_ })
+    $n = [Math]::Max($ap.Count, $bp.Count)
+    for ($i = 0; $i -lt $n; $i++) {
+        $x = if ($i -lt $ap.Count) { $ap[$i] } else { 0 }
+        $y = if ($i -lt $bp.Count) { $bp[$i] } else { 0 }
+        if ($x -lt $y) { return -1 }
+        if ($x -gt $y) { return 1 }
+    }
+    return 0
+}
+
+function Get-SlopUpdateCheckResult {
+    param([AllowEmptyString()][string]$LocalVersion, [AllowEmptyString()][string]$LatestTag)
+    $mine = ([string]$LocalVersion).Trim().TrimStart('v')
+    $latest = ([string]$LatestTag).Trim().TrimStart('v')
+    if ([string]::IsNullOrWhiteSpace($latest)) {
+        return @{ State = 'unknown'; Latest = ''; Text = 'Could not check GitHub. Open the releases page instead.' }
+    }
+    $cmp = Compare-SlopVersionText -Local $mine -Latest $latest
+    if ($null -eq $cmp) {
+        return @{ State = 'unknown'; Latest = $latest; Text = "Latest release is v$latest. You are on a development build." }
+    }
+    if ($cmp -ge 0) {
+        return @{ State = 'up-to-date'; Latest = $latest; Text = "Sloppy is up to date (v$mine)." }
+    }
+    return @{ State = 'update-available'; Latest = $latest; Text = "Sloppy v$latest is available - you have v$mine." }
+}
+
 function Get-SlopBrains         { return @($script:SlopBrains) }
 function Get-SlopCapabilityProfiles { return @($script:SlopCapabilityProfiles) }
 function Get-SlopIdentityColor {

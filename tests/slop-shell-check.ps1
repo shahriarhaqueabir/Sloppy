@@ -406,3 +406,9 @@ Describe 'Slop shell / XAML static checks' {
         It $name $sb
     }
 }
+
+Assert-True ($src -match 'Get-SlopInstalledVersion') 'about text shows the installed version'
+Assert-True ($src -match 'CheckUpdatesButton') 'update check button is wired'
+Assert-True ($src -match 'api\.github\.com/repos/shahriarhaqueabir/Sloppy/releases/latest') 'update check reads the latest release'
+Assert-True ($src -match 'OpenReleasesButton') 'releases button is wired'
+Assert-True ($src -match 'Resolve-SlopQuickReply -Text \$text') 'static quick replies run before the model'

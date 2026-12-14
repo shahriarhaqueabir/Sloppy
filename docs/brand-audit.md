@@ -308,107 +308,115 @@ ratchet baseline, not approval of the listed copy or literals.
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 547 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 547 | copy.literal | Data location: {app}\data (inside the folder you chose during setup) | baselined | static copy not mapped to canonical key |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 548 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 549 | copy.literal | About and version - Sloppy companion v1 | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 549 | copy.literal | About and version | baselined | static copy not mapped to canonical key |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 550 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 550 | token.literal | 0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 555 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 555 | copy.literal | Advanced / developer | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 557 | token.literal | 6,4,6,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 559 | type.floor | 10 | baselined | font size below type.floor token |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 560 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 560 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 561 | token.literal | 6,6,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 561 | copy.literal | Effective route and state appear here. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 566 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 567 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 567 | token.literal | 6,2,6,6 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 571 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 571 | token.literal | #1AFFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 573 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 574 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 574 | token.literal | 6,6,6,10 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 574 | copy.literal | Customize | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 575 | copy.literal | This is the only place your name, colour, personality and persona text are edited. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 576 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 576 | token.literal | 6,0,6,8 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 579 | copy.literal | Who you are | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 580 | copy.literal | Name | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 581 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 581 | token.literal | 0,0,0,6 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 582 | copy.literal | Colour | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 583 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 589 | copy.literal | Personality | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 590 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 591 | token.literal | 0,0,0,6 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 592 | type.floor | 10 | baselined | font size below type.floor token |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 598 | copy.literal | Your additions | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 599 | type.floor | 10 | baselined | font size below type.floor token |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 599 | copy.literal | Applied on top of the personality. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 600 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 601 | type.floor | 10 | baselined | font size below type.floor token |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 607 | copy.literal | Save | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 608 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 608 | token.literal | 0,0,0,6 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 609 | token.literal | White | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 610 | type.floor | 10 | baselined | font size below type.floor token |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 614 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 615 | type.floor | 10 | baselined | font size below type.floor token |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 615 | token.literal | 6,2,6,6 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 619 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 619 | token.literal | #1AFFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 621 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 622 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 622 | token.literal | 6,6,6,10 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 625 | copy.literal | Active data route | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 626 | token.literal | #DADAE2 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 626 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 627 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 628 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 634 | copy.literal | Deletion scopes | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 635 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 551 | token.literal | 0,8,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 552 | copy.literal | Check for updates | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 553 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 554 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 555 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 555 | copy.literal | Releases | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 556 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 557 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 563 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 563 | copy.literal | Advanced / developer | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 565 | token.literal | 6,4,6,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 567 | type.floor | 10 | baselined | font size below type.floor token |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 568 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 568 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 569 | token.literal | 6,6,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 569 | copy.literal | Effective route and state appear here. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 574 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 575 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 575 | token.literal | 6,2,6,6 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 579 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 579 | token.literal | #1AFFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 581 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 582 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 582 | token.literal | 6,6,6,10 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 582 | copy.literal | Customize | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 583 | copy.literal | This is the only place your name, colour, personality and persona text are edited. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 584 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 584 | token.literal | 6,0,6,8 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 587 | copy.literal | Who you are | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 588 | copy.literal | Name | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 589 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 589 | token.literal | 0,0,0,6 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 590 | copy.literal | Colour | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 591 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 597 | copy.literal | Personality | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 598 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 599 | token.literal | 0,0,0,6 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 600 | type.floor | 10 | baselined | font size below type.floor token |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 606 | copy.literal | Your additions | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 607 | type.floor | 10 | baselined | font size below type.floor token |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 607 | copy.literal | Applied on top of the personality. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 608 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 609 | type.floor | 10 | baselined | font size below type.floor token |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 615 | copy.literal | Save | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 616 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 616 | token.literal | 0,0,0,6 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 617 | token.literal | White | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 618 | type.floor | 10 | baselined | font size below type.floor token |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 622 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 623 | type.floor | 10 | baselined | font size below type.floor token |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 623 | token.literal | 6,2,6,6 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 627 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 627 | token.literal | #1AFFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 629 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 630 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 630 | token.literal | 6,6,6,10 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 633 | copy.literal | Active data route | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 634 | token.literal | #DADAE2 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 634 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 635 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 636 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 636 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 637 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 642 | copy.literal | Deletion actions | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 642 | copy.literal | Deletion scopes | baselined | static copy not mapped to canonical key |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 643 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 643 | copy.literal | These actions cannot be undone. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 644 | token.literal | 0,0,0,6 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 645 | copy.literal | Clear conversation | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 646 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 646 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 647 | copy.literal | Delete OpenCode session | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 648 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 648 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 649 | copy.literal | Clear Sloppy local data | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 650 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 655 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 659 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 660 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 660 | token.literal | 6,2,6,6 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 666 | type.floor | 10 | baselined | font size below type.floor token |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 667 | token.literal | 0,6,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 672 | token.literal | 12,6,12,6 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 678 | token.literal | 12,0,12,12 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 678 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 679 | token.literal | #F212141C | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 679 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 688 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 689 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 689 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 692 | token.literal | 13 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 692 | token.literal | 11,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 695 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 695 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 696 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 698 | copy.literal | Send | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 699 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 699 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 700 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 702 | copy.literal | Stop | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 643 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 644 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 644 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 645 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 650 | copy.literal | Deletion actions | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 651 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 651 | copy.literal | These actions cannot be undone. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 652 | token.literal | 0,0,0,6 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 653 | copy.literal | Clear conversation | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 654 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 654 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 655 | copy.literal | Delete OpenCode session | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 656 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 656 | token.literal | 0,0,0,4 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 657 | copy.literal | Clear Sloppy local data | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 658 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 663 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 667 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 668 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 668 | token.literal | 6,2,6,6 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 674 | type.floor | 10 | baselined | font size below type.floor token |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 675 | token.literal | 0,6,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 680 | token.literal | 12,6,12,6 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 686 | token.literal | 12,0,12,12 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 686 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 687 | token.literal | #F212141C | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 687 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 696 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 697 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 697 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 700 | token.literal | 13 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 700 | token.literal | 11,0,0,0 | baselined | legacy literal; reduce surface by surface |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 703 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 703 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 704 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 706 | copy.literal | Send | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 707 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 707 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 708 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 710 | copy.literal | Stop | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 711 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 711 | token.literal | #F2263348 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 712 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 46 | token.literal | 15 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 56 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 56 | token.literal | 18 | baselined | legacy literal; reduce surface by surface |
@@ -511,78 +519,78 @@ ratchet baseline, not approval of the listed copy or literals.
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 169 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 169 | token.literal | White | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 169 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 110 | token.literal | 162,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 111 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 112 | copy.literal | Local · bundled · Gemma-4-E2B Q4_0 | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 116 | token.literal | 0,0,14,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 117 | token.literal | #221E293B | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 117 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 118 | token.literal | 10 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 120 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 121 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 122 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 122 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 123 | copy.literal | Open control deck | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 124 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 125 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 126 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 126 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 127 | copy.literal | Open chat window | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 128 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 129 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 130 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 130 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 131 | copy.literal | Minimize to blob | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 133 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 134 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 134 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 135 | copy.literal | X | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 135 | copy.literal | Exit Sloppy | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 138 | token.literal | 24,12,24,8 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 138 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 138 | token.literal | #1AFFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 138 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 144 | token.literal | 8,6,8,2 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 147 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 155 | token.literal | #1EFFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 156 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 157 | token.literal | 24,8,24,20 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 157 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 166 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 167 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 170 | copy.literal | Type a message, then press Enter to send | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 171 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 171 | copy.literal | Ask something… | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 172 | token.literal | #77EAEAEA | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 172 | token.literal | 7,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 176 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 176 | token.literal | #AAA | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 177 | token.literal | 13 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 177 | copy.literal | Record a short voice note (click to start/stop) | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 179 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 179 | token.literal | White | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 180 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 181 | copy.literal | Send | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 182 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 182 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 182 | token.literal | White | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 183 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 190 | token.literal | #CC3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 196 | copy.literal | Resize | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 201 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 205 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 209 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 213 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 217 | token.literal | #BFDBFE | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 218 | token.literal | #1E3A8A | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 221 | token.literal | #000 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 111 | token.literal | 162,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 112 | type.floor | 9 | baselined | font size below type.floor token |
+| Slop | src/Slop.ps1 | 113 | copy.literal | Local · bundled · Gemma-4-E2B Q4_0 | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 117 | token.literal | 0,0,14,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 118 | token.literal | #221E293B | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 118 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 119 | token.literal | 10 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 121 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 122 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 123 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 123 | type.floor | 9 | baselined | font size below type.floor token |
+| Slop | src/Slop.ps1 | 124 | copy.literal | Open control deck | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 125 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 126 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 127 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 127 | type.floor | 9 | baselined | font size below type.floor token |
+| Slop | src/Slop.ps1 | 128 | copy.literal | Open chat window | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 129 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 130 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 131 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 131 | type.floor | 9 | baselined | font size below type.floor token |
+| Slop | src/Slop.ps1 | 132 | copy.literal | Minimize to blob | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 134 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 135 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 135 | type.floor | 9 | baselined | font size below type.floor token |
+| Slop | src/Slop.ps1 | 136 | copy.literal | X | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 136 | copy.literal | Exit Sloppy | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 139 | token.literal | 24,12,24,8 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 139 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 139 | token.literal | #1AFFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 139 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 145 | token.literal | 8,6,8,2 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 148 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 156 | token.literal | #1EFFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 157 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 158 | token.literal | 24,8,24,20 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 158 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 167 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 168 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 171 | copy.literal | Type a message, then press Enter to send | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 172 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 172 | copy.literal | Ask something… | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 173 | token.literal | #77EAEAEA | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 173 | token.literal | 7,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 177 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 177 | token.literal | #AAA | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 178 | token.literal | 13 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 178 | copy.literal | Record a short voice note (click to start/stop) | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 180 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 180 | token.literal | White | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 181 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 182 | copy.literal | Send | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 183 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 183 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 183 | token.literal | White | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 184 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 191 | token.literal | #CC3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 197 | copy.literal | Resize | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 202 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 206 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 210 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 214 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 218 | token.literal | #BFDBFE | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 219 | token.literal | #1E3A8A | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 222 | token.literal | #000 | baselined | legacy literal; reduce surface by surface |
 
 ## Summary
 
-- Total findings: 569
-- By surface: Slop=65, Slop.ChatWindow=402, Slop.Onboarding=102
-- By rule: copy.literal=125, token.literal=410, type.floor=34
-- Accepted baseline: 569 entries (see `tests/slop-brand-baseline.json`).
+- Total findings: 577
+- By surface: Slop=65, Slop.ChatWindow=410, Slop.Onboarding=102
+- By rule: copy.literal=127, token.literal=416, type.floor=34
+- Accepted baseline: 577 entries (see `tests/slop-brand-baseline.json`).
 - Hard failures: 0
 
 ## Rule exceptions

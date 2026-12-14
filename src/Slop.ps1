@@ -11,6 +11,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 . (Join-Path $PSScriptRoot 'Slop.ChatWindow.ps1')
 . (Join-Path $PSScriptRoot 'Slop.ControlDeck.ps1')
 . (Join-Path $PSScriptRoot 'Slop.PaneMovement.ps1')
+. (Join-Path $PSScriptRoot 'Slop.QuickReply.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Lifecycle.ps1')
 . (Join-Path $PSScriptRoot 'Slop.OpenCode.ps1')
 # Sloppy companion modules. Order matters: Provider/Onboarding/Route depend on
@@ -618,6 +619,9 @@ foreach ($cmd in $script:ShortcutCommands) {
     $script:ChatTransparencySlider = $Target.FindName('ChatTransparencySlider')
     $script:ChatTransparencyValueText = $Target.FindName('ChatTransparencyValueText')
     $script:ChatTransparencySaveButton = $Target.FindName('ChatTransparencySaveButton')
+    $script:AboutText = $Target.FindName('AboutText')
+    $script:CheckUpdatesButton = $Target.FindName('CheckUpdatesButton')
+    $script:OpenReleasesButton = $Target.FindName('OpenReleasesButton')
 }
 
 function Restore-SlopMainChatControls {
@@ -684,6 +688,9 @@ function Restore-SlopMainChatControls {
     $script:ChatTransparencySlider = $null
     $script:ChatTransparencyValueText = $null
     $script:ChatTransparencySaveButton = $null
+    $script:AboutText = $null
+    $script:CheckUpdatesButton = $null
+    $script:OpenReleasesButton = $null
     Move-SlopChatBubbles -From $previousStack -To $script:ChatStack
 }
 
@@ -729,6 +736,14 @@ function Update-SlopDeckSettingsUi {
         $transparency = if ($cfg) { [double]$cfg.chatTransparency } else { 0.0 }
         $script:ChatTransparencySlider.Value = $transparency
         if ($script:ChatTransparencyValueText) { $script:ChatTransparencyValueText.Text = '{0:0}%' -f ($transparency * 100) }
+    }
+    if ($script:AboutText) {
+        $installed = Get-SlopInstalledVersion
+        $script:AboutText.Text = if ($installed.Source -eq 'installer') {
+            "About and version - Sloppy v$($installed.Version)"
+        } else {
+            'About and version - Sloppy development build'
+        }
     }
 }
 
@@ -2894,6 +2909,23 @@ $script:SlopSendAction = {
         Add-Bubble -Text ("Unknown feel state '$text'. Try /feels for the list.") -IsUser $false
         return
     }
+    # Static quick replies: only facts that cannot change with the user or the
+    # machine (identity, capabilities, specs, command pointers). Anything about
+    # their files, settings or system must fall through to the real tools.
+    $quick = Resolve-SlopQuickReply -Text $text
+    if ($quick) {
+        if ($quick.Kind -eq 'trick') {
+            if ($script:ReducedMotion) {
+                Add-Bubble -Text "*$($quick.Trick)* - motion is reduced, so nothing moves" -IsUser $false
+            } elseif ($script:Motion) {
+                Invoke-SlopTrick -State $script:Motion -Trick $quick.Trick
+                Add-Bubble -Text "*$($quick.Trick)*" -IsUser $false
+            }
+        } else {
+            Add-Bubble -Text $quick.Text -IsUser $false
+        }
+        return
+    }
     Start-Stream -UserText $text
 }
 $script:SlopStopAction = { Request-StopStream }
@@ -2970,6 +3002,29 @@ $Target.FindName('VoiceRepairButton').Add_Click({
 $Target.FindName('DeleteConversationButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'conversation' })
 $Target.FindName('DeleteSessionButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'session' })
 $Target.FindName('DeleteLocalDataButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'local-data' })
+$Target.FindName('OpenReleasesButton').Add_Click({
+    Start-Process 'https://github.com/shahriarhaqueabir/Sloppy/releases'
+})
+$Target.FindName('CheckUpdatesButton').Add_Click({
+    param($s,$e)
+    $s.IsEnabled = $false
+    if ($script:AboutText) { $script:AboutText.Text = 'Checking GitHub...' }
+    try {
+        $latest = ''
+        try {
+            # Explicit click only: Sloppy stays local-first and never checks on its
+            # own. Up to 6 s on the UI thread is the price of not adding a worker.
+            $resp = Invoke-RestMethod -Uri 'https://api.github.com/repos/shahriarhaqueabir/Sloppy/releases/latest' `
+                -Headers @{ 'User-Agent' = 'Sloppy-companion'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 6
+            $latest = [string]$resp.tag_name
+        } catch { $latest = '' }
+        $installed = Get-SlopInstalledVersion
+        $result = Get-SlopUpdateCheckResult -LocalVersion $installed.Version -LatestTag $latest
+        if ($script:AboutText) { $script:AboutText.Text = 'About and version - ' + $result.Text }
+    } finally {
+        $s.IsEnabled = $true
+    }
+})
 }
 
 $script:MicRecording = $false

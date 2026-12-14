@@ -571,3 +571,70 @@ Describe 'Tier 2 config drift guards' {
         }
     }
 }
+
+Describe 'Slop version and update check' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '../src/Slop.Config.ps1')
+    }
+
+    It 'reports a dev build when no install marker exists' {
+        $root = Join-Path ([IO.Path]::GetTempPath()) ('slop-ver-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $root -Force | Out-Null
+        try {
+            $v = Get-SlopInstalledVersion -AppRoot $root
+            $v.Version | Should -Be 'dev'
+            $v.Source | Should -Be 'dev'
+        } finally { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+
+    It 'reads the installer version from the install marker' {
+        $root = Join-Path ([IO.Path]::GetTempPath()) ('slop-ver-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $root -Force | Out-Null
+        try {
+            [IO.File]::WriteAllText((Join-Path $root '.sloppy-install.json'), '{"version":1,"appVersion":"0.5.1"}', [Text.UTF8Encoding]::new($false))
+            $v = Get-SlopInstalledVersion -AppRoot $root
+            $v.Version | Should -Be '0.5.1'
+            $v.Source | Should -Be 'installer'
+        } finally { Remove-Item -LiteralPath $root -Recurse -Force }
+    }
+
+    It 'compares dotted versions numerically' {
+        Compare-SlopVersionText -Local '0.5.1' -Latest 'v0.5.1' | Should -Be 0
+        Compare-SlopVersionText -Local '0.5.1' -Latest '0.5.2' | Should -Be -1
+        Compare-SlopVersionText -Local '0.10.0' -Latest '0.9.9' | Should -Be 1
+        Compare-SlopVersionText -Local '0.5' -Latest '0.5.0' | Should -Be 0
+        Compare-SlopVersionText -Local 'dev' -Latest '0.5.2' | Should -BeNullOrEmpty
+    }
+
+    It 'turns a check into an honest sentence' {
+        (Get-SlopUpdateCheckResult -LocalVersion '0.5.1' -LatestTag 'v0.5.1').State | Should -Be 'up-to-date'
+        (Get-SlopUpdateCheckResult -LocalVersion '0.5.1' -LatestTag 'v0.5.2').State | Should -Be 'update-available'
+        (Get-SlopUpdateCheckResult -LocalVersion 'dev' -LatestTag 'v0.5.2').State | Should -Be 'unknown'
+        (Get-SlopUpdateCheckResult -LocalVersion '0.5.1' -LatestTag '').State | Should -Be 'unknown'
+    }
+}
+
+Describe 'Slop quick replies' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '../src/Slop.QuickReply.ps1')
+    }
+
+    It 'answers static questions about itself' {
+        (Resolve-SlopQuickReply -Text 'Who are you?').Kind | Should -Be 'text'
+        (Resolve-SlopQuickReply -Text 'sloppy, what can you do').Kind | Should -Be 'text'
+        (Resolve-SlopQuickReply -Text 'show me your specs').Kind | Should -Be 'text'
+        (Resolve-SlopQuickReply -Text 'list your commands').Kind | Should -Be 'text'
+    }
+
+    It 'turns a trick request into a real trick' {
+        $reply = Resolve-SlopQuickReply -Text 'do some tricks'
+        $reply.Kind | Should -Be 'trick'
+        $reply.Trick | Should -Be 'dance'
+    }
+
+    It 'never hijacks questions about the user or their system' {
+        Resolve-SlopQuickReply -Text 'where are my documents' | Should -BeNullOrEmpty
+        Resolve-SlopQuickReply -Text 'what is using my disk' | Should -BeNullOrEmpty
+        Resolve-SlopQuickReply -Text 'who are you and what do you know about me' | Should -BeNullOrEmpty
+    }
+}

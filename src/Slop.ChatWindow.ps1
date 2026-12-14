@@ -546,8 +546,16 @@ function Get-SlopChatWindowXaml {
                               Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,8"/>
                       <TextBlock Text="Data location: {app}\data (inside the folder you chose during setup)" Foreground="#93A4BD" FontSize="11"
                                  TextWrapping="Wrap" Margin="0,0,0,8"/>
-                      <TextBlock x:Name="AboutText" Text="About and version - Sloppy companion v1" Foreground="#93A4BD"
+                      <TextBlock x:Name="AboutText" Text="About and version" Foreground="#93A4BD"
                                  FontSize="11" TextWrapping="Wrap" Margin="0"/>
+                      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button x:Name="CheckUpdatesButton" Content="Check for updates" HorizontalAlignment="Left"
+                                Style="{StaticResource SlopButton}" FontSize="11"
+                                Background="#F2263348" Foreground="#EAEAEA" Padding="10,4"/>
+                        <Button x:Name="OpenReleasesButton" Content="Releases" HorizontalAlignment="Left" Margin="6,0,0,0"
+                                Style="{StaticResource SlopButton}" FontSize="11"
+                                Background="#F2263348" Foreground="#EAEAEA" Padding="10,4"/>
+                      </StackPanel>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">

@@ -6,6 +6,7 @@ Describe 'Sloppy identity assets' {
             'agent/SLOPPY.md'
             'agent/BRAND.md'
             'agent/abilities/companion-voice.md'
+            'agent/abilities/common-questions.md'
             'agent/abilities/local-first.md'
             'agent/abilities/permission-translation.md'
             'agent/abilities/workspace-helper.md'

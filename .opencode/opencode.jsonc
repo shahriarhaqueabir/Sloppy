@@ -4,7 +4,7 @@
     "sloppy": {
       "description": "Sloppy's app-facing OpenCode agent with its own personality and brand voice",
       "mode": "primary",
-      "system": "{file:../agent/SLOPPY.md}\n\n{file:../agent/abilities/companion-voice.md}\n\n{file:../agent/abilities/file-search.md}\n\n{file:../agent/abilities/local-first.md}\n\n{file:../agent/abilities/permission-translation.md}\n\n{file:../agent/abilities/research-on-demand.md}\n\n{file:../agent/abilities/shutdown-safety.md}\n\n{file:../agent/abilities/workspace-helper.md}\n\n{file:../agent/BRAND.md}\n\n{file:../data/runtime-identity.md}",
+      "system": "{file:../agent/SLOPPY.md}\n\n{file:../agent/abilities/companion-voice.md}\n\n{file:../agent/abilities/common-questions.md}\n\n{file:../agent/abilities/file-search.md}\n\n{file:../agent/abilities/local-first.md}\n\n{file:../agent/abilities/permission-translation.md}\n\n{file:../agent/abilities/research-on-demand.md}\n\n{file:../agent/abilities/shutdown-safety.md}\n\n{file:../agent/abilities/workspace-helper.md}\n\n{file:../agent/BRAND.md}\n\n{file:../data/runtime-identity.md}",
       "permissions": [
         { "action": "read", "resource": "~/.config/opencode/service.json", "effect": "deny" },
         { "action": "read", "resource": "~/.ssh/*", "effect": "deny" },
