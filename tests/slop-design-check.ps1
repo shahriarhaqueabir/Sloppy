@@ -56,6 +56,26 @@ foreach ($state in @('idle','thinking','working','success','error')) {
     Assert-True "status '$state' has a text label" { -not [string]::IsNullOrWhiteSpace((Get-SlopCopy -Key "status.$state")) }
 }
 
+# Input and dropdown contrast. The deck used to leave TextBoxes unstyled, so a
+# light Foreground inherited from an expander header landed on a white box.
+$inputFill = '#1E293B'
+Assert-True 'input text meets AA on the input fill' { (Test-SlopContrast -Foreground '#EAEAEA' -Background $inputFill) -ge 4.5 }
+Assert-True 'input secondary text meets AA on the input fill' { (Test-SlopContrast -Foreground '#B8B8C0' -Background $inputFill) -ge 4.5 }
+Assert-True 'inherited light text on a white box would fail AA (the bug this guards)' { (Test-SlopContrast -Foreground '#B8B8C0' -Background '#FFFFFF') -lt 4.5 }
+
+$chatSource = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1')
+foreach ($tag in @([regex]::Matches($chatSource, '<TextBox[^>]*>') | ForEach-Object { $_.Value })) {
+    $name = if ($tag -match 'x:Name="([^"]+)"') { $Matches[1] } else { 'unnamed' }
+    Assert-True "deck text box '$name' sets its own colours or the input style" {
+        ($tag -match 'StaticResource SlopInput') -or ($tag -match 'Background=' -and $tag -match 'Foreground=')
+    }
+}
+Assert-True 'editable model dropdown gets the dark combo style' { $chatSource -match 'x:Name="BrainModelBox"[^>]*StaticResource SlopChatComboBox' }
+$onboardingSource = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1')
+Assert-True 'onboarding dropdowns get the dark combo style' {
+    ([regex]::Matches($onboardingSource, 'x:Name="\w+Combo"[^>]*StaticResource SlopCombo')).Count -ge 2
+}
+
 Describe 'Slop design tokens' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name

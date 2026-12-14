@@ -110,6 +110,16 @@ function Get-SlopChatWindowXaml {
         Topmost="False" ResizeMode="CanResize" ShowInTaskbar="True"
         WindowStartupLocation="Manual" UseLayoutRounding="True">
   <Window.Resources>
+    <Style x:Key="SlopInput" TargetType="TextBox">
+      <!-- Explicit colours so a light Foreground inherited from a parent
+           (expander headers, deck chrome) can never land on a default white box. -->
+      <Setter Property="Background" Value="#1E293B"/>
+      <Setter Property="Foreground" Value="#EAEAEA"/>
+      <Setter Property="BorderBrush" Value="#44FFFFFF"/>
+      <Setter Property="CaretBrush" Value="#EAEAEA"/>
+      <Setter Property="SelectionBrush" Value="#4F46E5"/>
+      <Setter Property="Padding" Value="6,3"/>
+    </Style>
     <Style x:Key="SlopChatComboBoxItem" TargetType="ComboBoxItem">
       <Setter Property="Background" Value="#1E293B"/>
       <Setter Property="Foreground" Value="#EAEAEA"/>
@@ -457,26 +467,26 @@ function Get-SlopChatWindowXaml {
                           <TextBlock Text="Raw values for people who need them." Foreground="#93A4BD" FontSize="11"
                                      TextWrapping="Wrap" Margin="0,0,0,6"/>
                           <TextBlock Text="Model (synced to model/modelName)" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="SettingsModelBox" Height="28" FontSize="11" IsReadOnly="True"
+                          <TextBox x:Name="SettingsModelBox" Style="{StaticResource SlopInput}" Height="28" FontSize="11" IsReadOnly="True"
                                    Margin="0,0,0,8" Padding="6,4"/>
                           <TextBlock Text="OpenCode base URL" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="SettingsBaseUrlBox" Height="28" FontSize="11" IsReadOnly="True"
+                          <TextBox x:Name="SettingsBaseUrlBox" Style="{StaticResource SlopInput}" Height="28" FontSize="11" IsReadOnly="True"
                                    Margin="0,0,0,8" Padding="6,4"/>
                           <TextBlock Text="OpenCode agent id" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="SettingsAgentIdBox" Height="28" FontSize="11" IsReadOnly="True"
+                          <TextBox x:Name="SettingsAgentIdBox" Style="{StaticResource SlopInput}" Height="28" FontSize="11" IsReadOnly="True"
                                    Margin="0,0,0,8" Padding="6,4"/>
                         </StackPanel>
                       </Expander>
                       <Expander Header="Advanced (brain)" Foreground="#B8B8C0" FontSize="11" IsExpanded="False" Margin="0,0,0,4">
                         <StackPanel Margin="8,4,0,0">
                           <TextBlock Text="Provider" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="BrainProviderBox" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
+                          <TextBox x:Name="BrainProviderBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
                           <TextBlock Text="Endpoint URL (custom, loopback only)" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="BrainEndpointBox" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
+                          <TextBox x:Name="BrainEndpointBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
                           <TextBlock Text="Model" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <ComboBox x:Name="BrainModelBox" Height="26" FontSize="11" IsEditable="True" Margin="0,0,0,8" Padding="6,3" Width="220" HorizontalAlignment="Left"/>
+                          <ComboBox x:Name="BrainModelBox" Style="{StaticResource SlopChatComboBox}" Height="26" FontSize="11" IsEditable="True" Margin="0,0,0,8" Padding="6,3" Width="220" HorizontalAlignment="Left"/>
                           <TextBlock Text="Agent id" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="BrainAgentIdBox" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
+                          <TextBox x:Name="BrainAgentIdBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
                           <TextBlock Text="Capability profile" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
                           <ComboBox x:Name="BrainProfileCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Width="180" HorizontalAlignment="Left"/>
                         </StackPanel>
@@ -498,7 +508,7 @@ function Get-SlopChatWindowXaml {
                   <ComboBox x:Name="VoiceLanguageCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Margin="6,0,6,6" Width="140"
                             HorizontalAlignment="Left"/>
                   <TextBlock Text="Max seconds" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <TextBox x:Name="VoiceMaxSecondsBox" Height="26" FontSize="11" Width="80" Margin="6,0,6,6"
+                  <TextBox x:Name="VoiceMaxSecondsBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Width="80" Margin="6,0,6,6"
                            HorizontalAlignment="Left" Padding="6,3" VerticalContentAlignment="Center"/>
                   <Button x:Name="VoiceRepairButton" Content="Repair voice" HorizontalAlignment="Left"
                           Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"
@@ -586,7 +596,7 @@ function Get-SlopChatWindowXaml {
                     <StackPanel>
                       <TextBlock Text="Who you are" Style="{StaticResource SlopBentoHeading}"/>
                       <TextBlock Text="Name" Style="{StaticResource SlopBentoLabel}"/>
-                      <TextBox x:Name="CustomizeNameBox" Height="28" FontSize="11" Margin="0,0,0,6" Padding="6,4"/>
+                      <TextBox x:Name="CustomizeNameBox" Style="{StaticResource SlopInput}" Height="28" FontSize="11" Margin="0,0,0,6" Padding="6,4"/>
                       <TextBlock Text="Colour" Style="{StaticResource SlopBentoLabel}"/>
                       <ComboBox x:Name="CustomizeColourCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Width="180"
                                 HorizontalAlignment="Left"/>
@@ -606,7 +616,7 @@ function Get-SlopChatWindowXaml {
                       <TextBlock Text="Your additions" Style="{StaticResource SlopBentoHeading}"/>
                       <TextBlock Text="Applied on top of the personality." Foreground="#93A4BD" FontSize="10"
                                  TextWrapping="Wrap" Margin="0,0,0,4"/>
-                      <TextBox x:Name="CustomizePersonaBox" Height="110" FontSize="10" AcceptsReturn="True"
+                      <TextBox x:Name="CustomizePersonaBox" Style="{StaticResource SlopInput}" Height="110" FontSize="10" AcceptsReturn="True"
                                TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="6,4"/>
                     </StackPanel>
                   </Border>

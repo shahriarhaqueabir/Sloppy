@@ -52,6 +52,18 @@ function Show-SlopOnboarding {
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
+    <Style x:Key="SlopComboItem" TargetType="ComboBoxItem">
+      <Setter Property="Background" Value="#1E293B"/>
+      <Setter Property="Foreground" Value="#EAEAEA"/>
+    </Style>
+    <Style x:Key="SlopCombo" TargetType="ComboBox">
+      <!-- Dark field and popup so the dropdown never renders as a white box
+           with inherited light text. -->
+      <Setter Property="Background" Value="#1E293B"/>
+      <Setter Property="Foreground" Value="#EAEAEA"/>
+      <Setter Property="BorderBrush" Value="#44FFFFFF"/>
+      <Setter Property="ItemContainerStyle" Value="{StaticResource SlopComboItem}"/>
+    </Style>
   </Window.Resources>
   <Border Margin="12" CornerRadius="18" Background="#F21E293B"
           BorderBrush="#663B82F6" BorderThickness="1" Padding="18">
@@ -134,7 +146,7 @@ function Show-SlopOnboarding {
                   <TextBox x:Name="AgentBox" Height="27" FontSize="11" MaxLength="80" Margin="0,5,0,0"
                            Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
                            Padding="6,3" VerticalContentAlignment="Center" ToolTip="OpenCode agent id"/>
-                  <ComboBox x:Name="ProfileCombo" Height="27" FontSize="11" Margin="0,5,0,0"
+                  <ComboBox x:Name="ProfileCombo" Style="{StaticResource SlopCombo}" Height="27" FontSize="11" Margin="0,5,0,0"
                             ToolTip="Capability profile"/>
                   <TextBlock x:Name="EffectiveModelText" Foreground="#B8B8C0" FontSize="11"
                              Margin="0,5,0,0" TextWrapping="Wrap"/>
@@ -148,7 +160,7 @@ function Show-SlopOnboarding {
             <TextBlock Text="Voice input" Foreground="#93A4BD" FontSize="11" FontWeight="SemiBold" Margin="0,8,0,4"/>
             <CheckBox x:Name="VoiceEnabledCheck" Foreground="#B8B8C0" FontSize="11" Margin="0,2,0,4"
                       Content="Enable voice input (local transcription, off by default)"/>
-            <ComboBox x:Name="VoiceLanguageCombo" Height="26" FontSize="11" Width="120"
+            <ComboBox x:Name="VoiceLanguageCombo" Style="{StaticResource SlopCombo}" Height="26" FontSize="11" Width="120"
                       HorizontalAlignment="Left" ToolTip="Whisper language"/>
             <TextBlock x:Name="VoiceReadyText" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap"
                        Margin="0,5,0,0" Text="Whisper readiness: checking"/>
