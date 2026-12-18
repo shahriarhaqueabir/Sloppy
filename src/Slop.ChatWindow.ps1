@@ -509,6 +509,9 @@ function Get-SlopChatWindowXaml {
                       <TextBlock Text="Speech voice" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
                       <ComboBox x:Name="SpeechVoiceCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Margin="6,0,6,6" Width="180"
                                 HorizontalAlignment="Left"/>
+                      <TextBlock Text="Speech speed (-10 to 10)" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
+                      <TextBox x:Name="SpeechRateBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Width="80" Margin="6,0,6,6"
+                               HorizontalAlignment="Left" Padding="6,3" VerticalContentAlignment="Center"/>
                   <TextBlock Text="Language" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
                   <ComboBox x:Name="VoiceLanguageCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Margin="6,0,6,6" Width="140"
                             HorizontalAlignment="Left"/>

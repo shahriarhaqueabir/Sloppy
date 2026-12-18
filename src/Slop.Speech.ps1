@@ -93,7 +93,7 @@ function New-SlopSpeechStream {
     # Streaming replies arrive token by token; speech wants whole sentences so
     # prosody has a clause to work with and the first words play long before
     # the reply finishes.
-    return @{ Buffer = [System.Text.StringBuilder]::new(); InCode = $false }
+    return @{ Buffer = [System.Text.StringBuilder]::new(); InCode = $false; Pending = [System.Text.StringBuilder]::new(); PendingSentences = 0 }
 }
 
 function Add-SlopSpeechChunk {
@@ -114,22 +114,32 @@ function Add-SlopSpeechChunk {
         $State.InCode = $inCode
         [void]$State.Buffer.Append($visible.ToString())
     }
-    $ready = [System.Collections.Generic.List[string]]::new()
     while ($true) {
         $m = [regex]::Match($State.Buffer.ToString(), "(?s)^(.+?[.!?][`"']?)(\s+)")
         if (-not $m.Success) { break }
-        $ready.Add($m.Groups[1].Value.TrimStart(' '))
+        # Merge consecutive sentences into one SAPI prompt: every prompt
+        # boundary clips the attack slightly, fewer longer prompts sound steadier.
+        [void]$State.Pending.Append($m.Groups[1].Value.TrimStart(' ')).Append(' ')
+        $State.PendingSentences++
         # Remove only the sentence: the separator stays so the next sentence
         # knows whether it follows a space, a newline or a list item.
         [void]$State.Buffer.Remove(0, $m.Groups[1].Length)
+        if ($State.PendingSentences -ge 2 -or $State.Pending.Length -ge 240) {
+            $merged = $State.Pending.ToString().Trim()
+            [void]$State.Pending.Clear()
+            $State.PendingSentences = 0
+            return $merged
+        }
     }
-    return $ready.ToArray()
+    return ''
 }
 
 function Complete-SlopSpeechStream {
     param([Parameter(Mandatory)][hashtable]$State)
-    $tail = $State.Buffer.ToString().Trim()
+    $tail = ($State.Pending.ToString() + ' ' + $State.Buffer.ToString()).Trim()
     [void]$State.Buffer.Clear()
+    [void]$State.Pending.Clear()
+    $State.PendingSentences = 0
     return $tail
 }
 
@@ -146,11 +156,15 @@ function Start-SlopSpeech {
     param(
         [AllowEmptyString()][string]$Text,
         [AllowEmptyString()][string]$Voice = '',
+        [Nullable[int]]$Rate = $null,
         [object]$Synthesizer = $null
     )
     $clean = Get-SlopSpeakableText -Text $Text
     if ([string]::IsNullOrWhiteSpace($clean)) { return $false }
     if ($null -eq $Synthesizer) { $Synthesizer = Get-SlopSpeechSynthesizer }
+    if ($null -ne $Rate) {
+        try { $Synthesizer.Rate = [int]$Rate } catch { }
+    }
     if (-not [string]::IsNullOrWhiteSpace($Voice)) {
         # An uninstalled voice name must not kill the utterance; SAPI keeps its
         # current voice when SelectVoice fails.

@@ -9,6 +9,7 @@ BeforeAll {
             Stopped       = $false
             Disposed      = $false
             SelectedVoice = $null
+            Rate          = $null
         }
         $fake | Add-Member -MemberType ScriptMethod -Name SelectVoice -Value {
             param([string]$Name) $this.SelectedVoice = $Name
@@ -96,31 +97,30 @@ Describe 'ssml pauses' {
 Describe 'streaming sentence buffer' {
     It 'emits nothing until a sentence is complete' {
         $st = New-SlopSpeechStream
-        @(Add-SlopSpeechChunk -State $st -Text 'Hello there').Count | Should -Be 0
+        Add-SlopSpeechChunk -State $st -Text 'Hello there' | Should -BeNullOrEmpty
     }
-    It 'emits a full sentence and keeps the remainder' {
+    It 'holds one sentence and merges it with the next to cut prompt boundaries' {
         $st = New-SlopSpeechStream
-        $out = Add-SlopSpeechChunk -State $st -Text 'First one. Second'
-        @($out) | Should -Be @('First one.')
-        Complete-SlopSpeechStream -State $st | Should -Be 'Second'
+        Add-SlopSpeechChunk -State $st -Text 'First one. ' | Should -BeNullOrEmpty
+        Add-SlopSpeechChunk -State $st -Text 'Second. ' | Should -Be 'First one. Second.'
     }
-    It 'emits several sentences from one chunk' {
+    It 'emits several sentences from one chunk as one merged prompt' {
         $st = New-SlopSpeechStream
-        @(Add-SlopSpeechChunk -State $st -Text 'One. Two! Three? four').Count | Should -Be 3
+        Add-SlopSpeechChunk -State $st -Text 'One. Two! Three? four' | Should -Be 'One. Two!'
+        Complete-SlopSpeechStream -State $st | Should -Be 'Three? four'
     }
-    It 'keeps newline structure for the next sentence' {
+    It 'keeps newline structure inside the merged prompt' {
         $st = New-SlopSpeechStream
         Add-SlopSpeechChunk -State $st -Text "One.`nTwo" | Out-Null
         $next = Add-SlopSpeechChunk -State $st -Text ' more. '
-        @($next)[0] | Should -Match "(?s)^`nTwo more\."
+        @($next)[0] | Should -Match "(?s)One\.\s+`nTwo more\."
     }
     It 'skips code that spans chunks, fence to fence' {
         $fence = '```'
         $st = New-SlopSpeechStream
-        @(Add-SlopSpeechChunk -State $st -Text ('Before. ' + $fence + 'powershell')).Count | Should -Be 1
-        @(Add-SlopSpeechChunk -State $st -Text ("`n" + '$cfg.x = 1')).Count | Should -Be 0
-        $after = Add-SlopSpeechChunk -State $st -Text ("`n" + $fence + ' After. ')
-        @($after)[0] | Should -Be 'After.'
+        Add-SlopSpeechChunk -State $st -Text ('Before. ' + $fence + 'powershell') | Should -BeNullOrEmpty
+        Add-SlopSpeechChunk -State $st -Text ("`n" + '$cfg.x = 1') | Should -BeNullOrEmpty
+        Add-SlopSpeechChunk -State $st -Text ("`n" + $fence + ' After. ') | Should -Be 'Before. After.'
     }
     It 'flushes the tail at completion and empties the buffer' {
         $st = New-SlopSpeechStream
@@ -142,6 +142,11 @@ Describe 'speech playback' {
         $fake.Spoken[0] | Should -Match '^<speak'
         $fake.Spoken[0] | Should -Match 'Hello world'
         $fake.Spoken[0] | Should -Match '<break'
+    }
+    It 'applies the configured rate' {
+        $fake = New-FakeSynth
+        Start-SlopSpeech -Text 'Hello there' -Rate 3 -Synthesizer $fake | Out-Null
+        $fake.Rate | Should -Be 3
     }
     It 'stops a running utterance' {
         $fake = New-FakeSynth

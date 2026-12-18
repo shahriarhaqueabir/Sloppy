@@ -599,6 +599,7 @@ foreach ($cmd in $script:ShortcutCommands) {
     $script:VoiceEnabledCheck = $Target.FindName('VoiceEnabledCheck')
     $script:SpeakRepliesCheck = $Target.FindName('SpeakRepliesCheck')
     $script:SpeechVoiceCombo = $Target.FindName('SpeechVoiceCombo')
+    $script:SpeechRateBox = $Target.FindName('SpeechRateBox')
     $script:VoiceLanguageCombo = $Target.FindName('VoiceLanguageCombo')
     $script:VoiceMaxSecondsBox = $Target.FindName('VoiceMaxSecondsBox')
     $script:VoiceRepairButton = $Target.FindName('VoiceRepairButton')
@@ -670,6 +671,7 @@ function Restore-SlopMainChatControls {
     $script:VoiceEnabledCheck = $null
     $script:SpeakRepliesCheck = $null
     $script:SpeechVoiceCombo = $null
+    $script:SpeechRateBox = $null
     $script:VoiceLanguageCombo = $null
     $script:VoiceMaxSecondsBox = $null
     $script:VoiceRepairButton = $null
@@ -1913,6 +1915,7 @@ function Update-SlopVoiceReadinessUi {
     $wantedVoice = if ([string]::IsNullOrWhiteSpace([string]$cfg.speechVoice)) { '(system default)' } else { [string]$cfg.speechVoice }
     $SpeechVoiceCombo.SelectedItem = $wantedVoice
     if ($null -eq $SpeechVoiceCombo.SelectedItem) { $SpeechVoiceCombo.SelectedIndex = 0 }
+    $SpeechRateBox.Text = [string]$cfg.speechRate
     $VoiceLanguageCombo.Text = [string]$cfg.whisperLanguage
     $VoiceMaxSecondsBox.Text = [string]$cfg.voiceMaxSeconds
     $VoiceReadyText.Text = 'Whisper readiness: ' + (Get-SlopVoiceReadinessText -Config $cfg -InstallRoot $script:VoiceInstallRoot)
@@ -1946,6 +1949,12 @@ function Save-SlopSettings {
     $cfg.speakReplies = [bool]$SpeakRepliesCheck.IsChecked
     $selectedVoice = [string]$SpeechVoiceCombo.SelectedItem
     $cfg.speechVoice = if ($selectedVoice -eq '(system default)') { '' } else { $selectedVoice }
+    $speechRate = 0
+    if (-not [int]::TryParse([string]$SpeechRateBox.Text, [ref]$speechRate) -or $speechRate -lt -10 -or $speechRate -gt 10) {
+        Set-SlopDestinationStatus -Name Settings -Text 'Speech speed must be an integer between -10 and 10.' -Tone 'error'
+        return $false
+    }
+    $cfg.speechRate = $speechRate
     $cfg.whisperLanguage = ([string]$VoiceLanguageCombo.Text).Trim().ToLowerInvariant()
     $seconds = 0
     if (-not [int]::TryParse([string]$VoiceMaxSecondsBox.Text, [ref]$seconds)) {
@@ -2753,7 +2762,7 @@ function Start-Stream {
                             try {
                                 if ($script:SlopConfigResult.Config.speakReplies) {
                                     $tail = Complete-SlopSpeechStream -State $script:SpeechStream
-                                    if (-not [string]::IsNullOrWhiteSpace($tail)) { Start-SlopSpeech -Text $tail -Voice ([string]$script:SlopConfigResult.Config.speechVoice) | Out-Null }
+                                    if (-not [string]::IsNullOrWhiteSpace($tail)) { Start-SlopSpeech -Text $tail -Voice ([string]$script:SlopConfigResult.Config.speechVoice) -Rate ([int]$script:SlopConfigResult.Config.speechRate) | Out-Null }
                                 }
                             }
                             catch { Update-SlopDiagnosticLog -Message ("speech output failed: {0}" -f $_.Exception.Message) -Level 'warn' }
@@ -2779,7 +2788,7 @@ function Start-Stream {
                         # must never break the stream.
                         try {
                             foreach ($sentence in Add-SlopSpeechChunk -State $script:SpeechStream -Text $ev.Text) {
-                                Start-SlopSpeech -Text $sentence -Voice ([string]$script:SlopConfigResult.Config.speechVoice) | Out-Null
+                                Start-SlopSpeech -Text $sentence -Voice ([string]$script:SlopConfigResult.Config.speechVoice) -Rate ([int]$script:SlopConfigResult.Config.speechRate) | Out-Null
                             }
                         }
                         catch { Update-SlopDiagnosticLog -Message ("speech output failed: {0}" -f $_.Exception.Message) -Level 'warn' }

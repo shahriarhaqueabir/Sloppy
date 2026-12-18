@@ -288,6 +288,18 @@ Describe 'Slop.Config' {
         ((Test-SlopConfig -Config $badSpeak).Errors -join '; ') | Should -Match 'speakReplies'
     }
 
+    It 'defaults speechRate to 2 and rejects out-of-range values' {
+        $cfg = New-SlopDefaultConfig
+        $cfg.speechRate | Should -Be 2
+        $bad = New-SlopDefaultConfig
+        $bad.speechRate = 11
+        ((Test-SlopConfig -Config $bad).Errors -join '; ') | Should -Match 'speechRate'
+        [IO.File]::WriteAllText($script:ConfigPath, '{"speechRate":"fast"}', [Text.UTF8Encoding]::new($false))
+        $r = Read-SlopConfig -ConfigPath $script:ConfigPath
+        $r.Ok | Should -BeTrue
+        $r.Config.speechRate | Should -Be 2
+    }
+
     It 'normalizes a malformed speakReplies to the safe default' {
         [IO.File]::WriteAllText($script:ConfigPath, '{"speakReplies":"yes"}', [Text.UTF8Encoding]::new($false))
         $r = Read-SlopConfig -ConfigPath $script:ConfigPath

@@ -178,6 +178,8 @@ function New-SlopDefaultConfig {
         speakReplies      = $false
         # Installed SAPI voice name for speech output; '' keeps the system default.
         speechVoice       = ''
+        # SAPI speaking rate, -10..10; the default is a touch faster than natural.
+        speechRate        = 2
         whisperRuntimeFile = 'runtime\whisper\whisper-cli.exe'
         whisperModelFile   = 'runtime\whisper\models\ggml-small.bin'
         whisperLanguage    = 'auto'
@@ -316,6 +318,8 @@ function Test-SlopConfig {
     if ($Config.autostart -isnot [bool]) { $errors.Add('autostart must be a boolean') }
     if ($Config.speakReplies -isnot [bool]) { $errors.Add('speakReplies must be a boolean') }
     if ($Config.speechVoice -isnot [string] -or ([string]$Config.speechVoice).Length -gt 120) { $errors.Add('speechVoice must be a string of at most 120 characters') }
+    $numericRate = $Config.speechRate -is [int] -or $Config.speechRate -is [long]
+    if (-not $numericRate -or [int]$Config.speechRate -lt -10 -or [int]$Config.speechRate -gt 10) { $errors.Add('speechRate must be an integer between -10 and 10') }
     $numericTransparency = $Config.chatTransparency -is [double] -or $Config.chatTransparency -is [int] -or
         $Config.chatTransparency -is [long] -or $Config.chatTransparency -is [decimal]
     if (-not $numericTransparency) {
@@ -425,6 +429,8 @@ function Read-SlopConfig {
     if ($cfg.voiceEnabled -isnot [bool]) { $cfg.voiceEnabled = $defaults.voiceEnabled }
     if ($cfg.speakReplies -isnot [bool]) { $cfg.speakReplies = $defaults.speakReplies }
     if ($cfg.speechVoice -isnot [string]) { $cfg.speechVoice = $defaults.speechVoice }
+    if ($cfg.speechRate -is [long]) { $cfg.speechRate = [int]$cfg.speechRate }
+    if ($cfg.speechRate -isnot [int] -or $cfg.speechRate -lt -10 -or $cfg.speechRate -gt 10) { $cfg.speechRate = $defaults.speechRate }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.whisperRuntimeFile)) { $cfg.whisperRuntimeFile = $defaults.whisperRuntimeFile }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.whisperModelFile)) { $cfg.whisperModelFile = $defaults.whisperModelFile }
     if ([string]$cfg.whisperLanguage -cnotmatch '^(auto|[a-z]{2,3})$') { $cfg.whisperLanguage = $defaults.whisperLanguage }
