@@ -530,75 +530,75 @@ ratchet baseline, not approval of the listed copy or literals.
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 181 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 181 | token.literal | White | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 181 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 112 | token.literal | 162,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 113 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 114 | copy.literal | Local · bundled · Gemma-4-E2B Q4_0 | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 118 | token.literal | 0,0,14,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 119 | token.literal | #221E293B | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 119 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 120 | token.literal | 10 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 122 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 123 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 124 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 124 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 125 | copy.literal | Open control deck | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 126 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 127 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 128 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 128 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 129 | copy.literal | Open chat window | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 130 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 131 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 132 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 132 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 133 | copy.literal | Minimize to blob | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 135 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 136 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 136 | type.floor | 9 | baselined | font size below type.floor token |
-| Slop | src/Slop.ps1 | 137 | copy.literal | X | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 137 | copy.literal | Exit Sloppy | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 140 | token.literal | 24,12,24,8 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 140 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 140 | token.literal | #1AFFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 140 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 146 | token.literal | 8,6,8,2 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 149 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 157 | token.literal | #1EFFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 158 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 159 | token.literal | 24,8,24,20 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 159 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 169 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 170 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 173 | copy.literal | Type a message, then press Enter to send | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 174 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 174 | copy.literal | Ask something… | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 175 | token.literal | #77EAEAEA | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 175 | token.literal | 7,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 179 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 179 | token.literal | #AAA | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 180 | token.literal | 13 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 180 | copy.literal | Record a short voice note (click to start/stop) | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 182 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 182 | token.literal | White | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 183 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 184 | copy.literal | Send | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 185 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 185 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 185 | token.literal | White | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 186 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 188 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 188 | token.literal | #AAA | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 189 | token.literal | 13 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 189 | copy.literal | Stop speaking | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 196 | token.literal | #CC3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 202 | copy.literal | Resize | baselined | static copy not mapped to canonical key |
-| Slop | src/Slop.ps1 | 207 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 211 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 215 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 219 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 223 | token.literal | #BFDBFE | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 224 | token.literal | #1E3A8A | baselined | legacy literal; reduce surface by surface |
-| Slop | src/Slop.ps1 | 227 | token.literal | #000 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 113 | token.literal | 162,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 114 | type.floor | 9 | baselined | font size below type.floor token |
+| Slop | src/Slop.ps1 | 115 | copy.literal | Local · bundled · Gemma-4-E2B Q4_0 | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 119 | token.literal | 0,0,14,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 120 | token.literal | #221E293B | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 120 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 121 | token.literal | 10 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 123 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 124 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 125 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 125 | type.floor | 9 | baselined | font size below type.floor token |
+| Slop | src/Slop.ps1 | 126 | copy.literal | Open control deck | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 127 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 128 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 129 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 129 | type.floor | 9 | baselined | font size below type.floor token |
+| Slop | src/Slop.ps1 | 130 | copy.literal | Open chat window | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 131 | token.literal | 0,0,4,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 132 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 133 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 133 | type.floor | 9 | baselined | font size below type.floor token |
+| Slop | src/Slop.ps1 | 134 | copy.literal | Minimize to blob | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 136 | token.literal | #33BFDBFE | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 137 | token.literal | #55FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 137 | type.floor | 9 | baselined | font size below type.floor token |
+| Slop | src/Slop.ps1 | 138 | copy.literal | X | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 138 | copy.literal | Exit Sloppy | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 141 | token.literal | 24,12,24,8 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 141 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 141 | token.literal | #1AFFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 141 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 147 | token.literal | 8,6,8,2 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 150 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 158 | token.literal | #1EFFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 159 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 160 | token.literal | 24,8,24,20 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 160 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 170 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 171 | token.literal | #33FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 174 | copy.literal | Type a message, then press Enter to send | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 175 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 175 | copy.literal | Ask something… | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 176 | token.literal | #77EAEAEA | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 176 | token.literal | 7,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 180 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 180 | token.literal | #AAA | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 181 | token.literal | 13 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 181 | copy.literal | Record a short voice note (click to start/stop) | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 183 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 183 | token.literal | White | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 184 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 185 | copy.literal | Send | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 186 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 186 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 186 | token.literal | White | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 187 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 189 | token.literal | 6,0,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 189 | token.literal | #AAA | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 190 | token.literal | 13 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 190 | copy.literal | Stop speaking | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 197 | token.literal | #CC3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 203 | copy.literal | Resize | baselined | static copy not mapped to canonical key |
+| Slop | src/Slop.ps1 | 208 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 212 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 216 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 220 | token.literal | #3B82F6 | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 224 | token.literal | #BFDBFE | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 225 | token.literal | #1E3A8A | baselined | legacy literal; reduce surface by surface |
+| Slop | src/Slop.ps1 | 228 | token.literal | #000 | baselined | legacy literal; reduce surface by surface |
 
 ## Summary
 

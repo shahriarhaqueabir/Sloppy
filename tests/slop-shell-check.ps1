@@ -63,6 +63,10 @@ if ($m.Success) {
     Assert-True ($src -match 'try \{\s*foreach \(\$sentence in Add-SlopSpeechChunk') 'streaming speech is failure-isolated'
     Assert-True ($src -match 'try \{\s*if \(\$script:SlopConfigResult\.Config\.speakReplies\) \{\s*\$tail = Complete-SlopSpeechStream') 'speech tail is failure-isolated'
     Assert-True ($src -match 'function Invoke-SlopExit\s*\{\r?\n\s*Close-SlopSpeech') 'exit closes speech'
+    # Reminders: text command intercepted before the brain, due-check on a timer.
+    Assert-True ($src -match 'Slop\.Reminders\.ps1') 'reminders module is loaded'
+    Assert-True ($src -match 'Resolve-SlopReminderRequest -Text \$text') 'send path intercepts reminder requests'
+    Assert-True ($src -match '\$script:ReminderTimer\.Start\(\)') 'reminder due-check timer starts'
     Assert-True ($null -ne $w.FindName('HushBtn')) 'pet composer has a hush button'
     Assert-True ($null -ne $cw.FindName('HushBtn')) 'chat composer has a hush button'
     Assert-True ($src -match 'HushBtn''\)\.Add_Click\(\$script:SlopHushAction') 'hush button is wired'

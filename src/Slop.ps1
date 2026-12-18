@@ -26,6 +26,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 . (Join-Path $PSScriptRoot 'Slop.AgentPack.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Audio.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Speech.ps1')
+. (Join-Path $PSScriptRoot 'Slop.Reminders.ps1')
 . (Join-Path (Split-Path $PSScriptRoot -Parent) 'tools/slop-preflight.ps1')
 . (Join-Path $PSScriptRoot 'Slop.LocalModel.ps1')
 . (Join-Path $PSScriptRoot 'Slop.OpenCodeProfile.ps1')
@@ -2857,6 +2858,16 @@ $script:SlopSendAction = {
     if ([string]::IsNullOrWhiteSpace($text)) { return }
     $script:InputBox.Text = ''
     if (Invoke-SlopShutdownRequest -Text $text) { return }
+    # Reminders are a local text command, so they work on both tiers and never
+    # reach the brain. Anything unparsed falls through untouched.
+    $reminderRequest = Resolve-SlopReminderRequest -Text $text
+    if ($reminderRequest.Ok) {
+        $entry = New-SlopReminder -Message $reminderRequest.Message -DueUtc $reminderRequest.DueUtc
+        $script:SlopReminders = @($script:SlopReminders) + $entry
+        Write-SlopReminders -Path $script:SlopRemindersPath -Reminders $script:SlopReminders
+        Add-Bubble -Text ('Reminder set: {0} at {1}' -f $reminderRequest.Message, ([DateTime]$reminderRequest.DueUtc).ToLocalTime().ToString('HH:mm')) -IsUser $false
+        return
+    }
     # Dev-only: force any signal kind to eyeball its animation. Guarded so it is
     # never part of the normal command surface.
     if ($env:SLOP_DEBUG_SIGNALS -eq '1' -and $text -match '^/signal\s+([a-z-]+)$') {
@@ -3078,6 +3089,24 @@ $script:VoiceBusy = $false
 $script:VoiceMaxSeconds = 30
 $script:VoiceQueue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
 $script:SpeechStream = $null
+$script:SlopRemindersPath = Join-Path (Get-SlopUserDataPath) 'reminders.json'
+$script:SlopReminders = @(Read-SlopReminders -Path $script:SlopRemindersPath)
+
+$script:ReminderTimer = [System.Windows.Threading.DispatcherTimer]::new()
+$script:ReminderTimer.Interval = [TimeSpan]::FromSeconds(30)
+$script:ReminderTimer.Add_Tick({
+    $due = @(Get-SlopDueReminders -Reminders $script:SlopReminders)
+    if ($due.Count -eq 0) { return }
+    $dueIds = @($due | ForEach-Object { $_.Id })
+    $script:SlopReminders = @($script:SlopReminders | Where-Object { $dueIds -notcontains $_.Id })
+    Write-SlopReminders -Path $script:SlopRemindersPath -Reminders $script:SlopReminders
+    foreach ($reminder in $due) {
+        $line = Format-SlopReminder -Reminder $reminder
+        Add-Bubble -Text $line -IsUser $false
+        try { $script:TrayIcon.ShowBalloonTip(5000, 'Sloppy', $line, [System.Windows.Forms.ToolTipIcon]::Info) } catch { }
+    }
+})
+$script:ReminderTimer.Start()
 
 function Set-SlopMicUiState {
     param([ValidateSet('idle','recording','transcribing')][string]$State)
