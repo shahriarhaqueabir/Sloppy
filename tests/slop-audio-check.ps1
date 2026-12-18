@@ -29,6 +29,16 @@ echo second line
         if (Test-Path -LiteralPath $script:Root) { Remove-Item -LiteralPath $script:Root -Recurse -Force }
     }
 
+    It 'reports the capture device shape or null, never throws' {
+        $state = Get-SlopCaptureDeviceState
+        if ($null -eq $state) { $state | Should -BeNullOrEmpty }
+        else {
+            $state.Name | Should -Not -BeNullOrEmpty
+            $state.Muted | Should -BeOfType [bool]
+            ([double]$state.Level -ge 0.0 -and [double]$state.Level -le 1.0) | Should -BeTrue
+        }
+    }
+
     It 'resolves relative and absolute paths without normalizing the user config' {
         $script:Paths.Cli | Should -Be (Join-Path $script:Root 'runtime\whisper\whisper-cli.cmd')
         $script:Paths.Model | Should -Be $script:Model
