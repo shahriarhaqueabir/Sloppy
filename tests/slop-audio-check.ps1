@@ -29,6 +29,21 @@ echo second line
         if (Test-Path -LiteralPath $script:Root) { Remove-Item -LiteralPath $script:Root -Recurse -Force }
     }
 
+    It 'reports a nonzero exit with empty stderr instead of a null-method error' {
+        $failCli = Join-Path $script:Root 'runtime\whisper\whisper-fail.cmd'
+        Set-Content -LiteralPath $failCli -Value @'
+@echo off
+exit /b 3
+'@ -Encoding ascii
+        $failPaths = Get-SlopWhisperPaths -InstallRoot $script:Root `
+            -CliFile 'runtime\whisper\whisper-fail.cmd' `
+            -ModelFile 'runtime\whisper\models\ggml-small.bin'
+        $r = Invoke-SlopWhisperTranscription -Paths $failPaths -WavPath $script:Wav -Language 'en'
+        $r.Ok | Should -BeFalse
+        $r.Reason | Should -Match 'exited 3'
+        $r.Reason | Should -Not -Match 'null-valued'
+    }
+
     It 'reports the capture device shape or null, never throws' {
         $state = Get-SlopCaptureDeviceState
         if ($null -eq $state) { $state | Should -BeNullOrEmpty }

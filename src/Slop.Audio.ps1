@@ -229,8 +229,6 @@ function Invoke-SlopWhisperTranscription {
         return @{ Ok = $false; Text = ''; Reason = ($ready.Errors -join '; '); ExitCode = $null }
     }
 
-    $stdoutPath = Join-Path ([IO.Path]::GetTempPath()) ("slop-whisper-out-" + [guid]::NewGuid().ToString('N') + '.txt')
-    $stderrPath = Join-Path ([IO.Path]::GetTempPath()) ("slop-whisper-err-" + [guid]::NewGuid().ToString('N') + '.txt')
     try {
         $argList = @(
             '-m', ('"' + $Paths.Model + '"')
@@ -238,18 +236,39 @@ function Invoke-SlopWhisperTranscription {
             '-l', $Language
             '-nt', '-np'
             '-t', '4'
-        )
-        $process = Start-Process -FilePath $Paths.Cli -ArgumentList $argList -PassThru -NoNewWindow `
-            -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+        ) -join ' '
+        # System.Diagnostics.Process, not Start-Process: -PassThru returns $null
+        # when a crashing CLI exits before the handle is captured, which turned
+        # a fast crash into a null-method error instead of its exit code.
+        $psi = [System.Diagnostics.ProcessStartInfo]::new()
+        if ([IO.Path]::GetExtension([string]$Paths.Cli) -in @('.cmd', '.bat')) {
+            $psi.FileName = $env:ComSpec
+            $psi.Arguments = '/c ""' + $Paths.Cli + '" ' + $argList + '"'
+        }
+        else {
+            $psi.FileName = [string]$Paths.Cli
+            $psi.Arguments = $argList
+        }
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $psi.RedirectStandardOutput = $true
+        $psi.RedirectStandardError = $true
+        $process = [System.Diagnostics.Process]::new()
+        $process.StartInfo = $psi
+        if (-not $process.Start()) {
+            return @{ Ok = $false; Text = ''; Reason = 'whisper-cli could not be started'; ExitCode = $null }
+        }
+        $outTask = $process.StandardOutput.ReadToEndAsync()
+        $errTask = $process.StandardError.ReadToEndAsync()
         if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
-            try { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue } catch {}
+            try { $process.Kill() } catch {}
             return @{ Ok = $false; Text = ''; Reason = "whisper-cli timed out after $TimeoutSeconds seconds"; ExitCode = $null }
         }
         $process.WaitForExit()
-        $raw = if (Test-Path -LiteralPath $stdoutPath) { Get-Content -LiteralPath $stdoutPath -Raw } else { '' }
+        $raw = [string]$outTask.GetAwaiter().GetResult()
         $text = Convert-SlopWhisperOutput -Raw $raw
         if ($process.ExitCode -ne 0) {
-            $stderr = if (Test-Path -LiteralPath $stderrPath) { (Get-Content -LiteralPath $stderrPath -Raw).Trim() } else { '' }
+            $stderr = ([string]$errTask.GetAwaiter().GetResult()).Trim()
             $reason = if ($stderr) { "whisper-cli exited $($process.ExitCode): $stderr" } else { "whisper-cli exited $($process.ExitCode)" }
             return @{ Ok = $false; Text = ''; Reason = $reason; ExitCode = $process.ExitCode }
         }
@@ -259,8 +278,6 @@ function Invoke-SlopWhisperTranscription {
         return @{ Ok = $false; Text = ''; Reason = $_.Exception.Message; ExitCode = $null }
     }
     finally {
-        foreach ($path in @($stdoutPath, $stderrPath)) {
-            if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue }
-        }
+        if ($process) { $process.Dispose() }
     }
 }
