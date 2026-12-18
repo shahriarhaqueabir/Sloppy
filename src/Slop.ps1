@@ -592,6 +592,7 @@ foreach ($cmd in $script:ShortcutCommands) {
     $script:SettingsBaseUrlBox = $Target.FindName('SettingsBaseUrlBox')
     $script:SettingsAgentIdBox = $Target.FindName('SettingsAgentIdBox')
     $script:VoiceEnabledCheck = $Target.FindName('VoiceEnabledCheck')
+    $script:SpeakRepliesCheck = $Target.FindName('SpeakRepliesCheck')
     $script:VoiceLanguageCombo = $Target.FindName('VoiceLanguageCombo')
     $script:VoiceMaxSecondsBox = $Target.FindName('VoiceMaxSecondsBox')
     $script:VoiceRepairButton = $Target.FindName('VoiceRepairButton')
@@ -661,6 +662,7 @@ function Restore-SlopMainChatControls {
     $script:SettingsBaseUrlBox = $null
     $script:SettingsAgentIdBox = $null
     $script:VoiceEnabledCheck = $null
+    $script:SpeakRepliesCheck = $null
     $script:VoiceLanguageCombo = $null
     $script:VoiceMaxSecondsBox = $null
     $script:VoiceRepairButton = $null
@@ -1897,6 +1899,7 @@ function Update-SlopVoiceReadinessUi {
     $cfg = $script:SlopConfigResult.Config
     if ($null -eq $cfg) { return }
     $VoiceEnabledCheck.IsChecked = [bool]$cfg.voiceEnabled
+    $SpeakRepliesCheck.IsChecked = [bool]$cfg.speakReplies
     $VoiceLanguageCombo.Text = [string]$cfg.whisperLanguage
     $VoiceMaxSecondsBox.Text = [string]$cfg.voiceMaxSeconds
     $VoiceReadyText.Text = 'Whisper readiness: ' + (Get-SlopVoiceReadinessText -Config $cfg -InstallRoot $script:VoiceInstallRoot)
@@ -1927,6 +1930,7 @@ function Save-SlopSettings {
     # Tier, provider, endpoint, model and agent belong to Brain. Settings owns
     # only the voice opt-in and its local transcription settings.
     $cfg.voiceEnabled = [bool]$VoiceEnabledCheck.IsChecked
+    $cfg.speakReplies = [bool]$SpeakRepliesCheck.IsChecked
     $cfg.whisperLanguage = ([string]$VoiceLanguageCombo.Text).Trim().ToLowerInvariant()
     $seconds = 0
     if (-not [int]::TryParse([string]$VoiceMaxSecondsBox.Text, [ref]$seconds)) {
