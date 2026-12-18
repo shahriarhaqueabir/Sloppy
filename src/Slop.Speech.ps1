@@ -13,6 +13,9 @@ function Get-SlopSpeakableText {
     $t = $Text
     $t = $t -replace '```[a-zA-Z0-9]*', ' '
     $t = $t -replace '`', ''
+    # Roleplay actions (*tilts head*) are stage direction, not speech. Single
+    # asterisks only, so markdown bold (**...**) survives.
+    $t = $t -replace '(?<!\*)\*[^*\r\n]+\*(?!\*)', ' '
     $t = $t -replace '\[([^\]]+)\]\([^)]+\)', '$1'
     $t = $t -replace '[#*_>|]+', ' '
     $t = $t -replace '[^\p{L}\p{N}\p{P}\p{Zs}]', ' '

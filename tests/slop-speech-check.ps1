@@ -26,6 +26,13 @@ Describe 'speakable text' {
     It 'strips markdown and emoji' {
         Get-SlopSpeakableText '**Hi** there 🎤 `code`' | Should -Be 'Hi there code'
     }
+    It 'drops roleplay action spans instead of reading them' {
+        Get-SlopSpeakableText '*tilts head* Hello there' | Should -Be 'Hello there'
+        Get-SlopSpeakableText 'Hello *nuzzle* there *purr*' | Should -Be 'Hello there'
+    }
+    It 'keeps bold text but removes its markers' {
+        Get-SlopSpeakableText '**Very** good' | Should -Be 'Very good'
+    }
     It 'returns empty for blank input' {
         Get-SlopSpeakableText '   ' | Should -Be ''
     }
