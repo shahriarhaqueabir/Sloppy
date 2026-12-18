@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sloppy - Software Bill of Materials</title>
+  <meta name="description" content="Software Bill of Materials for Sloppy: every third-party component, library, model, and tool that ships with or is used by Sloppy.">
+  <meta name="theme-color" content="#070B16">
+  <link rel="icon" href="assets/sloppy.ico">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="backdrop" aria-hidden="true">
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+    <div class="dot-field"></div>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="assets/brain.svg" alt="" width="22" height="22">
+      <span>Sloppy</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="index.html#features">What it does</a>
+      <a href="index.html#install">Install</a>
+      <a href="index.html#screenshots">Screenshots</a>
+      <a href="sbom.html" aria-current="page">SBOM</a>
+    </nav>
+    <a class="btn btn-small btn-primary" href="https://github.com/shahriarhaqueabir/Sloppy">GitHub</a>
+  </header>
+
+  <main id="main">
+    <section class="section" id="top">
+      <p class="eyebrow">Software Bill of Materials</p>
+      <h1>What ships <span class="grad">inside</span> Sloppy.</h1>
+      <p class="lede">
+        A complete inventory of the third-party software, models, runtimes, and tools that Sloppy
+        bundles, invokes, or depends on. Sloppy is free and open source; this page exists so you can
+        see exactly what is on your machine and under which license.
+      </p>
+      <p class="fineprint">Last reviewed for release v0.5.2. Components are listed with their source, license, and role in Sloppy.</p>
+    </section>
+
+    <section class="section">
+      <h2>Bundled runtime</h2>
+      <p class="section-lede">Shipped inside the Sloppy installer and verified at install time.</p>
+      <div class="cards">
+        <article class="card">
+          <span class="card-dot" style="--c:var(--indigo)" aria-hidden="true"></span>
+          <h3>llama.cpp (b12676)</h3>
+          <p>Inference engine that runs the local brain. Bundled as CPU and CUDA builds.<br>
+          <strong>License:</strong> MIT<br>
+          <strong>Source:</strong> <a href="https://github.com/ggerganov/llama.cpp">github.com/ggerganov/llama.cpp</a></p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--cyan)" aria-hidden="true"></span>
+          <h3>whisper.cpp</h3>
+          <p>Local speech-to-text. Sloppy invokes <code>whisper-cli</code> per utterance; audio never leaves your machine.<br>
+          <strong>License:</strong> MIT<br>
+          <strong>Source:</strong> <a href="https://github.com/ggml-org/whisper.cpp">github.com/ggml-org/whisper.cpp</a></p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--mint)" aria-hidden="true"></span>
+          <h3>ggml (CPU / CUDA variants)</h3>
+          <p>Tensor library shipped alongside llama.cpp and whisper.cpp.<br>
+          <strong>License:</strong> MIT<br>
+          <strong>Source:</strong> <a href="https://github.com/ggerganov/ggml">github.com/ggerganov/ggml</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>AI models</h2>
+      <p class="section-lede">Downloaded and SHA-256-verified during setup.</p>
+      <div class="cards">
+        <article class="card">
+          <span class="card-dot" style="--c:var(--indigo)" aria-hidden="true"></span>
+          <h3>Gemma 4 E2B (Q4_0 GGUF)</h3>
+          <p>Tier 1 local brain for chat replies. QAT-quantized, runs via bundled llama.cpp with --jinja.<br>
+          <strong>License:</strong> Gemma Terms of Use (GGUF metadata declares apache-2.0 - reconcile before release)<br>
+          <strong>Source:</strong> <a href="https://huggingface.co/google/gemma-4-E2B-it">huggingface.co/google/gemma-4-E2B-it</a></p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--cyan)" aria-hidden="true"></span>
+          <h3>Whisper small</h3>
+          <p>Speech-to-text model for voice input. SHA-1 verified by slop-preflight.ps1.<br>
+          <strong>License:</strong> MIT (whisper.cpp models)<br>
+          <strong>SHA-1:</strong> <code>55356645c2b361a969dfd0ef2c5a50d530afd8d5</code><br>
+          <strong>Source:</strong> <a href="https://github.com/ggml-org/whisper.cpp/blob/master/models/README.md">whisper.cpp models</a></p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--mint)" aria-hidden="true"></span>
+          <h3>Qwen3.5-2B (Q4_K_M)</h3>
+          <p>Alternative Tier 1 model option.<br>
+          <strong>License:</strong> Apache 2.0<br>
+          <strong>Source:</strong> <a href="https://huggingface.co/Qwen">huggingface.co/Qwen</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Platform and tooling</h2>
+      <p class="section-lede">Required to build, install, or run Sloppy.</p>
+      <div class="cards">
+        <article class="card">
+          <span class="card-dot" style="--c:var(--indigo)" aria-hidden="true"></span>
+          <h3>PowerShell 7.6+</h3>
+          <p>Runtime and scripting host. Sloppy declares <code>#requires -Version 7.6</code>.<br>
+          <strong>License:</strong> MIT<br>
+          <strong>Source:</strong> <a href="https://github.com/PowerShell/PowerShell">github.com/PowerShell/PowerShell</a></p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--cyan)" aria-hidden="true"></span>
+          <h3>.NET / WPF</h3>
+          <p>UI framework. Windows Presentation Foundation on .NET.<br>
+          <strong>License:</strong> MIT<br>
+          <strong>Source:</strong> <a href="https://github.com/dotnet/wpf">github.com/dotnet/wpf</a></p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--mint)" aria-hidden="true"></span>
+          <h3>Git + Git LFS</h3>
+          <p>Used by the installer bootstrap to clone and pull runtime binaries.<br>
+          <strong>License:</strong> GPL v2 (Git), MIT (Git LFS)<br>
+          <strong>Source:</strong> <a href="https://git-scm.com">git-scm.com</a></p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--indigo)" aria-hidden="true"></span>
+          <h3>Inno Setup</h3>
+          <p>Installer packaging (<code>Sloppy.iss</code>).<br>
+          <strong>License:</strong> Inno Setup License (modified BSD-style)<br>
+          <strong>Source:</strong> <a href="https://jrsoftware.org/isinfo.php">jrsoftware.org</a></p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--cyan)" aria-hidden="true"></span>
+          <h3>OpenCode</h3>
+          <p>Tier 2 agentic service: tools, permissions, audit, SSE streaming.<br>
+          <strong>License:</strong> see OpenCode project<br>
+          <strong>Source:</strong> <a href="https://github.com/anomalyco/opencode">github.com/anomalyco/opencode</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="panel">
+        <h2>Notes</h2>
+        <p>
+          Sloppy runs its brain locally. Nothing leaves your machine unless you point Sloppy at something online.
+          The built-in brain is read-only by design - no write, delete, or shell tools - and every folder it can see
+          is one you turned on. No telemetry is collected.
+        </p>
+        <p>
+          Provenance and checksums for bundled binaries are recorded in
+          <a href="https://github.com/shahriarhaqueabir/Sloppy/blob/main/docs/third-party-notices.md">docs/third-party-notices.md</a>.
+          Release-time license review is a separate gate; this page records what ships, it does not authorize a release.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made with PowerShell and WPF. Sloppy is free and open source.</p>
+    <nav aria-label="Links">
+      <a href="https://github.com/shahriarhaqueabir/Sloppy">GitHub</a>
+      <a href="https://github.com/shahriarhaqueabir/Sloppy/releases">Releases</a>
+      <a href="https://github.com/shahriarhaqueabir/Sloppy/issues">Issues</a>
+      <a href="sbom.html">SBOM</a>
+    </nav>
+  </footer>
+
+  <script>
+    (function () {
+      var dial = document.getElementById('dial-range');
+      var caption = document.getElementById('dial-caption');
+      if (dial && caption) {
+        var captions = [
+          'Pure vibes: hops, faces, touches nothing.',
+          'Chat, read files, search - read-only, and only where you point it.',
+          'A full co-worker: real work, real tools, real permissions.'
+        ];
+        dial.addEventListener('input', function () {
+          caption.textContent = captions[Math.min(captions.length - 1, Math.floor(dial.value / 34))];
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
