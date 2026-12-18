@@ -2496,6 +2496,8 @@ function Start-Stream {
     )
 
     if ($script:IsStreaming) { return }
+    # A new message takes the floor: never let the previous reply talk over it.
+    Stop-SlopSpeech
     # Fail closed before any streaming state or timer exists - otherwise the
     # error bubble would be enqueued with nothing left to drain the queue.
     # The amber reaction is set before any blocking health probe so a cold model
@@ -2730,6 +2732,7 @@ function Start-Stream {
                         }
                         else {
                             Add-SlopConversationTurn -Role 'assistant' -Text $script:CurrentAssistantText
+                            if ($script:SlopConfigResult.Config.speakReplies) { Start-SlopSpeech -Text $script:CurrentAssistantText | Out-Null }
                             Set-SlopSignalEvent -State $script:Motion -Id "completion:$gen" -Kind success `
                                 -Status 'Request complete' -DurationSeconds 1.5
                         }
@@ -2781,6 +2784,7 @@ function Start-Stream {
 # Exit button, and the tray menu. The resolver owns the pending confirmation
 # state; the normal send path is only reached when it returns $false.
 function Invoke-SlopExit {
+    Stop-SlopSpeech
     $script:SlopShutdownState = New-SlopShutdownConfirmation
     if ($script:ChatWindow) { $script:ChatWindow.Close() }
     if ($window) { $window.Close() }
