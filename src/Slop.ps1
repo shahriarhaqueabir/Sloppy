@@ -2498,6 +2498,7 @@ function Start-Stream {
     if ($script:IsStreaming) { return }
     # A new message takes the floor: never let the previous reply talk over it.
     Stop-SlopSpeech
+    $script:SpeechStream = New-SlopSpeechStream
     # Fail closed before any streaming state or timer exists - otherwise the
     # error bubble would be enqueued with nothing left to drain the queue.
     # The amber reaction is set before any blocking health probe so a cold model
@@ -2735,7 +2736,10 @@ function Start-Stream {
                             # Speech is a side effect: a voice failure must never skip
                             # Finish-Stream below and wedge the send button.
                             try {
-                                if ($script:SlopConfigResult.Config.speakReplies) { Start-SlopSpeech -Text $script:CurrentAssistantText | Out-Null }
+                                if ($script:SlopConfigResult.Config.speakReplies) {
+                                    $tail = Complete-SlopSpeechStream -State $script:SpeechStream
+                                    if (-not [string]::IsNullOrWhiteSpace($tail)) { Start-SlopSpeech -Text $tail | Out-Null }
+                                }
                             }
                             catch { Update-SlopDiagnosticLog -Message ("speech output failed: {0}" -f $_.Exception.Message) -Level 'warn' }
                             Set-SlopSignalEvent -State $script:Motion -Id "completion:$gen" -Kind success `
@@ -2754,6 +2758,17 @@ function Start-Stream {
                         Set-SlopRequestToken -State $script:RequestState -Generation $gen | Out-Null
                     }
                     $script:CurrentAssistantText += $ev.Text
+                    if ($script:SlopConfigResult.Config.speakReplies) {
+                        # Speak whole sentences as they arrive so the first words
+                        # play long before the reply finishes. A voice failure
+                        # must never break the stream.
+                        try {
+                            foreach ($sentence in Add-SlopSpeechChunk -State $script:SpeechStream -Text $ev.Text) {
+                                Start-SlopSpeech -Text $sentence | Out-Null
+                            }
+                        }
+                        catch { Update-SlopDiagnosticLog -Message ("speech output failed: {0}" -f $_.Exception.Message) -Level 'warn' }
+                    }
                     $nowTick = [DateTime]::UtcNow
                     $script:LastTokenAt = $nowTick
                     # Throttled token pokes make the membrane ripple along its bottom edge.
@@ -3047,6 +3062,7 @@ $script:MicCapTimer = $null
 $script:VoiceBusy = $false
 $script:VoiceMaxSeconds = 30
 $script:VoiceQueue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
+$script:SpeechStream = $null
 
 function Set-SlopMicUiState {
     param([ValidateSet('idle','recording','transcribing')][string]$State)

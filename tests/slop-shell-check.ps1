@@ -58,9 +58,10 @@ if ($m.Success) {
     Assert-True ($src -match 'function Set-SlopDestinationStatus') 'visible per-page status helper exists'
     Assert-True ($src -match 'Get-SlopDestinationContract -Name \$Name') 'status helper resolves IDs from the contract map'
     Assert-True ($src -match 'Set-SlopDestinationStatus -Name \$Name -Text') 'opening a destination clears its status'
-    # Voice output hooks: speak only completed replies, and stop on send/exit.
+    # Voice output hooks: speak only completed sentences, and stop on send/exit.
     Assert-True ($src -match 'function Start-Stream[\s\S]{0,800}?Stop-SlopSpeech') 'Start-Stream stops running speech'
-    Assert-True ($src -match 'try \{\s*if \(\$script:SlopConfigResult\.Config\.speakReplies\) \{ Start-SlopSpeech -Text \$script:CurrentAssistantText') 'completed replies speak only when enabled, failure-isolated'
+    Assert-True ($src -match 'try \{\s*foreach \(\$sentence in Add-SlopSpeechChunk') 'streaming speech is failure-isolated'
+    Assert-True ($src -match 'try \{\s*if \(\$script:SlopConfigResult\.Config\.speakReplies\) \{\s*\$tail = Complete-SlopSpeechStream') 'speech tail is failure-isolated'
     Assert-True ($src -match 'function Invoke-SlopExit\s*\{\r?\n\s*Close-SlopSpeech') 'exit closes speech'
     Assert-True ($src -match 'function Update-SlopIdentityFromConfig') 'identity refresh has a reusable helper'
     Assert-True ($src -match 'Get-SlopEffectiveOpenCodeBaseUrl[\s\S]{0,400}Update-SlopIdentityFromConfig') 'identity refresh is called at startup'

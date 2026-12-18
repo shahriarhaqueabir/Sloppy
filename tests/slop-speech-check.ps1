@@ -33,6 +33,13 @@ Describe 'speakable text' {
     It 'keeps bold text but removes its markers' {
         Get-SlopSpeakableText '**Very** good' | Should -Be 'Very good'
     }
+    It 'normalizes punctuation for speech prosody' {
+        Get-SlopSpeakableText 'Wait - what... really?' | Should -Be 'Wait, what. really?'
+        Get-SlopSpeakableText 'Done -- finally' | Should -Be 'Done, finally'
+    }
+    It 'drops bare URLs instead of spelling them out' {
+        Get-SlopSpeakableText 'See https://example.com/x?y=1 for details' | Should -Be 'See for details'
+    }
     It 'returns empty for blank input' {
         Get-SlopSpeakableText '   ' | Should -Be ''
     }
@@ -41,6 +48,29 @@ Describe 'speakable text' {
         $out.Length | Should -BeLessOrEqual 400
         $out | Should -Not -Match '\S{1,}$\s\s'
         ($out -split ' ') | ForEach-Object { $_ | Should -Be 'word' }
+    }
+}
+
+Describe 'streaming sentence buffer' {
+    It 'emits nothing until a sentence is complete' {
+        $st = New-SlopSpeechStream
+        @(Add-SlopSpeechChunk -State $st -Text 'Hello there').Count | Should -Be 0
+    }
+    It 'emits a full sentence and keeps the remainder' {
+        $st = New-SlopSpeechStream
+        $out = Add-SlopSpeechChunk -State $st -Text 'First one. Second'
+        @($out) | Should -Be @('First one.')
+        Complete-SlopSpeechStream -State $st | Should -Be 'Second'
+    }
+    It 'emits several sentences from one chunk' {
+        $st = New-SlopSpeechStream
+        @(Add-SlopSpeechChunk -State $st -Text 'One. Two! Three? four').Count | Should -Be 3
+    }
+    It 'flushes the tail at completion and empties the buffer' {
+        $st = New-SlopSpeechStream
+        Add-SlopSpeechChunk -State $st -Text 'No terminator yet' | Out-Null
+        Complete-SlopSpeechStream -State $st | Should -Be 'No terminator yet'
+        Complete-SlopSpeechStream -State $st | Should -Be ''
     }
 }
 

@@ -17,6 +17,11 @@ function Get-SlopSpeakableText {
     # asterisks only, so markdown bold (**...**) survives.
     $t = $t -replace '(?<!\*)\*[^*\r\n]+\*(?!\*)', ' '
     $t = $t -replace '\[([^\]]+)\]\([^)]+\)', '$1'
+    # Prosody pass: SAPI turns spaced dashes into long dead air and gags on
+    # ellipses, and a URL is spelled out char by char. Normalize before speaking.
+    $t = $t -replace 'https?://\S+', ' '
+    $t = $t -replace '\s[\p{Pd}]+\s', ', '
+    $t = $t -replace '\.{3,}', '.'
     $t = $t -replace '[#*_>|]+', ' '
     $t = $t -replace '[^\p{L}\p{N}\p{P}\p{Zs}]', ' '
     $t = ($t -replace '\s+', ' ').Trim()
@@ -36,6 +41,36 @@ function Get-SlopSpeechSynthesizer {
         $script:SlopSpeechSynthesizer = $synth
     }
     return $script:SlopSpeechSynthesizer
+}
+
+function New-SlopSpeechStream {
+    # Streaming replies arrive token by token; speech wants whole sentences so
+    # prosody has a clause to work with and the first words play long before
+    # the reply finishes.
+    return @{ Buffer = [System.Text.StringBuilder]::new() }
+}
+
+function Add-SlopSpeechChunk {
+    param(
+        [Parameter(Mandatory)][hashtable]$State,
+        [AllowEmptyString()][string]$Text
+    )
+    if ($Text) { [void]$State.Buffer.Append($Text) }
+    $ready = [System.Collections.Generic.List[string]]::new()
+    while ($true) {
+        $m = [regex]::Match($State.Buffer.ToString(), "(?s)^(.+?[.!?][`"']?)(\s+)")
+        if (-not $m.Success) { break }
+        $ready.Add($m.Groups[1].Value)
+        [void]$State.Buffer.Remove(0, $m.Index + $m.Length)
+    }
+    return $ready.ToArray()
+}
+
+function Complete-SlopSpeechStream {
+    param([Parameter(Mandatory)][hashtable]$State)
+    $tail = $State.Buffer.ToString().Trim()
+    [void]$State.Buffer.Clear()
+    return $tail
 }
 
 function Start-SlopSpeech {
