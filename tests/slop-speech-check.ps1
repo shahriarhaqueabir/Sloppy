@@ -53,6 +53,10 @@ Describe 'speakable text' {
     It 'preserves line structure for pause shaping' {
         Get-SlopSpeakableText "a`n`nb" | Should -Be "a`n`nb"
     }
+    It 'drops fenced code blocks entirely' {
+        $fence = '```'
+        Get-SlopSpeakableText ('Look:' + "`n" + $fence + 'powershell' + "`n" + '$cfg.x = 1' + "`n" + $fence) | Should -Be 'Look:'
+    }
     It 'keeps long text intact instead of truncating it' {
         $long = Get-SlopSpeakableText ('word ' * 200)
         $long.Length | Should -BeGreaterThan 400
@@ -105,6 +109,14 @@ Describe 'streaming sentence buffer' {
         Add-SlopSpeechChunk -State $st -Text "One.`nTwo" | Out-Null
         $next = Add-SlopSpeechChunk -State $st -Text ' more. '
         @($next)[0] | Should -Match "(?s)^`nTwo more\."
+    }
+    It 'skips code that spans chunks, fence to fence' {
+        $fence = '```'
+        $st = New-SlopSpeechStream
+        @(Add-SlopSpeechChunk -State $st -Text ('Before. ' + $fence + 'powershell')).Count | Should -Be 1
+        @(Add-SlopSpeechChunk -State $st -Text ("`n" + '$cfg.x = 1')).Count | Should -Be 0
+        $after = Add-SlopSpeechChunk -State $st -Text ("`n" + $fence + ' After. ')
+        @($after)[0] | Should -Be 'After.'
     }
     It 'flushes the tail at completion and empties the buffer' {
         $st = New-SlopSpeechStream

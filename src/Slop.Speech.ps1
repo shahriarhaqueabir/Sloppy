@@ -19,7 +19,7 @@ function Get-SlopSpeakableText {
     param([AllowEmptyString()][string]$Text)
     if ([string]::IsNullOrWhiteSpace($Text)) { return '' }
     $t = $Text
-    $t = $t -replace '```[a-zA-Z0-9]*', ' '
+    $t = $t -replace '(?s)```.*?```', ' '
     $t = $t -replace '`', ''
     # Roleplay actions (*tilts head*) are stage direction, not speech. Single
     # asterisks only, so markdown bold (**...**) survives.
@@ -91,7 +91,7 @@ function New-SlopSpeechStream {
     # Streaming replies arrive token by token; speech wants whole sentences so
     # prosody has a clause to work with and the first words play long before
     # the reply finishes.
-    return @{ Buffer = [System.Text.StringBuilder]::new() }
+    return @{ Buffer = [System.Text.StringBuilder]::new(); InCode = $false }
 }
 
 function Add-SlopSpeechChunk {
@@ -99,12 +99,24 @@ function Add-SlopSpeechChunk {
         [Parameter(Mandatory)][hashtable]$State,
         [AllowEmptyString()][string]$Text
     )
-    if ($Text) { [void]$State.Buffer.Append($Text) }
+    if ($Text) {
+        # A fence can be split across stream chunks, so code state lives on the
+        # buffer: text between fences is dropped instead of being read aloud.
+        $parts = [string]$Text -split '```'
+        $inCode = [bool]$State.InCode
+        $visible = [System.Text.StringBuilder]::new()
+        for ($i = 0; $i -lt $parts.Count; $i++) {
+            if (-not $inCode -and $parts[$i]) { [void]$visible.Append($parts[$i]) }
+            if ($i -lt $parts.Count - 1) { $inCode = -not $inCode }
+        }
+        $State.InCode = $inCode
+        [void]$State.Buffer.Append($visible.ToString())
+    }
     $ready = [System.Collections.Generic.List[string]]::new()
     while ($true) {
         $m = [regex]::Match($State.Buffer.ToString(), "(?s)^(.+?[.!?][`"']?)(\s+)")
         if (-not $m.Success) { break }
-        $ready.Add($m.Groups[1].Value)
+        $ready.Add($m.Groups[1].Value.TrimStart(' '))
         # Remove only the sentence: the separator stays so the next sentence
         # knows whether it follows a space, a newline or a list item.
         [void]$State.Buffer.Remove(0, $m.Groups[1].Length)
