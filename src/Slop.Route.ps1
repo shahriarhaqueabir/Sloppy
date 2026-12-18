@@ -28,6 +28,14 @@ function Resolve-SlopEffectiveModel {
     return [string]$Config.model
 }
 
+function Resolve-SlopRouteProvider {
+    # The canonical model reference carries the provider; an explicit choice wins.
+    param([AllowEmptyString()][string]$Provider, [AllowEmptyString()][string]$Model)
+    if (-not [string]::IsNullOrWhiteSpace($Provider)) { return [string]$Provider }
+    if ([string]$Model -match '^(?<p>[^/#]+)/') { return $Matches['p'] }
+    return ''
+}
+
 function Get-SlopRouteBadge {
     param(
         [Parameter(Mandatory)][string]$Kind,
@@ -68,7 +76,7 @@ function Get-SlopRoutePlan {
     $catalog = Get-SlopRouteCatalog
     $agent = if ($Config.agent) { $Config.agent } else { @{} }
     $model = Resolve-SlopEffectiveModel -Agent $agent -Config $Config
-    $provider = [string]$Config.provider
+    $provider = Resolve-SlopRouteProvider -Provider ([string]$Config.provider) -Model $model
 
     if ($kind -eq 'custom') {
         $lifecyclePath = Join-Path $ScriptRootPath 'Slop.Lifecycle.ps1'
