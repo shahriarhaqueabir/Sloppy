@@ -10,32 +10,41 @@ Describe 'Slop information architecture' {
         . (Join-Path $PSScriptRoot '../src/Slop.Surfaces.ps1')
     }
 
-    It 'Settings leads with Companion, Brain, Voice and Startup groups' {
-        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
-        $settings | Should -Match 'Text="Companion"'
-        $settings | Should -Match 'Text="Brain"'
+    It 'Settings owns app behaviour, not brain or appearance' {
+        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="BrainPanel")').Value
         $settings | Should -Match 'Text="Voice"'
         $settings | Should -Match 'Text="Startup behaviour"'
-        $settings | Should -Match 'Name, colour and personality are set in Customize\.'
+        $settings | Should -Not -Match 'Text="Companion"'
+        $settings | Should -Not -Match 'Name, colour and personality are set in Customize\.'
+        $settings | Should -Not -Match 'Text="Chat appearance"'
+        $settings | Should -Not -Match 'x:Name="BrainTypeCombo"'
     }
 
-    It 'Settings shows the effective route read-only instead of editing brain fields' {
-        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
-        $settings | Should -Match 'x:Name="SettingsRouteText"'
-        $settings | Should -Not -Match 'TextBox x:Name="SettingsRouteText"'
-        $settings | Should -Not -Match 'x:Name="SettingsInstructionsBox"'
+    It 'the effective route is read-only text, never a brain editor' {
+        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $brain | Should -Match 'x:Name="SettingsRouteText"'
+        $brain | Should -Not -Match 'TextBox x:Name="SettingsRouteText"'
+        $brain | Should -Not -Match 'x:Name="SettingsInstructionsBox"'
         $script:ShellSrc | Should -Not -Match 'SettingsInstructionsBox'
         $script:ShellSrc | Should -Not -Match '\$cfg\.instructions\s*=\s*\[string\]\$Settings'
     }
 
-    It 'Settings keeps raw brain values behind a read-only Advanced expander' {
-        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
-        $advanced = [regex]::Match($settings, '<Expander Header="Advanced"[\s\S]*?</Expander>').Value
+    It 'Brain keeps raw values behind one read-only-and-editable Advanced expander' {
+        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $advanced = [regex]::Match($brain, '<Expander Header="Advanced"[\s\S]*?</Expander>').Value
         $advanced | Should -Not -BeNullOrEmpty
         foreach ($id in @('SettingsModelBox','SettingsBaseUrlBox','SettingsAgentIdBox')) {
-            $advanced | Should -Match ('x:Name="' + $id + '"')
             $advanced | Should -Match ('x:Name="' + $id + '"[^>]*IsReadOnly="True"')
         }
+        foreach ($id in @('BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo')) {
+            $advanced | Should -Match ('x:Name="' + $id + '"')
+        }
+        $brain | Should -Not -Match 'Advanced \(brain\)'
+    }
+
+    It 'Settings keeps only the developer Advanced expander' {
+        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="BrainPanel")').Value
+        ([regex]::Matches($settings, '<Expander ')).Count | Should -Be 1
         $settings | Should -Match '<Expander Header="Advanced / developer"'
         $settings | Should -Match 'x:Name="AdvancedStack"'
     }
@@ -49,22 +58,18 @@ Describe 'Slop information architecture' {
         $save | Should -Match '\$cfg\.voiceMaxSeconds\s*=\s*\$seconds'
     }
 
-    It 'Brain leads with the effective route and keeps raw fields in Advanced' {
-        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
-        $settings | Should -Match 'x:Name="SettingsRouteText"'
-        $settings | Should -Match 'x:Name="BrainTypeCombo"'
-        $settings.IndexOf('x:Name="SettingsRouteText"') | Should -BeLessThan $settings.IndexOf('x:Name="BrainTypeCombo"')
-        $advanced = [regex]::Match($settings, '<Expander Header="Advanced \(brain\)"[\s\S]*?</Expander>').Value
-        $advanced | Should -Not -BeNullOrEmpty
-        foreach ($id in @('BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo')) {
-            $advanced | Should -Match ('x:Name="' + $id + '"')
-        }
+    It 'Brain leads with the effective route and the model picker' {
+        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $brain | Should -Match 'x:Name="SettingsRouteText"'
+        $brain | Should -Match 'x:Name="BrainTypeCombo"'
+        $brain | Should -Match 'x:Name="DeckModelCombo"'
+        $brain.IndexOf('x:Name="SettingsRouteText"') | Should -BeLessThan $brain.IndexOf('x:Name="BrainTypeCombo"')
     }
 
     It 'Customize is the only writable identity home' {
         $customize = [regex]::Match($script:ChatSrc, 'x:Name="CustomizePanel"[\s\S]*?(?=x:Name="PrivacyPanel")').Value
         $customize | Should -Match 'only place'
-        foreach ($id in @('CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox')) {
+        foreach ($id in @('CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox','ChatTransparencySlider')) {
             $customize | Should -Match ('x:Name="' + $id + '"')
         }
     }
@@ -96,10 +101,12 @@ Describe 'Slop information architecture' {
         @($brain.Editable) | Should -Contain 'BrainAgentIdBox'
         @($brain.Editable) | Should -Contain 'BrainModelBox'
         $map = Get-SlopDestinationMap
-        $map.Settings | Should -Contain 'Companion'
-        $map.Settings | Should -Contain 'Effective route'
+        $map.Settings | Should -Not -Contain 'Companion'
+        $map.Settings | Should -Not -Contain 'Effective route'
+        $map.Brain | Should -Contain 'Model (deck)'
         $map.Brain | Should -Contain 'Where answers come from'
         $map.Brain | Should -Contain 'Advanced'
+        $map.Customize | Should -Contain 'Chat appearance'
     }
 
     It 'never reports success into a hidden chat bubble' {
