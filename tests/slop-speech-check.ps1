@@ -53,6 +53,10 @@ Describe 'speakable text' {
     It 'preserves line structure for pause shaping' {
         Get-SlopSpeakableText "a`n`nb" | Should -Be "a`n`nb"
     }
+    It 'drops underscore action spans but keeps snake_case words' {
+        Get-SlopSpeakableText '_tilts head_ Hello there' | Should -Be 'Hello there'
+        Get-SlopSpeakableText 'voice_enabled stays' | Should -Be 'voice enabled stays'
+    }
     It 'drops fenced code blocks entirely' {
         $fence = '```'
         Get-SlopSpeakableText ('Look:' + "`n" + $fence + 'powershell' + "`n" + '$cfg.x = 1' + "`n" + $fence) | Should -Be 'Look:'

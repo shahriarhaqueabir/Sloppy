@@ -24,6 +24,8 @@ function Get-SlopSpeakableText {
     # Roleplay actions (*tilts head*) are stage direction, not speech. Single
     # asterisks only, so markdown bold (**...**) survives.
     $t = $t -replace '(?<!\*)\*[^*\r\n]+\*(?!\*)', ' '
+    # Same convention with underscores; word guards keep snake_case intact.
+    $t = $t -replace '(?<![\w_])_[^_\r\n]+_(?![\w_])', ' '
     $t = $t -replace '\[([^\]]+)\]\([^)]+\)', '$1'
     # Prosody pass: SAPI turns spaced dashes into long dead air and gags on
     # ellipses, and a URL is spelled out char by char. Normalize before speaking.
