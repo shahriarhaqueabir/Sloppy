@@ -1,0 +1,18 @@
+{
+  "1": "Status: accepted",
+  "3": "Add-Type -AssemblyName PresentationFramework",
+  "4": "function New-SlopMotionState",
+  "5": "function Get-SlopIdleAction",
+  "6": "public sealed class SlopFrame",
+  "7": "void Build()",
+  "8": "function New-SlopFaceLayer",
+  "9": "function New-SlopRequestState",
+  "10": "function Test-SlopOpenCodeConfig",
+  "11": "function Start-Stream",
+  "12": "function Add-SlopApprovalCard",
+  "13": "function Request-StopStream",
+  "14": "function Invoke-SlopSenseScan",
+  "15": "function Expand-Chat",
+  "16": "MotionTimer",
+  "17": "function Apply-SlopMotion"
+}
