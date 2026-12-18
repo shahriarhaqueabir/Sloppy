@@ -163,6 +163,7 @@ $xaml = @'
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
           <Grid Grid.Column="0">
             <TextBox x:Name="InputBox" Height="34" FontSize="12"
@@ -183,6 +184,9 @@ $xaml = @'
           <Button x:Name="SendBtn" Grid.Column="3" Content="Send" Style="{StaticResource SlopButton}"
                   Width="64" Height="34" Margin="6,0,0,0" Background="#3B82F6" Foreground="White"
                   Cursor="Hand" FontWeight="SemiBold" FontSize="12"/>
+          <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Style="{StaticResource SlopButton}"
+                  Width="28" Height="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
+                  Cursor="Hand" FontSize="13" ToolTip="Stop speaking"/>
         </Grid>
       </Border>
     </Grid>
@@ -2972,6 +2976,7 @@ $script:SlopInputKeyDownAction = {
 function Initialize-SlopChatControlHandlers {
     param([Parameter(Mandatory)]$Target)
     $Target.FindName('MicBtn').Add_Click($script:SlopMicAction)
+    $Target.FindName('HushBtn').Add_Click($script:SlopHushAction)
     $Target.FindName('SendBtn').Add_Click($script:SlopSendAction)
     $Target.FindName('StopBtn').Add_Click($script:SlopStopAction)
     $Target.FindName('InputBox').Add_TextChanged($script:SlopInputChangedAction)
@@ -3170,6 +3175,10 @@ $script:MicCapTimer.Add_Tick({
         Add-Bubble -Text "Recording stopped at the $($script:VoiceMaxSeconds)s limit." -IsUser $false
     }
 })
+
+$script:SlopHushAction = {
+    Stop-SlopSpeech
+}
 
 $script:SlopMicAction = {
     try {

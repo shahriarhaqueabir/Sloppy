@@ -704,6 +704,7 @@ function Get-SlopChatWindowXaml {
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
           <TextBox x:Name="InputBox" Height="28" FontSize="12" Padding="7,4"
                    Background="#F2263348" Foreground="#EAEAEA" BorderBrush="#33FFFFFF"
@@ -723,6 +724,10 @@ function Get-SlopChatWindowXaml {
                   Margin="6,0,0,0" Visibility="Collapsed" Background="#F2263348"
                   Foreground="#EAEAEA" BorderBrush="#55FFFFFF" BorderThickness="1"
                   Cursor="Hand" AutomationProperties.Name="Stop request"/>
+          <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Width="34" Height="28"
+                  Margin="6,0,0,0" Background="#F2263348" Foreground="#EAEAEA"
+                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+                  AutomationProperties.Name="Stop speaking"/>
         </Grid>
       </StackPanel>
     </Border>

@@ -9,8 +9,8 @@ BeforeAll {
             Stopped  = $false
             Disposed = $false
         }
-        $fake | Add-Member -MemberType ScriptMethod -Name SpeakAsync -Value {
-            param([string]$Text) $this.Spoken.Add($Text)
+        $fake | Add-Member -MemberType ScriptMethod -Name SpeakSsmlAsync -Value {
+            param([string]$Ssml) $this.Spoken.Add($Ssml)
         }
         $fake | Add-Member -MemberType ScriptMethod -Name Stop -Value {
             $this.Stopped = $true
@@ -43,11 +43,41 @@ Describe 'speakable text' {
     It 'returns empty for blank input' {
         Get-SlopSpeakableText '   ' | Should -Be ''
     }
-    It 'caps long text at a word boundary' {
-        $out = Get-SlopSpeakableText ('word ' * 200)
-        $out.Length | Should -BeLessOrEqual 400
-        $out | Should -Not -Match '\S{1,}$\s\s'
-        ($out -split ' ') | ForEach-Object { $_ | Should -Be 'word' }
+    It 'keeps list bullets intact' {
+        Get-SlopSpeakableText "plan:`n- first item" | Should -Be "plan:`n- first item"
+    }
+    It 'preserves line structure for pause shaping' {
+        Get-SlopSpeakableText "a`n`nb" | Should -Be "a`n`nb"
+    }
+    It 'keeps long text intact instead of truncating it' {
+        $long = Get-SlopSpeakableText ('word ' * 200)
+        $long.Length | Should -BeGreaterThan 400
+        ($long -split ' ') | ForEach-Object { $_ | Should -Be 'word' }
+    }
+}
+
+Describe 'ssml pauses' {
+    It 'builds a speak document with breaks after commas and sentences' {
+        $ssml = Get-SlopSpeechSsml 'Hi, there. Done'
+        $ssml | Should -Match '^<speak'
+        $ssml | Should -Match 'Hi,<break time="250ms"/> there\.<break time="600ms"/>'
+        $ssml | Should -Match '</speak>$'
+    }
+    It 'gives bullets and sections their own longer breaks' {
+        $bullet = Get-SlopSpeechSsml "- one`n- two"
+        $bullet | Should -Match 'one<break time="450ms"/>'
+        $bullet | Should -Match 'two<break time="450ms"/>'
+        $section = Get-SlopSpeechSsml "Para.`n`nNext"
+        $section | Should -Match '<break time="1000ms"/>'
+    }
+    It 'keeps bullets through the full sanitiser pipeline' {
+        Get-SlopSpeechSsml (Get-SlopSpeakableText "- one`n- two") | Should -Match 'one<break time="450ms"/>'
+    }
+    It 'escapes xml metacharacters' {
+        Get-SlopSpeechSsml 'a < b & c' | Should -Match 'a &lt; b &amp; c'
+    }
+    It 'returns empty for blank input' {
+        Get-SlopSpeechSsml '  ' | Should -Be ''
     }
 }
 
@@ -66,6 +96,12 @@ Describe 'streaming sentence buffer' {
         $st = New-SlopSpeechStream
         @(Add-SlopSpeechChunk -State $st -Text 'One. Two! Three? four').Count | Should -Be 3
     }
+    It 'keeps newline structure for the next sentence' {
+        $st = New-SlopSpeechStream
+        Add-SlopSpeechChunk -State $st -Text "One.`nTwo" | Out-Null
+        $next = Add-SlopSpeechChunk -State $st -Text ' more. '
+        @($next)[0] | Should -Match "(?s)^`nTwo more\."
+    }
     It 'flushes the tail at completion and empties the buffer' {
         $st = New-SlopSpeechStream
         Add-SlopSpeechChunk -State $st -Text 'No terminator yet' | Out-Null
@@ -83,7 +119,9 @@ Describe 'speech playback' {
     It 'speaks cleaned text asynchronously' {
         $fake = New-FakeSynth
         Start-SlopSpeech -Text 'Hello **world**' -Synthesizer $fake | Should -BeTrue
-        $fake.Spoken[0] | Should -Be 'Hello world'
+        $fake.Spoken[0] | Should -Match '^<speak'
+        $fake.Spoken[0] | Should -Match 'Hello world'
+        $fake.Spoken[0] | Should -Match '<break'
     }
     It 'stops a running utterance' {
         $fake = New-FakeSynth

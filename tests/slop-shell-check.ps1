@@ -22,7 +22,7 @@ $m = [regex]::Match($src, '\$xaml = @''\r?\n(?<xaml>.*?)\r?\n''@', 'Singleline')
 Assert-True $m.Success 'XAML here-string found'
 if ($m.Success) {
     $w = [System.Windows.Markup.XamlReader]::Parse($m.Groups['xaml'].Value)
-    foreach ($name in @('BodyPath','HeadHighlight','Frame','SettingsDot','PinDot','CloseDot','ControlDots','ChatScroll','ChatStack','InputBox','MicBtn','StatusDot','ResizeGrip','PeaCanvas','GroundShadow','ShortcutsStrip','RouteBadge')) {
+    foreach ($name in @('BodyPath','HeadHighlight','Frame','SettingsDot','PinDot','CloseDot','ControlDots','ChatScroll','ChatStack','InputBox','MicBtn','HushBtn','StatusDot','ResizeGrip','PeaCanvas','GroundShadow','ShortcutsStrip','RouteBadge')) {
         Assert-True ($null -ne $w.FindName($name)) "XAML element $name exists"
     }
     # Four quiet destinations: each panel and its read-only views must exist.
@@ -63,6 +63,10 @@ if ($m.Success) {
     Assert-True ($src -match 'try \{\s*foreach \(\$sentence in Add-SlopSpeechChunk') 'streaming speech is failure-isolated'
     Assert-True ($src -match 'try \{\s*if \(\$script:SlopConfigResult\.Config\.speakReplies\) \{\s*\$tail = Complete-SlopSpeechStream') 'speech tail is failure-isolated'
     Assert-True ($src -match 'function Invoke-SlopExit\s*\{\r?\n\s*Close-SlopSpeech') 'exit closes speech'
+    Assert-True ($null -ne $w.FindName('HushBtn')) 'pet composer has a hush button'
+    Assert-True ($null -ne $cw.FindName('HushBtn')) 'chat composer has a hush button'
+    Assert-True ($src -match 'HushBtn''\)\.Add_Click\(\$script:SlopHushAction') 'hush button is wired'
+    Assert-True ($src -match '\$script:SlopHushAction = \{\s*Stop-SlopSpeech\s*\}') 'hush stops speech'
     Assert-True ($src -match 'function Update-SlopIdentityFromConfig') 'identity refresh has a reusable helper'
     Assert-True ($src -match 'Get-SlopEffectiveOpenCodeBaseUrl[\s\S]{0,400}Update-SlopIdentityFromConfig') 'identity refresh is called at startup'
     Assert-True ($src -match 'function Save-SlopCustomize') 'Customize has a save handler'

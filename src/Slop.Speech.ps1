@@ -3,7 +3,15 @@
 $ErrorActionPreference = 'Stop'
 
 $script:SlopSpeechSynthesizer = $null
-$script:SlopSpeechMaxChars = 400
+# Measured pause defaults for the SAPI engine: it under-pauses periods and
+# gives bullets/sections no pause at all, so speech shapes them explicitly.
+$script:SlopSpeechPauses = @{
+    CommaMs    = 250
+    SentenceMs = 600
+    BulletMs   = 450
+    LineMs     = 400
+    SectionMs  = 1000
+}
 
 function Get-SlopSpeakableText {
     # Reply text is markdown with emoji; speech should read the words, not the
@@ -20,17 +28,53 @@ function Get-SlopSpeakableText {
     # Prosody pass: SAPI turns spaced dashes into long dead air and gags on
     # ellipses, and a URL is spelled out char by char. Normalize before speaking.
     $t = $t -replace 'https?://\S+', ' '
-    $t = $t -replace '\s[\p{Pd}]+\s', ', '
+    # Spaced dashes become commas for prosody, but a line-leading dash is a
+    # list bullet, not a dash - keep those for the SSML pause builder.
+    $t = (($t -split '\r?\n') | ForEach-Object {
+        if ($_ -match '^\s*(?:[-•]|\d+[.)])\s') { $_ } else { $_ -replace '\s[\p{Pd}]+\s', ', ' }
+    }) -join "`n"
     $t = $t -replace '\.{3,}', '.'
     $t = $t -replace '[#*_>|]+', ' '
-    $t = $t -replace '[^\p{L}\p{N}\p{P}\p{Zs}]', ' '
-    $t = ($t -replace '\s+', ' ').Trim()
-    if ($t.Length -gt $script:SlopSpeechMaxChars) {
-        $cut = $t.LastIndexOf(' ', $script:SlopSpeechMaxChars)
-        if ($cut -lt 0) { $cut = $script:SlopSpeechMaxChars }
-        $t = $t.Substring(0, $cut).Trim()
-    }
+    $t = $t -replace '[^\p{L}\p{N}\p{P}\p{Zs}\r\n]', ' '
+    # Keep line structure: the SSML builder turns newlines into pause types.
+    $t = (($t -split '\r?\n') | ForEach-Object { ($_ -replace '[ \t]+', ' ').Trim() }) -join "`n"
+    $t = $t.Trim("`n")
+    # No length cap: sentence chunking already bounds each utterance, and
+    # truncating here silently swallowed the tail of long paragraphs.
     return $t
+}
+
+function Get-SlopSpeechSsml {
+    # Turn cleaned text into a SAPI speak document with an explicit break per
+    # pause type. Breaks measured working on this engine (+1 s for 1000ms).
+    param([AllowEmptyString()][string]$Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return '' }
+    $p = $script:SlopSpeechPauses
+    $sb = [System.Text.StringBuilder]::new()
+    [void]$sb.Append('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US">')
+    $previousWasContent = $false
+    foreach ($rawLine in ($Text -split '\r?\n')) {
+        $line = $rawLine.Trim()
+        if (-not $line) {
+            if ($previousWasContent) {
+                [void]$sb.Append(('<break time="{0}ms"/>' -f $p.SectionMs))
+                $previousWasContent = $false
+            }
+            continue
+        }
+        $isBullet = $line -match '^(?:[-•]|\d+[.)])\s+(?<item>.+)$'
+        if ($isBullet) { $line = $Matches['item'] }
+        $line = $line -replace '&', '&amp;' -replace '<', '&lt;' -replace '>', '&gt;'
+        $line = $line -replace ',\s*', (',<break time="{0}ms"/> ' -f $p.CommaMs)
+        $endsSentence = $line -match '[.!?]$'
+        $line = $line -replace '([.!?])\s*', ('$1<break time="{0}ms"/> ' -f $p.SentenceMs)
+        [void]$sb.Append($line)
+        if ($isBullet) { [void]$sb.Append(('<break time="{0}ms"/>' -f $p.BulletMs)) }
+        elseif (-not $endsSentence) { [void]$sb.Append(('<break time="{0}ms"/>' -f $p.LineMs)) }
+        $previousWasContent = $true
+    }
+    [void]$sb.Append('</speak>')
+    return $sb.ToString()
 }
 
 function Get-SlopSpeechSynthesizer {
@@ -61,7 +105,9 @@ function Add-SlopSpeechChunk {
         $m = [regex]::Match($State.Buffer.ToString(), "(?s)^(.+?[.!?][`"']?)(\s+)")
         if (-not $m.Success) { break }
         $ready.Add($m.Groups[1].Value)
-        [void]$State.Buffer.Remove(0, $m.Index + $m.Length)
+        # Remove only the sentence: the separator stays so the next sentence
+        # knows whether it follows a space, a newline or a list item.
+        [void]$State.Buffer.Remove(0, $m.Groups[1].Length)
     }
     return $ready.ToArray()
 }
@@ -82,7 +128,7 @@ function Start-SlopSpeech {
     $clean = Get-SlopSpeakableText -Text $Text
     if ([string]::IsNullOrWhiteSpace($clean)) { return $false }
     if ($null -eq $Synthesizer) { $Synthesizer = Get-SlopSpeechSynthesizer }
-    $Synthesizer.SpeakAsync($clean) | Out-Null
+    $Synthesizer.SpeakSsmlAsync((Get-SlopSpeechSsml -Text $clean)) | Out-Null
     return $true
 }
 
