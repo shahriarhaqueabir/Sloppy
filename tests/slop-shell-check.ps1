@@ -60,8 +60,8 @@ if ($m.Success) {
     Assert-True ($src -match 'Set-SlopDestinationStatus -Name \$Name -Text') 'opening a destination clears its status'
     # Voice output hooks: speak only completed replies, and stop on send/exit.
     Assert-True ($src -match 'function Start-Stream[\s\S]{0,800}?Stop-SlopSpeech') 'Start-Stream stops running speech'
-    Assert-True ($src -match 'if \(\$script:SlopConfigResult\.Config\.speakReplies\) \{ Start-SlopSpeech -Text \$script:CurrentAssistantText') 'completed replies speak only when enabled'
-    Assert-True ($src -match 'function Invoke-SlopExit\s*\{\r?\n\s*Stop-SlopSpeech') 'exit stops speech'
+    Assert-True ($src -match 'try \{\s*if \(\$script:SlopConfigResult\.Config\.speakReplies\) \{ Start-SlopSpeech -Text \$script:CurrentAssistantText') 'completed replies speak only when enabled, failure-isolated'
+    Assert-True ($src -match 'function Invoke-SlopExit\s*\{\r?\n\s*Close-SlopSpeech') 'exit closes speech'
     Assert-True ($src -match 'function Update-SlopIdentityFromConfig') 'identity refresh has a reusable helper'
     Assert-True ($src -match 'Get-SlopEffectiveOpenCodeBaseUrl[\s\S]{0,400}Update-SlopIdentityFromConfig') 'identity refresh is called at startup'
     Assert-True ($src -match 'function Save-SlopCustomize') 'Customize has a save handler'

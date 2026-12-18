@@ -48,6 +48,14 @@ function Start-SlopSpeech {
     return $true
 }
 
+function Close-SlopSpeech {
+    # App exit: end the utterance and release the SAPI engine.
+    if ($null -eq $script:SlopSpeechSynthesizer) { return }
+    try { $script:SlopSpeechSynthesizer.Stop() } catch { }
+    try { $script:SlopSpeechSynthesizer.Dispose() } catch { }
+    $script:SlopSpeechSynthesizer = $null
+}
+
 function Stop-SlopSpeech {
     param([object]$Synthesizer = $null)
     if ($null -eq $Synthesizer) { $Synthesizer = $script:SlopSpeechSynthesizer }

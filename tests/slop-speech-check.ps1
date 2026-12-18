@@ -5,14 +5,18 @@ BeforeAll {
 
     function New-FakeSynth {
         $fake = [pscustomobject]@{
-            Spoken  = [System.Collections.Generic.List[string]]::new()
-            Stopped = $false
+            Spoken   = [System.Collections.Generic.List[string]]::new()
+            Stopped  = $false
+            Disposed = $false
         }
         $fake | Add-Member -MemberType ScriptMethod -Name SpeakAsync -Value {
             param([string]$Text) $this.Spoken.Add($Text)
         }
         $fake | Add-Member -MemberType ScriptMethod -Name Stop -Value {
             $this.Stopped = $true
+        }
+        $fake | Add-Member -MemberType ScriptMethod -Name Dispose -Value {
+            $this.Disposed = $true
         }
         return $fake
     }
@@ -51,5 +55,13 @@ Describe 'speech playback' {
     }
     It 'tolerates stop with no synthesizer created' {
         { Stop-SlopSpeech -Synthesizer $null } | Should -Not -Throw
+    }
+    It 'closes the synthesizer on app exit' {
+        $fake = New-FakeSynth
+        $script:SlopSpeechSynthesizer = $fake
+        Close-SlopSpeech
+        $fake.Stopped | Should -BeTrue
+        $fake.Disposed | Should -BeTrue
+        $script:SlopSpeechSynthesizer | Should -BeNullOrEmpty
     }
 }

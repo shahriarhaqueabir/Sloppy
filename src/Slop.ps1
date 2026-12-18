@@ -2732,7 +2732,12 @@ function Start-Stream {
                         }
                         else {
                             Add-SlopConversationTurn -Role 'assistant' -Text $script:CurrentAssistantText
-                            if ($script:SlopConfigResult.Config.speakReplies) { Start-SlopSpeech -Text $script:CurrentAssistantText | Out-Null }
+                            # Speech is a side effect: a voice failure must never skip
+                            # Finish-Stream below and wedge the send button.
+                            try {
+                                if ($script:SlopConfigResult.Config.speakReplies) { Start-SlopSpeech -Text $script:CurrentAssistantText | Out-Null }
+                            }
+                            catch { Update-SlopDiagnosticLog -Message ("speech output failed: {0}" -f $_.Exception.Message) -Level 'warn' }
                             Set-SlopSignalEvent -State $script:Motion -Id "completion:$gen" -Kind success `
                                 -Status 'Request complete' -DurationSeconds 1.5
                         }
@@ -2784,7 +2789,7 @@ function Start-Stream {
 # Exit button, and the tray menu. The resolver owns the pending confirmation
 # state; the normal send path is only reached when it returns $false.
 function Invoke-SlopExit {
-    Stop-SlopSpeech
+    Close-SlopSpeech
     $script:SlopShutdownState = New-SlopShutdownConfirmation
     if ($script:ChatWindow) { $script:ChatWindow.Close() }
     if ($window) { $window.Close() }
