@@ -174,6 +174,8 @@ function New-SlopDefaultConfig {
 
         # Tier 1 voice input, opt-in and local only.
         voiceEnabled      = $false
+        # Speak assistant replies aloud (local SAPI voice), opt-in.
+        speakReplies      = $false
         whisperRuntimeFile = 'runtime\whisper\whisper-cli.exe'
         whisperModelFile   = 'runtime\whisper\models\ggml-small.bin'
         whisperLanguage    = 'auto'
@@ -310,6 +312,7 @@ function Test-SlopConfig {
         }
     }
     if ($Config.autostart -isnot [bool]) { $errors.Add('autostart must be a boolean') }
+    if ($Config.speakReplies -isnot [bool]) { $errors.Add('speakReplies must be a boolean') }
     $numericTransparency = $Config.chatTransparency -is [double] -or $Config.chatTransparency -is [int] -or
         $Config.chatTransparency -is [long] -or $Config.chatTransparency -is [decimal]
     if (-not $numericTransparency) {
@@ -417,6 +420,7 @@ function Read-SlopConfig {
     # Voice keys are new in version 2. Existing values win; malformed values fall
     # back to the safe default rather than locking the user out of the app.
     if ($cfg.voiceEnabled -isnot [bool]) { $cfg.voiceEnabled = $defaults.voiceEnabled }
+    if ($cfg.speakReplies -isnot [bool]) { $cfg.speakReplies = $defaults.speakReplies }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.whisperRuntimeFile)) { $cfg.whisperRuntimeFile = $defaults.whisperRuntimeFile }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.whisperModelFile)) { $cfg.whisperModelFile = $defaults.whisperModelFile }
     if ([string]$cfg.whisperLanguage -cnotmatch '^(auto|[a-z]{2,3})$') { $cfg.whisperLanguage = $defaults.whisperLanguage }

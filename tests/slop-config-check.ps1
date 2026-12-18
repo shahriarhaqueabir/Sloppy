@@ -276,6 +276,25 @@ Describe 'Slop.Config' {
         ((Test-SlopConfig -Config $badBool).Errors -join '; ') | Should -Match 'voiceEnabled'
     }
 
+    It 'defaults speakReplies to false' {
+        $cfg = New-SlopDefaultConfig
+        $cfg.ContainsKey('speakReplies') | Should -BeTrue
+        $cfg.speakReplies | Should -Be $false
+    }
+
+    It 'rejects a non-boolean speakReplies' {
+        $badSpeak = New-SlopDefaultConfig
+        $badSpeak.speakReplies = 'yes'
+        ((Test-SlopConfig -Config $badSpeak).Errors -join '; ') | Should -Match 'speakReplies'
+    }
+
+    It 'normalizes a malformed speakReplies to the safe default' {
+        [IO.File]::WriteAllText($script:ConfigPath, '{"speakReplies":"yes"}', [Text.UTF8Encoding]::new($false))
+        $r = Read-SlopConfig -ConfigPath $script:ConfigPath
+        $r.Ok | Should -BeTrue
+        $r.Config.speakReplies | Should -Be $false
+    }
+
     It 'Set-SlopConfigIdentity changes identity fields without mutating the input or writing a file' {
         $cfg = New-SlopDefaultConfig
         $r = Set-SlopConfigIdentity -Config $cfg -Name 'Mochi' -Color 'plum' -Personality 'playful'
