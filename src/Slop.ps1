@@ -25,6 +25,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 . (Join-Path $PSScriptRoot 'Slop.Tools.ps1')
 . (Join-Path $PSScriptRoot 'Slop.AgentPack.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Audio.ps1')
+. (Join-Path $PSScriptRoot 'Slop.Speech.ps1')
 . (Join-Path (Split-Path $PSScriptRoot -Parent) 'tools/slop-preflight.ps1')
 . (Join-Path $PSScriptRoot 'Slop.LocalModel.ps1')
 . (Join-Path $PSScriptRoot 'Slop.OpenCodeProfile.ps1')
