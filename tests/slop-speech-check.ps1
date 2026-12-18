@@ -5,9 +5,13 @@ BeforeAll {
 
     function New-FakeSynth {
         $fake = [pscustomobject]@{
-            Spoken   = [System.Collections.Generic.List[string]]::new()
-            Stopped  = $false
-            Disposed = $false
+            Spoken        = [System.Collections.Generic.List[string]]::new()
+            Stopped       = $false
+            Disposed      = $false
+            SelectedVoice = $null
+        }
+        $fake | Add-Member -MemberType ScriptMethod -Name SelectVoice -Value {
+            param([string]$Name) $this.SelectedVoice = $Name
         }
         $fake | Add-Member -MemberType ScriptMethod -Name SpeakSsmlAsync -Value {
             param([string]$Ssml) $this.Spoken.Add($Ssml)
@@ -127,6 +131,14 @@ Describe 'speech playback' {
         $fake = New-FakeSynth
         Stop-SlopSpeech -Synthesizer $fake
         $fake.Stopped | Should -BeTrue
+    }
+    It 'applies the configured voice and leaves the selection alone when unset' {
+        $fake = New-FakeSynth
+        Start-SlopSpeech -Text 'Hello there' -Voice 'Microsoft Mark' -Synthesizer $fake | Out-Null
+        $fake.SelectedVoice | Should -Be 'Microsoft Mark'
+        $other = New-FakeSynth
+        Start-SlopSpeech -Text 'Hello there' -Synthesizer $other | Out-Null
+        $other.SelectedVoice | Should -BeNullOrEmpty
     }
     It 'tolerates stop with no synthesizer created' {
         { Stop-SlopSpeech -Synthesizer $null } | Should -Not -Throw

@@ -176,6 +176,8 @@ function New-SlopDefaultConfig {
         voiceEnabled      = $false
         # Speak assistant replies aloud (local SAPI voice), opt-in.
         speakReplies      = $false
+        # Installed SAPI voice name for speech output; '' keeps the system default.
+        speechVoice       = ''
         whisperRuntimeFile = 'runtime\whisper\whisper-cli.exe'
         whisperModelFile   = 'runtime\whisper\models\ggml-small.bin'
         whisperLanguage    = 'auto'
@@ -313,6 +315,7 @@ function Test-SlopConfig {
     }
     if ($Config.autostart -isnot [bool]) { $errors.Add('autostart must be a boolean') }
     if ($Config.speakReplies -isnot [bool]) { $errors.Add('speakReplies must be a boolean') }
+    if ($Config.speechVoice -isnot [string] -or ([string]$Config.speechVoice).Length -gt 120) { $errors.Add('speechVoice must be a string of at most 120 characters') }
     $numericTransparency = $Config.chatTransparency -is [double] -or $Config.chatTransparency -is [int] -or
         $Config.chatTransparency -is [long] -or $Config.chatTransparency -is [decimal]
     if (-not $numericTransparency) {
@@ -421,6 +424,7 @@ function Read-SlopConfig {
     # back to the safe default rather than locking the user out of the app.
     if ($cfg.voiceEnabled -isnot [bool]) { $cfg.voiceEnabled = $defaults.voiceEnabled }
     if ($cfg.speakReplies -isnot [bool]) { $cfg.speakReplies = $defaults.speakReplies }
+    if ($cfg.speechVoice -isnot [string]) { $cfg.speechVoice = $defaults.speechVoice }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.whisperRuntimeFile)) { $cfg.whisperRuntimeFile = $defaults.whisperRuntimeFile }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.whisperModelFile)) { $cfg.whisperModelFile = $defaults.whisperModelFile }
     if ([string]$cfg.whisperLanguage -cnotmatch '^(auto|[a-z]{2,3})$') { $cfg.whisperLanguage = $defaults.whisperLanguage }

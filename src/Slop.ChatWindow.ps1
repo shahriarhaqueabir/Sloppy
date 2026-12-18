@@ -506,6 +506,9 @@ function Get-SlopChatWindowXaml {
                             Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,6"/>
                       <CheckBox x:Name="SpeakRepliesCheck" Content="Speak replies aloud (local voice, off by default)"
                             Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,6"/>
+                      <TextBlock Text="Speech voice" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
+                      <ComboBox x:Name="SpeechVoiceCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Margin="6,0,6,6" Width="180"
+                                HorizontalAlignment="Left"/>
                   <TextBlock Text="Language" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
                   <ComboBox x:Name="VoiceLanguageCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Margin="6,0,6,6" Width="140"
                             HorizontalAlignment="Left"/>

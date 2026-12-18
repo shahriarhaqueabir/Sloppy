@@ -295,6 +295,21 @@ Describe 'Slop.Config' {
         $r.Config.speakReplies | Should -Be $false
     }
 
+    It 'defaults speechVoice to the system voice and rejects a non-string' {
+        $cfg = New-SlopDefaultConfig
+        $cfg.ContainsKey('speechVoice') | Should -BeTrue
+        $cfg.speechVoice | Should -Be ''
+
+        $bad = New-SlopDefaultConfig
+        $bad.speechVoice = 42
+        ((Test-SlopConfig -Config $bad).Errors -join '; ') | Should -Match 'speechVoice'
+
+        [IO.File]::WriteAllText($script:ConfigPath, '{"speechVoice":42}', [Text.UTF8Encoding]::new($false))
+        $r = Read-SlopConfig -ConfigPath $script:ConfigPath
+        $r.Ok | Should -BeTrue
+        $r.Config.speechVoice | Should -Be ''
+    }
+
     It 'Set-SlopConfigIdentity changes identity fields without mutating the input or writing a file' {
         $cfg = New-SlopDefaultConfig
         $r = Set-SlopConfigIdentity -Config $cfg -Name 'Mochi' -Color 'plum' -Personality 'playful'

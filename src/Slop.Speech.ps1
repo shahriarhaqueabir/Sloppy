@@ -119,15 +119,29 @@ function Complete-SlopSpeechStream {
     return $tail
 }
 
+function Get-SlopInstalledSpeechVoices {
+    # SAPI voices installed on this machine, for the Settings picker.
+    Add-Type -AssemblyName System.Speech
+    $probe = [System.Speech.Synthesis.SpeechSynthesizer]::new()
+    try { return @($probe.GetInstalledVoices() | Where-Object Enabled | ForEach-Object { $_.VoiceInfo.Name }) }
+    finally { $probe.Dispose() }
+}
+
 function Start-SlopSpeech {
     # SpeakAsync keeps the WPF dispatcher free; a long reply never freezes the UI.
     param(
         [AllowEmptyString()][string]$Text,
+        [AllowEmptyString()][string]$Voice = '',
         [object]$Synthesizer = $null
     )
     $clean = Get-SlopSpeakableText -Text $Text
     if ([string]::IsNullOrWhiteSpace($clean)) { return $false }
     if ($null -eq $Synthesizer) { $Synthesizer = Get-SlopSpeechSynthesizer }
+    if (-not [string]::IsNullOrWhiteSpace($Voice)) {
+        # An uninstalled voice name must not kill the utterance; SAPI keeps its
+        # current voice when SelectVoice fails.
+        try { $Synthesizer.SelectVoice($Voice) } catch { }
+    }
     $Synthesizer.SpeakSsmlAsync((Get-SlopSpeechSsml -Text $clean)) | Out-Null
     return $true
 }
