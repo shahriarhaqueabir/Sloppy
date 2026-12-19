@@ -5,6 +5,10 @@
 </p>
 
 [![CI](https://github.com/shahriarhaqueabir/Sloppy/actions/workflows/ci.yml/badge.svg)](https://github.com/shahriarhaqueabir/Sloppy/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/shahriarhaqueabir/Sloppy/blob/main/LICENSE)
+[![Release](https://img.shields.io/github/v/release/shahriarhaqueabir/Sloppy)](https://github.com/shahriarhaqueabir/Sloppy/releases)
+[![PowerShell](https://img.shields.io/badge/PowerShell-7.6+-0078D4?logo=powershell&logoColor=white)](#)
+[![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)](#)
 
 ## Meet Sloppy
 
