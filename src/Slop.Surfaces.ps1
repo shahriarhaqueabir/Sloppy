@@ -16,7 +16,7 @@ function Get-SlopDestinationContract {
         'Settings' {
             return @{
                 Status   = 'SettingsStatusText'
-                Editable = @('VoiceEnabledCheck','SpeakRepliesCheck','SpeechVoiceCombo','SpeechRateBox','VoiceLanguageCombo','VoiceMaxSecondsBox')
+                Editable = @('VoiceEnabledCheck','SpeakRepliesCheck','SpeechVoiceCombo','SpeechRateBox','VoiceLanguageCombo','VoiceMaxSecondsBox','DebugLoggingCheck')
                 Actions  = @('SettingsSaveButton','AutostartButton','VoiceRepairButton','SettingsBack')
             }
         }

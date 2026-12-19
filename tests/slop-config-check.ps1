@@ -287,6 +287,19 @@ Describe 'Slop.Config' {
         ((Test-SlopConfig -Config $badSpeak).Errors -join '; ') | Should -Match 'speakReplies'
     }
 
+    It 'defaults debugLogging off and rejects a non-boolean' {
+        $cfg = New-SlopDefaultConfig
+        $cfg.ContainsKey('debugLogging') | Should -BeTrue
+        $cfg.debugLogging | Should -Be $false
+        $bad = New-SlopDefaultConfig
+        $bad.debugLogging = 'on'
+        ((Test-SlopConfig -Config $bad).Errors -join '; ') | Should -Match 'debugLogging'
+        [IO.File]::WriteAllText($script:ConfigPath, '{"debugLogging":"on"}', [Text.UTF8Encoding]::new($false))
+        $r = Read-SlopConfig -ConfigPath $script:ConfigPath
+        $r.Ok | Should -BeTrue
+        $r.Config.debugLogging | Should -Be $false
+    }
+
     It 'defaults speechRate to 2 and rejects out-of-range values' {
         $cfg = New-SlopDefaultConfig
         $cfg.speechRate | Should -Be 2

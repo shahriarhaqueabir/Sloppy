@@ -1947,6 +1947,33 @@
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 482,
+    "Rule": "copy.literal",
+    "Value": "Log activity for debugging (data\\activity.jsonl)",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 483,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 483,
+    "Rule": "token.literal",
+    "Value": "6,6,0,4",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 484,
     "Rule": "token.literal",
     "Value": "6,4,6,0",
     "Severity": "baselined",
@@ -1955,7 +1982,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 484,
+    "Line": 486,
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
@@ -1964,7 +1991,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 485,
+    "Line": 487,
     "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
@@ -1973,7 +2000,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 485,
+    "Line": 487,
     "Rule": "token.literal",
     "Value": "#F2263348",
     "Severity": "baselined",
@@ -1982,7 +2009,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 486,
+    "Line": 488,
     "Rule": "copy.literal",
     "Value": "Effective route and state appear here.",
     "Severity": "baselined",
@@ -1991,7 +2018,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 486,
+    "Line": 488,
     "Rule": "token.literal",
     "Value": "6,6,0,0",
     "Severity": "baselined",
@@ -2000,7 +2027,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 491,
+    "Line": 493,
     "Rule": "copy.literal",
     "Value": "Back to chat",
     "Severity": "baselined",
@@ -2009,7 +2036,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 492,
+    "Line": 494,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2018,7 +2045,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 492,
+    "Line": 494,
     "Rule": "token.literal",
     "Value": "6,2,6,6",
     "Severity": "baselined",
@@ -2027,7 +2054,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 496,
+    "Line": 498,
     "Rule": "token.literal",
     "Value": "#1AFFFFFF",
     "Severity": "baselined",
@@ -2036,7 +2063,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 496,
+    "Line": 498,
     "Rule": "token.literal",
     "Value": "12",
     "Severity": "baselined",
@@ -2045,7 +2072,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 498,
+    "Line": 500,
     "Rule": "token.literal",
     "Value": "0,0,4,0",
     "Severity": "baselined",
@@ -2054,7 +2081,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 499,
+    "Line": 501,
     "Rule": "copy.literal",
     "Value": "Brain",
     "Severity": "baselined",
@@ -2063,7 +2090,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 499,
+    "Line": 501,
     "Rule": "token.literal",
     "Value": "14",
     "Severity": "baselined",
@@ -2072,7 +2099,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 499,
+    "Line": 501,
     "Rule": "token.literal",
     "Value": "6,6,6,10",
     "Severity": "baselined",
@@ -2081,7 +2108,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 502,
+    "Line": 504,
     "Rule": "copy.literal",
     "Value": "Where answers come from",
     "Severity": "baselined",
@@ -2090,7 +2117,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 503,
+    "Line": 505,
     "Rule": "copy.literal",
     "Value": "Effective route",
     "Severity": "baselined",
@@ -2099,36 +2126,9 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 503,
+    "Line": 505,
     "Rule": "token.literal",
     "Value": "0,0,0,2",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 503,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 504,
-    "Rule": "token.literal",
-    "Value": "#DADAE2",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 504,
-    "Rule": "token.literal",
-    "Value": "11",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2137,7 +2137,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 505,
     "Rule": "token.literal",
-    "Value": "0,0,0,6",
+    "Value": "11",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2145,6 +2145,33 @@
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 506,
+    "Rule": "token.literal",
+    "Value": "#DADAE2",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 506,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 507,
+    "Rule": "token.literal",
+    "Value": "0,0,0,6",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 508,
     "Rule": "copy.literal",
     "Value": "Brain tier",
     "Severity": "baselined",
@@ -2153,7 +2180,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 506,
+    "Line": 508,
     "Rule": "token.literal",
     "Value": "0,0,0,2",
     "Severity": "baselined",
@@ -2162,7 +2189,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 506,
+    "Line": 508,
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
@@ -2171,7 +2198,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 507,
+    "Line": 509,
     "Rule": "token.literal",
     "Value": "0,0,0,6",
     "Severity": "baselined",
@@ -2180,36 +2207,18 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 507,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 508,
-    "Rule": "token.literal",
-    "Value": "0,0,0,4",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 508,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
     "Line": 509,
     "Rule": "token.literal",
-    "Value": "8,4,0,0",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 510,
+    "Rule": "token.literal",
+    "Value": "0,0,0,4",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2227,25 +2236,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 511,
     "Rule": "token.literal",
-    "Value": "0,0,0,6",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 512,
-    "Rule": "copy.literal",
-    "Value": "Model (synced to model/modelName)",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 512,
-    "Rule": "token.literal",
-    "Value": "0,0,0,2",
+    "Value": "8,4,0,0",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2263,7 +2254,25 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 513,
     "Rule": "token.literal",
-    "Value": "11",
+    "Value": "0,0,0,6",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 514,
+    "Rule": "copy.literal",
+    "Value": "Model (synced to model/modelName)",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 514,
+    "Rule": "token.literal",
+    "Value": "0,0,0,2",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2272,25 +2281,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 514,
     "Rule": "token.literal",
-    "Value": "0,0,0,8",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 515,
-    "Rule": "copy.literal",
-    "Value": "OpenCode base URL",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 515,
-    "Rule": "token.literal",
-    "Value": "0,0,0,2",
+    "Value": "11",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2308,7 +2299,25 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 516,
     "Rule": "token.literal",
-    "Value": "11",
+    "Value": "0,0,0,8",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 517,
+    "Rule": "copy.literal",
+    "Value": "OpenCode base URL",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 517,
+    "Rule": "token.literal",
+    "Value": "0,0,0,2",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2317,25 +2326,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 517,
     "Rule": "token.literal",
-    "Value": "0,0,0,8",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 518,
-    "Rule": "copy.literal",
-    "Value": "OpenCode agent id",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 518,
-    "Rule": "token.literal",
-    "Value": "0,0,0,2",
+    "Value": "11",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2353,15 +2344,6 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 519,
     "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 520,
-    "Rule": "token.literal",
     "Value": "0,0,0,8",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
@@ -2369,7 +2351,16 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 521,
+    "Line": 520,
+    "Rule": "copy.literal",
+    "Value": "OpenCode agent id",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 520,
     "Rule": "token.literal",
     "Value": "0,0,0,2",
     "Severity": "baselined",
@@ -2378,6 +2369,15 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
+    "Line": 520,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
     "Line": 521,
     "Rule": "token.literal",
     "Value": "11",
@@ -2392,24 +2392,6 @@
     "Value": "0,0,0,8",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 522,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 523,
-    "Rule": "copy.literal",
-    "Value": "Endpoint URL (custom, loopback only)",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
@@ -2452,7 +2434,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 525,
     "Rule": "copy.literal",
-    "Value": "Model",
+    "Value": "Endpoint URL (custom, loopback only)",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -2497,7 +2479,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 527,
     "Rule": "copy.literal",
-    "Value": "Agent id",
+    "Value": "Model",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -2542,7 +2524,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 529,
     "Rule": "copy.literal",
-    "Value": "Capability profile",
+    "Value": "Agent id",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -2569,6 +2551,15 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 530,
     "Rule": "token.literal",
+    "Value": "0,0,0,8",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 530,
+    "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
@@ -2576,25 +2567,34 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 533,
+    "Line": 531,
     "Rule": "copy.literal",
-    "Value": "Save",
+    "Value": "Capability profile",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 534,
+    "Line": 531,
     "Rule": "token.literal",
-    "Value": "0,0,0,6",
+    "Value": "0,0,0,2",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 534,
+    "Line": 531,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 532,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2604,123 +2604,15 @@
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 535,
-    "Rule": "token.literal",
-    "Value": "White",
+    "Rule": "copy.literal",
+    "Value": "Save",
     "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
+    "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 536,
-    "Rule": "type.floor",
-    "Value": "10",
-    "Severity": "baselined",
-    "Reason": "font size below type.floor token"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 543,
-    "Rule": "token.literal",
-    "Value": "#1AFFFFFF",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 543,
-    "Rule": "token.literal",
-    "Value": "12",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 545,
-    "Rule": "token.literal",
-    "Value": "0,0,4,0",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 546,
-    "Rule": "copy.literal",
-    "Value": "Customize",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 546,
-    "Rule": "token.literal",
-    "Value": "14",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 546,
-    "Rule": "token.literal",
-    "Value": "6,6,6,10",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 547,
-    "Rule": "copy.literal",
-    "Value": "This is the only place your name, colour, personality and persona text are edited.",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 548,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 548,
-    "Rule": "token.literal",
-    "Value": "6,0,6,8",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 551,
-    "Rule": "copy.literal",
-    "Value": "Who you are",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 552,
-    "Rule": "copy.literal",
-    "Value": "Name",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 553,
     "Rule": "token.literal",
     "Value": "0,0,0,6",
     "Severity": "baselined",
@@ -2729,7 +2621,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 553,
+    "Line": 536,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2738,11 +2630,128 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 554,
+    "Line": 537,
+    "Rule": "token.literal",
+    "Value": "White",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 538,
+    "Rule": "type.floor",
+    "Value": "10",
+    "Severity": "baselined",
+    "Reason": "font size below type.floor token"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 545,
+    "Rule": "token.literal",
+    "Value": "#1AFFFFFF",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 545,
+    "Rule": "token.literal",
+    "Value": "12",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 547,
+    "Rule": "token.literal",
+    "Value": "0,0,4,0",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 548,
     "Rule": "copy.literal",
-    "Value": "Colour",
+    "Value": "Customize",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 548,
+    "Rule": "token.literal",
+    "Value": "14",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 548,
+    "Rule": "token.literal",
+    "Value": "6,6,6,10",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 549,
+    "Rule": "copy.literal",
+    "Value": "This is the only place your name, colour, personality and persona text are edited.",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 550,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 550,
+    "Rule": "token.literal",
+    "Value": "6,0,6,8",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 553,
+    "Rule": "copy.literal",
+    "Value": "Who you are",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 554,
+    "Rule": "copy.literal",
+    "Value": "Name",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 555,
+    "Rule": "token.literal",
+    "Value": "0,0,0,6",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
   },
   {
     "Surface": "Slop.ChatWindow",
@@ -2756,16 +2765,16 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 561,
+    "Line": 556,
     "Rule": "copy.literal",
-    "Value": "Personality",
+    "Value": "Colour",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 562,
+    "Line": 557,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2775,6 +2784,24 @@
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 563,
+    "Rule": "copy.literal",
+    "Value": "Personality",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 564,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 565,
     "Rule": "token.literal",
     "Value": "0,0,0,6",
     "Severity": "baselined",
@@ -2783,34 +2810,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 564,
-    "Rule": "type.floor",
-    "Value": "10",
-    "Severity": "baselined",
-    "Reason": "font size below type.floor token"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 570,
-    "Rule": "copy.literal",
-    "Value": "Your additions",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 571,
-    "Rule": "copy.literal",
-    "Value": "Applied on top of the personality.",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 571,
+    "Line": 566,
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
@@ -2820,10 +2820,19 @@
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 572,
-    "Rule": "token.literal",
-    "Value": "0,0,0,4",
+    "Rule": "copy.literal",
+    "Value": "Your additions",
     "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 573,
+    "Rule": "copy.literal",
+    "Value": "Applied on top of the personality.",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
@@ -2837,7 +2846,25 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 579,
+    "Line": 574,
+    "Rule": "token.literal",
+    "Value": "0,0,0,4",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 575,
+    "Rule": "type.floor",
+    "Value": "10",
+    "Severity": "baselined",
+    "Reason": "font size below type.floor token"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 581,
     "Rule": "copy.literal",
     "Value": "Chat appearance",
     "Severity": "baselined",
@@ -2846,7 +2873,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 580,
+    "Line": 582,
     "Rule": "copy.literal",
     "Value": "Extra transparency for the chat surfaces. 0 keeps the readable default.",
     "Severity": "baselined",
@@ -2855,7 +2882,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 581,
+    "Line": 583,
     "Rule": "token.literal",
     "Value": "0,0,0,4",
     "Severity": "baselined",
@@ -2864,7 +2891,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 581,
+    "Line": 583,
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
@@ -2873,7 +2900,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 589,
+    "Line": 591,
     "Rule": "copy.literal",
     "Value": "0%",
     "Severity": "baselined",
@@ -2882,7 +2909,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 589,
+    "Line": 591,
     "Rule": "token.literal",
     "Value": "#DADAE2",
     "Severity": "baselined",
@@ -2891,7 +2918,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 590,
+    "Line": 592,
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
@@ -2900,7 +2927,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 592,
+    "Line": 594,
     "Rule": "copy.literal",
     "Value": "Save appearance",
     "Severity": "baselined",
@@ -2909,7 +2936,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 593,
+    "Line": 595,
     "Rule": "token.literal",
     "Value": "0,6,0,0",
     "Severity": "baselined",
@@ -2918,7 +2945,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 593,
+    "Line": 595,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2927,7 +2954,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 594,
+    "Line": 596,
     "Rule": "token.literal",
     "Value": "#F2263348",
     "Severity": "baselined",
@@ -2936,7 +2963,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 599,
+    "Line": 601,
     "Rule": "copy.literal",
     "Value": "Save",
     "Severity": "baselined",
@@ -2945,7 +2972,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 600,
+    "Line": 602,
     "Rule": "token.literal",
     "Value": "0,0,0,6",
     "Severity": "baselined",
@@ -2954,7 +2981,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 600,
+    "Line": 602,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2963,7 +2990,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 601,
+    "Line": 603,
     "Rule": "token.literal",
     "Value": "White",
     "Severity": "baselined",
@@ -2972,7 +2999,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 602,
+    "Line": 604,
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
@@ -2981,7 +3008,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 606,
+    "Line": 608,
     "Rule": "copy.literal",
     "Value": "Back to chat",
     "Severity": "baselined",
@@ -2990,7 +3017,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 607,
+    "Line": 609,
     "Rule": "token.literal",
     "Value": "6,2,6,6",
     "Severity": "baselined",
@@ -2999,7 +3026,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 607,
+    "Line": 609,
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
@@ -3008,7 +3035,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 611,
+    "Line": 613,
     "Rule": "token.literal",
     "Value": "#1AFFFFFF",
     "Severity": "baselined",
@@ -3017,7 +3044,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 611,
+    "Line": 613,
     "Rule": "token.literal",
     "Value": "12",
     "Severity": "baselined",
@@ -3026,7 +3053,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 613,
+    "Line": 615,
     "Rule": "token.literal",
     "Value": "0,0,4,0",
     "Severity": "baselined",
@@ -3035,7 +3062,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 614,
+    "Line": 616,
     "Rule": "token.literal",
     "Value": "14",
     "Severity": "baselined",
@@ -3044,7 +3071,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 614,
+    "Line": 616,
     "Rule": "token.literal",
     "Value": "6,6,6,10",
     "Severity": "baselined",
@@ -3053,7 +3080,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 617,
+    "Line": 619,
     "Rule": "copy.literal",
     "Value": "Active data route",
     "Severity": "baselined",
@@ -3062,27 +3089,9 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 618,
+    "Line": 620,
     "Rule": "token.literal",
     "Value": "#DADAE2",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 618,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 619,
-    "Rule": "token.literal",
-    "Value": "0,0,0,4",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -3098,7 +3107,25 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 626,
+    "Line": 621,
+    "Rule": "token.literal",
+    "Value": "0,0,0,4",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 622,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 628,
     "Rule": "copy.literal",
     "Value": "Deletion scopes",
     "Severity": "baselined",
@@ -3107,36 +3134,9 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 627,
+    "Line": 629,
     "Rule": "token.literal",
     "Value": "0,0,0,4",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 627,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 628,
-    "Rule": "token.literal",
-    "Value": "0,0,0,4",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 628,
-    "Rule": "token.literal",
-    "Value": "11",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -3152,25 +3152,25 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 634,
-    "Rule": "copy.literal",
-    "Value": "Deletion actions",
+    "Line": 630,
+    "Rule": "token.literal",
+    "Value": "0,0,0,4",
     "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
+    "Reason": "legacy literal; reduce surface by surface"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 635,
-    "Rule": "copy.literal",
-    "Value": "These actions cannot be undone.",
+    "Line": 630,
+    "Rule": "token.literal",
+    "Value": "11",
     "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
+    "Reason": "legacy literal; reduce surface by surface"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 635,
+    "Line": 631,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -3180,33 +3180,24 @@
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 636,
-    "Rule": "token.literal",
-    "Value": "0,0,0,6",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 637,
     "Rule": "copy.literal",
-    "Value": "Clear conversation",
+    "Value": "Deletion actions",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 638,
-    "Rule": "token.literal",
-    "Value": "0,0,0,4",
+    "Line": 637,
+    "Rule": "copy.literal",
+    "Value": "These actions cannot be undone.",
     "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
+    "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 638,
+    "Line": 637,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -3215,9 +3206,18 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
+    "Line": 638,
+    "Rule": "token.literal",
+    "Value": "0,0,0,6",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
     "Line": 639,
     "Rule": "copy.literal",
-    "Value": "Delete OpenCode session",
+    "Value": "Clear conversation",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -3244,9 +3244,18 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 641,
     "Rule": "copy.literal",
-    "Value": "Clear Sloppy local data",
+    "Value": "Delete OpenCode session",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 642,
+    "Rule": "token.literal",
+    "Value": "0,0,0,4",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
   },
   {
     "Surface": "Slop.ChatWindow",
@@ -3260,7 +3269,16 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 647,
+    "Line": 643,
+    "Rule": "copy.literal",
+    "Value": "Clear Sloppy local data",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 644,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -3269,7 +3287,16 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 651,
+    "Line": 649,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 653,
     "Rule": "copy.literal",
     "Value": "Back to chat",
     "Severity": "baselined",
@@ -3278,7 +3305,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 652,
+    "Line": 654,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -3287,7 +3314,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 652,
+    "Line": 654,
     "Rule": "token.literal",
     "Value": "6,2,6,6",
     "Severity": "baselined",
@@ -3296,7 +3323,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 658,
+    "Line": 660,
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
@@ -3305,7 +3332,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 659,
+    "Line": 661,
     "Rule": "token.literal",
     "Value": "0,6,0,0",
     "Severity": "baselined",
@@ -3314,7 +3341,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 664,
+    "Line": 666,
     "Rule": "token.literal",
     "Value": "12,6,12,6",
     "Severity": "baselined",
@@ -3323,7 +3350,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 670,
+    "Line": 672,
     "Rule": "token.literal",
     "Value": "12,0,12,12",
     "Severity": "baselined",
@@ -3332,7 +3359,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 670,
+    "Line": 672,
     "Rule": "token.literal",
     "Value": "14",
     "Severity": "baselined",
@@ -3341,7 +3368,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 671,
+    "Line": 673,
     "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
@@ -3350,7 +3377,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 671,
+    "Line": 673,
     "Rule": "token.literal",
     "Value": "#F212141C",
     "Severity": "baselined",
@@ -3359,7 +3386,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 681,
+    "Line": 683,
     "Rule": "token.literal",
     "Value": "12",
     "Severity": "baselined",
@@ -3368,7 +3395,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 682,
+    "Line": 684,
     "Rule": "token.literal",
     "Value": "#33FFFFFF",
     "Severity": "baselined",
@@ -3377,7 +3404,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 682,
+    "Line": 684,
     "Rule": "token.literal",
     "Value": "#F2263348",
     "Severity": "baselined",
@@ -3386,7 +3413,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 685,
+    "Line": 687,
     "Rule": "token.literal",
     "Value": "11,0,0,0",
     "Severity": "baselined",
@@ -3395,7 +3422,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 685,
+    "Line": 687,
     "Rule": "token.literal",
     "Value": "13",
     "Severity": "baselined",
@@ -3404,7 +3431,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 688,
+    "Line": 690,
     "Rule": "token.literal",
     "Value": "#F2263348",
     "Severity": "baselined",
@@ -3413,7 +3440,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 688,
+    "Line": 690,
     "Rule": "token.literal",
     "Value": "6,0,0,0",
     "Severity": "baselined",
@@ -3422,7 +3449,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 689,
+    "Line": 691,
     "Rule": "token.literal",
     "Value": "#55FFFFFF",
     "Severity": "baselined",
@@ -3431,7 +3458,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 691,
+    "Line": 693,
     "Rule": "copy.literal",
     "Value": "Send",
     "Severity": "baselined",
@@ -3440,7 +3467,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 692,
+    "Line": 694,
     "Rule": "token.literal",
     "Value": "#F2263348",
     "Severity": "baselined",
@@ -3449,7 +3476,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 692,
+    "Line": 694,
     "Rule": "token.literal",
     "Value": "6,0,0,0",
     "Severity": "baselined",
@@ -3458,7 +3485,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 693,
+    "Line": 695,
     "Rule": "token.literal",
     "Value": "#55FFFFFF",
     "Severity": "baselined",
@@ -3467,7 +3494,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 695,
+    "Line": 697,
     "Rule": "copy.literal",
     "Value": "Stop",
     "Severity": "baselined",
@@ -3476,7 +3503,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 696,
+    "Line": 698,
     "Rule": "token.literal",
     "Value": "#F2263348",
     "Severity": "baselined",
@@ -3485,7 +3512,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 696,
+    "Line": 698,
     "Rule": "token.literal",
     "Value": "6,0,0,0",
     "Severity": "baselined",
@@ -3494,7 +3521,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 697,
+    "Line": 699,
     "Rule": "token.literal",
     "Value": "#55FFFFFF",
     "Severity": "baselined",
@@ -3503,7 +3530,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 700,
+    "Line": 702,
     "Rule": "token.literal",
     "Value": "#F2263348",
     "Severity": "baselined",
@@ -3512,7 +3539,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 700,
+    "Line": 702,
     "Rule": "token.literal",
     "Value": "6,0,0,0",
     "Severity": "baselined",
@@ -3521,7 +3548,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 701,
+    "Line": 703,
     "Rule": "token.literal",
     "Value": "#55FFFFFF",
     "Severity": "baselined",

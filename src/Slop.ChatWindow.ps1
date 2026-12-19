@@ -479,6 +479,8 @@ function Get-SlopChatWindowXaml {
                     <StackPanel>
                       <Expander Header="Advanced / developer" Foreground="#B8B8C0" FontSize="11" IsExpanded="False">
                         <StackPanel>
+                          <CheckBox x:Name="DebugLoggingCheck" Content="Log activity for debugging (data\activity.jsonl)"
+                                    Foreground="#B8B8C0" FontSize="11" Margin="6,6,0,4"/>
                           <StackPanel x:Name="AdvancedStack" Margin="6,4,6,0"/>
                           <TextBox x:Name="DeckUnderHoodText" IsReadOnly="True" IsReadOnlyCaretVisible="True"
                                    AcceptsReturn="True" TextWrapping="Wrap" Height="140" FontSize="10"

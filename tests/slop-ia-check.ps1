@@ -104,7 +104,7 @@ Describe 'Slop information architecture' {
     It 'owns voice in Settings and brain fields in Brain through the surface contract' {
         $settings = Get-SlopDestinationContract -Name 'Settings'
         $brain = Get-SlopDestinationContract -Name 'Brain'
-        @($settings.Editable) | Should -Be @('VoiceEnabledCheck','SpeakRepliesCheck','SpeechVoiceCombo','SpeechRateBox','VoiceLanguageCombo','VoiceMaxSecondsBox')
+        @($settings.Editable) | Should -Be @('VoiceEnabledCheck','SpeakRepliesCheck','SpeechVoiceCombo','SpeechRateBox','VoiceLanguageCombo','VoiceMaxSecondsBox','DebugLoggingCheck')
         @($brain.Editable) | Should -Contain 'BrainAgentIdBox'
         @($brain.Editable) | Should -Contain 'BrainModelBox'
         $map = Get-SlopDestinationMap

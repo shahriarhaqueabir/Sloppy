@@ -68,6 +68,13 @@ if ($m.Success) {
     Assert-True ($src -match 'Slop\.Reminders\.ps1') 'reminders module is loaded'
     Assert-True ($src -match 'Resolve-SlopReminderRequest -Text \$text') 'send path intercepts reminder requests'
     Assert-True ($src -match '\$script:ReminderTimer\.Start\(\)') 'reminder due-check timer starts'
+    # Activity log: the local event trail that lets a debugging session see
+    # what the app did instead of guessing from bubbles.
+    foreach ($event in @('send','mic-start','mic-stop','voice-transcript','reply-done','settings-saved','brain-saved','reminder-set','reminder-due')) {
+        Assert-True ($src -match ('Update-SlopActivityLog -Event ''' + $event + '''')) "activity event '$event' is logged"
+    }
+    Assert-True ($src -match "DebugLoggingCheck") 'the debug logging toggle is wired'
+    Assert-True ($src -match '\$script:SlopDebugLogging = \[bool\]\$cfg\.debugLogging') 'the debug logging flag follows config'
     Assert-True ($null -ne $w.FindName('HushBtn')) 'pet composer has a hush button'
     Assert-True ($null -ne $cw.FindName('HushBtn')) 'chat composer has a hush button'
     Assert-True ($src -match 'HushBtn''\)\.Add_Click\(\$script:SlopHushAction') 'hush button is wired'

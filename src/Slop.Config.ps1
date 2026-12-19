@@ -70,6 +70,33 @@ function Update-SlopDiagnosticLog {
     } catch { }
 }
 
+# Debug trail default: off. Slop.ps1 sets this from config.debugLogging.
+$script:SlopDebugLogging = $false
+
+function Update-SlopActivityLog {
+    # Local, append-only UI event trail for debugging: event names and small
+    # metadata only, never message contents, so the log cannot hold secrets.
+    # Bounded like error.log; a logging failure must never break the action.
+    param(
+        [Parameter(Mandatory)][string]$Event,
+        [hashtable]$Detail = @{},
+        [string]$Path = ''
+    )
+    if (-not $script:SlopDebugLogging) { return }
+    try {
+        if ([string]::IsNullOrWhiteSpace($Path)) {
+            $Path = Join-Path (Get-SlopUserDataPath) 'activity.jsonl'
+        }
+        $dir = Split-Path -Parent $Path
+        if ($dir -and -not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        if ((Test-Path -LiteralPath $Path) -and (Get-Item -LiteralPath $Path).Length -gt 512KB) {
+            Move-Item -LiteralPath $Path -Destination "$Path.old" -Force
+        }
+        $line = @{ ts = (Get-Date).ToString('o'); event = $Event; detail = $Detail } | ConvertTo-Json -Compress -Depth 4
+        Add-Content -LiteralPath $Path -Value $line -Encoding utf8
+    } catch { }
+}
+
 function Get-SlopIdentityColors { return @{} + $script:SlopIdentityColors }
 function Get-SlopPersonalities  { return @($script:SlopPersonalities) }
 function Get-SlopPersonalityVoice {
@@ -179,6 +206,8 @@ function New-SlopDefaultConfig {
         speechVoice       = ''
         # SAPI speaking rate, -10..10; the default is a touch faster than natural.
         speechRate        = 2
+        # Opt-in activity trail (data\activity.jsonl) for debugging and review.
+        debugLogging      = $false
         whisperRuntimeFile = 'runtime\whisper\whisper-cli.exe'
         whisperModelFile   = 'runtime\whisper\models\ggml-small.bin'
         whisperLanguage    = 'auto'
@@ -319,6 +348,7 @@ function Test-SlopConfig {
     if ($Config.speechVoice -isnot [string] -or ([string]$Config.speechVoice).Length -gt 120) { $errors.Add('speechVoice must be a string of at most 120 characters') }
     $numericRate = $Config.speechRate -is [int] -or $Config.speechRate -is [long]
     if (-not $numericRate -or [int]$Config.speechRate -lt -10 -or [int]$Config.speechRate -gt 10) { $errors.Add('speechRate must be an integer between -10 and 10') }
+    if ($Config.debugLogging -isnot [bool]) { $errors.Add('debugLogging must be a boolean') }
     $numericTransparency = $Config.chatTransparency -is [double] -or $Config.chatTransparency -is [int] -or
         $Config.chatTransparency -is [long] -or $Config.chatTransparency -is [decimal]
     if (-not $numericTransparency) {
@@ -428,6 +458,7 @@ function Read-SlopConfig {
     if ($cfg.speechVoice -isnot [string]) { $cfg.speechVoice = $defaults.speechVoice }
     if ($cfg.speechRate -is [long]) { $cfg.speechRate = [int]$cfg.speechRate }
     if ($cfg.speechRate -isnot [int] -or $cfg.speechRate -lt -10 -or $cfg.speechRate -gt 10) { $cfg.speechRate = $defaults.speechRate }
+    if ($cfg.debugLogging -isnot [bool]) { $cfg.debugLogging = $defaults.debugLogging }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.whisperRuntimeFile)) { $cfg.whisperRuntimeFile = $defaults.whisperRuntimeFile }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.whisperModelFile)) { $cfg.whisperModelFile = $defaults.whisperModelFile }
     if ([string]$cfg.whisperLanguage -cnotmatch '^(auto|[a-z]{2,3})$') { $cfg.whisperLanguage = $defaults.whisperLanguage }

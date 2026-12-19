@@ -1713,6 +1713,7 @@ function Save-SlopSettings {
     # only the voice opt-in and its local transcription settings.
     $cfg.voiceEnabled = [bool]$VoiceEnabledCheck.IsChecked
     $cfg.speakReplies = [bool]$SpeakRepliesCheck.IsChecked
+    $cfg.debugLogging = [bool]$script:ChatWindow.FindName('DebugLoggingCheck').IsChecked
     $selectedVoice = [string]$SpeechVoiceCombo.SelectedItem
     $cfg.speechVoice = if ($selectedVoice -eq '(system default)') { '' } else { $selectedVoice }
     $speechRate = 0
@@ -1740,6 +1741,8 @@ function Save-SlopSettings {
         Set-SlopDestinationStatus -Name Settings -Text "Settings could not be saved: $($_.Exception.Message)" -Tone 'error'
         return $false
     }
+    Update-SlopActivityLog -Event 'settings-saved' -Detail @{ speakReplies = [bool]$cfg.speakReplies; speechVoice = [string]$cfg.speechVoice }
+    $script:SlopDebugLogging = [bool]$cfg.debugLogging
 
     $script:SlopConfigResult.Config = $cfg
     $script:SlopConfigResult.Ok = $true
@@ -1808,6 +1811,7 @@ function Save-SlopBrain {
         Set-SlopDestinationStatus -Name Brain -Text "Brain could not be saved: $($_.Exception.Message)" -Tone 'error'
         return $false
     }
+    Update-SlopActivityLog -Event 'brain-saved' -Detail @{ brain = [string]$result.Config.brain }
 
     $script:SlopConfigResult.Config = $result.Config
     $script:SlopConfigResult.Ok = $true
@@ -1936,6 +1940,8 @@ function Initialize-SlopDestinationPanels {
     $PrivacySessionCopy.Text = Get-SlopDeletionCopy -Action 'session'
     $PrivacyLocalDataCopy.Text = Get-SlopDeletionCopy -Action 'local-data'
     $AutostartButton.Content = "Autostart: $(if ($cfg.autostart) { 'On' } else { 'Off' })"
+    $debugCheck = if ($script:ChatWindow) { $script:ChatWindow.FindName('DebugLoggingCheck') } else { $null }
+    if ($null -ne $debugCheck) { $debugCheck.IsChecked = [bool]$cfg.debugLogging }
 }
 
 # Navigate to one destination inside the deck, or '__chat__' to close it and
@@ -2498,6 +2504,7 @@ function Start-Stream {
                         }
                         else {
                             Add-SlopConversationTurn -Role 'assistant' -Text $script:CurrentAssistantText
+                            Update-SlopActivityLog -Event 'reply-done' -Detail @{ chars = $script:CurrentAssistantText.Length }
                             # Speech is a side effect: a voice failure must never skip
                             # Finish-Stream below and wedge the send button.
                             try {
@@ -2616,6 +2623,7 @@ $script:SlopSendAction = {
         $script:SlopReminders = @($script:SlopReminders) + $entry
         Write-SlopReminders -Path $script:SlopRemindersPath -Reminders $script:SlopReminders
         Add-Bubble -Text ('Reminder set: {0} at {1}' -f $reminderRequest.Message, ([DateTime]$reminderRequest.DueUtc).ToLocalTime().ToString('HH:mm')) -IsUser $false
+        Update-SlopActivityLog -Event 'reminder-set' -Detail @{ due = ([DateTime]$reminderRequest.DueUtc).ToString('o') }
         return
     }
     # Dev-only: force any signal kind to eyeball its animation. Guarded so it is
@@ -2730,6 +2738,7 @@ $script:SlopSendAction = {
         }
         return
     }
+    Update-SlopActivityLog -Event 'send' -Detail @{ chars = $text.Length }
     Start-Stream -UserText $text
 }
 $script:SlopStopAction = { Request-StopStream }
@@ -2840,6 +2849,7 @@ $script:ReminderTimer.Add_Tick({
     foreach ($reminder in $due) {
         $line = Format-SlopReminder -Reminder $reminder
         Add-Bubble -Text $line -IsUser $false
+        Update-SlopActivityLog -Event 'reminder-due'
         try { $script:TrayIcon.ShowBalloonTip(5000, 'Sloppy', $line, [System.Windows.Forms.ToolTipIcon]::Info) } catch { }
     }
 })
@@ -2917,6 +2927,7 @@ function Stop-SlopMicAndTranscribe {
         Set-SlopMicUiState -State idle
         return
     }
+    Update-SlopActivityLog -Event 'mic-stop' -Detail @{ bytes = (Get-Item -LiteralPath $wav).Length }
     Start-SlopVoiceTranscription -WavPath $wav
 }
 
@@ -2931,6 +2942,7 @@ $script:VoiceTimer.Add_Tick({
             # Voice text is plain text before it reaches the shared resolver.
             # Start-Stream already adds the user bubble; do not add it twice.
             $voiceText = $tok.Substring(9)
+            Update-SlopActivityLog -Event 'voice-transcript' -Detail @{ chars = $voiceText.Length }
             if (-not (Invoke-SlopShutdownRequest -Text $voiceText)) {
                 Start-Stream -UserText $voiceText
             }
@@ -2989,6 +3001,7 @@ public static class SlopWinMM {
         $script:MicCapTimer.Interval = [TimeSpan]::FromSeconds($script:VoiceMaxSeconds)
         $script:MicCapTimer.Start()
         Set-SlopMicUiState -State recording
+        Update-SlopActivityLog -Event 'mic-start'
     }
     catch {
         $script:MicRecording = $false
@@ -3056,6 +3069,7 @@ function Sync-SlopAutostart {
 }
 
 $script:SlopConfigResult = Read-SlopConfig
+$script:SlopDebugLogging = [bool]$script:SlopConfigResult.Config.debugLogging
 if ($script:SlopConfigResult.Ok -and -not $script:SlopConfigResult.Exists) {
     $onboarded = Show-SlopOnboarding -Config $script:SlopConfigResult.Config
     if ($null -eq $onboarded) {
