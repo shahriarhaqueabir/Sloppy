@@ -327,7 +327,7 @@ function Get-SlopChatWindowXaml {
                   Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Control deck privacy"/>
-          <Button x:Name="DeckToolsButton" Style="{StaticResource SlopToolbarTile}" Content="Tools &amp; Skills" Tag="Tools" Width="100" Height="24"
+          <Button x:Name="DeckToolsButton" Style="{StaticResource SlopToolbarTile}" Content="Tools" Tag="Tools" Width="100" Height="24"
                   Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Control deck tools and skills"/>
@@ -335,11 +335,6 @@ function Get-SlopChatWindowXaml {
                   Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Control deck exit"/>
-          <Button x:Name="DeckCollapseButton" Style="{StaticResource SlopToolbarTile}" Content="⌄" Width="24" Height="24"
-                  ToolTip="Collapse or expand the deck body"
-                  Background="#F2263348" Foreground="#EAEAEA" BorderBrush="#55FFFFFF"
-                  BorderThickness="1" Cursor="Hand" FontSize="11"
-                  AutomationProperties.Name="Collapse or expand the deck body"/>
         </WrapPanel>
         <Border x:Name="DeckBody" Grid.Row="1" CornerRadius="8"
                 Background="#F212141C" BorderBrush="#44FFFFFF" BorderThickness="1" Padding="8">

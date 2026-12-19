@@ -230,10 +230,9 @@ Describe 'Slop transparent chat window contract' {
         $xaml | Should -Not -Match 'Voice and model settings live in the main Settings panel'
     }
 
-    It 'keeps the deck strip visible and collapses only the body' {
+    It 'keeps the deck strip with its section buttons above the body' {
         $xaml = Get-SlopChatWindowXaml
         $xaml | Should -Match 'x:Name="DeckStrip"'
-        $xaml | Should -Match 'x:Name="DeckCollapseButton"'
         $xaml | Should -Match 'x:Name="DeckBody"'
         $xaml | Should -Not -Match 'x:Name="DeckBody"[^>]*Height="220"'
         $body = [regex]::Match($xaml, 'x:Name="DeckBody"[\s\S]*?x:Name="SettingsPanel"').Value

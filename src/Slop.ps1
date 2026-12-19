@@ -549,7 +549,6 @@ function Use-SlopChatControls {
     $script:DeckConversationLengthText = $Target.FindName('DeckConversationLengthText')
     $script:DeckUnderHoodText = $Target.FindName('DeckUnderHoodText')
     $script:DeckBody = $Target.FindName('DeckBody')
-    $script:DeckCollapseButton = $Target.FindName('DeckCollapseButton')
     $script:DeckDataPathText = $Target.FindName('DeckDataPathText')
     # These are initialized before any use: the population loops below would
     # otherwise call methods on $null on the first open of the chat window.
@@ -624,7 +623,6 @@ function Restore-SlopMainChatControls {
     $script:DeckConversationLengthText = $null
     $script:DeckUnderHoodText = $null
     $script:DeckBody = $null
-    $script:DeckCollapseButton = $null
     $script:DeckDataPathText = $null
     $script:AdvancedStack = $null
     $script:AutostartButton = $null
@@ -825,9 +823,6 @@ function Update-SlopControlDeckVisibility {
         $ChatInputChrome = $script:ChatWindow.FindName('ChatInputChrome')
         if ($ChatScroll) { $ChatScroll.Visibility = if ($bodyHeight -gt 0) { 'Collapsed' } else { 'Visible' } }
         if ($ChatInputChrome) { $ChatInputChrome.Visibility = if ($bodyHeight -gt 0) { 'Collapsed' } else { 'Visible' } }
-    }
-    if ($script:DeckCollapseButton) {
-        $script:DeckCollapseButton.Content = if ($script:ChatDeckOpen) { '⌃' } else { '⌄' }
     }
     if ($script:ChatDeckOpen) {
         # Visibility changes (open, resize, tier) must not retrigger the
@@ -1306,9 +1301,25 @@ function Open-SlopChatWindow {
     $chatScroll = $chat.FindName('ChatScroll')
     $chatRoot.Add_PreviewMouseWheel({
         param($s,$e)
-        if ($s -ne $chatScroll) {
-            $chatScroll.ScrollToVerticalOffset($chatScroll.VerticalOffset - [Math]::Sign($e.Delta) * 48.0)
+        $step = [Math]::Sign($e.Delta) * 48.0
+        if ($chatScroll.IsMouseOver) {
+            $chatScroll.ScrollToVerticalOffset($chatScroll.VerticalOffset - $step)
             $e.Handled = $true
+            return
+        }
+        # Wheel over deck content (or any pane) scrolls the nearest scrollable
+        # ancestor. TextBox and ComboBox templates own a ScrollViewer that would
+        # otherwise swallow the event, so skip any that cannot scroll.
+        $node = $e.OriginalSource
+        while ($null -ne $node) {
+            if ($node -is [System.Windows.Controls.ScrollViewer] -and $node.ScrollableHeight -gt 0) {
+                $node.ScrollToVerticalOffset($node.VerticalOffset - $step)
+                $e.Handled = $true
+                return
+            }
+            $node = if ($node -is [System.Windows.Media.Visual] -or $node -is [System.Windows.Media.Media3D.Visual3D]) {
+                [System.Windows.Media.VisualTreeHelper]::GetParent($node)
+            } else { $null }
         }
     })
     Set-SlopChatWindowRect -Mode 'Extended'
@@ -1327,9 +1338,6 @@ function Open-SlopChatWindow {
     $chat.FindName('ExitButton').Add_Click({ Request-SlopExit })
     $chat.FindName('ChatDeckButton').Add_Click({
         Set-SlopDeckExpandedState -Open (-not $script:ChatDeckOpen)
-    })
-    $chat.FindName('DeckCollapseButton').Add_Click({
-        Set-SlopDeckExpandedState -Open $false
     })
     foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckExitButton')) {
         $button = $chat.FindName($name)

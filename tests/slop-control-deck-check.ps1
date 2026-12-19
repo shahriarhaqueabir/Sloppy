@@ -225,9 +225,6 @@ Describe 'Slop control deck' {
         $strip = [regex]::Match($script:ShellSrc,
             "chat\.FindName\('ChatDeckButton'\)\.Add_Click\(\{[\s\S]{0,1200}\}\)").Value
         $strip | Should -Match 'Set-SlopDeckExpandedState'
-        $collapse = [regex]::Match($script:ShellSrc,
-            "chat\.FindName\('DeckCollapseButton'\)\.Add_Click\(\{[\s\S]{0,1200}\}\)").Value
-        $collapse | Should -Match 'Set-SlopDeckExpandedState'
     }
 
     It 'clears expand restore state on an explicit pane mode change' {
