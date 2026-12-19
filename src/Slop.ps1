@@ -575,14 +575,8 @@ foreach ($cmd in $script:ShortcutCommands) {
 }
     }
     Move-SlopChatBubbles -From $script:PetControls.ChatStack -To $script:ChatStack
-    $script:SettingsPanel = $Target.FindName('SettingsPanel')
-    $script:CustomizePanel = $Target.FindName('CustomizePanel')
-    $script:PrivacyPanel = $Target.FindName('PrivacyPanel')
     $script:AdvancedStack = $Target.FindName('AdvancedStack')
     $script:AutostartButton = $Target.FindName('AutostartButton')
-    $script:DeleteConversationButton = $Target.FindName('DeleteConversationButton')
-    $script:DeleteSessionButton = $Target.FindName('DeleteSessionButton')
-    $script:DeleteLocalDataButton = $Target.FindName('DeleteLocalDataButton')
     $script:SettingsRouteText = $Target.FindName('SettingsRouteText')
     $script:SettingsModelBox = $Target.FindName('SettingsModelBox')
     $script:SettingsBaseUrlBox = $Target.FindName('SettingsBaseUrlBox')
@@ -593,22 +587,18 @@ foreach ($cmd in $script:ShortcutCommands) {
     $script:SpeechRateBox = $Target.FindName('SpeechRateBox')
     $script:VoiceLanguageCombo = $Target.FindName('VoiceLanguageCombo')
     $script:VoiceMaxSecondsBox = $Target.FindName('VoiceMaxSecondsBox')
-    $script:VoiceRepairButton = $Target.FindName('VoiceRepairButton')
     $script:VoiceReadyText = $Target.FindName('VoiceReadyText')
-    $script:SettingsSaveButton = $Target.FindName('SettingsSaveButton')
     $script:CustomizeNameBox = $Target.FindName('CustomizeNameBox')
     $script:CustomizeColourCombo = $Target.FindName('CustomizeColourCombo')
     $script:CustomizePersonalityCombo = $Target.FindName('CustomizePersonalityCombo')
     $script:CustomizePersonalityPreview = $Target.FindName('CustomizePersonalityPreview')
     $script:CustomizePersonaBox = $Target.FindName('CustomizePersonaBox')
-    $script:CustomizeSaveButton = $Target.FindName('CustomizeSaveButton')
     $script:BrainTypeCombo = $Target.FindName('BrainTypeCombo')
     $script:BrainProviderBox = $Target.FindName('BrainProviderBox')
     $script:BrainEndpointBox = $Target.FindName('BrainEndpointBox')
     $script:BrainModelBox = $Target.FindName('BrainModelBox')
     $script:BrainAgentIdBox = $Target.FindName('BrainAgentIdBox')
     $script:BrainProfileCombo = $Target.FindName('BrainProfileCombo')
-    $script:BrainSaveButton = $Target.FindName('BrainSaveButton')
     $script:PrivacyRouteText = $Target.FindName('PrivacyRouteText')
     $script:PrivacyTermsLink = $Target.FindName('PrivacyTermsLink')
     $script:PrivacyConversationCopy = $Target.FindName('PrivacyConversationCopy')
@@ -616,10 +606,7 @@ foreach ($cmd in $script:ShortcutCommands) {
     $script:PrivacyLocalDataCopy = $Target.FindName('PrivacyLocalDataCopy')
     $script:ChatTransparencySlider = $Target.FindName('ChatTransparencySlider')
     $script:ChatTransparencyValueText = $Target.FindName('ChatTransparencyValueText')
-    $script:ChatTransparencySaveButton = $Target.FindName('ChatTransparencySaveButton')
     $script:AboutText = $Target.FindName('AboutText')
-    $script:CheckUpdatesButton = $Target.FindName('CheckUpdatesButton')
-    $script:OpenReleasesButton = $Target.FindName('OpenReleasesButton')
 }
 
 function Restore-SlopMainChatControls {
@@ -639,14 +626,8 @@ function Restore-SlopMainChatControls {
     $script:DeckBody = $null
     $script:DeckCollapseButton = $null
     $script:DeckDataPathText = $null
-    $script:SettingsPanel = $null
-    $script:CustomizePanel = $null
-    $script:PrivacyPanel = $null
     $script:AdvancedStack = $null
     $script:AutostartButton = $null
-    $script:DeleteConversationButton = $null
-    $script:DeleteSessionButton = $null
-    $script:DeleteLocalDataButton = $null
     $script:SettingsRouteText = $null
     $script:SettingsModelBox = $null
     $script:SettingsBaseUrlBox = $null
@@ -657,22 +638,18 @@ function Restore-SlopMainChatControls {
     $script:SpeechRateBox = $null
     $script:VoiceLanguageCombo = $null
     $script:VoiceMaxSecondsBox = $null
-    $script:VoiceRepairButton = $null
     $script:VoiceReadyText = $null
-    $script:SettingsSaveButton = $null
     $script:CustomizeNameBox = $null
     $script:CustomizeColourCombo = $null
     $script:CustomizePersonalityCombo = $null
     $script:CustomizePersonalityPreview = $null
     $script:CustomizePersonaBox = $null
-    $script:CustomizeSaveButton = $null
     $script:BrainTypeCombo = $null
     $script:BrainProviderBox = $null
     $script:BrainEndpointBox = $null
     $script:BrainModelBox = $null
     $script:BrainAgentIdBox = $null
     $script:BrainProfileCombo = $null
-    $script:BrainSaveButton = $null
     $script:PrivacyRouteText = $null
     $script:PrivacyTermsLink = $null
     $script:PrivacyConversationCopy = $null
@@ -680,10 +657,7 @@ function Restore-SlopMainChatControls {
     $script:PrivacyLocalDataCopy = $null
     $script:ChatTransparencySlider = $null
     $script:ChatTransparencyValueText = $null
-    $script:ChatTransparencySaveButton = $null
     $script:AboutText = $null
-    $script:CheckUpdatesButton = $null
-    $script:OpenReleasesButton = $null
     Move-SlopChatBubbles -From $previousStack -To $script:ChatStack
 }
 
