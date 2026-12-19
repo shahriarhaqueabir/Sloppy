@@ -188,78 +188,11 @@ Describe 'Slop control deck' {
         $section | Should -Match 'Background'
     }
 
-    It 'wires deck collapse and model save handlers' {
-        foreach ($fragment in @('DeckCollapseButton','DeckModelSaveButton',
-                                'Save-SlopDeckModel','Update-SlopDeckSettingsUi')) {
-            $script:ShellSrc | Should -Match ([regex]::Escape($fragment))
-        }
-        $modelSave = [regex]::Match($script:ShellSrc,
-            'function Save-SlopDeckModel[\s\S]{0,2400}(?=\r?\nfunction )').Value
-        $modelSave | Should -Match 'Set-SlopTierConfig'
-        $modelSave | Should -Not -Match 'Show-SlopDestination|Open-SlopChatWindow'
-    }
 
-    It 'loads the catalog module and captures the tier model controls' {
-        $script:ShellSrc | Should -Match "'Slop\.ModelCatalog\.ps1'"
-        $controls = [regex]::Match($script:ShellSrc,
-            'function Use-SlopChatControls[\s\S]{0,12000}(?=\r?\nfunction )').Value
-        $controls | Should -Match "FindName\('DeckTierCombo'\)"
-        $controls | Should -Match "FindName\('DeckModelCombo'\)"
-        $controls | Should -Match "FindName\('DeckModelRefreshButton'\)"
-        $restore = [regex]::Match($script:ShellSrc,
-            'function Restore-SlopMainChatControls[\s\S]{0,12000}(?=\r?\nfunction )').Value
-        $restore | Should -Match '\$script:DeckTierCombo\s*=\s*\$null'
-        $restore | Should -Match '\$script:DeckModelCombo\s*=\s*\$null'
-        $restore | Should -Match '\$script:DeckModelRefreshButton\s*=\s*\$null'
-    }
 
-    It 'selects the saved tier and model while preserving an unsaved model' {
-        $settings = [regex]::Match($script:ShellSrc,
-            'function Update-SlopDeckSettingsUi[\s\S]{0,3000}(?=\r?\nfunction )').Value
-        $settings | Should -Match 'Update-SlopDeckModelUi'
-        $ui = [regex]::Match($script:ShellSrc,
-            'function Update-SlopDeckModelUi[\s\S]{0,4000}(?=\r?\nfunction )').Value
-        $ui | Should -Match 'Resolve-SlopTierFromConfig'
-        $ui | Should -Match 'Get-SlopTierCatalog'
-        $ui | Should -Match 'Get-SlopTierDefaultModel'
-        $ui | Should -Match 'Set-SlopComboItems'
-        $ui | Should -Match 'IsEnabled\s*=\s*\$false'
-        $ui | Should -Not -Match '\$script:DeckModelBox'
-    }
 
-    It 'saves the deck model through the tier contract' {
-        $modelSave = [regex]::Match($script:ShellSrc,
-            'function Save-SlopDeckModel[\s\S]{0,3000}(?=\r?\nfunction )').Value
-        $modelSave | Should -Match 'Set-SlopTierConfig'
-        $modelSave | Should -Match 'Write-SlopConfig'
-        $modelSave | Should -Match 'Get-SlopEffectiveOpenCodeBaseUrl'
-        $modelSave | Should -Match 'Update-SlopDeckSettingsUi'
-        $modelSave | Should -Not -Match 'Get-SlopDeckModelEditArguments'
-        $modelSave | Should -Not -Match '\$script:DeckModelBox'
-    }
 
-    It 'reads Tier 2 models only through the authenticated loopback catalog helper' {
-        $refresh = [regex]::Match($script:ShellSrc,
-            'function Invoke-SlopModelCatalogRefresh[\s\S]{0,4000}(?=\r?\nfunction )').Value
-        $refresh | Should -Match 'Get-SlopEffectiveOpenCodeBaseUrl'
-        $refresh | Should -Match 'New-SlopOpenCodeAuthHeader'
-        $refresh | Should -Match 'ServiceConfigPath'
-        $refresh | Should -Match 'Get-SlopModelCatalogResult'
-        $refresh | Should -Match 'Get-SlopModelCatalogStatusText'
-        $refresh | Should -Match 'try\s*\{'
-        $refresh | Should -Match 'catch\s*\{'
-        $refresh | Should -Not -Match 'Invoke-WebRequest'
-        $refresh | Should -Not -Match '\.Content'
-        $refresh | Should -Not -Match 'Authorization'
-    }
 
-    It 'wires the tier, catalog refresh and save controls in the shared handler' {
-        $handlers = [regex]::Match($script:ShellSrc,
-            'function Initialize-SlopChatControlHandlers[\s\S]{0,9000}(?=\r?\nfunction )').Value
-        foreach ($name in @('DeckTierCombo','DeckModelRefreshButton','DeckModelSaveButton')) {
-            $handlers | Should -Match ([regex]::Escape($name))
-        }
-    }
 
     It 'keeps main Settings on the static brain model helper' {
         $brainHandler = [regex]::Match($script:ShellSrc,
@@ -311,42 +244,7 @@ Describe 'Slop control deck' {
         $section | Should -Not -Match 'ChatInputChrome\.Visibility'
     }
 
-    It 'does not recurse when the tier combo raises selection changes during a programmatic update' {
-        $modelUi = [regex]::Match($script:ShellSrc,
-            'function Update-SlopDeckModelUi[\s\S]{0,4600}(?=\r?\nfunction )').Value
-        . ([scriptblock]::Create($modelUi))
 
-        function Get-SlopTierCatalog { @(@{ Id = 'tier-1'; Label = 'Tier 1 local' }) }
-        function Resolve-SlopTierFromConfig { param($Config) 'tier-1' }
-        function Get-SlopTierDefaultModel { param($TierId) 'bundled-model' }
-        function Set-SlopDeckStatus { param([AllowEmptyString()][string]$Text) }
-
-        $script:SlopConfigResult = @{ Config = @{ model = 'bundled-model' } }
-        $script:DeckModelCatalog = @()
-        $script:DeckTierCombo = [pscustomobject]@{ Tag = 'tier-combo'; IsEnabled = $true }
-        $script:DeckModelCombo = [pscustomobject]@{ Tag = 'model-combo'; IsEnabled = $false }
-        $script:DeckModelRefreshButton = [pscustomobject]@{ Tag = 'refresh'; IsEnabled = $false }
-
-        $script:DeckModelUpdateCalls = 0
-        function Set-SlopComboItems {
-            param($Combo, [object[]]$Items, [string]$Selected)
-            $script:DeckModelUpdateCalls++
-            if ($script:DeckModelUpdateCalls -lt 30 -and -not $script:DeckModelUiUpdating) {
-                Update-SlopDeckModelUi
-            }
-        }
-
-        Update-SlopDeckModelUi
-        $script:DeckModelUpdateCalls | Should -BeLessThan 5
-    }
-
-    It 'ignores programmatic tier selection events in the shared handler' {
-        $handlers = [regex]::Match($script:ShellSrc,
-            'function Initialize-SlopChatControlHandlers[\s\S]{0,9000}(?=\r?\nfunction )').Value
-        $tierHandler = [regex]::Match($handlers,
-            '\$tierCombo\.Add_SelectionChanged\(\{[\s\S]{0,800}\}\)').Value
-        $tierHandler | Should -Match 'if \(\$script:DeckModelUiUpdating\) \{ return \}'
-    }
 
     It 'routes destinations through the deck instead of a separate overlay' {
         $show = [regex]::Match($script:ShellSrc,
@@ -407,38 +305,5 @@ Describe 'Slop control deck' {
         $obj.nested.ok | Should -BeTrue
     }
 
-    It 'throttles catalog refresh and skips it on visibility updates' {
-        $refresh = [regex]::Match($script:ShellSrc,
-            'function Invoke-SlopModelCatalogRefresh[\s\S]{0,4000}(?=\r?\nfunction )').Value
-        $refresh | Should -Match 'Test-SlopCatalogRefreshDue'
-        $visibility = [regex]::Match($script:ShellSrc,
-            'function Update-SlopControlDeckVisibility[\s\S]{0,2400}(?=\r?\nfunction )').Value
-        $visibility | Should -Match 'SkipCatalogRefresh'
-    }
 }
 
-Describe 'Tier 2 picker resilience' {
-    BeforeAll { $script:shell = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..' 'src' 'Slop.ps1') -Raw }
-
-    It 'falls back to the seed list when the catalog is empty' {
-        $shell = $script:shell
-        $uiBlock = [regex]::Match($shell,
-            'function Update-SlopDeckModelUi[\s\S]{0,4600}(?=\r?\nfunction )').Value
-        $uiBlock | Should -Match 'Get-SlopTier2SeedModels'
-    }
-
-    It 'surfaces a curated reason when the catalog fetch throws' {
-        $shell = $script:shell
-        $refreshBlock = [regex]::Match($shell,
-            'function Invoke-SlopModelCatalogRefresh[\s\S]{0,2600}(?=\r?\nfunction )').Value
-        $refreshBlock | Should -Match 'Model catalog unavailable: '
-        $refreshBlock | Should -Match 'password'
-    }
-
-    It 'saves the canonical provider/id ref for tier 2' {
-        $shell = $script:shell
-        $saveBlock = [regex]::Match($shell,
-            'function Save-SlopDeckModel[\s\S]{0,2400}(?=\r?\nfunction )').Value
-        $saveBlock | Should -Match 'Canonical'
-    }
-}

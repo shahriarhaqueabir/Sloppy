@@ -3,9 +3,9 @@ $ErrorActionPreference = 'Stop'
 
 function Get-SlopDestinationMap {
     return @{
-        Settings  = @('Companion','Effective route','Voice','Startup behaviour','Data location','About and version','Advanced / developer')
-        Customize = @('Name','Colour','Personality','Persona text')
-        Brain     = @('Where answers come from','Tier','Provider','Model','Agent','Capability profile','Effective model','Advanced')
+        Settings  = @('Voice','Startup behaviour','Data location','About and version','Advanced / developer')
+        Customize = @('Name','Colour','Personality','Persona text','Chat appearance')
+        Brain     = @('Where answers come from','Tier','Model (deck)','Provider','Model','Agent','Capability profile','Effective model','Advanced')
         Privacy   = @('Active data route','Provider terms','Deletion scopes','Deletion actions')
     }
 }
@@ -16,7 +16,7 @@ function Get-SlopDestinationContract {
         'Settings' {
             return @{
                 Status   = 'SettingsStatusText'
-                Editable = @('VoiceEnabledCheck','VoiceLanguageCombo','VoiceMaxSecondsBox')
+                Editable = @('VoiceEnabledCheck','SpeakRepliesCheck','SpeechVoiceCombo','SpeechRateBox','VoiceLanguageCombo','VoiceMaxSecondsBox','DebugLoggingCheck')
                 Actions  = @('SettingsSaveButton','AutostartButton','VoiceRepairButton','SettingsBack')
             }
         }

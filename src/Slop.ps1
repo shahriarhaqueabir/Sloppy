@@ -25,6 +25,8 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 . (Join-Path $PSScriptRoot 'Slop.Tools.ps1')
 . (Join-Path $PSScriptRoot 'Slop.AgentPack.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Audio.ps1')
+. (Join-Path $PSScriptRoot 'Slop.Speech.ps1')
+. (Join-Path $PSScriptRoot 'Slop.Reminders.ps1')
 . (Join-Path (Split-Path $PSScriptRoot -Parent) 'tools/slop-preflight.ps1')
 . (Join-Path $PSScriptRoot 'Slop.LocalModel.ps1')
 . (Join-Path $PSScriptRoot 'Slop.OpenCodeProfile.ps1')
@@ -142,7 +144,6 @@ $xaml = @'
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
           </Grid.RowDefinitions>
-          <WrapPanel x:Name="ShortcutsStrip" Grid.Row="0" Margin="8,6,8,2"/>
           <!-- Chat and the four quiet destinations share one cell. Only one is visible. -->
           <Grid Grid.Row="1">
             <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto" Margin="12">
@@ -159,6 +160,7 @@ $xaml = @'
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
@@ -182,6 +184,9 @@ $xaml = @'
           <Button x:Name="SendBtn" Grid.Column="3" Content="Send" Style="{StaticResource SlopButton}"
                   Width="64" Height="34" Margin="6,0,0,0" Background="#3B82F6" Foreground="White"
                   Cursor="Hand" FontWeight="SemiBold" FontSize="12"/>
+          <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Style="{StaticResource SlopButton}"
+                  Width="28" Height="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
+                  Cursor="Hand" FontSize="13" ToolTip="Stop speaking"/>
         </Grid>
       </Border>
     </Grid>
@@ -252,7 +257,6 @@ $ControlDots = $window.FindName('ControlDots')
 $ResizeGrip = $window.FindName('ResizeGrip')
 $ChatScroll = $window.FindName('ChatScroll')
 $ChatStack = $window.FindName('ChatStack')
-$ShortcutsStrip = $window.FindName('ShortcutsStrip')
 # Four quiet destinations. All are collapsed except the active one (or chat).
 # BrainLocalityCombo and BrainTierCombo removed; tier is encoded in the brain choice.
 $InputBox = $window.FindName('InputBox')
@@ -458,7 +462,6 @@ $script:ChatDeckOpen = $false
 $script:ChatDeckSection = 'Overview'
 # Only {Id, Name} pairs are cached here. Raw catalog payloads and auth headers
 # never leave the model catalog module.
-$script:DeckModelCatalog = @()
 $script:DeckModelUiUpdating = $false
 # Tier 1 conversation memory: the last turns resent to the builtin brain.
 # Errors, cancellations and empty bubbles never enter it; conversation
@@ -515,7 +518,7 @@ function Set-SlopPetChatInteraction {
 function Save-SlopMainChatControls {
     $script:PetControls = @{
         ChatScroll = $ChatScroll; ChatStack = $ChatStack
-        ShortcutsStrip = $ShortcutsStrip; InputBox = $InputBox
+        InputBox = $InputBox
         InputPlaceholder = $InputPlaceholder; MicBtn = $MicBtn
         SendBtn = $SendBtn; StopBtn = $StopBtn
     }
@@ -535,7 +538,6 @@ function Use-SlopChatControls {
     param([Parameter(Mandatory)]$Target)
     $script:ChatScroll = $Target.FindName('ChatScroll')
     $script:ChatStack = $Target.FindName('ChatStack')
-    $script:ShortcutsStrip = $Target.FindName('ShortcutsStrip')
     $script:InputBox = $Target.FindName('InputBox')
     $script:InputPlaceholder = $Target.FindName('InputPlaceholder')
     $script:MicBtn = $Target.FindName('MicBtn')
@@ -548,11 +550,6 @@ function Use-SlopChatControls {
     $script:DeckUnderHoodText = $Target.FindName('DeckUnderHoodText')
     $script:DeckBody = $Target.FindName('DeckBody')
     $script:DeckCollapseButton = $Target.FindName('DeckCollapseButton')
-    $script:DeckModelRouteText = $Target.FindName('DeckModelRouteText')
-    $script:DeckTierCombo = $Target.FindName('DeckTierCombo')
-    $script:DeckModelCombo = $Target.FindName('DeckModelCombo')
-    $script:DeckModelRefreshButton = $Target.FindName('DeckModelRefreshButton')
-    $script:DeckModelSaveButton = $Target.FindName('DeckModelSaveButton')
     $script:DeckDataPathText = $Target.FindName('DeckDataPathText')
     # These are initialized before any use: the population loops below would
     # otherwise call methods on $null on the first open of the chat window.
@@ -578,39 +575,30 @@ foreach ($cmd in $script:ShortcutCommands) {
 }
     }
     Move-SlopChatBubbles -From $script:PetControls.ChatStack -To $script:ChatStack
-    $script:SettingsPanel = $Target.FindName('SettingsPanel')
-    $script:CustomizePanel = $Target.FindName('CustomizePanel')
-    $script:PrivacyPanel = $Target.FindName('PrivacyPanel')
     $script:AdvancedStack = $Target.FindName('AdvancedStack')
     $script:AutostartButton = $Target.FindName('AutostartButton')
-    $script:DeleteConversationButton = $Target.FindName('DeleteConversationButton')
-    $script:DeleteSessionButton = $Target.FindName('DeleteSessionButton')
-    $script:DeleteLocalDataButton = $Target.FindName('DeleteLocalDataButton')
     $script:SettingsRouteText = $Target.FindName('SettingsRouteText')
     $script:SettingsModelBox = $Target.FindName('SettingsModelBox')
     $script:SettingsBaseUrlBox = $Target.FindName('SettingsBaseUrlBox')
     $script:SettingsAgentIdBox = $Target.FindName('SettingsAgentIdBox')
     $script:VoiceEnabledCheck = $Target.FindName('VoiceEnabledCheck')
+    $script:SpeakRepliesCheck = $Target.FindName('SpeakRepliesCheck')
+    $script:SpeechVoiceCombo = $Target.FindName('SpeechVoiceCombo')
+    $script:SpeechRateBox = $Target.FindName('SpeechRateBox')
     $script:VoiceLanguageCombo = $Target.FindName('VoiceLanguageCombo')
     $script:VoiceMaxSecondsBox = $Target.FindName('VoiceMaxSecondsBox')
-    $script:VoiceRepairButton = $Target.FindName('VoiceRepairButton')
     $script:VoiceReadyText = $Target.FindName('VoiceReadyText')
-    $script:SettingsSaveButton = $Target.FindName('SettingsSaveButton')
     $script:CustomizeNameBox = $Target.FindName('CustomizeNameBox')
     $script:CustomizeColourCombo = $Target.FindName('CustomizeColourCombo')
     $script:CustomizePersonalityCombo = $Target.FindName('CustomizePersonalityCombo')
     $script:CustomizePersonalityPreview = $Target.FindName('CustomizePersonalityPreview')
     $script:CustomizePersonaBox = $Target.FindName('CustomizePersonaBox')
-    $script:CustomizeSaveButton = $Target.FindName('CustomizeSaveButton')
     $script:BrainTypeCombo = $Target.FindName('BrainTypeCombo')
     $script:BrainProviderBox = $Target.FindName('BrainProviderBox')
     $script:BrainEndpointBox = $Target.FindName('BrainEndpointBox')
     $script:BrainModelBox = $Target.FindName('BrainModelBox')
     $script:BrainAgentIdBox = $Target.FindName('BrainAgentIdBox')
     $script:BrainProfileCombo = $Target.FindName('BrainProfileCombo')
-    $script:BrainSaveButton = $Target.FindName('BrainSaveButton')
-    $script:BrainRouteText = $Target.FindName('BrainRouteText')
-    $script:BrainEffectiveText = $Target.FindName('BrainEffectiveText')
     $script:PrivacyRouteText = $Target.FindName('PrivacyRouteText')
     $script:PrivacyTermsLink = $Target.FindName('PrivacyTermsLink')
     $script:PrivacyConversationCopy = $Target.FindName('PrivacyConversationCopy')
@@ -618,17 +606,13 @@ foreach ($cmd in $script:ShortcutCommands) {
     $script:PrivacyLocalDataCopy = $Target.FindName('PrivacyLocalDataCopy')
     $script:ChatTransparencySlider = $Target.FindName('ChatTransparencySlider')
     $script:ChatTransparencyValueText = $Target.FindName('ChatTransparencyValueText')
-    $script:ChatTransparencySaveButton = $Target.FindName('ChatTransparencySaveButton')
     $script:AboutText = $Target.FindName('AboutText')
-    $script:CheckUpdatesButton = $Target.FindName('CheckUpdatesButton')
-    $script:OpenReleasesButton = $Target.FindName('OpenReleasesButton')
 }
 
 function Restore-SlopMainChatControls {
     $previousStack = $script:ChatStack
     $script:ChatScroll = $script:PetControls.ChatScroll
     $script:ChatStack = $script:PetControls.ChatStack
-    $script:ShortcutsStrip = $script:PetControls.ShortcutsStrip
     $script:InputBox = $script:PetControls.InputBox
     $script:InputPlaceholder = $script:PetControls.InputPlaceholder
     $script:MicBtn = $script:PetControls.MicBtn
@@ -641,45 +625,31 @@ function Restore-SlopMainChatControls {
     $script:DeckUnderHoodText = $null
     $script:DeckBody = $null
     $script:DeckCollapseButton = $null
-    $script:DeckModelRouteText = $null
-    $script:DeckTierCombo = $null
-    $script:DeckModelCombo = $null
-    $script:DeckModelRefreshButton = $null
-    $script:DeckModelSaveButton = $null
     $script:DeckDataPathText = $null
-    $script:SettingsPanel = $null
-    $script:CustomizePanel = $null
-    $script:PrivacyPanel = $null
     $script:AdvancedStack = $null
     $script:AutostartButton = $null
-    $script:DeleteConversationButton = $null
-    $script:DeleteSessionButton = $null
-    $script:DeleteLocalDataButton = $null
     $script:SettingsRouteText = $null
     $script:SettingsModelBox = $null
     $script:SettingsBaseUrlBox = $null
     $script:SettingsAgentIdBox = $null
     $script:VoiceEnabledCheck = $null
+    $script:SpeakRepliesCheck = $null
+    $script:SpeechVoiceCombo = $null
+    $script:SpeechRateBox = $null
     $script:VoiceLanguageCombo = $null
     $script:VoiceMaxSecondsBox = $null
-    $script:VoiceRepairButton = $null
     $script:VoiceReadyText = $null
-    $script:SettingsSaveButton = $null
     $script:CustomizeNameBox = $null
     $script:CustomizeColourCombo = $null
     $script:CustomizePersonalityCombo = $null
     $script:CustomizePersonalityPreview = $null
     $script:CustomizePersonaBox = $null
-    $script:CustomizeSaveButton = $null
     $script:BrainTypeCombo = $null
     $script:BrainProviderBox = $null
     $script:BrainEndpointBox = $null
     $script:BrainModelBox = $null
     $script:BrainAgentIdBox = $null
     $script:BrainProfileCombo = $null
-    $script:BrainSaveButton = $null
-    $script:BrainRouteText = $null
-    $script:BrainEffectiveText = $null
     $script:PrivacyRouteText = $null
     $script:PrivacyTermsLink = $null
     $script:PrivacyConversationCopy = $null
@@ -687,10 +657,7 @@ function Restore-SlopMainChatControls {
     $script:PrivacyLocalDataCopy = $null
     $script:ChatTransparencySlider = $null
     $script:ChatTransparencyValueText = $null
-    $script:ChatTransparencySaveButton = $null
     $script:AboutText = $null
-    $script:CheckUpdatesButton = $null
-    $script:OpenReleasesButton = $null
     Move-SlopChatBubbles -From $previousStack -To $script:ChatStack
 }
 
@@ -729,8 +696,6 @@ function Update-SlopDeckSettingsUi {
     }
     $snapshot = Get-SlopDeckSettingsSnapshot -Config $cfg -ConfigPath $configPath `
         -Route $route -Readiness $ready
-    if ($script:DeckModelRouteText) { $script:DeckModelRouteText.Text = 'Route: ' + $snapshot.RouteText }
-    Update-SlopDeckModelUi
     if ($script:DeckDataPathText) { $script:DeckDataPathText.Text = $snapshot.DataPath }
     if ($script:ChatTransparencySlider) {
         $transparency = if ($cfg) { [double]$cfg.chatTransparency } else { 0.0 }
@@ -747,139 +712,6 @@ function Update-SlopDeckSettingsUi {
     }
 }
 
-function Get-SlopDeckTierIdFromUi {
-    if (-not $script:DeckTierCombo) { return '' }
-    $selected = [string]$script:DeckTierCombo.SelectedItem
-    foreach ($tier in @(Get-SlopTierCatalog)) {
-        if ([string]$tier.Label -ceq $selected) { return [string]$tier.Id }
-    }
-    return ''
-}
-
-function Update-SlopDeckModelUi {
-    if ($script:DeckModelUiUpdating) { return }
-    $script:DeckModelUiUpdating = $true
-    try {
-        $cfg = $script:SlopConfigResult.Config
-        $tiers = @(Get-SlopTierCatalog)
-        $labels = @($tiers | ForEach-Object { [string]$_.Label })
-        $tierId = Resolve-SlopTierFromConfig -Config $cfg
-        $uiTierId = ''
-        if ($script:DeckTierCombo -and (Get-Command Get-SlopDeckTierIdFromUi -ErrorAction SilentlyContinue)) { $uiTierId = Get-SlopDeckTierIdFromUi }
-        if (-not [string]::IsNullOrWhiteSpace($uiTierId)) { $tierId = $uiTierId }
-        $selectedTier = ''
-        foreach ($tier in $tiers) {
-            if ([string]$tier.Id -ceq $tierId) { $selectedTier = [string]$tier.Label }
-        }
-        if ($script:DeckTierCombo) {
-            Set-SlopComboItems -Combo $script:DeckTierCombo -Items $labels -Selected $selectedTier
-        }
-        if ($null -eq $cfg) {
-            if ($script:DeckModelCombo) {
-                Set-SlopComboItems -Combo $script:DeckModelCombo -Items @() -Selected ''
-                $script:DeckModelCombo.IsEnabled = $false
-            }
-            if ($script:DeckModelRefreshButton) { $script:DeckModelRefreshButton.IsEnabled = $false }
-            return
-        }
-        $saved = [string]$cfg.model
-        if ([string]::IsNullOrWhiteSpace($saved)) { $saved = [string]$cfg.modelName }
-        $items = @()
-        $selected = $saved
-        $enabled = $false
-        if ($tierId -ceq 'tier-1') {
-            $items = @(Get-SlopTierDefaultModel -TierId 'tier-1')
-            $selected = [string]$items[0]
-        } elseif ($tierId -ceq 'tier-2') {
-            foreach ($entry in @($script:DeckModelCatalog)) {
-                $name = [string]$entry.Name
-                if (-not [string]::IsNullOrWhiteSpace($name) -and $items -notcontains $name) { $items += $name }
-            }
-            # A never-fetched catalog must still offer a selectable list.
-            if ($items.Count -eq 0) {
-                foreach ($entry in @(Get-SlopTier2SeedModels)) {
-                    $name = [string]$entry.Name
-                    if (-not [string]::IsNullOrWhiteSpace($name) -and $items -notcontains $name) { $items += $name }
-                }
-            }
-            # A saved canonical provider/id ref is displayed as its model name.
-            if (-not [string]::IsNullOrWhiteSpace($selected)) {
-                foreach ($entry in (@($script:DeckModelCatalog) + @(Get-SlopTier2SeedModels))) {
-                    if ([string]$entry.Canonical -ceq $selected) { $selected = [string]$entry.Name; break }
-                }
-            }
-            if (-not [string]::IsNullOrWhiteSpace($selected) -and $items -notcontains $selected) {
-                $items = @($selected) + $items
-            }
-            if ([string]::IsNullOrWhiteSpace($selected) -and $items.Count -gt 0) { $selected = [string]$items[0] }
-            $enabled = $true
-        }
-        if ($script:DeckModelCombo) {
-            Set-SlopComboItems -Combo $script:DeckModelCombo -Items $items -Selected $selected
-            $script:DeckModelCombo.IsEnabled = $enabled
-        }
-        if ($script:DeckModelRefreshButton) { $script:DeckModelRefreshButton.IsEnabled = ($tierId -ceq 'tier-2') }
-        if ([string]::IsNullOrWhiteSpace($tierId)) {
-            Set-SlopDeckStatus -Text 'Custom brain: change it in Brain settings.'
-        }
-    }
-    finally {
-        $script:DeckModelUiUpdating = $false
-    }
-}
-
-function Invoke-SlopModelCatalogRefresh {
-    param([switch]$Force)
-    $cfg = $script:SlopConfigResult.Config
-    if ($null -eq $cfg) {
-        Set-SlopDeckStatus -Text 'Settings unavailable; model catalog not refreshed.'
-        return $false
-    }
-    # Tier 1 is the bundled GGUF served on loopback by llama.cpp. It performs
-    # no OpenCode call, so no catalog fetch and no credential are involved.
-    $refreshTierId = Resolve-SlopTierFromConfig -Config $cfg
-    if ($script:DeckTierCombo -and (Get-Command Get-SlopDeckTierIdFromUi -ErrorAction SilentlyContinue)) {
-        $uiTierId = Get-SlopDeckTierIdFromUi
-        if (-not [string]::IsNullOrWhiteSpace($uiTierId)) { $refreshTierId = $uiTierId }
-    }
-    if ($refreshTierId -cne 'tier-2') { return $false }
-    if (-not $Force -and @($script:DeckModelCatalog).Count -gt 0) { return $true }
-    if (-not $Force -and -not (Test-SlopCatalogRefreshDue -LastAttemptAt $script:LastCatalogRefreshAttempt -Now ([DateTime]::UtcNow))) {
-        return $false
-    }
-    $script:LastCatalogRefreshAttempt = [DateTime]::UtcNow
-    try {
-        $baseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $cfg
-        $headers = New-SlopOpenCodeAuthHeader -ServiceConfigPath (Resolve-SlopOpenCodeServiceConfigPath -Config $cfg) -BaseUrl $baseUrl
-        $result = Get-SlopModelCatalogResult -BaseUrl $baseUrl -Headers $headers
-    } catch {
-        $msg = [string]$_.Exception.Message
-        $reason = if ($msg -match '(?i)password') {
-            'password not set - start Sloppy via Start-Slop or set serviceConfigPath'
-        } elseif ($msg -match 'loopback') {
-            'OpenCode URL must be loopback'
-        } else {
-            'the OpenCode service did not answer'
-        }
-        Set-SlopDeckStatus -Text "Model catalog unavailable: $reason"
-        return $false
-    }
-    if (-not [bool]$result.Ok) {
-        Set-SlopDeckStatus -Text (Get-SlopModelCatalogStatusText -Result $result)
-        return $false
-    }
-    $script:DeckModelCatalog = @($result.Models)
-    $status = Get-SlopModelCatalogStatusText -Result $result
-    $saved = [string]$cfg.model
-    if ([string]::IsNullOrWhiteSpace($saved)) { $saved = [string]$cfg.modelName }
-    $names = @($script:DeckModelCatalog | ForEach-Object { @([string]$_.Name, [string]$_.Canonical) })
-    if (-not [string]::IsNullOrWhiteSpace($saved) -and $names -notcontains $saved) {
-        $status += ' Saved model kept.'
-    }
-    Update-SlopDeckModelUi
-    Set-SlopDeckStatus -Text $status
-    return $true
-}
 
 function Set-SlopDeckStatus {
     param([Parameter(Mandatory)][AllowEmptyString()][string]$Text)
@@ -911,62 +743,9 @@ function Save-SlopChatAppearance {
     return $true
 }
 
-function Save-SlopDeckModel {
-    $cfg = $script:SlopConfigResult.Config
-    if ($null -eq $cfg) {
-        Set-SlopDeckStatus -Text 'Model needs valid settings.'
-        return $false
-    }
-    $tierId = Get-SlopDeckTierIdFromUi
-    if ([string]::IsNullOrWhiteSpace($tierId)) {
-        Set-SlopDeckStatus -Text 'Choose a tier before saving.'
-        return $false
-    }
-    $model = if ($tierId -ceq 'tier-1') {
-        Get-SlopTierDefaultModel -TierId 'tier-1'
-    } else {
-        $picked = [string]$script:DeckModelCombo.SelectedItem
-        $canonical = $picked
-        foreach ($entry in (@($script:DeckModelCatalog) + @(Get-SlopTier2SeedModels))) {
-            if (([string]$entry.Name -ceq $picked -or [string]$entry.Canonical -ceq $picked) -and
-                -not [string]::IsNullOrWhiteSpace([string]$entry.Canonical)) {
-                $canonical = [string]$entry.Canonical
-                break
-            }
-        }
-        $canonical
-    }
-    if ([string]::IsNullOrWhiteSpace($model)) {
-        Set-SlopDeckStatus -Text 'Choose a model before saving.'
-        return $false
-    }
-    $baseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $cfg
-    $result = Set-SlopTierConfig -Config $cfg -TierId $tierId -Model $model -BaseUrl $baseUrl
-    if (-not $result.Ok) {
-        Set-SlopDeckStatus -Text ("Model invalid: " + ($result.Errors -join '; '))
-        return $false
-    }
-    try { Write-SlopConfig -Config $result.Config }
-    catch {
-        Set-SlopDeckStatus -Text 'Model could not be saved.'
-        return $false
-    }
-    $script:SlopConfigResult.Config = $result.Config
-    $script:SlopConfigResult.Ok = $true
-    $script:SlopConfigResult.Exists = $true
-    $script:OpenCodeBaseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $result.Config
-    Load-SlopSettings
-    Initialize-SlopDestinationPanels
-    Initialize-SlopControlDeckToggles
-    Update-SlopRouteBadgeFromConfig
-    Update-SlopControlDeckState
-    Update-SlopDeckSettingsUi
-    Set-SlopDeckStatus -Text 'Model saved.'
-    return $true
-}
 
 function Set-SlopControlDeckSection {
-    param([Parameter(Mandatory)][string]$Name, [switch]$SkipCatalogRefresh)
+    param([Parameter(Mandatory)][string]$Name)
     if (-not $script:ChatWindow) { return }
     $script:ChatDeckSection = $Name
     # One surface: the destination panels now live inside the deck too.
@@ -1024,7 +803,6 @@ function Set-SlopControlDeckSection {
     # The switch panel depends on the active tier, which can change while the
     # window is open (Brain save), so re-evaluate on every visit.
     if ($Name -eq 'Tools') { Initialize-SlopControlDeckToggles }
-    if ($Name -eq 'Settings' -and -not $SkipCatalogRefresh) { Invoke-SlopModelCatalogRefresh | Out-Null }
 }
 
 function Update-SlopControlDeckVisibility {
@@ -1054,7 +832,7 @@ function Update-SlopControlDeckVisibility {
     if ($script:ChatDeckOpen) {
         # Visibility changes (open, resize, tier) must not retrigger the
         # synchronous catalog fetch; only an explicit section click does.
-        Set-SlopControlDeckSection -Name $script:ChatDeckSection -SkipCatalogRefresh
+        Set-SlopControlDeckSection -Name $script:ChatDeckSection
         Update-SlopDeckSettingsUi
     }
 }
@@ -1896,6 +1674,14 @@ function Update-SlopVoiceReadinessUi {
     $cfg = $script:SlopConfigResult.Config
     if ($null -eq $cfg) { return }
     $VoiceEnabledCheck.IsChecked = [bool]$cfg.voiceEnabled
+    $SpeakRepliesCheck.IsChecked = [bool]$cfg.speakReplies
+    $SpeechVoiceCombo.Items.Clear()
+    $SpeechVoiceCombo.Items.Add('(system default)') | Out-Null
+    foreach ($voiceName in Get-SlopInstalledSpeechVoices) { $SpeechVoiceCombo.Items.Add($voiceName) | Out-Null }
+    $wantedVoice = if ([string]::IsNullOrWhiteSpace([string]$cfg.speechVoice)) { '(system default)' } else { [string]$cfg.speechVoice }
+    $SpeechVoiceCombo.SelectedItem = $wantedVoice
+    if ($null -eq $SpeechVoiceCombo.SelectedItem) { $SpeechVoiceCombo.SelectedIndex = 0 }
+    $SpeechRateBox.Text = [string]$cfg.speechRate
     $VoiceLanguageCombo.Text = [string]$cfg.whisperLanguage
     $VoiceMaxSecondsBox.Text = [string]$cfg.voiceMaxSeconds
     $VoiceReadyText.Text = 'Whisper readiness: ' + (Get-SlopVoiceReadinessText -Config $cfg -InstallRoot $script:VoiceInstallRoot)
@@ -1926,6 +1712,16 @@ function Save-SlopSettings {
     # Tier, provider, endpoint, model and agent belong to Brain. Settings owns
     # only the voice opt-in and its local transcription settings.
     $cfg.voiceEnabled = [bool]$VoiceEnabledCheck.IsChecked
+    $cfg.speakReplies = [bool]$SpeakRepliesCheck.IsChecked
+    $cfg.debugLogging = [bool]$script:ChatWindow.FindName('DebugLoggingCheck').IsChecked
+    $selectedVoice = [string]$SpeechVoiceCombo.SelectedItem
+    $cfg.speechVoice = if ($selectedVoice -eq '(system default)') { '' } else { $selectedVoice }
+    $speechRate = 0
+    if (-not [int]::TryParse([string]$SpeechRateBox.Text, [ref]$speechRate) -or $speechRate -lt -10 -or $speechRate -gt 10) {
+        Set-SlopDestinationStatus -Name Settings -Text 'Speech speed must be an integer between -10 and 10.' -Tone 'error'
+        return $false
+    }
+    $cfg.speechRate = $speechRate
     $cfg.whisperLanguage = ([string]$VoiceLanguageCombo.Text).Trim().ToLowerInvariant()
     $seconds = 0
     if (-not [int]::TryParse([string]$VoiceMaxSecondsBox.Text, [ref]$seconds)) {
@@ -1945,6 +1741,8 @@ function Save-SlopSettings {
         Set-SlopDestinationStatus -Name Settings -Text "Settings could not be saved: $($_.Exception.Message)" -Tone 'error'
         return $false
     }
+    Update-SlopActivityLog -Event 'settings-saved' -Detail @{ speakReplies = [bool]$cfg.speakReplies; speechVoice = [string]$cfg.speechVoice }
+    $script:SlopDebugLogging = [bool]$cfg.debugLogging
 
     $script:SlopConfigResult.Config = $cfg
     $script:SlopConfigResult.Ok = $true
@@ -2013,6 +1811,7 @@ function Save-SlopBrain {
         Set-SlopDestinationStatus -Name Brain -Text "Brain could not be saved: $($_.Exception.Message)" -Tone 'error'
         return $false
     }
+    Update-SlopActivityLog -Event 'brain-saved' -Detail @{ brain = [string]$result.Config.brain }
 
     $script:SlopConfigResult.Config = $result.Config
     $script:SlopConfigResult.Ok = $true
@@ -2130,8 +1929,6 @@ function Initialize-SlopDestinationPanels {
     if ($modelItems -contains $selectedModel) { $BrainModelBox.Text = $selectedModel }
     elseif ($modelItems.Count -gt 0) { $BrainModelBox.SelectedIndex = 0 }
     $BrainAgentIdBox.Text = [string]$cfg.agentId
-    $BrainRouteText.Text = "Local vs remote: $kind / $(if ($locality) { $locality } else { 'n/a' })"
-    $BrainEffectiveText.Text = "Effective model: $effective"
 
     $terms = if ($cfg.termsUrl) { [string]$cfg.termsUrl } else { '' }
     $PrivacyRouteText.Text = New-SlopDisclosureText -Route @{
@@ -2143,6 +1940,8 @@ function Initialize-SlopDestinationPanels {
     $PrivacySessionCopy.Text = Get-SlopDeletionCopy -Action 'session'
     $PrivacyLocalDataCopy.Text = Get-SlopDeletionCopy -Action 'local-data'
     $AutostartButton.Content = "Autostart: $(if ($cfg.autostart) { 'On' } else { 'Off' })"
+    $debugCheck = if ($script:ChatWindow) { $script:ChatWindow.FindName('DebugLoggingCheck') } else { $null }
+    if ($null -ne $debugCheck) { $debugCheck.IsChecked = [bool]$cfg.debugLogging }
 }
 
 # Navigate to one destination inside the deck, or '__chat__' to close it and
@@ -2165,29 +1964,6 @@ function Show-SlopDestination {
 
 # The strip mirrors the deck tabs so both surfaces lead to the same places.
 $script:SlopDestinations = @('Overview','Settings','Customize','Privacy','Tools','Exit')
-function Add-SlopDestinationButtons {
-    param([Parameter(Mandatory)]$Strip, [Parameter(Mandatory)]$Window)
-    if ($Strip.Children.Count -gt 0) { return }
-    foreach ($name in $script:SlopDestinations) {
-        $btn = New-Object System.Windows.Controls.Button
-        $btn.Content = $name
-        $btn.Style = $Window.Resources['SlopButton']
-        $btn.FontSize = 10
-        $btn.Height = 24
-        $btn.Padding = [System.Windows.Thickness]::new(8,0,8,0)
-        $btn.Margin = [System.Windows.Thickness]::new(0,0,4,0)
-        $btn.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F2263348')
-        $btn.Foreground = [System.Windows.Media.Brushes]::White
-        $btn.Tag = $name
-        $btn.Add_Click({
-            param($s, $e)
-            if (-not $script:ChatWindow) { Open-SlopChatWindow }
-            Show-SlopDestination -Name $s.Tag
-        })
-        $Strip.Children.Add($btn) | Out-Null
-    }
-}
-Add-SlopDestinationButtons -Strip $ShortcutsStrip -Window $window
 
 function Insert-SlopShortcut {
     param([Parameter(Mandatory)][string]$Command)
@@ -2491,6 +2267,9 @@ function Start-Stream {
     )
 
     if ($script:IsStreaming) { return }
+    # A new message takes the floor: never let the previous reply talk over it.
+    Stop-SlopSpeech
+    $script:SpeechStream = New-SlopSpeechStream
     # Fail closed before any streaming state or timer exists - otherwise the
     # error bubble would be enqueued with nothing left to drain the queue.
     # The amber reaction is set before any blocking health probe so a cold model
@@ -2725,6 +2504,16 @@ function Start-Stream {
                         }
                         else {
                             Add-SlopConversationTurn -Role 'assistant' -Text $script:CurrentAssistantText
+                            Update-SlopActivityLog -Event 'reply-done' -Detail @{ chars = $script:CurrentAssistantText.Length }
+                            # Speech is a side effect: a voice failure must never skip
+                            # Finish-Stream below and wedge the send button.
+                            try {
+                                if ($script:SlopConfigResult.Config.speakReplies) {
+                                    $tail = Complete-SlopSpeechStream -State $script:SpeechStream
+                                    if (-not [string]::IsNullOrWhiteSpace($tail)) { Start-SlopSpeech -Text $tail -Voice ([string]$script:SlopConfigResult.Config.speechVoice) -Rate ([int]$script:SlopConfigResult.Config.speechRate) | Out-Null }
+                                }
+                            }
+                            catch { Update-SlopDiagnosticLog -Message ("speech output failed: {0}" -f $_.Exception.Message) -Level 'warn' }
                             Set-SlopSignalEvent -State $script:Motion -Id "completion:$gen" -Kind success `
                                 -Status 'Request complete' -DurationSeconds 1.5
                         }
@@ -2741,6 +2530,17 @@ function Start-Stream {
                         Set-SlopRequestToken -State $script:RequestState -Generation $gen | Out-Null
                     }
                     $script:CurrentAssistantText += $ev.Text
+                    if ($script:SlopConfigResult.Config.speakReplies) {
+                        # Speak whole sentences as they arrive so the first words
+                        # play long before the reply finishes. A voice failure
+                        # must never break the stream.
+                        try {
+                            foreach ($sentence in Add-SlopSpeechChunk -State $script:SpeechStream -Text $ev.Text) {
+                                Start-SlopSpeech -Text $sentence -Voice ([string]$script:SlopConfigResult.Config.speechVoice) -Rate ([int]$script:SlopConfigResult.Config.speechRate) | Out-Null
+                            }
+                        }
+                        catch { Update-SlopDiagnosticLog -Message ("speech output failed: {0}" -f $_.Exception.Message) -Level 'warn' }
+                    }
                     $nowTick = [DateTime]::UtcNow
                     $script:LastTokenAt = $nowTick
                     # Throttled token pokes make the membrane ripple along its bottom edge.
@@ -2776,6 +2576,7 @@ function Start-Stream {
 # Exit button, and the tray menu. The resolver owns the pending confirmation
 # state; the normal send path is only reached when it returns $false.
 function Invoke-SlopExit {
+    Close-SlopSpeech
     $script:SlopShutdownState = New-SlopShutdownConfirmation
     if ($script:ChatWindow) { $script:ChatWindow.Close() }
     if ($window) { $window.Close() }
@@ -2814,6 +2615,17 @@ $script:SlopSendAction = {
     if ([string]::IsNullOrWhiteSpace($text)) { return }
     $script:InputBox.Text = ''
     if (Invoke-SlopShutdownRequest -Text $text) { return }
+    # Reminders are a local text command, so they work on both tiers and never
+    # reach the brain. Anything unparsed falls through untouched.
+    $reminderRequest = Resolve-SlopReminderRequest -Text $text
+    if ($reminderRequest.Ok) {
+        $entry = New-SlopReminder -Message $reminderRequest.Message -DueUtc $reminderRequest.DueUtc
+        $script:SlopReminders = @($script:SlopReminders) + $entry
+        Write-SlopReminders -Path $script:SlopRemindersPath -Reminders $script:SlopReminders
+        Add-Bubble -Text ('Reminder set: {0} at {1}' -f $reminderRequest.Message, ([DateTime]$reminderRequest.DueUtc).ToLocalTime().ToString('HH:mm')) -IsUser $false
+        Update-SlopActivityLog -Event 'reminder-set' -Detail @{ due = ([DateTime]$reminderRequest.DueUtc).ToString('o') }
+        return
+    }
     # Dev-only: force any signal kind to eyeball its animation. Guarded so it is
     # never part of the normal command surface.
     if ($env:SLOP_DEBUG_SIGNALS -eq '1' -and $text -match '^/signal\s+([a-z-]+)$') {
@@ -2926,6 +2738,7 @@ $script:SlopSendAction = {
         }
         return
     }
+    Update-SlopActivityLog -Event 'send' -Detail @{ chars = $text.Length }
     Start-Stream -UserText $text
 }
 $script:SlopStopAction = { Request-StopStream }
@@ -2943,23 +2756,11 @@ $script:SlopInputKeyDownAction = {
 function Initialize-SlopChatControlHandlers {
     param([Parameter(Mandatory)]$Target)
     $Target.FindName('MicBtn').Add_Click($script:SlopMicAction)
+    $Target.FindName('HushBtn').Add_Click($script:SlopHushAction)
     $Target.FindName('SendBtn').Add_Click($script:SlopSendAction)
     $Target.FindName('StopBtn').Add_Click($script:SlopStopAction)
     $Target.FindName('InputBox').Add_TextChanged($script:SlopInputChangedAction)
     $Target.FindName('InputBox').Add_KeyDown($script:SlopInputKeyDownAction)
-    $tierCombo = $Target.FindName('DeckTierCombo')
-    if ($tierCombo) {
-        $tierCombo.Add_SelectionChanged({
-            param($s, $e)
-            if ($script:DeckModelUiUpdating) { return }
-            Update-SlopDeckModelUi
-            Invoke-SlopModelCatalogRefresh
-        })
-    }
-    $refreshButton = $Target.FindName('DeckModelRefreshButton')
-    if ($refreshButton) { $refreshButton.Add_Click({ Invoke-SlopModelCatalogRefresh -Force | Out-Null }) }
-    $saveButton = $Target.FindName('DeckModelSaveButton')
-    if ($saveButton) { $saveButton.Add_Click({ Save-SlopDeckModel | Out-Null }) }
 # Wire the back buttons and the three deletion buttons. The destination
 # panels exist only in the chat window, so the pet gets no such wiring.
 if (-not $Target.FindName('SettingsPanel')) { return }
@@ -3033,6 +2834,26 @@ $script:MicCapTimer = $null
 $script:VoiceBusy = $false
 $script:VoiceMaxSeconds = 30
 $script:VoiceQueue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
+$script:SpeechStream = $null
+$script:SlopRemindersPath = Join-Path (Get-SlopUserDataPath) 'reminders.json'
+$script:SlopReminders = @(Read-SlopReminders -Path $script:SlopRemindersPath)
+
+$script:ReminderTimer = [System.Windows.Threading.DispatcherTimer]::new()
+$script:ReminderTimer.Interval = [TimeSpan]::FromSeconds(30)
+$script:ReminderTimer.Add_Tick({
+    $due = @(Get-SlopDueReminders -Reminders $script:SlopReminders)
+    if ($due.Count -eq 0) { return }
+    $dueIds = @($due | ForEach-Object { $_.Id })
+    $script:SlopReminders = @($script:SlopReminders | Where-Object { $dueIds -notcontains $_.Id })
+    Write-SlopReminders -Path $script:SlopRemindersPath -Reminders $script:SlopReminders
+    foreach ($reminder in $due) {
+        $line = Format-SlopReminder -Reminder $reminder
+        Add-Bubble -Text $line -IsUser $false
+        Update-SlopActivityLog -Event 'reminder-due'
+        try { $script:TrayIcon.ShowBalloonTip(5000, 'Sloppy', $line, [System.Windows.Forms.ToolTipIcon]::Info) } catch { }
+    }
+})
+$script:ReminderTimer.Start()
 
 function Set-SlopMicUiState {
     param([ValidateSet('idle','recording','transcribing')][string]$State)
@@ -3106,6 +2927,7 @@ function Stop-SlopMicAndTranscribe {
         Set-SlopMicUiState -State idle
         return
     }
+    Update-SlopActivityLog -Event 'mic-stop' -Detail @{ bytes = (Get-Item -LiteralPath $wav).Length }
     Start-SlopVoiceTranscription -WavPath $wav
 }
 
@@ -3120,6 +2942,7 @@ $script:VoiceTimer.Add_Tick({
             # Voice text is plain text before it reaches the shared resolver.
             # Start-Stream already adds the user bubble; do not add it twice.
             $voiceText = $tok.Substring(9)
+            Update-SlopActivityLog -Event 'voice-transcript' -Detail @{ chars = $voiceText.Length }
             if (-not (Invoke-SlopShutdownRequest -Text $voiceText)) {
                 Start-Stream -UserText $voiceText
             }
@@ -3140,6 +2963,10 @@ $script:MicCapTimer.Add_Tick({
         Add-Bubble -Text "Recording stopped at the $($script:VoiceMaxSeconds)s limit." -IsUser $false
     }
 })
+
+$script:SlopHushAction = {
+    Stop-SlopSpeech
+}
 
 $script:SlopMicAction = {
     try {
@@ -3174,6 +3001,7 @@ public static class SlopWinMM {
         $script:MicCapTimer.Interval = [TimeSpan]::FromSeconds($script:VoiceMaxSeconds)
         $script:MicCapTimer.Start()
         Set-SlopMicUiState -State recording
+        Update-SlopActivityLog -Event 'mic-start'
     }
     catch {
         $script:MicRecording = $false
@@ -3241,6 +3069,7 @@ function Sync-SlopAutostart {
 }
 
 $script:SlopConfigResult = Read-SlopConfig
+$script:SlopDebugLogging = [bool]$script:SlopConfigResult.Config.debugLogging
 if ($script:SlopConfigResult.Ok -and -not $script:SlopConfigResult.Exists) {
     $onboarded = Show-SlopOnboarding -Config $script:SlopConfigResult.Config
     if ($null -eq $onboarded) {

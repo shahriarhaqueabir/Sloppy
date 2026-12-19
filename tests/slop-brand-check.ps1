@@ -210,6 +210,11 @@ Describe 'Sloppy brand audit artifacts' {
         . (Join-Path $script:root 'src/Slop.BrandAudit.ps1')
         $script:baselinePath = Join-Path $script:root 'tests/slop-brand-baseline.json'
         $script:reportPath = Join-Path $script:root 'docs/brand-audit.md'
+        # Opt-in re-baseline (like a snapshot update flag): any edit that shifts
+        # lines in a tracked surface invalidates the baseline. Set
+        # SLOP_BRAND_UPDATE=1 to regenerate, then review the diff.
+        $script:updating = ($env:SLOP_BRAND_UPDATE -eq '1')
+        if ($script:updating) { & (Join-Path $script:root 'tools/gen-brand-baseline.ps1') | Out-Null }
         $script:gate = Test-SlopBrandGate -Root $script:root -BaselinePath $script:baselinePath
     }
 
@@ -220,7 +225,7 @@ Describe 'Sloppy brand audit artifacts' {
     }
 
     It 'baselines every current finding with a reason and no hard failures' {
-        $script:gate.Ok | Should -BeTrue
+        $script:gate.Ok | Should -BeTrue -Because 'a stale baseline is refreshed with SLOP_BRAND_UPDATE=1 and a reviewed diff'
         @($script:gate.New).Count | Should -Be 0
         @($script:gate.MissingReason).Count | Should -Be 0
         @($script:gate.Errors).Count | Should -Be 0

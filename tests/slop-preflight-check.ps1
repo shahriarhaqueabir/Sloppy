@@ -42,6 +42,18 @@ Describe 'Slop preflight' {
         ($report.Errors -join '; ') | Should -Match 'whisperRuntimeFile'
     }
 
+    It 'warns when the Windows capture device is muted' {
+        $report = Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha256 $script:Hash `
+            -CaptureProbe { @{ Name = 'Fake Mic'; Muted = $true; Level = 0.5 } }
+        ($report.Lines -join "`n") | Should -Match "\[WARN\] microphone: 'Fake Mic' is MUTED"
+    }
+
+    It 'reports the capture device when it is usable' {
+        $report = Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha256 $script:Hash `
+            -CaptureProbe { @{ Name = 'Fake Mic'; Muted = $false; Level = 0.8 } }
+        ($report.Lines -join "`n") | Should -Match '\[OK\] microphone: Fake Mic'
+    }
+
     It 'reports a model hash mismatch' {
         $report = Invoke-SlopPreflight -InstallRoot $script:Root -ConfigPath $script:ConfigPath -ExpectedModelSha256 '0000000000000000000000000000000000000000'
         $report.Ok | Should -BeFalse

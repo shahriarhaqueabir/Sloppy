@@ -15,7 +15,10 @@ function Invoke-SlopPreflight {
     param(
         [string]$InstallRoot,
         [string]$ConfigPath,
-        [string]$ExpectedModelSha256
+        [string]$ExpectedModelSha256,
+        # Injectable so tests are machine-independent; the real probe reads
+        # the Windows capture endpoint.
+        [scriptblock]$CaptureProbe = { Get-SlopCaptureDeviceState }
     )
     $root = if ([string]::IsNullOrWhiteSpace($InstallRoot)) { Get-SlopAppRoot } else { [IO.Path]::GetFullPath($InstallRoot) }
     $cfgPath = if ([string]::IsNullOrWhiteSpace($ConfigPath)) { Get-SlopConfigPath } else { $ConfigPath }
@@ -69,6 +72,16 @@ function Invoke-SlopPreflight {
         else {
             $errors.Add($integrity.Reason)
             $lines.Add("[FAIL] Whisper model SHA-256: expected $($integrity.Expected), got $($integrity.Actual)")
+        }
+    }
+
+    $capture = & $CaptureProbe
+    if ($null -ne $capture) {
+        if ($capture.Muted) {
+            $lines.Add("[WARN] microphone: '$($capture.Name)' is MUTED at the Windows level - voice input records silence")
+        }
+        else {
+            $lines.Add("[OK] microphone: $($capture.Name), level $([int]([double]$capture.Level * 100))%")
         }
     }
 

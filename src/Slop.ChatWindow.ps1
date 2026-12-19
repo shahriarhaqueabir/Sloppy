@@ -414,29 +414,6 @@ function Get-SlopChatWindowXaml {
                   <TextBlock Text="Settings" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Model (deck)" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock x:Name="DeckModelRouteText" Text="Route: unset" Foreground="#DADAE2"
-                                 FontSize="10" TextWrapping="Wrap" Margin="0,0,0,4" IsHitTestVisible="False"/>
-                      <TextBlock Text="Brain tier" Foreground="#B8B8C0" FontSize="10" Margin="0,0,0,2"/>
-                      <ComboBox x:Name="DeckTierCombo" Style="{StaticResource SlopRoundComboBox}" Height="24" FontSize="11" Width="200"
-                                HorizontalAlignment="Left" Margin="0,0,0,4"
-                                ItemContainerStyle="{StaticResource SlopChatComboBoxItem}"/>
-                      <TextBlock Text="Model" Foreground="#B8B8C0" FontSize="10" Margin="0,0,0,2"/>
-                      <ComboBox x:Name="DeckModelCombo" Style="{StaticResource SlopRoundComboBox}" Height="24" FontSize="11" Width="220"
-                                HorizontalAlignment="Left" Margin="0,0,0,4"
-                                ItemContainerStyle="{StaticResource SlopChatComboBoxItem}"/>
-                      <Button x:Name="DeckModelRefreshButton" Content="Refresh models" Width="120" Height="24"
-                              FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                              BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                              AutomationProperties.Name="Refresh model catalog" Margin="0,0,0,4"/>
-                      <Button x:Name="DeckModelSaveButton" Content="Save model" Width="100" Height="24"
-                              FontSize="10" Background="#F24F46E5" Foreground="#FFFFFF"
-                              BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                              AutomationProperties.Name="Save deck model settings"/>
-                    </StackPanel>
-                  </Border>
-                  <Border Style="{StaticResource SlopBentoCard}">
-                    <StackPanel>
                       <TextBlock Text="Data location" Style="{StaticResource SlopBentoHeading}"/>
                       <TextBlock Text="Config location (read-only)" Foreground="#B8B8C0" FontSize="10" Margin="0,0,0,2"/>
                       <TextBlock x:Name="DeckDataPathText" Text="unavailable" Foreground="#93A4BD"
@@ -446,20 +423,37 @@ function Get-SlopChatWindowXaml {
 
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Companion" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock Text="Name, colour and personality are set in Customize." Foreground="#B8B8C0" FontSize="11"
-                                 TextWrapping="Wrap"/>
+                      <TextBlock Text="Voice" Style="{StaticResource SlopBentoHeading}"/>
+                      <CheckBox x:Name="VoiceEnabledCheck" Content="Voice input (local transcription, off by default)"
+                            Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,6"/>
+                      <CheckBox x:Name="SpeakRepliesCheck" Content="Speak replies aloud (local voice, off by default)"
+                            Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,6"/>
+                      <TextBlock Text="Speech voice" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
+                      <ComboBox x:Name="SpeechVoiceCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Margin="6,0,6,6" Width="180"
+                                HorizontalAlignment="Left"/>
+                      <TextBlock Text="Speech speed (-10 to 10)" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
+                      <TextBox x:Name="SpeechRateBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Width="80" Margin="6,0,6,6"
+                               HorizontalAlignment="Left" Padding="6,3" VerticalContentAlignment="Center"/>
+                  <TextBlock Text="Language" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
+                  <ComboBox x:Name="VoiceLanguageCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Margin="6,0,6,6" Width="140"
+                            HorizontalAlignment="Left"/>
+                  <TextBlock Text="Max seconds" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
+                  <TextBox x:Name="VoiceMaxSecondsBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Width="80" Margin="6,0,6,6"
+                           HorizontalAlignment="Left" Padding="6,3" VerticalContentAlignment="Center"/>
+                  <Button x:Name="VoiceRepairButton" Content="Repair voice" HorizontalAlignment="Left"
+                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"
+                          Background="#22FFFFFF" Foreground="#EAEAEA" Padding="10,4"/>
+                  <TextBlock x:Name="VoiceReadyText" Text="Whisper readiness: unknown" Foreground="#93A4BD"
+                             FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4"/>
                     </StackPanel>
                   </Border>
 
-                  <Border Style="{StaticResource SlopBentoCard}">
+                  <Border x:Name="BrainCard" Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
                       <TextBlock Text="Brain" Style="{StaticResource SlopBentoHeading}"/>
                       <TextBlock Text="Effective route" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
                       <TextBlock x:Name="SettingsRouteText" Foreground="#DADAE2" FontSize="11"
-                                 TextWrapping="Wrap" Margin="0,0,0,4"/>
-                      <TextBlock x:Name="BrainRouteText" Foreground="#DADAE2" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,2"/>
-                      <TextBlock x:Name="BrainEffectiveText" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                 TextWrapping="Wrap" Margin="0,0,0,6"/>
                       <TextBlock Text="Brain tier" Foreground="#B8B8C0" FontSize="10" Margin="0,0,0,2"/>
                       <ComboBox x:Name="BrainTypeCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Width="180" HorizontalAlignment="Left" Margin="0,0,0,6"/>
                       <Expander Header="Advanced" Foreground="#B8B8C0" FontSize="11" IsExpanded="False" Margin="0,0,0,4">
@@ -475,10 +469,6 @@ function Get-SlopChatWindowXaml {
                           <TextBlock Text="OpenCode agent id" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
                           <TextBox x:Name="SettingsAgentIdBox" Style="{StaticResource SlopInput}" Height="28" FontSize="11" IsReadOnly="True"
                                    Margin="0,0,0,8" Padding="6,4"/>
-                        </StackPanel>
-                      </Expander>
-                      <Expander Header="Advanced (brain)" Foreground="#B8B8C0" FontSize="11" IsExpanded="False" Margin="0,0,0,4">
-                        <StackPanel Margin="8,4,0,0">
                           <TextBlock Text="Provider" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
                           <TextBox x:Name="BrainProviderBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
                           <TextBlock Text="Endpoint URL (custom, loopback only)" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
@@ -501,25 +491,6 @@ function Get-SlopChatWindowXaml {
 
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Voice" Style="{StaticResource SlopBentoHeading}"/>
-                      <CheckBox x:Name="VoiceEnabledCheck" Content="Voice input (local transcription, off by default)"
-                            Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,6"/>
-                  <TextBlock Text="Language" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <ComboBox x:Name="VoiceLanguageCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Margin="6,0,6,6" Width="140"
-                            HorizontalAlignment="Left"/>
-                  <TextBlock Text="Max seconds" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <TextBox x:Name="VoiceMaxSecondsBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Width="80" Margin="6,0,6,6"
-                           HorizontalAlignment="Left" Padding="6,3" VerticalContentAlignment="Center"/>
-                  <Button x:Name="VoiceRepairButton" Content="Repair voice" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"
-                          Background="#22FFFFFF" Foreground="#EAEAEA" Padding="10,4"/>
-                  <TextBlock x:Name="VoiceReadyText" Text="Whisper readiness: unknown" Foreground="#93A4BD"
-                             FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                    </StackPanel>
-                  </Border>
-
-                  <Border Style="{StaticResource SlopBentoCard}">
-                    <StackPanel>
                       <Button x:Name="SettingsSaveButton" Content="Save" HorizontalAlignment="Left"
                               Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,6"
                               Background="#4F46E5" Foreground="White" Padding="10,4"/>
@@ -530,32 +501,9 @@ function Get-SlopChatWindowXaml {
 
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Chat appearance" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock Text="Extra transparency for the chat surfaces. 0 keeps the readable default."
-                                 Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                      <Grid>
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*"/>
-                          <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Slider x:Name="ChatTransparencySlider" Grid.Column="0" Minimum="0" Maximum="0.45"
-                                TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="ChatTransparencyValueText" Grid.Column="1" Text="0%" Foreground="#DADAE2"
-                                   FontSize="10" Width="34" TextAlignment="Right" VerticalAlignment="Center"/>
-                      </Grid>
-                      <Button x:Name="ChatTransparencySaveButton" Content="Save appearance" HorizontalAlignment="Left"
-                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,6,0,0"
-                              Background="#F2263348" Foreground="#EAEAEA" Padding="10,4"/>
-                    </StackPanel>
-                  </Border>
-
-                  <Border Style="{StaticResource SlopBentoCard}">
-                    <StackPanel>
                       <TextBlock Text="Startup behaviour" Style="{StaticResource SlopBentoHeading}"/>
                       <Button x:Name="AutostartButton" Content="Autostart: Off" HorizontalAlignment="Left"
                               Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,8"/>
-                      <TextBlock Text="Data location: {app}\data (inside the folder you chose during setup)" Foreground="#93A4BD" FontSize="11"
-                                 TextWrapping="Wrap" Margin="0,0,0,8"/>
                       <TextBlock x:Name="AboutText" Text="About and version" Foreground="#93A4BD"
                                  FontSize="11" TextWrapping="Wrap" Margin="0"/>
                       <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
@@ -572,6 +520,8 @@ function Get-SlopChatWindowXaml {
                     <StackPanel>
                       <Expander Header="Advanced / developer" Foreground="#B8B8C0" FontSize="11" IsExpanded="False">
                         <StackPanel>
+                          <CheckBox x:Name="DebugLoggingCheck" Content="Log activity for debugging (data\activity.jsonl)"
+                                    Foreground="#B8B8C0" FontSize="11" Margin="6,6,0,4"/>
                           <StackPanel x:Name="AdvancedStack" Margin="6,4,6,0"/>
                           <TextBox x:Name="DeckUnderHoodText" IsReadOnly="True" IsReadOnlyCaretVisible="True"
                                    AcceptsReturn="True" TextWrapping="Wrap" Height="140" FontSize="10"
@@ -618,6 +568,26 @@ function Get-SlopChatWindowXaml {
                                  TextWrapping="Wrap" Margin="0,0,0,4"/>
                       <TextBox x:Name="CustomizePersonaBox" Style="{StaticResource SlopInput}" Height="110" FontSize="10" AcceptsReturn="True"
                                TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="6,4"/>
+                    </StackPanel>
+                  </Border>
+                  <Border Style="{StaticResource SlopBentoCard}">
+                    <StackPanel>
+                      <TextBlock Text="Chat appearance" Style="{StaticResource SlopBentoHeading}"/>
+                      <TextBlock Text="Extra transparency for the chat surfaces. 0 keeps the readable default."
+                                 Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Slider x:Name="ChatTransparencySlider" Grid.Column="0" Minimum="0" Maximum="0.45"
+                                TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ChatTransparencyValueText" Grid.Column="1" Text="0%" Foreground="#DADAE2"
+                                   FontSize="10" Width="34" TextAlignment="Right" VerticalAlignment="Center"/>
+                      </Grid>
+                      <Button x:Name="ChatTransparencySaveButton" Content="Save appearance" HorizontalAlignment="Left"
+                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,6,0,0"
+                              Background="#F2263348" Foreground="#EAEAEA" Padding="10,4"/>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">
@@ -702,6 +672,7 @@ function Get-SlopChatWindowXaml {
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
           <TextBox x:Name="InputBox" Height="28" FontSize="12" Padding="7,4"
                    Background="#F2263348" Foreground="#EAEAEA" BorderBrush="#33FFFFFF"
@@ -721,6 +692,10 @@ function Get-SlopChatWindowXaml {
                   Margin="6,0,0,0" Visibility="Collapsed" Background="#F2263348"
                   Foreground="#EAEAEA" BorderBrush="#55FFFFFF" BorderThickness="1"
                   Cursor="Hand" AutomationProperties.Name="Stop request"/>
+          <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Width="34" Height="28"
+                  Margin="6,0,0,0" Background="#F2263348" Foreground="#EAEAEA"
+                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+                  AutomationProperties.Name="Stop speaking"/>
         </Grid>
       </StackPanel>
     </Border>

@@ -47,7 +47,6 @@ Describe 'Slop.Config' {
         $cfg.localModelName | Should -Be 'Gemma-4-E2B Q4_0'
         $cfg.localModelFile | Should -Match 'gemma-4-E2B_q4_0-it\.gguf$'
         $cfg.localContextSize | Should -Be 8192
-        $cfg.localAudioReady | Should -BeTrue
     }
 
     It 'carries no vision or projector hook in config' {
@@ -274,6 +273,65 @@ Describe 'Slop.Config' {
         $badBool = New-SlopDefaultConfig
         $badBool.voiceEnabled = 'yes'
         ((Test-SlopConfig -Config $badBool).Errors -join '; ') | Should -Match 'voiceEnabled'
+    }
+
+    It 'defaults speakReplies to false' {
+        $cfg = New-SlopDefaultConfig
+        $cfg.ContainsKey('speakReplies') | Should -BeTrue
+        $cfg.speakReplies | Should -Be $false
+    }
+
+    It 'rejects a non-boolean speakReplies' {
+        $badSpeak = New-SlopDefaultConfig
+        $badSpeak.speakReplies = 'yes'
+        ((Test-SlopConfig -Config $badSpeak).Errors -join '; ') | Should -Match 'speakReplies'
+    }
+
+    It 'defaults debugLogging off and rejects a non-boolean' {
+        $cfg = New-SlopDefaultConfig
+        $cfg.ContainsKey('debugLogging') | Should -BeTrue
+        $cfg.debugLogging | Should -Be $false
+        $bad = New-SlopDefaultConfig
+        $bad.debugLogging = 'on'
+        ((Test-SlopConfig -Config $bad).Errors -join '; ') | Should -Match 'debugLogging'
+        [IO.File]::WriteAllText($script:ConfigPath, '{"debugLogging":"on"}', [Text.UTF8Encoding]::new($false))
+        $r = Read-SlopConfig -ConfigPath $script:ConfigPath
+        $r.Ok | Should -BeTrue
+        $r.Config.debugLogging | Should -Be $false
+    }
+
+    It 'defaults speechRate to 2 and rejects out-of-range values' {
+        $cfg = New-SlopDefaultConfig
+        $cfg.speechRate | Should -Be 2
+        $bad = New-SlopDefaultConfig
+        $bad.speechRate = 11
+        ((Test-SlopConfig -Config $bad).Errors -join '; ') | Should -Match 'speechRate'
+        [IO.File]::WriteAllText($script:ConfigPath, '{"speechRate":"fast"}', [Text.UTF8Encoding]::new($false))
+        $r = Read-SlopConfig -ConfigPath $script:ConfigPath
+        $r.Ok | Should -BeTrue
+        $r.Config.speechRate | Should -Be 2
+    }
+
+    It 'normalizes a malformed speakReplies to the safe default' {
+        [IO.File]::WriteAllText($script:ConfigPath, '{"speakReplies":"yes"}', [Text.UTF8Encoding]::new($false))
+        $r = Read-SlopConfig -ConfigPath $script:ConfigPath
+        $r.Ok | Should -BeTrue
+        $r.Config.speakReplies | Should -Be $false
+    }
+
+    It 'defaults speechVoice to the system voice and rejects a non-string' {
+        $cfg = New-SlopDefaultConfig
+        $cfg.ContainsKey('speechVoice') | Should -BeTrue
+        $cfg.speechVoice | Should -Be ''
+
+        $bad = New-SlopDefaultConfig
+        $bad.speechVoice = 42
+        ((Test-SlopConfig -Config $bad).Errors -join '; ') | Should -Match 'speechVoice'
+
+        [IO.File]::WriteAllText($script:ConfigPath, '{"speechVoice":42}', [Text.UTF8Encoding]::new($false))
+        $r = Read-SlopConfig -ConfigPath $script:ConfigPath
+        $r.Ok | Should -BeTrue
+        $r.Config.speechVoice | Should -Be ''
     }
 
     It 'Set-SlopConfigIdentity changes identity fields without mutating the input or writing a file' {

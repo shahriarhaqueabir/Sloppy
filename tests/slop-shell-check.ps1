@@ -22,16 +22,16 @@ $m = [regex]::Match($src, '\$xaml = @''\r?\n(?<xaml>.*?)\r?\n''@', 'Singleline')
 Assert-True $m.Success 'XAML here-string found'
 if ($m.Success) {
     $w = [System.Windows.Markup.XamlReader]::Parse($m.Groups['xaml'].Value)
-    foreach ($name in @('BodyPath','HeadHighlight','Frame','SettingsDot','PinDot','CloseDot','ControlDots','ChatScroll','ChatStack','InputBox','MicBtn','StatusDot','ResizeGrip','PeaCanvas','GroundShadow','ShortcutsStrip','RouteBadge')) {
+    foreach ($name in @('BodyPath','HeadHighlight','Frame','SettingsDot','PinDot','CloseDot','ControlDots','ChatScroll','ChatStack','InputBox','MicBtn','HushBtn','StatusDot','ResizeGrip','PeaCanvas','GroundShadow','RouteBadge')) {
         Assert-True ($null -ne $w.FindName($name)) "XAML element $name exists"
     }
     # Four quiet destinations: each panel and its read-only views must exist.
     . (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1')
     $cw = [System.Windows.Markup.XamlReader]::Parse((Get-SlopChatWindowXaml))
     Assert-True ($null -eq $w.FindName('SettingsPanel')) 'pet XAML no longer hosts the destination panels'
-    foreach ($name in @('SettingsPanel','CustomizePanel','PrivacyPanel','AdvancedStack',
+    foreach ($name in @('SettingsPanel','CustomizePanel','PrivacyPanel','BrainCard','AdvancedStack',
                         'PrivacyRouteText','PrivacyTermsLink','PrivacyConversationCopy','PrivacySessionCopy','PrivacyLocalDataCopy',
-                        'VoiceEnabledCheck','VoiceLanguageCombo','VoiceMaxSecondsBox','VoiceRepairButton','VoiceReadyText')) {
+                        'VoiceEnabledCheck','SpeakRepliesCheck','VoiceLanguageCombo','VoiceMaxSecondsBox','VoiceRepairButton','VoiceReadyText')) {
         Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
     }
     foreach ($name in @(
@@ -56,8 +56,29 @@ if ($m.Success) {
         Assert-True (($null -ne $w.FindName($name)) -or ($null -ne $cw.FindName($name))) "FindName('$name') resolves in a XAML surface"
     }
     Assert-True ($src -match 'function Set-SlopDestinationStatus') 'visible per-page status helper exists'
+    Assert-True ($src -match "Brain\s*=\s*'SettingsPanel'") 'the Brain deck section opens the Settings page'
     Assert-True ($src -match 'Get-SlopDestinationContract -Name \$Name') 'status helper resolves IDs from the contract map'
     Assert-True ($src -match 'Set-SlopDestinationStatus -Name \$Name -Text') 'opening a destination clears its status'
+    # Voice output hooks: speak only completed sentences, and stop on send/exit.
+    Assert-True ($src -match 'function Start-Stream[\s\S]{0,800}?Stop-SlopSpeech') 'Start-Stream stops running speech'
+    Assert-True ($src -match 'try \{\s*foreach \(\$sentence in Add-SlopSpeechChunk') 'streaming speech is failure-isolated'
+    Assert-True ($src -match 'try \{\s*if \(\$script:SlopConfigResult\.Config\.speakReplies\) \{\s*\$tail = Complete-SlopSpeechStream') 'speech tail is failure-isolated'
+    Assert-True ($src -match 'function Invoke-SlopExit\s*\{\r?\n\s*Close-SlopSpeech') 'exit closes speech'
+    # Reminders: text command intercepted before the brain, due-check on a timer.
+    Assert-True ($src -match 'Slop\.Reminders\.ps1') 'reminders module is loaded'
+    Assert-True ($src -match 'Resolve-SlopReminderRequest -Text \$text') 'send path intercepts reminder requests'
+    Assert-True ($src -match '\$script:ReminderTimer\.Start\(\)') 'reminder due-check timer starts'
+    # Activity log: the local event trail that lets a debugging session see
+    # what the app did instead of guessing from bubbles.
+    foreach ($event in @('send','mic-start','mic-stop','voice-transcript','reply-done','settings-saved','brain-saved','reminder-set','reminder-due')) {
+        Assert-True ($src -match ('Update-SlopActivityLog -Event ''' + $event + '''')) "activity event '$event' is logged"
+    }
+    Assert-True ($src -match "DebugLoggingCheck") 'the debug logging toggle is wired'
+    Assert-True ($src -match '\$script:SlopDebugLogging = \[bool\]\$cfg\.debugLogging') 'the debug logging flag follows config'
+    Assert-True ($null -ne $w.FindName('HushBtn')) 'pet composer has a hush button'
+    Assert-True ($null -ne $cw.FindName('HushBtn')) 'chat composer has a hush button'
+    Assert-True ($src -match 'HushBtn''\)\.Add_Click\(\$script:SlopHushAction') 'hush button is wired'
+    Assert-True ($src -match '\$script:SlopHushAction = \{\s*Stop-SlopSpeech\s*\}') 'hush stops speech'
     Assert-True ($src -match 'function Update-SlopIdentityFromConfig') 'identity refresh has a reusable helper'
     Assert-True ($src -match 'Get-SlopEffectiveOpenCodeBaseUrl[\s\S]{0,400}Update-SlopIdentityFromConfig') 'identity refresh is called at startup'
     Assert-True ($src -match 'function Save-SlopCustomize') 'Customize has a save handler'
@@ -325,8 +346,7 @@ Assert-True ($src -match '\[System\.Windows\.MessageBox\]::Show\(''Exit Sloppy\?
 Assert-True ($src -notmatch '\$script:ChatDeckOpen = \(\$Mode -eq ''Full''\)') 'entering Full does not force the deck over the conversation'
 Assert-True ($src -match 'if \(\$result\.ShouldShutdown\) \{\s*Invoke-SlopExit') 'the shutdown phrase uses the shared exit'
 Assert-True ($src -notmatch 'ChatModeButton') 'no stale header-button references remain'
-Assert-True ($src -match 'function Add-SlopDestinationButtons') 'destination buttons come from one helper'
-Assert-True ($src -match 'Add-SlopDestinationButtons -Strip \$ShortcutsStrip') 'pet strip is populated at startup'
+Assert-True ($src -notmatch 'Add-SlopDestinationButtons') 'the composer strip no longer duplicates the deck tabs'
 Assert-True ($src -match '''DeckCustomizeButton''[\s\S]{0,600}Set-SlopControlDeckSection') 'deck buttons select deck sections'
 Assert-True ($src -match 'Resolve-SlopOrbCommand') 'the orb preview commands are wired'
 Assert-True ($src -match 'function Set-SlopToolsStatus') 'tool switch status has its own writer'

@@ -69,6 +69,14 @@ Describe 'Slop.Route' {
         $json | Should -Not -Match 'sk-[A-Za-z0-9]{8,}|Bearer\s+[A-Za-z0-9]'
     }
 
+    It 'derives the provider from a canonical model reference' {
+        # Switching to Tier 2 stores model='opencode/big-pickle' but may leave
+        # provider empty; the canonical prefix is authoritative then.
+        Resolve-SlopRouteProvider -Provider '' -Model 'opencode/big-pickle' | Should -Be 'opencode'
+        Resolve-SlopRouteProvider -Provider 'chosen' -Model 'opencode/big-pickle' | Should -Be 'chosen'
+        Resolve-SlopRouteProvider -Provider '' -Model 'bare-model' | Should -Be ''
+    }
+
     It 'plans a custom route without starting the bundled model' {
         $plan = Get-SlopRoutePlan -Config @{
             brain='custom'; endpointUrl='http://127.0.0.1:11434/'; model='qwen3:8b'
@@ -157,6 +165,7 @@ Describe 'Slop.Route' {
             $plan.AdapterArgs.ToolPolicy.AllowExternal | Should -BeFalse
             $body.messages[0].content | Should -Match 'Tools available this turn: search_files, read_file, list_dir'
             $body.messages[0].content | Should -Match 'Never invent file contents'
+            $body.messages[0].content | Should -Match 'Example: '
 
             $off = @{ workspaceFiles=$false; webAccess=$false; shellCommands=$false
                       skillsPlugins=$false; subagentsTasks=$false; externalFolders=$false }

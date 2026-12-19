@@ -247,13 +247,9 @@ Describe 'Slop transparent chat window contract' {
         }
     }
 
-    It 'exposes Model and read-only Data cards, and the folded Brain controls, in the deck Settings section' {
+    It 'exposes the read-only Data card and the Brain picks in the deck panels' {
         $xaml = Get-SlopChatWindowXaml
-        foreach ($name in @('DeckTierCombo',
-                            'DeckModelCombo','DeckModelRefreshButton','DeckModelRouteText',
-                            'DeckModelSaveButton','DeckDataPathText')) {
-            $xaml | Should -Match ([regex]::Escape('x:Name="' + $name + '"'))
-        }
+        $xaml | Should -Match ([regex]::Escape('x:Name="DeckDataPathText"'))
         $xaml | Should -Not -Match 'x:Name="DeckModelBox"'
         $xaml | Should -Not -Match 'DeckCopyButton|DeckOpenFolderButton|DeckMoveDataButton'
         $xaml | Should -Match 'x:Name="BrainTypeCombo"'

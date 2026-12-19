@@ -15,26 +15,9 @@ if (Test-Path $tourPath) {
     $tour = Get-Content $tourPath -Raw | ConvertFrom-Json
     Assert-True ($tour.steps.Count -eq 18) 'tour has 18 steps'
 
-    # Expected text at each anchored line. A stale anchor usually lands on a
-    # blank line or a brace; these fragments make that fail loudly.
-    $expected = @{
-        1  = 'Status: accepted'
-        3  = 'Add-Type -AssemblyName PresentationFramework'
-        4  = 'function New-SlopMotionState'
-        5  = 'function Get-SlopIdleAction'
-        6  = 'public sealed class SlopFrame'
-        7  = 'void Build()'
-        8  = 'function New-SlopFaceLayer'
-        9  = 'function New-SlopRequestState'
-        10 = 'function Test-SlopOpenCodeConfig'
-        11 = 'function Start-Stream'
-        12 = 'function Add-SlopApprovalCard'
-        13 = 'function Request-StopStream'
-        14 = 'function Invoke-SlopSenseScan'
-        15 = 'function Expand-Chat'
-        16 = 'MotionTimer'
-        17 = 'function Apply-SlopMotion'
-    }
+    # Expected text at each anchored line, shared with tools/refresh-tour-anchors.ps1
+    # so the map can never drift between the check and the refresher.
+    $expected = Get-Content (Join-Path $root 'tests/slop-tour-anchors.json') -Raw | ConvertFrom-Json -AsHashtable
 
     $i = 0
     foreach ($step in $tour.steps) {
@@ -57,9 +40,15 @@ if (Test-Path $tourPath) {
         if (-not $inRange) { continue }
 
         $text = $lines[$n - 1].Trim()
-        $want = $expected[$i]
+        $want = $expected[[string]$i]
         if ($want) {
-            Assert-True ($text -match [regex]::Escape($want)) "step $i anchors '$want' ($($step.file):$n :: $text)"
+            # Content is the source of truth; the stored line is only a hint.
+            # Stale anchors name the refresher instead of costing a manual hunt.
+            $matches = @(for ($k = 0; $k -lt $lines.Count; $k++) { if ($lines[$k].Contains($want)) { $k + 1 } })
+            Assert-True ($matches.Count -gt 0) "step $i anchor text exists in $($step.file): '$want'"
+            if ($matches.Count -gt 0) {
+                Assert-True ($n -eq $matches[0]) "step $i anchor is current ($($step.file): stored $n, content at $($matches[0]) - run tools/refresh-tour-anchors.ps1)"
+            }
         } else {
             Assert-True ($text -notin @('', '{', '}')) "step $i anchor is substantive ($($step.file):$n :: $text)"
         }

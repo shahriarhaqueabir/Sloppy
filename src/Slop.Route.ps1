@@ -28,6 +28,14 @@ function Resolve-SlopEffectiveModel {
     return [string]$Config.model
 }
 
+function Resolve-SlopRouteProvider {
+    # The canonical model reference carries the provider; an explicit choice wins.
+    param([AllowEmptyString()][string]$Provider, [AllowEmptyString()][string]$Model)
+    if (-not [string]::IsNullOrWhiteSpace($Provider)) { return [string]$Provider }
+    if ([string]$Model -match '^(?<p>[^/#]+)/') { return $Matches['p'] }
+    return ''
+}
+
 function Get-SlopRouteBadge {
     param(
         [Parameter(Mandatory)][string]$Kind,
@@ -68,7 +76,7 @@ function Get-SlopRoutePlan {
     $catalog = Get-SlopRouteCatalog
     $agent = if ($Config.agent) { $Config.agent } else { @{} }
     $model = Resolve-SlopEffectiveModel -Agent $agent -Config $Config
-    $provider = [string]$Config.provider
+    $provider = Resolve-SlopRouteProvider -Provider ([string]$Config.provider) -Model $model
 
     if ($kind -eq 'custom') {
         $lifecyclePath = Join-Path $ScriptRootPath 'Slop.Lifecycle.ps1'
@@ -147,7 +155,8 @@ function Get-SlopRoutePlan {
     # hallucinating tools the switches turned off.
     $toolLine = if (@($toolDefs).Count -gt 0) {
         'Tools available this turn: ' + (@($toolDefs | ForEach-Object { $_.function.name }) -join ', ') +
-            '. Call only these; never invent a tool. Never invent file contents: call read_file before quoting a file.'
+            '. Call only these; never invent a tool. Never invent file contents: call read_file before quoting a file.' +
+            ' Example: human asks "what is in C:\notes.txt?" -> call read_file {"path": "C:\notes.txt"} -> answer from the result.'
     } else {
         'No tools are available this turn. Answer in text and say plainly when you cannot inspect files.'
     }
