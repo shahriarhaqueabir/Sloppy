@@ -170,7 +170,6 @@ function New-SlopDefaultConfig {
         localModelName    = 'Gemma-4-E2B Q4_0'
         localModelFile    = 'runtime\models\gemma-4-E2B_q4_0-it.gguf'
         localContextSize  = 8192
-        localAudioReady   = $true
 
         # Tier 1 voice input, opt-in and local only.
         voiceEnabled      = $false
@@ -341,7 +340,6 @@ function Test-SlopConfig {
     if (([string]$Config.localModelName).Length -gt 120) { $errors.Add('localModelName is too long') }
     if (([string]$Config.localModelFile).Length -gt 260) { $errors.Add('localModelFile is too long') }
     if (@(8192, 16384, 32768) -notcontains [int]$Config.localContextSize) { $errors.Add('localContextSize must be 8192, 16384, or 32768') }
-    if ($Config.localAudioReady -isnot [bool]) { $errors.Add('localAudioReady must be a boolean') }
     if ($Config.voiceEnabled -isnot [bool]) { $errors.Add('voiceEnabled must be a boolean') }
     if ([string]::IsNullOrWhiteSpace([string]$Config.whisperRuntimeFile) -or ([string]$Config.whisperRuntimeFile).Length -gt 260) {
         $errors.Add('whisperRuntimeFile must be 1-260 characters')
@@ -416,7 +414,6 @@ function Read-SlopConfig {
     # normalize invalid enum/bool values to safe defaults.
     $allowedLocalCtx = @(8192, 16384, 32768)
     if ($allowedLocalCtx -notcontains [int]$cfg.localContextSize) { $cfg.localContextSize = 8192 }
-    $cfg.localAudioReady = [bool]$cfg.localAudioReady
     if ([string]::IsNullOrWhiteSpace([string]$cfg.localModelName)) { $cfg.localModelName = $defaults.localModelName }
     if ([string]::IsNullOrWhiteSpace([string]$cfg.localModelFile)) { $cfg.localModelFile = $defaults.localModelFile }
     # Tier 2 with a blank model is observed real-world drift: coerce to the tier

@@ -22,7 +22,7 @@ $m = [regex]::Match($src, '\$xaml = @''\r?\n(?<xaml>.*?)\r?\n''@', 'Singleline')
 Assert-True $m.Success 'XAML here-string found'
 if ($m.Success) {
     $w = [System.Windows.Markup.XamlReader]::Parse($m.Groups['xaml'].Value)
-    foreach ($name in @('BodyPath','HeadHighlight','Frame','SettingsDot','PinDot','CloseDot','ControlDots','ChatScroll','ChatStack','InputBox','MicBtn','HushBtn','StatusDot','ResizeGrip','PeaCanvas','GroundShadow','ShortcutsStrip','RouteBadge')) {
+    foreach ($name in @('BodyPath','HeadHighlight','Frame','SettingsDot','PinDot','CloseDot','ControlDots','ChatScroll','ChatStack','InputBox','MicBtn','HushBtn','StatusDot','ResizeGrip','PeaCanvas','GroundShadow','RouteBadge')) {
         Assert-True ($null -ne $w.FindName($name)) "XAML element $name exists"
     }
     # Four quiet destinations: each panel and its read-only views must exist.
@@ -339,8 +339,7 @@ Assert-True ($src -match '\[System\.Windows\.MessageBox\]::Show\(''Exit Sloppy\?
 Assert-True ($src -notmatch '\$script:ChatDeckOpen = \(\$Mode -eq ''Full''\)') 'entering Full does not force the deck over the conversation'
 Assert-True ($src -match 'if \(\$result\.ShouldShutdown\) \{\s*Invoke-SlopExit') 'the shutdown phrase uses the shared exit'
 Assert-True ($src -notmatch 'ChatModeButton') 'no stale header-button references remain'
-Assert-True ($src -match 'function Add-SlopDestinationButtons') 'destination buttons come from one helper'
-Assert-True ($src -match 'Add-SlopDestinationButtons -Strip \$ShortcutsStrip') 'pet strip is populated at startup'
+Assert-True ($src -notmatch 'Add-SlopDestinationButtons') 'the composer strip no longer duplicates the deck tabs'
 Assert-True ($src -match '''DeckCustomizeButton''[\s\S]{0,600}Set-SlopControlDeckSection') 'deck buttons select deck sections'
 Assert-True ($src -match 'Resolve-SlopOrbCommand') 'the orb preview commands are wired'
 Assert-True ($src -match 'function Set-SlopToolsStatus') 'tool switch status has its own writer'

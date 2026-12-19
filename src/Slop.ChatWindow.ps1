@@ -463,8 +463,6 @@ function Get-SlopChatWindowXaml {
                       <TextBlock Text="Startup behaviour" Style="{StaticResource SlopBentoHeading}"/>
                       <Button x:Name="AutostartButton" Content="Autostart: Off" HorizontalAlignment="Left"
                               Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,8"/>
-                      <TextBlock Text="Data location: {app}\data (inside the folder you chose during setup)" Foreground="#93A4BD" FontSize="11"
-                                 TextWrapping="Wrap" Margin="0,0,0,8"/>
                       <TextBlock x:Name="AboutText" Text="About and version" Foreground="#93A4BD"
                                  FontSize="11" TextWrapping="Wrap" Margin="0"/>
                       <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
@@ -501,35 +499,10 @@ function Get-SlopChatWindowXaml {
                   <TextBlock Text="Brain" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Model (deck)" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock x:Name="DeckModelRouteText" Text="Route: unset" Foreground="#DADAE2"
-                                 FontSize="10" TextWrapping="Wrap" Margin="0,0,0,4" IsHitTestVisible="False"/>
-                      <TextBlock Text="Brain tier" Foreground="#B8B8C0" FontSize="10" Margin="0,0,0,2"/>
-                      <ComboBox x:Name="DeckTierCombo" Style="{StaticResource SlopRoundComboBox}" Height="24" FontSize="11" Width="200"
-                                HorizontalAlignment="Left" Margin="0,0,0,4"
-                                ItemContainerStyle="{StaticResource SlopChatComboBoxItem}"/>
-                      <TextBlock Text="Model" Foreground="#B8B8C0" FontSize="10" Margin="0,0,0,2"/>
-                      <ComboBox x:Name="DeckModelCombo" Style="{StaticResource SlopRoundComboBox}" Height="24" FontSize="11" Width="220"
-                                HorizontalAlignment="Left" Margin="0,0,0,4"
-                                ItemContainerStyle="{StaticResource SlopChatComboBoxItem}"/>
-                      <Button x:Name="DeckModelRefreshButton" Content="Refresh models" Width="120" Height="24"
-                              FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                              BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                              AutomationProperties.Name="Refresh model catalog" Margin="0,0,0,4"/>
-                      <Button x:Name="DeckModelSaveButton" Content="Save model" Width="100" Height="24"
-                              FontSize="10" Background="#F24F46E5" Foreground="#FFFFFF"
-                              BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                              AutomationProperties.Name="Save deck model settings"/>
-                    </StackPanel>
-                  </Border>
-                  <Border Style="{StaticResource SlopBentoCard}">
-                    <StackPanel>
                       <TextBlock Text="Where answers come from" Style="{StaticResource SlopBentoHeading}"/>
                       <TextBlock Text="Effective route" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
                       <TextBlock x:Name="SettingsRouteText" Foreground="#DADAE2" FontSize="11"
-                                 TextWrapping="Wrap" Margin="0,0,0,4"/>
-                      <TextBlock x:Name="BrainRouteText" Foreground="#DADAE2" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,2"/>
-                      <TextBlock x:Name="BrainEffectiveText" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                 TextWrapping="Wrap" Margin="0,0,0,6"/>
                       <TextBlock Text="Brain tier" Foreground="#B8B8C0" FontSize="10" Margin="0,0,0,2"/>
                       <ComboBox x:Name="BrainTypeCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Width="180" HorizontalAlignment="Left" Margin="0,0,0,6"/>
                       <Expander Header="Advanced" Foreground="#B8B8C0" FontSize="11" IsExpanded="False" Margin="0,0,0,4">

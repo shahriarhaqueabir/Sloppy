@@ -58,11 +58,18 @@ Describe 'Slop information architecture' {
         $save | Should -Match '\$cfg\.voiceMaxSeconds\s*=\s*\$seconds'
     }
 
+    It 'Brain has one tier picker, one model picker and one route line' {
+        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        ([regex]::Matches($brain, 'x:Name="(BrainTypeCombo|DeckTierCombo)"')).Count | Should -Be 1
+        ([regex]::Matches($brain, 'x:Name="(BrainModelBox|DeckModelCombo)"')).Count | Should -Be 1
+        ([regex]::Matches($brain, 'x:Name="(\w*RouteText|\w*EffectiveText)"')).Count | Should -Be 1
+    }
+
     It 'Brain leads with the effective route and the model picker' {
         $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
         $brain | Should -Match 'x:Name="SettingsRouteText"'
         $brain | Should -Match 'x:Name="BrainTypeCombo"'
-        $brain | Should -Match 'x:Name="DeckModelCombo"'
+        $brain | Should -Match 'x:Name="BrainModelBox"'
         $brain.IndexOf('x:Name="SettingsRouteText"') | Should -BeLessThan $brain.IndexOf('x:Name="BrainTypeCombo"')
     }
 
