@@ -124,7 +124,8 @@ function New-SlopChatRequestBody {
         model       = 'sloppy'
         messages    = $messages.ToArray()
         stream      = $true
-        temperature = 0.4
+        # A tool turn needs precision, not personality.
+        temperature = if (@($Tools).Count -gt 0) { 0.2 } else { 0.4 }
         max_tokens  = $MaxTokens
     }
     if (@($Tools).Count -gt 0) { $result.tools = @($Tools) }

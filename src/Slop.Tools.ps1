@@ -635,7 +635,13 @@ function Invoke-SlopToolLoop {
             }
         }
         if (@($activeTools).Count -eq 0 -or $tcs.Count -eq 0) {
-            if (-not $retriedForTool -and $looksLikeLookup -and @($executed).Count -eq 0 -and @($activeTools).Count -gt 0) {
+            # A 2B model fabricates file contents when asked or even when not:
+            # retry once when the answer quotes a file or an absolute path but
+            # no tool ran, whatever the question looked like.
+            $looksFabricated = @($executed).Count -eq 0 -and (
+                $content -match '(?i)\b(contents? of|first line|file says|the file (is|contains))\b' -or
+                $content -match '[A-Za-z]:\\')
+            if (-not $retriedForTool -and ($looksLikeLookup -or $looksFabricated) -and @($executed).Count -eq 0 -and @($activeTools).Count -gt 0) {
                 $retriedForTool = $true
                 $msgs.Add(@{ role = 'user'; content = '[reminder from the app: if this needs file contents, a folder listing or machine state, call the tool now with the exact path the human gave. Never invent file contents.]' }) | Out-Null
                 continue

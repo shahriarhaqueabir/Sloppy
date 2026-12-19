@@ -427,6 +427,21 @@ Describe 'Invoke-SlopToolLoop' {
         $script:passes | Should -Be 2
     }
 
+    It 'retries once when a reply quotes file contents without any tool call' {
+        $script:passes = 0
+        $rf = { param($Messages, $Tools)
+            $script:passes++
+            if ($script:passes -eq 1) { return @{ Content = 'The first line of C:\temp\x.txt is hello world'; ToolCalls = @() } }
+            $reminder = @($Messages | Where-Object { $_.role -eq 'user' -and [string]$_.content -match 'reminder' }).Count
+            if ($reminder -lt 1) { throw 'no corrective reminder in the retry' }
+            return @{ Content = 'I did not actually look at the file.'; ToolCalls = @() }
+        }
+        $r = Invoke-SlopToolLoop -Messages @(@{ role = 'user'; content = 'summarize the notes' }) `
+            -Tools @(Get-SlopTier1ToolDefinitions) -RequestFn $rf
+        $r.Text | Should -Be 'I did not actually look at the file.'
+        $script:passes | Should -Be 2
+    }
+
     It 'executes tool calls, feeds results back, ends on text' {
         $script:calls = 0
         $rf = { param($Messages, $Tools)
