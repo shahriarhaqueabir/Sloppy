@@ -9,6 +9,14 @@
 [![Release](https://img.shields.io/github/v/release/shahriarhaqueabir/Sloppy)](https://github.com/shahriarhaqueabir/Sloppy/releases)
 [![PowerShell](https://img.shields.io/badge/PowerShell-7.6+-0078D4?logo=powershell&logoColor=white)](#)
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)](#)
+[![Stars](https://img.shields.io/github/stars/shahriarhaqueabir/Sloppy?logo=github)](https://github.com/shahriarhaqueabir/Sloppy/stargazers)
+[![Issues](https://img.shields.io/github/issues/shahriarhaqueabir/Sloppy)](https://github.com/shahriarhaqueabir/Sloppy/issues)
+[![Last commit](https://img.shields.io/github/last-commit/shahriarhaqueabir/Sloppy)](https://github.com/shahriarhaqueabir/Sloppy/commits/main)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![UI: WPF](https://img.shields.io/badge/UI-WPF-512BD4?logo=dotnet&logoColor=white)](#)
+[![Site](https://img.shields.io/badge/Site-live-4F46E5)](https://shahriarhaqueabir.github.io/Sloppy/)
+
+[Portfolio](https://shahriarhaqueabirportfolio.vercel.app/) · [Blog](https://shahriarhaque.hashnode.dev/) · [GitHub](https://github.com/shahriarhaqueabir) · [LinkedIn](https://www.linkedin.com/in/shahriarhaqueabir) · [DEV](https://dev.to/shahriarhaqueabir)
 
 ## Meet Sloppy
 
