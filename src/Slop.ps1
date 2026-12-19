@@ -752,7 +752,7 @@ function Set-SlopControlDeckSection {
     $map = @{
         Overview     = 'DeckOverviewSection'
         Settings     = 'SettingsPanel'
-        Brain        = 'BrainPanel'
+        Brain        = 'SettingsPanel'
         Customize    = 'CustomizePanel'
         Privacy      = 'PrivacyPanel'
         Data         = 'PrivacyPanel'

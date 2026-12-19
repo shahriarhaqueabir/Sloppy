@@ -29,7 +29,7 @@ if ($m.Success) {
     . (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1')
     $cw = [System.Windows.Markup.XamlReader]::Parse((Get-SlopChatWindowXaml))
     Assert-True ($null -eq $w.FindName('SettingsPanel')) 'pet XAML no longer hosts the destination panels'
-    foreach ($name in @('SettingsPanel','CustomizePanel','PrivacyPanel','BrainPanel','AdvancedStack',
+    foreach ($name in @('SettingsPanel','CustomizePanel','PrivacyPanel','BrainCard','AdvancedStack',
                         'PrivacyRouteText','PrivacyTermsLink','PrivacyConversationCopy','PrivacySessionCopy','PrivacyLocalDataCopy',
                         'VoiceEnabledCheck','SpeakRepliesCheck','VoiceLanguageCombo','VoiceMaxSecondsBox','VoiceRepairButton','VoiceReadyText')) {
         Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
@@ -56,7 +56,7 @@ if ($m.Success) {
         Assert-True (($null -ne $w.FindName($name)) -or ($null -ne $cw.FindName($name))) "FindName('$name') resolves in a XAML surface"
     }
     Assert-True ($src -match 'function Set-SlopDestinationStatus') 'visible per-page status helper exists'
-    Assert-True ($src -match "Brain\s*=\s*'BrainPanel'") 'the Brain deck section shows its own panel'
+    Assert-True ($src -match "Brain\s*=\s*'SettingsPanel'") 'the Brain deck section opens the Settings page'
     Assert-True ($src -match 'Get-SlopDestinationContract -Name \$Name') 'status helper resolves IDs from the contract map'
     Assert-True ($src -match 'Set-SlopDestinationStatus -Name \$Name -Text') 'opening a destination clears its status'
     # Voice output hooks: speak only completed sentences, and stop on send/exit.

@@ -11,17 +11,19 @@ Describe 'Slop information architecture' {
     }
 
     It 'Settings owns app behaviour, not brain or appearance' {
-        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="BrainPanel")').Value
+        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
         $settings | Should -Match 'Text="Voice"'
         $settings | Should -Match 'Text="Startup behaviour"'
         $settings | Should -Not -Match 'Text="Companion"'
         $settings | Should -Not -Match 'Name, colour and personality are set in Customize\.'
         $settings | Should -Not -Match 'Text="Chat appearance"'
-        $settings | Should -Not -Match 'x:Name="BrainTypeCombo"'
+        # The brain picks live in their own named card, scoped by the Brain tests.
+        $card = [regex]::Match($script:ChatSrc, 'x:Name="BrainCard"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $card | Should -Match 'x:Name="BrainTypeCombo"'
     }
 
     It 'the effective route is read-only text, never a brain editor' {
-        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainCard"[\s\S]*?(?=x:Name="CustomizePanel")').Value
         $brain | Should -Match 'x:Name="SettingsRouteText"'
         $brain | Should -Not -Match 'TextBox x:Name="SettingsRouteText"'
         $brain | Should -Not -Match 'x:Name="SettingsInstructionsBox"'
@@ -30,7 +32,7 @@ Describe 'Slop information architecture' {
     }
 
     It 'Brain keeps raw values behind one read-only-and-editable Advanced expander' {
-        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainCard"[\s\S]*?(?=x:Name="CustomizePanel")').Value
         $advanced = [regex]::Match($brain, '<Expander Header="Advanced"[\s\S]*?</Expander>').Value
         $advanced | Should -Not -BeNullOrEmpty
         foreach ($id in @('SettingsModelBox','SettingsBaseUrlBox','SettingsAgentIdBox')) {
@@ -42,9 +44,9 @@ Describe 'Slop information architecture' {
         $brain | Should -Not -Match 'Advanced \(brain\)'
     }
 
-    It 'Settings keeps only the developer Advanced expander' {
-        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="BrainPanel")').Value
-        ([regex]::Matches($settings, '<Expander ')).Count | Should -Be 1
+    It 'Settings holds exactly two expanders: the brain Advanced and the developer one' {
+        $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        ([regex]::Matches($settings, '<Expander ')).Count | Should -Be 2
         $settings | Should -Match '<Expander Header="Advanced / developer"'
         $settings | Should -Match 'x:Name="AdvancedStack"'
     }
@@ -59,14 +61,14 @@ Describe 'Slop information architecture' {
     }
 
     It 'Brain has one tier picker, one model picker and one route line' {
-        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainCard"[\s\S]*?(?=x:Name="CustomizePanel")').Value
         ([regex]::Matches($brain, 'x:Name="(BrainTypeCombo|DeckTierCombo)"')).Count | Should -Be 1
         ([regex]::Matches($brain, 'x:Name="(BrainModelBox|DeckModelCombo)"')).Count | Should -Be 1
         ([regex]::Matches($brain, 'x:Name="(\w*RouteText|\w*EffectiveText)"')).Count | Should -Be 1
     }
 
     It 'Brain leads with the effective route and the model picker' {
-        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
+        $brain = [regex]::Match($script:ChatSrc, 'x:Name="BrainCard"[\s\S]*?(?=x:Name="CustomizePanel")').Value
         $brain | Should -Match 'x:Name="SettingsRouteText"'
         $brain | Should -Match 'x:Name="BrainTypeCombo"'
         $brain | Should -Match 'x:Name="BrainModelBox"'
