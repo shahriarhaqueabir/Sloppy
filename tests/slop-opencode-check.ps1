@@ -186,6 +186,11 @@ $prefix = Test-SlopOpenCodeEvent -Json $evt -SessionID 'sess_ab' -AllowedTypes $
 Assert-True (-not $prefix.Accepted) 'prefix sessionID rejected (exact equality)'
 $badType = Test-SlopOpenCodeEvent -Json ($evt -replace 'session.text.delta','credential.updated') -SessionID 'sess_abc' -AllowedTypes $types
 Assert-True (-not $badType.Accepted) 'type outside allowlist rejected'
+$failed = @{ type='session.execution.failed'; data=@{ sessionID='sess_abc'; error='Free usage limit reached. Switch to an OpenCode Go model.' } } | ConvertTo-Json -Depth 6 -Compress
+$failedEv = Test-SlopOpenCodeEvent -Json $failed -SessionID 'sess_abc' -AllowedTypes $types
+Assert-True ($failedEv.Accepted -and $failedEv.ErrorText -match 'Free usage limit') 'execution failure carries its reason'
+$failedObj = @{ type='session.execution.failed'; data=@{ sessionID='sess_abc'; error=@{ message='Provider said no' } } } | ConvertTo-Json -Depth 6 -Compress
+Assert-True ((Test-SlopOpenCodeEvent -Json $failedObj -SessionID 'sess_abc' -AllowedTypes $types).ErrorText -match 'Provider said no') 'object-shaped error is unwrapped'
 $malformed = Test-SlopOpenCodeEvent -Json '{not-json' -SessionID 'sess_abc' -AllowedTypes $types
 Assert-True (-not $malformed.Accepted) 'malformed JSON rejected'
 $ask = @{ type='permission.asked'; data=@{ id='prm_1'; sessionID='sess_abc'; action='read'; resources=@('C:\\tmp\\a.txt') } } | ConvertTo-Json -Depth 6 -Compress

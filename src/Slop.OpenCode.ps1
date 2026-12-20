@@ -202,11 +202,11 @@ function Test-SlopOpenCodeEvent {
         [Parameter(Mandatory)][string]$SessionID,
         [Parameter(Mandatory)][string[]]$AllowedTypes
     )
-    $reject = @{ Accepted = $false; Type = $null; Text = $null; RequestID = $null; Action = $null; Resources = @(); ToolName = $null }
+    $reject = @{ Accepted = $false; Type = $null; Text = $null; RequestID = $null; Action = $null; Resources = @(); ToolName = $null; ErrorText = $null }
     try { $evt = $Json | ConvertFrom-Json } catch { return $reject }
     if (-not $evt.type -or $evt.type -notin $AllowedTypes) { return $reject }
     if (-not $evt.data -or -not $evt.data.sessionID -or $evt.data.sessionID -cne $SessionID) { return $reject }
-    $result = @{ Accepted = $true; Type = $evt.type; Text = $null; RequestID = $null; Action = $null; Resources = @(); ToolName = $null }
+    $result = @{ Accepted = $true; Type = $evt.type; Text = $null; RequestID = $null; Action = $null; Resources = @(); ToolName = $null; ErrorText = $null }
     switch ($evt.type) {
         'session.text.delta' {
             if ($null -eq $evt.data.delta) { return $reject }
@@ -221,6 +221,18 @@ function Test-SlopOpenCodeEvent {
         'session.tool.input.started' {
             if (-not $evt.data.name) { return $reject }
             $result.ToolName = [string]$evt.data.name
+        }
+        'session.execution.failed' {
+            # The service sends the real reason (quota, provider, auth) - keep
+            # it on one sanitized line so the UI can say why, not just "failed".
+            $err = $evt.data.error
+            $text = if ($err -is [string]) { $err }
+                elseif ($err -and $err.message) { [string]$err.message }
+                elseif ($err) { ($err | ConvertTo-Json -Compress -Depth 2) }
+                else { '' }
+            $text = (($text -replace '[\x00-\x1F\x7F]', ' ') -replace '\s+', ' ').Trim()
+            if ($text.Length -gt 160) { $text = $text.Substring(0, 160) + '...' }
+            $result.ErrorText = $text
         }
     }
     return $result
@@ -257,7 +269,7 @@ function Read-SlopOpenCodeSse {
             # instead of waiting for the whole request timeout. __DONE__ is queued
             # after the signal so the overlay is rendered before finalize.
             'session.execution.succeeded'    { $Queue.Enqueue('__OCSUCCESS__');   $Queue.Enqueue('__DONE__'); $terminal = $true }
-            'session.execution.failed'       { $Queue.Enqueue('__ERR__OpenCode execution failed'); $Queue.Enqueue('__DONE__'); $terminal = $true }
+            'session.execution.failed'       { $detail = if ($ev.ErrorText) { " - $($ev.ErrorText)" } else { '' }; $Queue.Enqueue("__ERR__OpenCode execution failed$detail"); $Queue.Enqueue('__DONE__'); $terminal = $true }
             'session.execution.interrupted'  { $Queue.Enqueue('__ERR__Cancelled'); $Queue.Enqueue('__DONE__'); $terminal = $true }
             'session.idle'                   { $Queue.Enqueue('__DONE__'); $terminal = $true }
         }
