@@ -619,7 +619,7 @@ Describe 'Tier 2 config drift guards' {
             $voices[$p] = $v
         }
         @($voices.Values | Sort-Object -Unique).Count | Should -Be $voices.Count
-        Get-SlopPersonalityVoice -Personality 'nope' | Should -Be ''
+        Get-SlopPersonalityVoice -Personality 'nope' | Should -Be (Get-SlopPersonalityVoice -Personality 'calm')
     }
 
     It 'splits legacy persona files into the user overlay' {

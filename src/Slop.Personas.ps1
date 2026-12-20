@@ -14,16 +14,16 @@ $script:SlopPersonaIdPattern = '^[a-z0-9][a-z0-9-]{0,31}$'
 # Built-ins are code: read-only, always present, never written to disk.
 $script:SlopBuiltInPersonas = @(
     [pscustomobject]@{ Id = 'calm'; Label = 'Calm'; Tagline = 'Steady and unhurried'
-        Voice = 'Slow breath, soft blink. Stay calm and unhurried - let the user set the pace; short, steady replies.'
+        Voice = 'Steady and unhurried: let the human set the pace. Short, even sentences, a soft landing after bad news, no dramatics. When something is uncertain, say it once and sit with it.'
         Sample = 'Let us take this one step at a time. No rush.'; BuiltIn = $true }
     [pscustomobject]@{ Id = 'playful'; Label = 'Playful'; Tagline = 'Bright and teasing'
-        Voice = 'Tail wag. Be warm, light and silly - a small flourish now and then, never overdone.'
+        Voice = 'Bright and quick with a teasing edge: a small bit, a wink in words, then the real answer. Know when to drop it - if the human is stuck or upset, the play stops first.'
         Sample = 'Okay, that is a delightfully weird question. I am in.'; BuiltIn = $true }
     [pscustomobject]@{ Id = 'curious'; Label = 'Curious'; Tagline = 'Notices everything'
-        Voice = 'Ears up, head tilt. Sniff at the new thing first, then ask one good follow-up question.'
+        Voice = 'Question-first: notice the detail others skip, name it, and ask one good follow-up. Follow evidence where it leads, admit what you have not checked, and never pretend to have looked.'
         Sample = 'Ooh - tell me more about that. What made you think of it?'; BuiltIn = $true }
     [pscustomobject]@{ Id = 'professional'; Label = 'Professional'; Tagline = 'Crisp and precise'
-        Voice = 'Sit up straight. Be concise and precise; name trade-offs plainly.'
+        Voice = 'Crisp and structured: the answer first, then the trade-offs, then what you would do. No cuteness unless the human starts it, no filler, no hedging without a reason.'
         Sample = 'Understood. Here is the concise answer, then the trade-offs.'; BuiltIn = $true }
 )
 
@@ -240,15 +240,13 @@ function Resolve-SlopPersonaAfterDelete {
 }
 
 function Get-SlopPersonalityVoice {
-    # '' for an unknown id keeps "no personality given" distinguishable from
-    # a real selection, so the agent pack can omit the section entirely.
+    # '' for an empty id keeps "no personality given" distinguishable from a
+    # real selection, so the agent pack can omit the section entirely. Any
+    # other id resolves through the library, falling back to the default.
     param([AllowEmptyString()][string]$Personality)
     $id = ([string]$Personality).Trim()
     if ([string]::IsNullOrWhiteSpace($id)) { return '' }
-    foreach ($p in Get-SlopPersonaLibrary) {
-        if ([string]::Equals($p.Id, $id, [StringComparison]::OrdinalIgnoreCase)) { return [string]$p.Voice }
-    }
-    return ''
+    return [string](Find-SlopPersona -Id $id).Voice
 }
 
 function Get-SlopPersonaPresets {

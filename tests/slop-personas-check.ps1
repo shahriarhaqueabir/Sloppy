@@ -119,4 +119,21 @@ Describe 'Sloppy persona library' {
         (Remove-SlopUserPersona -Id 'calm').Ok | Should -BeFalse
         (Find-SlopPersona -Id 'calm').Label | Should -Be 'Calm'
     }
+
+    It 'ships distinct, caveman-free built-in voices from the same family' {
+        $voices = @((Get-SlopBuiltInPersonas) | ForEach-Object { [string]$_.Voice })
+        $voices.Count | Should -Be 4
+        ($voices | Sort-Object -Unique).Count | Should -Be 4
+        foreach ($v in $voices) {
+            $v | Should -Not -Match '(?i)caveman|me think|Sloppy see'
+            $v.Length | Should -BeLessOrEqual 1200
+            @($v -split '[.!?]' | Where-Object { $_.Trim() }).Count | Should -BeGreaterOrEqual 2
+        }
+    }
+
+    It 'resolves a personality voice through the library fallback' {
+        Get-SlopPersonalityVoice -Personality '' | Should -Be ''
+        Get-SlopPersonalityVoice -Personality 'playful' | Should -Be (Find-SlopPersona -Id 'playful').Voice
+        Get-SlopPersonalityVoice -Personality 'nope' | Should -Be (Find-SlopPersona -Id 'calm').Voice
+    }
 }
