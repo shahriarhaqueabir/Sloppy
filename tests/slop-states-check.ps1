@@ -5,6 +5,7 @@ Import-Module Pester -MinimumVersion 6.0
 . (Join-Path $PSScriptRoot '..\src\Slop.States.ps1')
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase -ErrorAction SilentlyContinue
 . (Join-Path $PSScriptRoot '..\src\Slop.Face.ps1')
+. (Join-Path $PSScriptRoot '..\src\Slop.Motion.ps1')
 
 $script:SlopChecks = [System.Collections.Generic.List[object]]::new()
 function Assert-True {
@@ -86,6 +87,20 @@ Assert-True ((Get-SlopAmbientHint -SenseKind '' -ReminderActive $true -Offline $
 Assert-True ((Get-SlopAmbientHint -SenseKind '' -ReminderActive $false -Offline $false -PrivacyChannel 'mic') -eq 'listening') 'mic maps to listening'
 Assert-True ((Get-SlopAmbientHint -SenseKind '' -ReminderActive $false -Offline $false) -eq '') 'nothing active maps to no hint'
 Assert-True ([Math]::Abs((Get-SlopStateFill -State (Get-SlopStateById 'pressure') -Seconds 0.0 -Level 0.9) - 0.45) -lt 0.001) 'severity raises the pressure floor'
+
+Initialize-SlopPerformanceStates -Durations $script:SlopTrickDurations -OrbPhases $script:SlopTrickOrbPhases
+Assert-True ($null -ne (Get-SlopPerformanceState -Id 'trick:dance')) 'tricks register as performance entries'
+Assert-True ((@(Get-SlopPerformanceState -Id 'trick:dance').Orbs -join '|') -eq 'ring|burst|spiro-bloom') 'performance orbs follow the trick phases'
+Assert-True ((Get-SlopStateCatalog).Count -eq 12) 'performance entries do not inflate the semantic catalog'
+$st = New-SlopMotionState
+Set-SlopSignalEvent -State $st -Id 'req:1' -Kind 'approval' -Sticky
+$st.Feel = 'happy'; $st.FeelTime = 0.0
+Update-SlopFeelState -State $st -Dt 0.1
+Assert-True ($st.FaceExpression -ne 'heart') 'a feel does not steal the face from an active semantic state'
+$st2 = New-SlopMotionState
+$st2.Feel = 'happy'; $st2.FeelTime = 0.0
+Update-SlopFeelState -State $st2 -Dt 0.1
+Assert-True ($st2.FaceExpression -eq 'heart') 'a feel still plays when nothing semantic is active'
 
 Describe 'Slop state catalog' {
     foreach ($check in $script:SlopChecks) {

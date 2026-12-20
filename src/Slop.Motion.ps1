@@ -476,8 +476,13 @@ function Update-SlopFeelState {
         [Parameter(Mandatory)][double]$Dt
     )
     # A /feel state runs its orb sequence with a bounded body behaviour. It
-    # yields to an explicit trick, which is the stronger performance.
-    if ($State.Feel -and -not $State.Trick) {
+    # yields to an explicit trick, which is the stronger performance, and to
+    # any active semantic state (the catalog owns the face then).
+    $semanticActive = $false
+    if (Get-Command Resolve-SlopState -ErrorAction SilentlyContinue) {
+        $semanticActive = (Resolve-SlopState -Signal (Get-SlopSignal -State $State)).Id -ne 'ready'
+    }
+    if ($State.Feel -and -not $State.Trick -and -not $semanticActive) {
         $State.FeelTime += $Dt
         $spec = $script:SlopFeelCatalog[$State.Feel]
         if ($null -ne $spec) {

@@ -1619,6 +1619,20 @@ function Initialize-SlopTrayIcon {
             $script:TraySenseItem.Text = 'System Sense: Off'
         }
     })
+    $script:CompanionEnabled = [bool](Get-SlopSenseSetting -Name 'Companion' -Default $false)
+    $companionLabel = if ($script:CompanionEnabled) { 'Companion: On' } else { 'Companion: Off' }
+    $script:TrayCompanionItem = $menu.Items.Add($companionLabel)
+    $script:TrayCompanionItem.Add_Click({
+        $script:CompanionEnabled = -not $script:CompanionEnabled
+        Set-SlopSenseSetting -Name 'Companion' -Value $script:CompanionEnabled
+        $script:CompanionAccumulator = 0.0
+        if ($script:CompanionEnabled) {
+            $script:TrayCompanionItem.Text = 'Companion: On'
+            Add-SlopThoughtBubble -Text 'Companion online - I will check in now and then.'
+        } else {
+            $script:TrayCompanionItem.Text = 'Companion: Off'
+        }
+    })
     $editItem = $menu.Items.Add('Edit personality')
     $editItem.Add_Click({ Invoke-SlopTrayOnboarding -StartScreen 3 })
 
@@ -3418,6 +3432,14 @@ Update-SlopRouteBadgeFromConfig
 
 $script:SenseEnabled = Get-SlopSenseEnabled
 $script:SenseAccumulator = 0.0
+$script:CompanionAccumulator = 0.0
+$script:CompanionState = New-SlopCompanionState -Now ([DateTime]::Now)
+$script:CompanionSettings = @{
+    QuietStart   = [int](Get-SlopSenseSetting -Name 'QuietStart' -Default 23)
+    QuietEnd     = [int](Get-SlopSenseSetting -Name 'QuietEnd' -Default 7)
+    WaterMinutes = [int](Get-SlopSenseSetting -Name 'WaterMinutes' -Default 60)
+    BreakMinutes = [int](Get-SlopSenseSetting -Name 'BreakMinutes' -Default 90)
+}
 $script:MotionIntervalMs = 33
 $script:LastWindowLeft = $window.Left
 $script:LastWindowTop = $window.Top
@@ -3479,6 +3501,23 @@ $script:MotionTimer.Add_Tick({
         }
     } else {
         $script:SenseAccumulator = 0.0
+    }
+    # Companion: one warm check every 30 s while enabled and not mid-reply.
+    if ($script:CompanionEnabled) {
+        if (-not $script:IsStreaming) {
+            $script:CompanionAccumulator += $dt
+            if ($script:CompanionAccumulator -ge 30.0) {
+                $script:CompanionAccumulator = 0.0
+                $nudge = Get-SlopCompanionNudge -State $script:CompanionState -Now ([DateTime]::Now) `
+                    -IdleMinutes (Get-SlopIdleMinutes) -Settings $script:CompanionSettings
+                if (-not [string]::IsNullOrWhiteSpace($nudge)) {
+                    Add-SlopThoughtBubble -Text $nudge
+                    $script:IdleSeconds = 0.0
+                }
+            }
+        }
+    } else {
+        $script:CompanionAccumulator = 0.0
     }
     # Ambient meaning: OS pressure, connectivity, scheduled activity and (once
     # OS detection exists) privacy channels. One winner, ranked by the catalog.

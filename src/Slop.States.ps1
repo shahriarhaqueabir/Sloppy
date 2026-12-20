@@ -53,6 +53,23 @@ function Get-SlopPerformanceState {
     return $script:SlopPerformanceStates[$Id]
 }
 
+# Seeds the performance table from the trick registry that lives in
+# Slop.Motion.ps1. The trick timelines stay there; this only registers their
+# identity, orb vocabulary and duration for the resolver.
+function Initialize-SlopPerformanceStates {
+    param(
+        [Parameter(Mandatory)][hashtable]$Durations,
+        [hashtable]$OrbPhases = @{}
+    )
+    foreach ($name in $Durations.Keys) {
+        $orbs = @()
+        if ($OrbPhases.ContainsKey($name)) {
+            $orbs = @($OrbPhases[$name] | ForEach-Object { [string]$_.Pattern })
+        }
+        Register-SlopPerformanceState -Id "trick:$name" -Orbs $orbs -Body 'hop' -Duration ([double]$Durations[$name])
+    }
+}
+
 function Get-SlopStateBySource {
     param([string]$Kind, [string]$Lane)
     if (-not $Kind) { return $null }
