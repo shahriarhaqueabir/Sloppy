@@ -22,6 +22,7 @@ Initialize-SlopPerformanceStates -Durations $script:SlopTrickDurations -OrbPhase
 # Config owns paths and identity; AgentPack resolves the tracked persona pack.
 . (Join-Path $PSScriptRoot 'Slop.Config.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Personas.ps1')
+. (Join-Path $PSScriptRoot 'Slop.Profile.ps1')
 . (Join-Path $PSScriptRoot 'Slop.ModelCatalog.ps1')
 # The control deck reports the live Tier 1 tool set the moment the chat window
 # opens, before any request has been routed. Load the pure tool module here so
