@@ -6,10 +6,10 @@ Describe 'Slop control deck' {
         $script:ChatSrc = Get-Content (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1') -Raw
     }
 
-    It 'exposes exactly the seven accepted sections' {
+    It 'exposes exactly the six accepted sections' {
         $sections = Get-SlopControlDeckSections
-        @($sections).Count | Should -Be 7
-        @($sections).Name | Should -Be @('Overview','Settings','Customize','Privacy','Tools & Skills','Control','Exit')
+        @($sections).Count | Should -Be 6
+        @($sections).Name | Should -Be @('Settings','Customize','Privacy','Tools & Skills','Control','Exit')
     }
 
     It 'declares the six capability toggles in the deck' {
@@ -51,9 +51,7 @@ Describe 'Slop control deck' {
         $script:ShellSrc | Should -Match "FindName\('DeleteConversationButton'\)\.Add_Click"
     }
 
-    It 'shows copy-free Overview and read-only Under the hood state' {
-        $script:ChatSrc | Should -Match 'x:Name="DeckOverviewText"'
-        $script:ChatSrc | Should -Match 'x:Name="DeckConversationLengthText"'
+    It 'shows read-only Under the hood state' {
         $script:ChatSrc | Should -Match 'x:Name="DeckUnderHoodText"[^>]*IsReadOnly="True"'
     }
 
@@ -70,8 +68,8 @@ Describe 'Slop control deck' {
         $script:ChatSrc | Should -Match 'change files'
     }
 
-    It 'declares seven section buttons and seven toggle controls in chat XAML' {
-        foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckControlButton','DeckExitButton',
+    It 'declares six section buttons and seven toggle controls in chat XAML' {
+        foreach ($name in @('DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckControlButton','DeckExitButton',
                             'WorkspaceFilesToggle','WebAccessToggle','ShellCommandsToggle','SkillsPluginsToggle','SubagentsTasksToggle','ExternalFoldersToggle','SystemToolsToggle')) {
             $script:ChatSrc | Should -Match ([regex]::Escape('x:Name="' + $name + '"'))
         }
@@ -184,7 +182,7 @@ Describe 'Slop control deck' {
         $section = [regex]::Match($script:ShellSrc,
             'function Set-SlopControlDeckSection[\s\S]{0,4200}(?=\r?\nfunction )').Value
         $section | Should -Not -Match 'ChatScroll\.Visibility'
-        $section | Should -Match 'DeckOverviewButton'
+        $section | Should -Match 'DeckSettingsButton'
         $section | Should -Match 'Background'
     }
 
@@ -300,6 +298,16 @@ Describe 'Slop control deck' {
         $obj.url | Should -Be 'https://example.com/a//b'
         @($obj.list).Count | Should -Be 2
         $obj.nested.ok | Should -BeTrue
+    }
+
+    It 'never reloads sibling cards after a save' {
+        foreach ($fn in @('Save-SlopSettings', 'Save-SlopCustomize', 'Save-SlopBrain')) {
+            $body = [regex]::Match($script:ShellSrc, "function $fn[\s\S]{0,6000}(?=\r?\nfunction )").Value
+            $body | Should -Not -Match 'Initialize-SlopDestinationPanels' -Because "$fn must not reload unsaved edits in other cards"
+        }
+        ([regex]::Match($script:ShellSrc, 'function Save-SlopSettings[\s\S]{0,6000}(?=\r?\nfunction )').Value) | Should -Match 'Load-SlopSettings'
+        ([regex]::Match($script:ShellSrc, 'function Save-SlopBrain[\s\S]{0,6000}(?=\r?\nfunction )').Value) | Should -Match 'Update-SlopBrainTierPreview'
+        ([regex]::Match($script:ShellSrc, 'function Save-SlopCustomize[\s\S]{0,6000}(?=\r?\nfunction )').Value) | Should -Match 'Update-SlopPersonaSurface'
     }
 
 }

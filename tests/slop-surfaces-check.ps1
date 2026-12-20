@@ -26,7 +26,7 @@ Describe 'Slop.Surfaces' {
     It 'exposes status, editable, and action IDs for all four destinations' {
         $expected = @{
             Settings  = @{ Status='SettingsStatusText';  Editable=@('VoiceEnabledCheck','SpeakRepliesCheck','SpeechVoiceCombo','SpeechRateBox','VoiceLanguageCombo','VoiceMaxSecondsBox','DebugLoggingCheck'); Actions=@('SettingsSaveButton','AutostartButton','VoiceRepairButton','SetupVoicesButton','SettingsBack') }
-            Customize = @{ Status='CustomizeStatusText'; Editable=@('CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox'); Actions=@('CustomizeSaveButton','CustomizeBack') }
+            Customize = @{ Status='CustomizeStatusText'; Editable=@('CustomizeNameBox','CustomizeColourCombo','PersonaListBox','CustomizePersonaBox'); Actions=@('CustomizeSaveButton','PersonaNewButton','PersonaDuplicateButton','PersonaEditButton','PersonaDeleteButton','PersonaEditorSaveButton','PersonaEditorCancelButton','CustomizeBack') }
             Brain     = @{ Status='BrainStatusText';     Editable=@('BrainTypeCombo','BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo'); Actions=@('BrainSaveButton') }
             Privacy   = @{ Status='PrivacyStatusText';   Editable=@(); Actions=@('DeleteConversationButton','DeleteSessionButton','DeleteLocalDataButton','PrivacyBack') }
         }

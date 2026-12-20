@@ -23,8 +23,8 @@ function Get-SlopDestinationContract {
         'Customize' {
             return @{
                 Status   = 'CustomizeStatusText'
-                Editable = @('CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox')
-                Actions  = @('CustomizeSaveButton','CustomizeBack')
+                Editable = @('CustomizeNameBox','CustomizeColourCombo','PersonaListBox','CustomizePersonaBox')
+                Actions  = @('CustomizeSaveButton','PersonaNewButton','PersonaDuplicateButton','PersonaEditButton','PersonaDeleteButton','PersonaEditorSaveButton','PersonaEditorCancelButton','CustomizeBack')
             }
         }
         'Brain' {

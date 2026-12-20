@@ -31,4 +31,12 @@ Describe 'Sloppy voice recalibration' {
     It 'stays general for the public' {
         $script:allAgentText | Should -Not -Match 'Jes-E|Hawk|Jesse'
     }
+    It 'speaks in words, with no animal noises by default' {
+        $script:allAgentText | Should -Not -Match '(?i)\bnya\b|\bmrrp\b|\beep\b|\bhm\?'
+    }
+    It 'names the companion traits' {
+        foreach ($word in @('smart', 'cheeky', 'warm', 'cuddly', 'friendly', 'honest', 'transparent', 'verbose', 'helpful')) {
+            $script:sloppy | Should -Match $word
+        }
+    }
 }

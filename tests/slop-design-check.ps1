@@ -70,7 +70,7 @@ foreach ($tag in @([regex]::Matches($chatSource, '<TextBox[^>]*>') | ForEach-Obj
         ($tag -match 'StaticResource SlopInput') -or ($tag -match 'Background=' -and $tag -match 'Foreground=')
     }
 }
-Assert-True 'editable model dropdown gets the dark combo style' { $chatSource -match 'x:Name="BrainModelBox"[^>]*StaticResource SlopChatComboBox' }
+Assert-True 'editable model dropdown gets the unified dark combo style' { $chatSource -match 'x:Name="BrainModelBox"[^>]*StaticResource SlopRoundComboBox' }
 $onboardingSource = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1')
 Assert-True 'onboarding dropdowns get the dark combo style' {
     ([regex]::Matches($onboardingSource, 'x:Name="\w+Combo"[^>]*StaticResource SlopCombo')).Count -ge 2

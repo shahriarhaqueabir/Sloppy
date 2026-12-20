@@ -75,7 +75,7 @@ function Get-SlopCommandCatalogText {
         '  Header dots: * Ball view   - Chat view   square Full view'
         '  Drag the pet or the chat pane anywhere; Esc closes the chat.'
         '  Composer: mic (push to talk, local transcription), Send, Stop, Hush (stop my voice).'
-        '  Menu button (three lines) opens the control deck: Overview, Settings, Customize, Privacy, Tools, Control, Exit.'
+        '  Menu button (three lines) opens the control deck: Settings, Customize, Privacy, Tools, Control, Exit.'
         ''
         "Tricks (/trick <name> also works):"
         "  $tricks"

@@ -3,7 +3,6 @@ $ErrorActionPreference = 'Stop'
 
 function Get-SlopControlDeckSections {
     return @(
-        @{ Name = 'Overview';       Key = 'overview' }
         @{ Name = 'Settings';       Key = 'settings' }
         @{ Name = 'Customize';      Key = 'customize' }
         @{ Name = 'Privacy';        Key = 'privacy' }

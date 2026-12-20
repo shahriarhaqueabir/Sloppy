@@ -110,74 +110,230 @@ function Get-SlopChatWindowXaml {
         Topmost="False" ResizeMode="CanResize" ShowInTaskbar="True"
         WindowStartupLocation="Manual" UseLayoutRounding="True">
   <Window.Resources>
+    <!-- Sloppy UI system: one vocabulary of colour, type, spacing and control
+         roles for the chat surface. Values shared with the pure design layer
+         mirror src/Slop.Design.ps1 tokens; component roles carry their own
+         documented rule. -->
+    <!-- Surfaces: the plate sits under everything, panels sit on it. -->
+    <SolidColorBrush x:Key="SlopBrushPlate" Color="#F212141C"/>
+    <SolidColorBrush x:Key="SlopBrushChrome" Color="#F21E293B"/>
+    <SolidColorBrush x:Key="SlopBrushPanel" Color="#1E293B"/>
+    <SolidColorBrush x:Key="SlopBrushRaised" Color="#F2263348"/>
+    <SolidColorBrush x:Key="SlopBrushQuiet" Color="#22FFFFFF"/>
+    <SolidColorBrush x:Key="SlopBrushTray" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="SlopBrushPrimary" Color="#4F46E5"/>
+    <SolidColorBrush x:Key="SlopBrushDanger" Color="#7F1D1D"/>
+    <SolidColorBrush x:Key="SlopBrushTabSelected" Color="#334155"/>
+
+    <!-- Text roles: primary for labels and values, secondary for support,
+         subtle for status and read-only copy, accent for headings. -->
+    <SolidColorBrush x:Key="SlopBrushTextPrimary" Color="#EAEAEA"/>
+    <SolidColorBrush x:Key="SlopBrushTextSecondary" Color="#B8B8C0"/>
+    <SolidColorBrush x:Key="SlopBrushTextSubtle" Color="#93A4BD"/>
+    <SolidColorBrush x:Key="SlopBrushTextAccent" Color="#A5B4FC"/>
+    <SolidColorBrush x:Key="SlopBrushTextOnFill" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SlopBrushTextFocus" Color="#93C5FD"/>
+    <SolidColorBrush x:Key="SlopBrushStatusSuccess" Color="#86EFAC"/>
+    <SolidColorBrush x:Key="SlopBrushStatusError" Color="#FCA5A5"/>
+    <SolidColorBrush x:Key="SlopBrushStatusInfo" Color="#93A4BD"/>
+
+    <!-- Border ladder: alpha rises with interaction intensity:
+         hairline < subtle < control < hover < strong < pressed. -->
+    <SolidColorBrush x:Key="SlopBrushHairline" Color="#22FFFFFF"/>
+    <SolidColorBrush x:Key="SlopBrushBorderSubtle" Color="#44FFFFFF"/>
+    <SolidColorBrush x:Key="SlopBrushBorderControl" Color="#55FFFFFF"/>
+    <SolidColorBrush x:Key="SlopBrushBorderHover" Color="#77FFFFFF"/>
+    <SolidColorBrush x:Key="SlopBrushBorderStrong" Color="#99FFFFFF"/>
+    <SolidColorBrush x:Key="SlopBrushBorderPressed" Color="#DDFFFFFF"/>
+    <SolidColorBrush x:Key="SlopBrushBorderFocus" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="SlopBrushBorderAccent" Color="#A5B4FC"/>
+    <SolidColorBrush x:Key="SlopBrushPlateEdge" Color="#8893A4BD"/>
+
+    <!-- Spacing: a 4px rhythm; every margin is a named role. -->
+    <Thickness x:Key="SlopPadControl">10,4</Thickness>
+    <Thickness x:Key="SlopPadInput">6,3</Thickness>
+    <Thickness x:Key="SlopMarginWindow">4</Thickness>
+    <Thickness x:Key="SlopMarginGlass">8</Thickness>
+    <Thickness x:Key="SlopMarginSection">12</Thickness>
+    <Thickness x:Key="SlopMarginPage">0,0,4,0</Thickness>
+    <Thickness x:Key="SlopMarginLabel">0,0,0,4</Thickness>
+    <Thickness x:Key="SlopMarginStack">0,0,0,8</Thickness>
+    <Thickness x:Key="SlopMarginChip">0,0,4,4</Thickness>
+    <Thickness x:Key="SlopMarginInline">4,0,4,8</Thickness>
+    <Thickness x:Key="SlopMarginGap">4,0,0,0</Thickness>
+    <Thickness x:Key="SlopMarginHeader">12,0,0,0</Thickness>
+    <Thickness x:Key="SlopMarginDeck">12,4,12,0</Thickness>
+    <Thickness x:Key="SlopMarginDisclosure">18,0,0,8</Thickness>
+    <Thickness x:Key="SlopMarginComposer">12,0,12,12</Thickness>
+    <Thickness x:Key="SlopMarginExpander">8,4,0,0</Thickness>
+    <Thickness x:Key="SlopMarginInset">4,4,4,0</Thickness>
+    <Thickness x:Key="SlopMarginTop">0,8,0,0</Thickness>
+
+    <!-- Radius scale: window > inner window > card > control > list item. -->
+    <CornerRadius x:Key="SlopRadiusWindow">14</CornerRadius>
+    <CornerRadius x:Key="SlopRadiusWindowInner">12</CornerRadius>
+    <CornerRadius x:Key="SlopRadiusChrome">14,14,0,0</CornerRadius>
+    <CornerRadius x:Key="SlopRadiusCard">10</CornerRadius>
+    <CornerRadius x:Key="SlopRadiusControl">8</CornerRadius>
+    <CornerRadius x:Key="SlopRadiusItem">4</CornerRadius>
+
+    <!-- Type scale: 11 floor, 12 label, 14 page title. -->
+    <Style x:Key="SlopTextPageTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextPrimary}"/>
+      <Setter Property="Margin" Value="6,6,6,10"/>
+    </Style>
+    <Style x:Key="SlopTextWindowTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextPrimary}"/>
+      <Setter Property="Margin" Value="{StaticResource SlopMarginHeader}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+    <Style x:Key="SlopTextHeading" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextAccent}"/>
+      <Setter Property="Margin" Value="{StaticResource SlopMarginLabel}"/>
+    </Style>
+    <Style x:Key="SlopTextLabel" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextSecondary}"/>
+      <Setter Property="Margin" Value="{StaticResource SlopMarginLabel}"/>
+    </Style>
+    <Style x:Key="SlopTextBody" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextPrimary}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="SlopTextCaption" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextSubtle}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="SlopTextValue" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextSecondary}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="SlopTextLink" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextFocus}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="SlopTextPlaceholder" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextSubtle}"/>
+      <Setter Property="Margin" Value="8,0,0,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+
+    <!-- Inputs: one dark field everywhere; read-only views share the field. -->
     <Style x:Key="SlopInput" TargetType="TextBox">
       <!-- Explicit colours so a light Foreground inherited from a parent
            (expander headers, deck chrome) can never land on a default white box. -->
-      <Setter Property="Background" Value="#1E293B"/>
-      <Setter Property="Foreground" Value="#EAEAEA"/>
-      <Setter Property="BorderBrush" Value="#44FFFFFF"/>
-      <Setter Property="CaretBrush" Value="#EAEAEA"/>
-      <Setter Property="SelectionBrush" Value="#4F46E5"/>
-      <Setter Property="Padding" Value="6,3"/>
+      <Setter Property="Background" Value="{StaticResource SlopBrushPanel}"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextPrimary}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource SlopBrushBorderSubtle}"/>
+      <Setter Property="CaretBrush" Value="{StaticResource SlopBrushTextPrimary}"/>
+      <Setter Property="SelectionBrush" Value="{StaticResource SlopBrushPrimary}"/>
+      <Setter Property="Padding" Value="{StaticResource SlopPadInput}"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Height" Value="26"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
+    <Style x:Key="SlopInputReadOnly" TargetType="TextBox" BasedOn="{StaticResource SlopInput}">
+      <Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="IsReadOnlyCaretVisible" Value="True"/>
+      <Setter Property="AcceptsReturn" Value="True"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Background" Value="{StaticResource SlopBrushRaised}"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextSecondary}"/>
+      <Setter Property="Padding" Value="6,4"/>
+      <!-- Multi-line views grow with their content unless a caller pins a height. -->
+      <Setter Property="Height" Value="Auto"/>
+    </Style>
+    <Style x:Key="SlopInputComposer" TargetType="TextBox" BasedOn="{StaticResource SlopInput}">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Height" Value="28"/>
+    </Style>
+
     <Style x:Key="SlopChatComboBoxItem" TargetType="ComboBoxItem">
-      <Setter Property="Background" Value="#1E293B"/>
-      <Setter Property="Foreground" Value="#EAEAEA"/>
-      <Setter Property="BorderBrush" Value="#44FFFFFF"/>
+      <!-- Explicit template: the stock item template swaps in system highlight
+           brushes, which is what made the selected text unreadable. -->
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextPrimary}"/>
+      <Setter Property="Padding" Value="8,3"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="Bd" Background="Transparent" CornerRadius="{StaticResource SlopRadiusItem}" Padding="{TemplateBinding Padding}">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SlopBrushTabSelected}"/>
+                <Setter Property="Foreground" Value="{StaticResource SlopBrushTextOnFill}"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SlopBrushPrimary}"/>
+                <Setter Property="Foreground" Value="{StaticResource SlopBrushTextOnFill}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
-    <Style x:Key="SlopChatComboBox" TargetType="ComboBox">
-      <Setter Property="Background" Value="#1E293B"/>
-      <Setter Property="Foreground" Value="#EAEAEA"/>
-      <Setter Property="BorderBrush" Value="#44FFFFFF"/>
-      <Setter Property="ItemContainerStyle" Value="{StaticResource SlopChatComboBoxItem}"/>
-    </Style>
-    <!-- Rounded bento dropdown. Non-editable combos only: an editable combo
-         needs a PART_EditableTextBox part this deliberately minimal template
-         does not carry, so BrainModelBox keeps the stock template. -->
+    <!-- One dropdown for the whole app: rounded dark field, light text, dark
+         list. Handles editable combos too (BrainModelBox) through the required
+         PART_EditableTextBox part. -->
     <Style x:Key="SlopRoundComboBox" TargetType="ComboBox">
-      <Setter Property="Background" Value="#1E293B"/>
-      <Setter Property="Foreground" Value="#EAEAEA"/>
-      <Setter Property="BorderBrush" Value="#44FFFFFF"/>
+      <Setter Property="Background" Value="{StaticResource SlopBrushPanel}"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextPrimary}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource SlopBrushBorderSubtle}"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Height" Value="26"/>
       <Setter Property="ItemContainerStyle" Value="{StaticResource SlopChatComboBoxItem}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ComboBox">
             <Grid>
+              <Border x:Name="Bd" CornerRadius="{StaticResource SlopRadiusControl}" Background="{TemplateBinding Background}"
+                      BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
+              <!-- Full-area toggle sits under the content so an editable text box
+                   can still take clicks; the chevron area stays clickable. -->
               <ToggleButton x:Name="ToggleButton" Focusable="False" ClickMode="Press"
                             IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                 <ToggleButton.Template>
                   <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Bd" CornerRadius="8"
-                            Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                            BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                            BorderThickness="1">
-                      <Grid>
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*"/>
-                          <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <ContentPresenter Grid.Column="0" Margin="8,0,0,0" VerticalAlignment="Center"
-                                          Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                          ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                          ContentStringFormat="{Binding SelectionBoxItemStringFormat, RelativeSource={RelativeSource AncestorType=ComboBox}}"/>
-                        <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0" Stroke="#B8B8C0" StrokeThickness="1.5"
-                              Margin="8,0,8,0" VerticalAlignment="Center"/>
-                      </Grid>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                      <Trigger Property="IsMouseOver" Value="True">
-                        <Setter TargetName="Bd" Property="BorderBrush" Value="#77FFFFFF"/>
-                      </Trigger>
-                      <Trigger Property="IsChecked" Value="True">
-                        <Setter TargetName="Bd" Property="BorderBrush" Value="#A5B4FC"/>
-                      </Trigger>
-                    </ControlTemplate.Triggers>
+                    <Border Background="Transparent"/>
                   </ControlTemplate>
                 </ToggleButton.Template>
               </ToggleButton>
+              <Grid Margin="8,0,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ContentPresenter x:Name="SelectionContent" Grid.Column="0" VerticalAlignment="Center"
+                                  IsHitTestVisible="False"
+                                  Content="{TemplateBinding SelectionBoxItem}"
+                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                  ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
+                <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Visibility="Collapsed"
+                         Background="Transparent" BorderThickness="0" Padding="0"
+                         VerticalAlignment="Center" VerticalContentAlignment="Center"
+                         Foreground="{TemplateBinding Foreground}"
+                         CaretBrush="{TemplateBinding Foreground}"
+                         IsReadOnly="{TemplateBinding IsReadOnly}"/>
+                <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0" Stroke="{StaticResource SlopBrushTextSecondary}" StrokeThickness="1.5"
+                      Margin="8,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              </Grid>
               <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
                      AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-                <Border CornerRadius="8" Background="#1E293B" BorderBrush="#55FFFFFF" BorderThickness="1"
+                <Border CornerRadius="{StaticResource SlopRadiusControl}" Background="{StaticResource SlopBrushPanel}" BorderBrush="{StaticResource SlopBrushBorderControl}" BorderThickness="1"
                         Margin="0,4,0,0" MinWidth="{TemplateBinding ActualWidth}"
                         MaxHeight="{TemplateBinding MaxDropDownHeight}">
                   <ScrollViewer>
@@ -187,57 +343,85 @@ function Get-SlopChatWindowXaml {
               </Popup>
             </Grid>
             <ControlTemplate.Triggers>
+              <Trigger Property="IsEditable" Value="True">
+                <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="SelectionContent" Property="Visibility" Value="Collapsed"/>
+              </Trigger>
               <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="0.5"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource SlopBrushBorderHover}"/>
+              </Trigger>
+              <Trigger Property="IsDropDownOpen" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource SlopBrushBorderAccent}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
+
+    <!-- Buttons: one base plus three roles; tiles share the same vocabulary. -->
     <Style x:Key="SlopButton" TargetType="Button">
       <!-- Dark defaults: a Button that forgets its colours must never fall
            back to the light system chrome on this surface. -->
-      <Setter Property="Background" Value="#F2263348"/>
-      <Setter Property="Foreground" Value="#EAEAEA"/>
+      <Setter Property="Background" Value="{StaticResource SlopBrushRaised}"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextPrimary}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Padding" Value="{StaticResource SlopPadControl}"/>
       <Style.Triggers>
         <Trigger Property="IsKeyboardFocused" Value="True">
-          <Setter Property="BorderBrush" Value="#3B82F6"/>
+          <Setter Property="BorderBrush" Value="{StaticResource SlopBrushBorderFocus}"/>
         </Trigger>
         <Trigger Property="IsMouseOver" Value="True">
-          <Setter Property="BorderBrush" Value="#77FFFFFF"/>
+          <Setter Property="BorderBrush" Value="{StaticResource SlopBrushBorderHover}"/>
           <Setter Property="Opacity" Value="0.92"/>
         </Trigger>
         <Trigger Property="IsPressed" Value="True">
-          <Setter Property="BorderBrush" Value="#DDFFFFFF"/>
+          <Setter Property="BorderBrush" Value="{StaticResource SlopBrushBorderPressed}"/>
           <Setter Property="Opacity" Value="0.72"/>
         </Trigger>
       </Style.Triggers>
     </Style>
-    <!-- Quiet secondary action ("Back to chat"): same dark field as the deck,
-         one shared look across every panel. -->
-    <Style x:Key="SlopBackButton" TargetType="Button" BasedOn="{StaticResource SlopButton}">
-      <Setter Property="Background" Value="#0FFFFFFF"/>
-      <Setter Property="Foreground" Value="#DADAE2"/>
-      <Setter Property="BorderBrush" Value="#44FFFFFF"/>
-      <Setter Property="FontSize" Value="11"/>
-      <Setter Property="Padding" Value="10,4"/>
+    <Style x:Key="SlopButtonPrimary" TargetType="Button" BasedOn="{StaticResource SlopButton}">
+      <Setter Property="Background" Value="{StaticResource SlopBrushPrimary}"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextOnFill}"/>
+    </Style>
+    <Style x:Key="SlopButtonQuiet" TargetType="Button" BasedOn="{StaticResource SlopButton}">
+      <Setter Property="Background" Value="{StaticResource SlopBrushQuiet}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource SlopBrushBorderSubtle}"/>
+    </Style>
+    <Style x:Key="SlopButtonDanger" TargetType="Button" BasedOn="{StaticResource SlopButton}">
+      <Setter Property="Background" Value="{StaticResource SlopBrushDanger}"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextOnFill}"/>
+    </Style>
+    <!-- Quiet secondary action ("Back to chat"): one shared look. -->
+    <Style x:Key="SlopBackButton" TargetType="Button" BasedOn="{StaticResource SlopButtonQuiet}">
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextSecondary}"/>
+      <Setter Property="Margin" Value="{StaticResource SlopMarginInline}"/>
     </Style>
     <!-- Bento toolbar tile: rounded segments instead of square buttons. -->
     <Style x:Key="SlopToolbarTile" TargetType="Button">
+      <Setter Property="Background" Value="{StaticResource SlopBrushRaised}"/>
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextPrimary}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource SlopBrushBorderControl}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="11"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Tile" CornerRadius="8" Background="{TemplateBinding Background}"
+            <Border x:Name="Tile" CornerRadius="{StaticResource SlopRadiusControl}" Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Tile" Property="BorderBrush" Value="#99FFFFFF"/>
+                <Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource SlopBrushBorderStrong}"/>
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="Tile" Property="Opacity" Value="0.72"/>
@@ -247,25 +431,45 @@ function Get-SlopChatWindowXaml {
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="SlopHeaderTile" TargetType="Button" BasedOn="{StaticResource SlopToolbarTile}">
+      <Setter Property="Width" Value="22"/>
+      <Setter Property="Height" Value="22"/>
+    </Style>
+    <Style x:Key="SlopDeckTab" TargetType="Button" BasedOn="{StaticResource SlopToolbarTile}">
+      <Setter Property="Width" Value="76"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="Margin" Value="{StaticResource SlopMarginChip}"/>
+    </Style>
+    <Style x:Key="SlopComposerButton" TargetType="Button" BasedOn="{StaticResource SlopButton}">
+      <Setter Property="Height" Value="28"/>
+    </Style>
+    <Style x:Key="SlopCheckBox" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextPrimary}"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Margin" Value="{StaticResource SlopMarginLabel}"/>
+    </Style>
+    <Style x:Key="SlopExpander" TargetType="Expander">
+      <Setter Property="Foreground" Value="{StaticResource SlopBrushTextSecondary}"/>
+      <Setter Property="FontSize" Value="11"/>
+    </Style>
+
+    <!-- Deck layout roles: a section is a direct card list; a page adds its
+         own header and save block. -->
+    <Style x:Key="SlopDeckSection" TargetType="StackPanel">
+      <Setter Property="Margin" Value="{StaticResource SlopMarginSection}"/>
+    </Style>
+    <Style x:Key="SlopDeckPage" TargetType="StackPanel">
+      <Setter Property="Margin" Value="{StaticResource SlopMarginPage}"/>
+    </Style>
+
     <!-- Bento card: the deck's grouping tile for sections, fields and actions. -->
     <Style x:Key="SlopBentoCard" TargetType="Border">
-      <Setter Property="CornerRadius" Value="10"/>
-      <Setter Property="Background" Value="#F2263348"/>
-      <Setter Property="BorderBrush" Value="#44FFFFFF"/>
+      <Setter Property="CornerRadius" Value="{StaticResource SlopRadiusCard}"/>
+      <Setter Property="Background" Value="{StaticResource SlopBrushRaised}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource SlopBrushBorderSubtle}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Padding" Value="8"/>
-      <Setter Property="Margin" Value="0,0,0,6"/>
-    </Style>
-    <Style x:Key="SlopBentoHeading" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="11"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="#A5B4FC"/>
-      <Setter Property="Margin" Value="0,0,0,4"/>
-    </Style>
-    <Style x:Key="SlopBentoLabel" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="10"/>
-      <Setter Property="Foreground" Value="#B8B8C0"/>
-      <Setter Property="Margin" Value="0,0,0,2"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
   </Window.Resources>
   <Grid x:Name="ChatRoot">
@@ -277,93 +481,65 @@ function Get-SlopChatWindowXaml {
     </Grid.RowDefinitions>
     <!-- Readability comes from a dark backplate inside the transparent window,
          never from a system material that would replace the WPF surface. -->
-    <Border x:Name="ChatBackplate" Grid.RowSpan="4" Margin="4" CornerRadius="14"
-            Background="#F212141C" BorderBrush="#8893A4BD" BorderThickness="2"
+    <Border x:Name="ChatBackplate" Grid.RowSpan="4" Margin="{StaticResource SlopMarginWindow}" CornerRadius="{StaticResource SlopRadiusWindow}"
+            Background="{StaticResource SlopBrushPlate}" BorderBrush="{StaticResource SlopBrushPlateEdge}" BorderThickness="2"
             SnapsToDevicePixels="True" IsHitTestVisible="False"/>
     <!-- Glass pass: a hairline inner highlight with a soft shadow adds depth
          without replacing the readable backplate. -->
-    <Border x:Name="ChatGlassHighlight" Grid.RowSpan="4" Margin="6" CornerRadius="12"
-            BorderBrush="#22FFFFFF" BorderThickness="1" IsHitTestVisible="False">
+    <Border x:Name="ChatGlassHighlight" Grid.RowSpan="4" Margin="{StaticResource SlopMarginGlass}" CornerRadius="{StaticResource SlopRadiusWindowInner}"
+            BorderBrush="{StaticResource SlopBrushHairline}" BorderThickness="1" IsHitTestVisible="False">
       <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/></Border.Effect>
     </Border>
     <Border x:Name="ChatDragGrip" Grid.Row="0" Margin="0,0,150,0" Background="Transparent"
             Cursor="SizeAll" ToolTip="Drag chat pane" AutomationProperties.Name="Drag chat pane"
             Panel.ZIndex="2"/>
-    <Border x:Name="ChatChrome" Grid.Row="0" Background="#F21E293B"
-            BorderBrush="#44FFFFFF" BorderThickness="1" CornerRadius="14,14,0,0">
+    <Border x:Name="ChatChrome" Grid.Row="0" Background="{StaticResource SlopBrushChrome}"
+            BorderBrush="{StaticResource SlopBrushBorderSubtle}" BorderThickness="1" CornerRadius="{StaticResource SlopRadiusChrome}">
       <Grid>
-        <TextBlock Text="Sloppy chat" Foreground="#EAEAEA" FontWeight="SemiBold"
-                   FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"
-                   IsHitTestVisible="False"/>
+        <TextBlock Text="Sloppy chat" Style="{StaticResource SlopTextWindowTitle}"/>
         <!-- Bento toolbar: each control is a rounded tile inside one grouped tray. -->
         <Border x:Name="ChatToolbarBento" HorizontalAlignment="Right" VerticalAlignment="Center"
-                Margin="0,0,8,0" CornerRadius="8" Background="#1AFFFFFF" Padding="3">
+                Margin="0,0,8,0" CornerRadius="{StaticResource SlopRadiusControl}" Background="{StaticResource SlopBrushTray}" Padding="3">
           <StackPanel Orientation="Horizontal">
-            <Button x:Name="ChatDeckButton" Style="{StaticResource SlopToolbarTile}" Width="22" Height="22" Content="☰"
-                    ToolTip="Toggle control deck" Background="#F2263348" Foreground="#EAEAEA"
-                    BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
-                    AutomationProperties.Name="Toggle control deck"/>
-            <Border Width="1" Margin="4,2" Background="#22FFFFFF"/>
-            <Button x:Name="ViewBallButton" Style="{StaticResource SlopToolbarTile}" Width="22" Height="22" Content="●"
-                    ToolTip="Back to the ball" Background="#F2263348" Foreground="#EAEAEA"
-                    BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
-                    AutomationProperties.Name="Show the ball"/>
-            <Button x:Name="ViewChatButton" Style="{StaticResource SlopToolbarTile}" Width="22" Height="22" Content="–"
-                    Margin="4,0,0,0" ToolTip="Expanded chat" Background="#F2263348" Foreground="#EAEAEA"
-                    BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
-                    AutomationProperties.Name="Show expanded chat"/>
-            <Button x:Name="ViewFullButton" Style="{StaticResource SlopToolbarTile}" Width="22" Height="22" Content="□"
-                    Margin="4,0,0,0" ToolTip="Full screen" Background="#F2263348" Foreground="#EAEAEA"
-                    BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
-                    AutomationProperties.Name="Show full screen chat"/>
-            <Button x:Name="ExitButton" Style="{StaticResource SlopToolbarTile}" Width="22" Height="22" Content="X"
-                    Margin="4,0,0,0" ToolTip="Exit Sloppy" Background="#F2263348" Foreground="#EAEAEA"
-                    BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand" FontSize="11"
-                    AutomationProperties.Name="Exit Sloppy"/>
+            <Button x:Name="ChatDeckButton" Style="{StaticResource SlopHeaderTile}" Content="☰"
+                    ToolTip="Toggle control deck" AutomationProperties.Name="Toggle control deck"/>
+            <Border Width="1" Margin="4,2" Background="{StaticResource SlopBrushHairline}"/>
+            <Button x:Name="ViewBallButton" Style="{StaticResource SlopHeaderTile}" Margin="{StaticResource SlopMarginGap}" Content="●"
+                    ToolTip="Back to the ball" AutomationProperties.Name="Show the ball"/>
+            <Button x:Name="ViewChatButton" Style="{StaticResource SlopHeaderTile}" Margin="{StaticResource SlopMarginGap}" Content="–"
+                    ToolTip="Expanded chat" AutomationProperties.Name="Show expanded chat"/>
+            <Button x:Name="ViewFullButton" Style="{StaticResource SlopHeaderTile}" Margin="{StaticResource SlopMarginGap}" Content="□"
+                    ToolTip="Full screen" AutomationProperties.Name="Show full screen chat"/>
+            <Button x:Name="ExitButton" Style="{StaticResource SlopHeaderTile}" Margin="{StaticResource SlopMarginGap}" Content="X"
+                    ToolTip="Exit Sloppy" AutomationProperties.Name="Exit Sloppy"/>
           </StackPanel>
         </Border>
       </Grid>
     </Border>
-    <Border x:Name="ChatDeckPanel" Grid.Row="1" Grid.RowSpan="3" Panel.ZIndex="3" Visibility="Visible" Margin="12,4,12,0" CornerRadius="10"
-            Background="#F212141C" BorderBrush="#8893A4BD" BorderThickness="2"
+    <Border x:Name="ChatDeckPanel" Grid.Row="1" Grid.RowSpan="3" Panel.ZIndex="3" Visibility="Visible" Margin="{StaticResource SlopMarginDeck}" CornerRadius="{StaticResource SlopRadiusCard}"
+            Background="{StaticResource SlopBrushPlate}" BorderBrush="{StaticResource SlopBrushPlateEdge}" BorderThickness="2"
             Padding="8" VerticalAlignment="Top" SnapsToDevicePixels="True">
       <Grid>
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <WrapPanel x:Name="DeckStrip" Grid.Row="0" Margin="0,0,0,6">
-          <Button x:Name="DeckOverviewButton" Style="{StaticResource SlopToolbarTile}" Content="Overview" Tag="Overview" Width="76" Height="24"
-                  Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                  AutomationProperties.Name="Control deck overview"/>
-          <Button x:Name="DeckSettingsButton" Style="{StaticResource SlopToolbarTile}" Content="Settings" Tag="Settings" Width="76" Height="24"
-                  Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+        <WrapPanel x:Name="DeckStrip" Grid.Row="0" Margin="{StaticResource SlopMarginStack}">
+          <Button x:Name="DeckSettingsButton" Style="{StaticResource SlopDeckTab}" Content="Settings" Tag="Settings"
                   AutomationProperties.Name="Control deck settings"/>
-          <Button x:Name="DeckCustomizeButton" Style="{StaticResource SlopToolbarTile}" Content="Customize" Tag="Customize" Width="76" Height="24"
-                  Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+          <Button x:Name="DeckCustomizeButton" Style="{StaticResource SlopDeckTab}" Content="Customize" Tag="Customize"
                   AutomationProperties.Name="Control deck customize"/>
-          <Button x:Name="DeckPrivacyButton" Style="{StaticResource SlopToolbarTile}" Content="Privacy" Tag="Privacy" Width="76" Height="24"
-                  Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+          <Button x:Name="DeckPrivacyButton" Style="{StaticResource SlopDeckTab}" Content="Privacy" Tag="Privacy"
                   AutomationProperties.Name="Control deck privacy"/>
-          <Button x:Name="DeckToolsButton" Style="{StaticResource SlopToolbarTile}" Content="Tools" Tag="Tools" Width="76" Height="24"
-                  Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+          <Button x:Name="DeckToolsButton" Style="{StaticResource SlopDeckTab}" Content="Tools" Tag="Tools"
                   AutomationProperties.Name="Control deck tools and skills"/>
-          <Button x:Name="DeckControlButton" Style="{StaticResource SlopToolbarTile}" Content="Control" Tag="Control" Width="76" Height="24"
-                  Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+          <Button x:Name="DeckControlButton" Style="{StaticResource SlopDeckTab}" Content="Control" Tag="Control"
                   AutomationProperties.Name="Control deck command reference"/>
-          <Button x:Name="DeckExitButton" Style="{StaticResource SlopToolbarTile}" Content="Exit" Tag="Exit" Width="60" Height="24"
-                  Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+          <Button x:Name="DeckExitButton" Style="{StaticResource SlopDeckTab}" Content="Exit" Tag="Exit"
                   AutomationProperties.Name="Control deck exit"/>
         </WrapPanel>
-        <Border x:Name="DeckBody" Grid.Row="1" CornerRadius="8"
-                Background="#F212141C" BorderBrush="#44FFFFFF" BorderThickness="1" Padding="8">
+        <Border x:Name="DeckBody" Grid.Row="1" CornerRadius="{StaticResource SlopRadiusControl}"
+                Background="{StaticResource SlopBrushPlate}" BorderBrush="{StaticResource SlopBrushBorderSubtle}" BorderThickness="1" Padding="8">
           <Grid>
             <Grid.RowDefinitions>
               <RowDefinition Height="*"/>
@@ -371,191 +547,178 @@ function Get-SlopChatWindowXaml {
             </Grid.RowDefinitions>
             <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="DeckSectionsStack">
-                <StackPanel x:Name="DeckOverviewSection" Margin="12">
+                <StackPanel x:Name="DeckToolsSection" Visibility="Collapsed" Style="{StaticResource SlopDeckSection}">
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Overview" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock x:Name="DeckOverviewText" Text="Route, brain, session and signal state appear here."
-                                 Foreground="#DADAE2" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6"
-                                 IsHitTestVisible="False"/>
-                      <TextBlock x:Name="DeckConversationLengthText" Text="Conversation length: 0 messages"
-                                 Foreground="#93A4BD" FontSize="11" IsHitTestVisible="False"/>
-                    </StackPanel>
-                  </Border>
-                </StackPanel>
-                <StackPanel x:Name="DeckToolsSection" Visibility="Collapsed" Margin="12">
-                  <Border Style="{StaticResource SlopBentoCard}">
-                    <StackPanel>
-                      <TextBlock Text="Tools &amp; Skills" Style="{StaticResource SlopBentoHeading}"/>
-                      <CheckBox x:Name="WorkspaceFilesToggle" Content="Workspace files" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
-                      <CheckBox x:Name="WebAccessToggle" Content="Web access" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,2"/>
+                      <TextBlock Text="Tools &amp; Skills" Style="{StaticResource SlopTextHeading}"/>
+                      <TextBlock Text="Switches apply immediately." Style="{StaticResource SlopTextCaption}"
+                                 Margin="{StaticResource SlopMarginLabel}"/>
+                      <CheckBox x:Name="WorkspaceFilesToggle" Content="Workspace files" Style="{StaticResource SlopCheckBox}"/>
+                      <CheckBox x:Name="WebAccessToggle" Content="Web access" Style="{StaticResource SlopCheckBox}"/>
                       <TextBlock x:Name="WebAccessDisclosureText"
                                  Text="Can fetch web content; requests can reach beyond this PC."
-                                 Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="18,0,0,6"
+                                 Style="{StaticResource SlopTextCaption}" Margin="{StaticResource SlopMarginDisclosure}"
                                  IsHitTestVisible="False"/>
-                      <CheckBox x:Name="ShellCommandsToggle" Content="Shell commands" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,2"/>
+                      <CheckBox x:Name="ShellCommandsToggle" Content="Shell commands" Style="{StaticResource SlopCheckBox}"/>
                       <TextBlock x:Name="ShellCommandsDisclosureText"
                                  Text="Can run shell commands that may change files on this PC."
-                                 Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="18,0,0,6"
+                                 Style="{StaticResource SlopTextCaption}" Margin="{StaticResource SlopMarginDisclosure}"
                                  IsHitTestVisible="False"/>
-                      <CheckBox x:Name="SkillsPluginsToggle" Content="Skills and plugins" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
-                      <CheckBox x:Name="SubagentsTasksToggle" Content="Subagents and tasks" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
-                      <CheckBox x:Name="ExternalFoldersToggle" Content="External folders" Foreground="#DADAE2" FontSize="11" Margin="0,0,0,4"/>
-                      <CheckBox x:Name="SystemToolsToggle" Content="System info tools" Foreground="#DADAE2" FontSize="11"
+                      <CheckBox x:Name="SkillsPluginsToggle" Content="Skills and plugins" Style="{StaticResource SlopCheckBox}"/>
+                      <CheckBox x:Name="SubagentsTasksToggle" Content="Subagents and tasks" Style="{StaticResource SlopCheckBox}"/>
+                      <CheckBox x:Name="ExternalFoldersToggle" Content="External folders" Style="{StaticResource SlopCheckBox}"/>
+                      <CheckBox x:Name="SystemToolsToggle" Content="System info tools" Style="{StaticResource SlopCheckBox}"
                                 ToolTip="Can read local system status: time, CPU, battery, ports, processes."/>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock x:Name="DeckToolsStatusText" Text="" Foreground="#93A4BD" FontSize="10"
-                                 TextWrapping="Wrap" Margin="0,0,0,4" IsHitTestVisible="False"/>
-                      <TextBox x:Name="DeckToolsReadOnlyText" Visibility="Collapsed" IsReadOnly="True" IsReadOnlyCaretVisible="True"
-                               AcceptsReturn="True" TextWrapping="Wrap" Height="150" FontSize="10"
-                               Background="#F2263348" Foreground="#B8B8C0" BorderBrush="#44FFFFFF" Padding="6,4"/>
+                      <TextBlock x:Name="DeckToolsStatusText" Text="" Style="{StaticResource SlopTextCaption}"
+                                 Margin="{StaticResource SlopMarginLabel}" IsHitTestVisible="False"/>
+                      <TextBox x:Name="DeckToolsReadOnlyText" Visibility="Collapsed" Style="{StaticResource SlopInputReadOnly}" Height="150"/>
                     </StackPanel>
                   </Border>
+                  <Button x:Name="ToolsBack" Content="Back to chat" HorizontalAlignment="Left"
+                          Style="{StaticResource SlopBackButton}"/>
                 </StackPanel>
-                <StackPanel x:Name="DeckExitSection" Visibility="Collapsed" Margin="12">
+                <StackPanel x:Name="DeckExitSection" Visibility="Collapsed" Style="{StaticResource SlopDeckSection}">
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Exit" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock Text="Say or type 'Sloppy, shutdown' to confirm before leaving."
-                                 Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6"
+                      <TextBlock Text="Exit" Style="{StaticResource SlopTextHeading}"/>
+                      <TextBlock Text="Exit stops Sloppy cleanly after one confirmation. In chat you can also say 'Sloppy, shutdown'."
+                                 Style="{StaticResource SlopTextCaption}" Margin="{StaticResource SlopMarginStack}"
                                  IsHitTestVisible="False"/>
-                      <Button x:Name="DeckShutdownButton" Content="Sloppy, shutdown" Height="26"
-                              FontSize="11" Background="#F24F46E5" Foreground="#FFFFFF"
-                              BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                              AutomationProperties.Name="Sloppy shutdown"/>
+                      <Button x:Name="DeckShutdownButton" Content="Exit Sloppy" Height="26"
+                              Style="{StaticResource SlopButtonDanger}"
+                              AutomationProperties.Name="Exit Sloppy"/>
                     </StackPanel>
                   </Border>
+                  <Button x:Name="ExitBack" Content="Back to chat" HorizontalAlignment="Left"
+                          Style="{StaticResource SlopBackButton}"/>
                 </StackPanel>
-                <StackPanel x:Name="DeckControlSection" Visibility="Collapsed" Margin="12">
+                <StackPanel x:Name="DeckControlSection" Visibility="Collapsed" Style="{StaticResource SlopDeckSection}">
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Control" Style="{StaticResource SlopBentoHeading}"/>
+                      <TextBlock Text="Control" Style="{StaticResource SlopTextHeading}"/>
                       <TextBlock Text="Every command and control, in one place - the same list /control shows in chat."
-                                 Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,6"
+                                 Style="{StaticResource SlopTextCaption}" Margin="{StaticResource SlopMarginStack}"
                                  IsHitTestVisible="False"/>
-                      <TextBox x:Name="DeckControlText" IsReadOnly="True" IsReadOnlyCaretVisible="True"
-                               AcceptsReturn="True" TextWrapping="Wrap" FontSize="10"
-                               Background="#F2263348" Foreground="#B8B8C0" BorderBrush="#44FFFFFF" Padding="6,4"/>
+                      <TextBox x:Name="DeckControlText" Style="{StaticResource SlopInputReadOnly}"/>
                     </StackPanel>
                   </Border>
                 </StackPanel>
-            <StackPanel x:Name="SettingsPanel" Visibility="Collapsed" Margin="12">
-                <StackPanel Margin="0,0,4,0">
-                  <TextBlock Text="Settings" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
+            <StackPanel x:Name="SettingsPanel" Visibility="Collapsed" Style="{StaticResource SlopDeckSection}">
+                <StackPanel Style="{StaticResource SlopDeckPage}">
+                  <TextBlock Text="Settings" Style="{StaticResource SlopTextPageTitle}"/>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Data location" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock Text="Config location (read-only)" Foreground="#B8B8C0" FontSize="10" Margin="0,0,0,2"/>
-                      <TextBlock x:Name="DeckDataPathText" Text="unavailable" Foreground="#93A4BD"
-                                 FontSize="10" TextWrapping="Wrap" IsHitTestVisible="False"/>
+                      <TextBlock Text="Data location" Style="{StaticResource SlopTextHeading}"/>
+                      <TextBlock Text="Config location (read-only)" Style="{StaticResource SlopTextLabel}"/>
+                      <TextBlock x:Name="DeckDataPathText" Text="unavailable" Style="{StaticResource SlopTextCaption}"
+                                 IsHitTestVisible="False"/>
                     </StackPanel>
                   </Border>
 
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Voice" Style="{StaticResource SlopBentoHeading}"/>
-                      <CheckBox x:Name="VoiceEnabledCheck" Content="Voice input (local transcription, off by default)"
-                            Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,6"/>
-                      <CheckBox x:Name="SpeakRepliesCheck" Content="Speak replies aloud (local voice, off by default)"
-                            Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,6"/>
-                      <TextBlock Text="Speech voice" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                      <ComboBox x:Name="SpeechVoiceCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Margin="6,0,6,6" Width="180"
-                                HorizontalAlignment="Left"/>
-                      <TextBlock Text="Speech speed (-10 to 10)" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                      <TextBox x:Name="SpeechRateBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Width="80" Margin="6,0,6,6"
-                               HorizontalAlignment="Left" Padding="6,3" VerticalContentAlignment="Center"/>
-                  <TextBlock Text="Language" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <ComboBox x:Name="VoiceLanguageCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Margin="6,0,6,6" Width="140"
-                            HorizontalAlignment="Left"/>
-                  <TextBlock Text="Max seconds" Foreground="#B8B8C0" FontSize="11" Margin="6,0,6,2"/>
-                  <TextBox x:Name="VoiceMaxSecondsBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Width="80" Margin="6,0,6,6"
-                           HorizontalAlignment="Left" Padding="6,3" VerticalContentAlignment="Center"/>
-                  <Button x:Name="VoiceRepairButton" Content="Repair voice" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"
-                          Background="#22FFFFFF" Foreground="#EAEAEA" Padding="10,4"/>
-                  <TextBlock x:Name="VoiceReadyText" Text="Whisper readiness: unknown" Foreground="#93A4BD"
-                             FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                  <Button x:Name="SetupVoicesButton" Content="Set up natural voices" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"
-                          Background="#22FFFFFF" Foreground="#EAEAEA" Padding="10,4"
-                          AutomationProperties.Name="Set up natural voices"/>
-                  <TextBlock x:Name="NaturalVoiceStatusText" Text="" Foreground="#93A4BD"
-                             FontSize="10" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                      <TextBlock Text="Voice" Style="{StaticResource SlopTextHeading}"/>
+                      <TextBlock Text="Voice changes apply when you press Save." Style="{StaticResource SlopTextCaption}"
+                                 Margin="{StaticResource SlopMarginLabel}"/>
+                      <CheckBox x:Name="VoiceEnabledCheck" Content="Voice input (local transcription, off by default)" Style="{StaticResource SlopCheckBox}"/>
+                      <CheckBox x:Name="SpeakRepliesCheck" Content="Speak replies aloud (local voice, off by default)" Style="{StaticResource SlopCheckBox}"/>
+                      <TextBlock Text="Speech voice" Style="{StaticResource SlopTextLabel}"/>
+                      <ComboBox x:Name="SpeechVoiceCombo" Style="{StaticResource SlopRoundComboBox}" Width="180" HorizontalAlignment="Left"
+                                Margin="{StaticResource SlopMarginInline}" AutomationProperties.Name="Speech voice"/>
+                      <TextBlock Text="Speech speed (-10 to 10)" Style="{StaticResource SlopTextLabel}"/>
+                      <TextBox x:Name="SpeechRateBox" Style="{StaticResource SlopInput}" Width="80" Margin="{StaticResource SlopMarginInline}"
+                               HorizontalAlignment="Left" AutomationProperties.Name="Speech speed"/>
+                      <TextBlock Text="Language" Style="{StaticResource SlopTextLabel}"/>
+                      <ComboBox x:Name="VoiceLanguageCombo" Style="{StaticResource SlopRoundComboBox}" Width="140" HorizontalAlignment="Left"
+                                Margin="{StaticResource SlopMarginInline}" AutomationProperties.Name="Voice language"/>
+                      <TextBlock Text="Max seconds" Style="{StaticResource SlopTextLabel}"/>
+                      <TextBox x:Name="VoiceMaxSecondsBox" Style="{StaticResource SlopInput}" Width="80" Margin="{StaticResource SlopMarginInline}"
+                               HorizontalAlignment="Left" AutomationProperties.Name="Voice max seconds"/>
+                      <Button x:Name="VoiceRepairButton" Content="Repair voice" HorizontalAlignment="Left"
+                              Style="{StaticResource SlopButtonQuiet}" Margin="{StaticResource SlopMarginInline}"/>
+                      <TextBlock x:Name="VoiceReadyText" Text="Whisper readiness: unknown" Style="{StaticResource SlopTextCaption}"
+                                 Margin="{StaticResource SlopMarginLabel}"/>
+                      <Button x:Name="SetupVoicesButton" Content="Set up natural voices" HorizontalAlignment="Left"
+                              Style="{StaticResource SlopButtonQuiet}" Margin="{StaticResource SlopMarginInline}"
+                              AutomationProperties.Name="Set up natural voices"/>
+                      <TextBlock x:Name="NaturalVoiceStatusText" Text="" Style="{StaticResource SlopTextCaption}"/>
                     </StackPanel>
                   </Border>
 
                   <Border x:Name="BrainCard" Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Brain" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock Text="Effective route" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                      <TextBlock x:Name="SettingsRouteText" Foreground="#DADAE2" FontSize="11"
-                                 TextWrapping="Wrap" Margin="0,0,0,6"/>
-                      <TextBlock Text="Brain tier" Foreground="#B8B8C0" FontSize="10" Margin="0,0,0,2"/>
-                      <ComboBox x:Name="BrainTypeCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Width="180" HorizontalAlignment="Left" Margin="0,0,0,6"/>
-                      <Expander Header="Advanced" Foreground="#B8B8C0" FontSize="11" IsExpanded="False" Margin="0,0,0,4">
-                        <StackPanel Margin="8,4,0,0">
-                          <TextBlock Text="Raw values for people who need them." Foreground="#93A4BD" FontSize="11"
-                                     TextWrapping="Wrap" Margin="0,0,0,6"/>
-                          <TextBlock Text="Model (synced to model/modelName)" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="SettingsModelBox" Style="{StaticResource SlopInput}" Height="28" FontSize="11" IsReadOnly="True"
-                                   Margin="0,0,0,8" Padding="6,4"/>
-                          <TextBlock Text="OpenCode base URL" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="SettingsBaseUrlBox" Style="{StaticResource SlopInput}" Height="28" FontSize="11" IsReadOnly="True"
-                                   Margin="0,0,0,8" Padding="6,4"/>
-                          <TextBlock Text="OpenCode agent id" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="SettingsAgentIdBox" Style="{StaticResource SlopInput}" Height="28" FontSize="11" IsReadOnly="True"
-                                   Margin="0,0,0,8" Padding="6,4"/>
-                          <TextBlock Text="Provider" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="BrainProviderBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
-                          <TextBlock Text="Endpoint URL (custom, loopback only)" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="BrainEndpointBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
-                          <TextBlock Text="Model" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <ComboBox x:Name="BrainModelBox" Style="{StaticResource SlopChatComboBox}" Height="26" FontSize="11" IsEditable="True" Margin="0,0,0,8" Padding="6,3" Width="220" HorizontalAlignment="Left"/>
-                          <TextBlock Text="Agent id" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <TextBox x:Name="BrainAgentIdBox" Style="{StaticResource SlopInput}" Height="26" FontSize="11" Margin="0,0,0,8" Padding="6,3"/>
-                          <TextBlock Text="Capability profile" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-                          <ComboBox x:Name="BrainProfileCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Width="180" HorizontalAlignment="Left"/>
+                      <TextBlock Text="Brain" Style="{StaticResource SlopTextHeading}"/>
+                      <TextBlock Text="Effective route" Style="{StaticResource SlopTextLabel}"/>
+                      <TextBlock x:Name="SettingsRouteText" Style="{StaticResource SlopTextBody}" Margin="{StaticResource SlopMarginStack}"/>
+                      <TextBlock Text="Brain tier" Style="{StaticResource SlopTextLabel}"/>
+                      <ComboBox x:Name="BrainTypeCombo" Style="{StaticResource SlopRoundComboBox}" Width="180" HorizontalAlignment="Left"
+                                Margin="{StaticResource SlopMarginStack}" AutomationProperties.Name="Brain tier"/>
+                      <Expander Header="Advanced" Style="{StaticResource SlopExpander}" IsExpanded="False" Margin="{StaticResource SlopMarginLabel}">
+                        <StackPanel Margin="{StaticResource SlopMarginExpander}">
+                          <TextBlock Text="Raw values for people who need them." Style="{StaticResource SlopTextCaption}"
+                                     Margin="{StaticResource SlopMarginStack}"/>
+                          <TextBlock Text="Model (synced to model/modelName)" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="SettingsModelBox" Style="{StaticResource SlopInput}" IsReadOnly="True" Margin="{StaticResource SlopMarginStack}"/>
+                          <TextBlock Text="OpenCode base URL" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="SettingsBaseUrlBox" Style="{StaticResource SlopInput}" IsReadOnly="True" Margin="{StaticResource SlopMarginStack}"/>
+                          <TextBlock Text="OpenCode agent id" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="SettingsAgentIdBox" Style="{StaticResource SlopInput}" IsReadOnly="True" Margin="{StaticResource SlopMarginStack}"/>
+                          <TextBlock Text="Provider" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="BrainProviderBox" Style="{StaticResource SlopInput}" Margin="{StaticResource SlopMarginStack}"
+                                   AutomationProperties.Name="Provider"/>
+                          <TextBlock Text="Endpoint URL (custom, loopback only)" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="BrainEndpointBox" Style="{StaticResource SlopInput}" Margin="{StaticResource SlopMarginStack}"
+                                   AutomationProperties.Name="Endpoint URL"/>
+                          <TextBlock Text="Model" Style="{StaticResource SlopTextLabel}"/>
+                          <ComboBox x:Name="BrainModelBox" Style="{StaticResource SlopRoundComboBox}" IsEditable="True" Width="220" HorizontalAlignment="Left"
+                                    Margin="{StaticResource SlopMarginStack}" Padding="6,3" AutomationProperties.Name="Brain model"/>
+                          <TextBlock Text="Agent id" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="BrainAgentIdBox" Style="{StaticResource SlopInput}" Margin="{StaticResource SlopMarginStack}"
+                                   AutomationProperties.Name="Agent id"/>
+                          <TextBlock Text="Capability profile" Style="{StaticResource SlopTextLabel}"/>
+                          <ComboBox x:Name="BrainProfileCombo" Style="{StaticResource SlopRoundComboBox}" Width="180" HorizontalAlignment="Left"
+                                    AutomationProperties.Name="Capability profile"/>
                         </StackPanel>
                       </Expander>
-                      <Button x:Name="BrainSaveButton" Content="Save" HorizontalAlignment="Left"
-                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,6"
-                              Background="#4F46E5" Foreground="White" Padding="10,4"/>
-                      <TextBlock x:Name="BrainStatusText" Text="" Foreground="#93A4BD" FontSize="10"
-                                 TextWrapping="Wrap"/>
                     </StackPanel>
                   </Border>
 
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Startup behaviour" Style="{StaticResource SlopBentoHeading}"/>
+                      <Button x:Name="BrainSaveButton" Content="Save" HorizontalAlignment="Left"
+                              Style="{StaticResource SlopButtonPrimary}" Margin="{StaticResource SlopMarginStack}"
+                              AutomationProperties.Name="Save brain settings"/>
+                      <TextBlock x:Name="BrainStatusText" Text="" Style="{StaticResource SlopTextCaption}"/>
+                    </StackPanel>
+                  </Border>
+
+                  <Border Style="{StaticResource SlopBentoCard}">
+                    <StackPanel>
+                      <TextBlock Text="Startup behaviour" Style="{StaticResource SlopTextHeading}"/>
                       <Button x:Name="AutostartButton" Content="Autostart: Off" HorizontalAlignment="Left"
-                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,8"/>
-                      <TextBlock x:Name="AboutText" Text="About and version" Foreground="#93A4BD"
-                                 FontSize="11" TextWrapping="Wrap" Margin="0"/>
-                      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                              Style="{StaticResource SlopButton}" Margin="{StaticResource SlopMarginStack}"/>
+                      <TextBlock x:Name="AboutText" Text="About and version" Style="{StaticResource SlopTextCaption}"/>
+                      <StackPanel Orientation="Horizontal" Margin="{StaticResource SlopMarginTop}">
                         <Button x:Name="CheckUpdatesButton" Content="Check for updates" HorizontalAlignment="Left"
-                                Style="{StaticResource SlopButton}" FontSize="11"
-                                Background="#F2263348" Foreground="#EAEAEA" Padding="10,4"/>
-                        <Button x:Name="OpenReleasesButton" Content="Releases" HorizontalAlignment="Left" Margin="6,0,0,0"
-                                Style="{StaticResource SlopButton}" FontSize="11"
-                                Background="#F2263348" Foreground="#EAEAEA" Padding="10,4"/>
+                                Style="{StaticResource SlopButtonQuiet}"/>
+                        <Button x:Name="OpenReleasesButton" Content="Releases" HorizontalAlignment="Left" Margin="{StaticResource SlopMarginGap}"
+                                Style="{StaticResource SlopButtonQuiet}"/>
                       </StackPanel>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <Expander Header="Advanced / developer" Foreground="#B8B8C0" FontSize="11" IsExpanded="False">
+                      <Expander Header="Advanced / developer" Style="{StaticResource SlopExpander}" IsExpanded="False">
                         <StackPanel>
                           <CheckBox x:Name="DebugLoggingCheck" Content="Log activity for debugging (data\activity.jsonl)"
-                                    Foreground="#B8B8C0" FontSize="11" Margin="6,6,0,4"/>
-                          <StackPanel x:Name="AdvancedStack" Margin="6,4,6,0"/>
-                          <TextBox x:Name="DeckUnderHoodText" IsReadOnly="True" IsReadOnlyCaretVisible="True"
-                                   AcceptsReturn="True" TextWrapping="Wrap" Height="140" FontSize="10"
-                                   Background="#F2263348" Foreground="#B8B8C0" BorderBrush="#44FFFFFF"
-                                   Padding="6,4" Margin="6,6,0,0" Text="Effective route and state appear here."/>
+                                    Style="{StaticResource SlopCheckBox}" Margin="{StaticResource SlopMarginInset}"/>
+                          <TextBox x:Name="DeckUnderHoodText" Style="{StaticResource SlopInputReadOnly}" IsReadOnly="True"
+                                   Height="140" Margin="{StaticResource SlopMarginTop}"
+                                   Text="Effective route and state appear here."/>
                         </StackPanel>
                       </Expander>
                     </StackPanel>
@@ -563,54 +726,97 @@ function Get-SlopChatWindowXaml {
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
                       <Button x:Name="SettingsSaveButton" Content="Save" HorizontalAlignment="Left"
-                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,6"
-                              Background="#4F46E5" Foreground="White" Padding="10,4"/>
-                      <TextBlock x:Name="SettingsStatusText" Text="" Foreground="#93A4BD" FontSize="11"
-                                 TextWrapping="Wrap" Margin="0"/>
+                              Style="{StaticResource SlopButtonPrimary}" Margin="{StaticResource SlopMarginStack}"
+                              AutomationProperties.Name="Save settings"/>
+                      <TextBlock x:Name="SettingsStatusText" Text="" Style="{StaticResource SlopTextCaption}"/>
                     </StackPanel>
                   </Border>
                   <Button x:Name="SettingsBack" Content="Back to chat" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopBackButton}" Margin="6,2,6,6"/>
+                          Style="{StaticResource SlopBackButton}"/>
                 </StackPanel>
             </StackPanel>
-            <StackPanel x:Name="CustomizePanel" Visibility="Collapsed" Margin="12">
-                <StackPanel Margin="0,0,4,0">
-                  <TextBlock Text="Customize" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
+            <StackPanel x:Name="CustomizePanel" Visibility="Collapsed" Style="{StaticResource SlopDeckSection}">
+                <StackPanel Style="{StaticResource SlopDeckPage}">
+                  <TextBlock Text="Customize" Style="{StaticResource SlopTextPageTitle}"/>
                   <TextBlock Text="This is the only place your name, colour, personality and persona text are edited."
-                             Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap" Margin="6,0,6,8"/>
+                             Style="{StaticResource SlopTextCaption}" Margin="{StaticResource SlopMarginStack}"/>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Who you are" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock Text="Name" Style="{StaticResource SlopBentoLabel}"/>
-                      <TextBox x:Name="CustomizeNameBox" Style="{StaticResource SlopInput}" Height="28" FontSize="11" Margin="0,0,0,6" Padding="6,4"/>
-                      <TextBlock Text="Colour" Style="{StaticResource SlopBentoLabel}"/>
-                      <ComboBox x:Name="CustomizeColourCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Width="180"
-                                HorizontalAlignment="Left"/>
+                      <TextBlock Text="Who you are" Style="{StaticResource SlopTextHeading}"/>
+                      <TextBlock Text="Name" Style="{StaticResource SlopTextLabel}"/>
+                      <TextBox x:Name="CustomizeNameBox" Style="{StaticResource SlopInput}" Margin="{StaticResource SlopMarginStack}"
+                               AutomationProperties.Name="Your name"/>
+                      <TextBlock Text="Colour" Style="{StaticResource SlopTextLabel}"/>
+                      <ComboBox x:Name="CustomizeColourCombo" Style="{StaticResource SlopRoundComboBox}" Width="180"
+                                HorizontalAlignment="Left" AutomationProperties.Name="Your colour"/>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Personality" Style="{StaticResource SlopBentoHeading}"/>
-                      <ComboBox x:Name="CustomizePersonalityCombo" Style="{StaticResource SlopRoundComboBox}" Height="26" FontSize="11" Width="180"
-                                HorizontalAlignment="Left" Margin="0,0,0,6"/>
-                      <TextBlock x:Name="CustomizePersonalityPreview" Foreground="#93A4BD" FontSize="10"
-                                 TextWrapping="Wrap" Text=""/>
+                      <TextBlock Text="Personality" Style="{StaticResource SlopTextHeading}"/>
+                      <ListBox x:Name="PersonaListBox" Height="110" Background="{StaticResource SlopBrushPanel}"
+                               Foreground="{StaticResource SlopBrushTextPrimary}" BorderBrush="{StaticResource SlopBrushBorderSubtle}"
+                               BorderThickness="1" Margin="{StaticResource SlopMarginStack}" DisplayMemberPath="Display"
+                               AutomationProperties.Name="Persona list"/>
+                      <TextBlock Text="Voice" Style="{StaticResource SlopTextLabel}"/>
+                      <TextBlock x:Name="PersonaPreviewVoiceText" Style="{StaticResource SlopTextCaption}"
+                                 Margin="{StaticResource SlopMarginLabel}"/>
+                      <TextBlock Text="Sample" Style="{StaticResource SlopTextLabel}"/>
+                      <TextBlock x:Name="PersonaPreviewSampleText" Style="{StaticResource SlopTextCaption}"
+                                 Margin="{StaticResource SlopMarginLabel}"/>
+                      <StackPanel Orientation="Horizontal" Margin="{StaticResource SlopMarginLabel}">
+                        <Button x:Name="PersonaNewButton" Content="New" Style="{StaticResource SlopButtonQuiet}"
+                                Margin="{StaticResource SlopMarginGap}" AutomationProperties.Name="New persona"/>
+                        <Button x:Name="PersonaDuplicateButton" Content="Duplicate" Style="{StaticResource SlopButtonQuiet}"
+                                Margin="{StaticResource SlopMarginGap}" AutomationProperties.Name="Duplicate persona"/>
+                        <Button x:Name="PersonaEditButton" Content="Edit" Style="{StaticResource SlopButtonQuiet}"
+                                Margin="{StaticResource SlopMarginGap}" AutomationProperties.Name="Edit persona"/>
+                        <Button x:Name="PersonaDeleteButton" Content="Delete" Style="{StaticResource SlopButtonQuiet}"
+                                Margin="{StaticResource SlopMarginGap}" AutomationProperties.Name="Delete persona"/>
+                      </StackPanel>
+                      <StackPanel x:Name="PersonaEditorPanel" Visibility="Collapsed" Margin="{StaticResource SlopMarginTop}">
+                        <TextBlock Text="Label" Style="{StaticResource SlopTextLabel}"/>
+                        <TextBox x:Name="PersonaLabelBox" Style="{StaticResource SlopInput}"
+                                 Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Persona label"/>
+                        <TextBlock Text="Tagline" Style="{StaticResource SlopTextLabel}"/>
+                        <TextBox x:Name="PersonaTaglineBox" Style="{StaticResource SlopInput}"
+                                 Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Persona tagline"/>
+                        <TextBlock Text="Voice" Style="{StaticResource SlopTextLabel}"/>
+                        <TextBox x:Name="PersonaVoiceBox" Style="{StaticResource SlopInput}" Height="90" AcceptsReturn="True"
+                                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                 Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Persona voice"/>
+                        <TextBlock x:Name="PersonaVoiceCountText" Text="0/1200" Style="{StaticResource SlopTextValue}"
+                                   Margin="{StaticResource SlopMarginLabel}"/>
+                        <TextBlock Text="Sample" Style="{StaticResource SlopTextLabel}"/>
+                        <TextBox x:Name="PersonaSampleBox" Style="{StaticResource SlopInput}"
+                                 Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Persona sample"/>
+                        <StackPanel Orientation="Horizontal">
+                          <Button x:Name="PersonaEditorSaveButton" Content="Save persona"
+                                  Style="{StaticResource SlopButtonPrimary}" Margin="{StaticResource SlopMarginGap}"
+                                  AutomationProperties.Name="Save persona"/>
+                          <Button x:Name="PersonaEditorCancelButton" Content="Cancel"
+                                  Style="{StaticResource SlopButtonQuiet}" Margin="{StaticResource SlopMarginGap}"
+                                  AutomationProperties.Name="Cancel persona edit"/>
+                        </StackPanel>
+                      </StackPanel>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Your additions" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock Text="Applied on top of the personality." Foreground="#93A4BD" FontSize="10"
-                                 TextWrapping="Wrap" Margin="0,0,0,4"/>
-                      <TextBox x:Name="CustomizePersonaBox" Style="{StaticResource SlopInput}" Height="110" FontSize="10" AcceptsReturn="True"
-                               TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="6,4"/>
+                      <TextBlock Text="Your additions" Style="{StaticResource SlopTextHeading}"/>
+                      <TextBlock Text="Applied on top of the personality." Style="{StaticResource SlopTextCaption}"
+                                 Margin="{StaticResource SlopMarginLabel}"/>
+                      <TextBox x:Name="CustomizePersonaBox" Style="{StaticResource SlopInput}" Height="110" AcceptsReturn="True"
+                               TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Your persona additions"/>
+                      <TextBlock x:Name="PersonaOverlayCountText" Text="0/1200" Style="{StaticResource SlopTextValue}"
+                                 Margin="{StaticResource SlopMarginLabel}"/>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Chat appearance" Style="{StaticResource SlopBentoHeading}"/>
+                      <TextBlock Text="Chat appearance" Style="{StaticResource SlopTextHeading}"/>
                       <TextBlock Text="Extra transparency for the chat surfaces. 0 keeps the readable default."
-                                 Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                 Style="{StaticResource SlopTextCaption}" Margin="{StaticResource SlopMarginLabel}"/>
                       <Grid>
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="*"/>
@@ -618,74 +824,71 @@ function Get-SlopChatWindowXaml {
                         </Grid.ColumnDefinitions>
                         <Slider x:Name="ChatTransparencySlider" Grid.Column="0" Minimum="0" Maximum="0.45"
                                 TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="ChatTransparencyValueText" Grid.Column="1" Text="0%" Foreground="#DADAE2"
-                                   FontSize="10" Width="34" TextAlignment="Right" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ChatTransparencyValueText" Grid.Column="1" Text="0%" Style="{StaticResource SlopTextValue}"
+                                   Width="34" TextAlignment="Right"/>
                       </Grid>
                       <Button x:Name="ChatTransparencySaveButton" Content="Save appearance" HorizontalAlignment="Left"
-                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,6,0,0"
-                              Background="#F2263348" Foreground="#EAEAEA" Padding="10,4"/>
+                              Style="{StaticResource SlopButtonQuiet}" Margin="{StaticResource SlopMarginTop}"
+                              AutomationProperties.Name="Save chat appearance"/>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
                       <Button x:Name="CustomizeSaveButton" Content="Save" HorizontalAlignment="Left"
-                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,6"
-                              Background="#4F46E5" Foreground="White" Padding="10,4"/>
-                      <TextBlock x:Name="CustomizeStatusText" Text="" Foreground="#93A4BD" FontSize="10"
-                                 TextWrapping="Wrap"/>
+                              Style="{StaticResource SlopButtonPrimary}" Margin="{StaticResource SlopMarginStack}"
+                              AutomationProperties.Name="Save customization"/>
+                      <TextBlock x:Name="CustomizeStatusText" Text="" Style="{StaticResource SlopTextCaption}"/>
                     </StackPanel>
                   </Border>
                   <Button x:Name="CustomizeBack" Content="Back to chat" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopBackButton}" Margin="6,2,6,6"/>
+                          Style="{StaticResource SlopBackButton}"/>
                 </StackPanel>
             </StackPanel>
-            <StackPanel x:Name="PrivacyPanel" Visibility="Collapsed" Margin="12">
-                <StackPanel Margin="0,0,4,0">
-                  <TextBlock Text="Privacy" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
+            <StackPanel x:Name="PrivacyPanel" Visibility="Collapsed" Style="{StaticResource SlopDeckSection}">
+                <StackPanel Style="{StaticResource SlopDeckPage}">
+                  <TextBlock Text="Privacy" Style="{StaticResource SlopTextPageTitle}"/>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Active data route" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock x:Name="PrivacyRouteText" Foreground="#DADAE2" FontSize="11" TextWrapping="Wrap"
-                                 MaxHeight="110" Margin="0,0,0,4"/>
-                      <TextBlock x:Name="PrivacyTermsLink" Foreground="#93C5FD" FontSize="11" TextWrapping="Wrap"
-                                 Visibility="Collapsed"/>
+                      <TextBlock Text="Active data route" Style="{StaticResource SlopTextHeading}"/>
+                      <TextBlock x:Name="PrivacyRouteText" Style="{StaticResource SlopTextBody}" MaxHeight="110"
+                                 Margin="{StaticResource SlopMarginLabel}"/>
+                      <TextBlock x:Name="PrivacyTermsLink" Style="{StaticResource SlopTextLink}" Visibility="Collapsed"/>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Deletion scopes" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock x:Name="PrivacyConversationCopy" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                      <TextBlock x:Name="PrivacySessionCopy" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                      <TextBlock x:Name="PrivacyLocalDataCopy" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap"/>
+                      <TextBlock Text="Deletion scopes" Style="{StaticResource SlopTextHeading}"/>
+                      <TextBlock x:Name="PrivacyConversationCopy" Style="{StaticResource SlopTextCaption}" Margin="{StaticResource SlopMarginLabel}"/>
+                      <TextBlock x:Name="PrivacySessionCopy" Style="{StaticResource SlopTextCaption}" Margin="{StaticResource SlopMarginLabel}"/>
+                      <TextBlock x:Name="PrivacyLocalDataCopy" Style="{StaticResource SlopTextCaption}"/>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock Text="Deletion actions" Style="{StaticResource SlopBentoHeading}"/>
-                      <TextBlock Text="These actions cannot be undone." Foreground="#93A4BD" FontSize="11"
-                                 TextWrapping="Wrap" Margin="0,0,0,6"/>
+                      <TextBlock Text="Deletion actions" Style="{StaticResource SlopTextHeading}"/>
+                      <TextBlock Text="These actions cannot be undone." Style="{StaticResource SlopTextCaption}"
+                                 Margin="{StaticResource SlopMarginLabel}"/>
                       <Button x:Name="DeleteConversationButton" Content="Clear conversation" HorizontalAlignment="Left"
-                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,4"/>
+                              Style="{StaticResource SlopButtonDanger}" Margin="{StaticResource SlopMarginLabel}"/>
                       <Button x:Name="DeleteSessionButton" Content="Delete OpenCode session" HorizontalAlignment="Left"
-                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,4"/>
+                              Style="{StaticResource SlopButtonDanger}" Margin="{StaticResource SlopMarginLabel}"/>
                       <Button x:Name="DeleteLocalDataButton" Content="Clear Sloppy local data" HorizontalAlignment="Left"
-                              Style="{StaticResource SlopButton}" FontSize="11"/>
+                              Style="{StaticResource SlopButtonDanger}"/>
                     </StackPanel>
                   </Border>
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <TextBlock x:Name="PrivacyStatusText" Text="" Foreground="#93A4BD" FontSize="11"
-                                 TextWrapping="Wrap"/>
+                      <TextBlock x:Name="PrivacyStatusText" Text="" Style="{StaticResource SlopTextCaption}"/>
                     </StackPanel>
                   </Border>
                   <Button x:Name="PrivacyBack" Content="Back to chat" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopBackButton}" Margin="6,2,6,6"/>
+                          Style="{StaticResource SlopBackButton}"/>
                 </StackPanel>
             </StackPanel>
             </StackPanel>
             </ScrollViewer>
-            <TextBlock x:Name="DeckStatusText" Grid.Row="1" Text="" Foreground="#93A4BD" FontSize="10"
-                       TextWrapping="Wrap" Margin="0,6,0,0" IsHitTestVisible="False"/>
+            <TextBlock x:Name="DeckStatusText" Grid.Row="1" Text="" Style="{StaticResource SlopTextCaption}"
+                       Margin="{StaticResource SlopMarginTop}" IsHitTestVisible="False"/>
           </Grid>
         </Border>
       </Grid>
@@ -696,8 +899,8 @@ function Get-SlopChatWindowXaml {
         <StackPanel x:Name="ChatStack"/>
       </ScrollViewer>
     </Grid>
-    <Border x:Name="ChatInputChrome" Grid.Row="3" Margin="12,0,12,12" Padding="8" CornerRadius="14"
-            Background="#F212141C" BorderBrush="#44FFFFFF" BorderThickness="1">
+    <Border x:Name="ChatInputChrome" Grid.Row="3" Margin="{StaticResource SlopMarginComposer}" Padding="8" CornerRadius="{StaticResource SlopRadiusWindow}"
+            Background="{StaticResource SlopBrushPlate}" BorderBrush="{StaticResource SlopBrushBorderSubtle}" BorderThickness="1">
       <StackPanel>
         <Grid>
           <Grid.ColumnDefinitions>
@@ -707,28 +910,18 @@ function Get-SlopChatWindowXaml {
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
-          <TextBox x:Name="InputBox" Height="28" FontSize="12" Padding="7,4"
-                   Background="#F2263348" Foreground="#EAEAEA" BorderBrush="#33FFFFFF"
-                   VerticalContentAlignment="Center"/>
+          <TextBox x:Name="InputBox" Style="{StaticResource SlopInputComposer}"/>
           <TextBlock x:Name="InputPlaceholder" Grid.Column="0" Text="Say something..."
-                     Foreground="#93A4BD" FontSize="13" Margin="11,0,0,0"
-                     VerticalAlignment="Center" IsHitTestVisible="False"/>
-          <Button x:Name="MicBtn" Grid.Column="1" Content="🎤" Width="34" Height="28"
-                  Margin="6,0,0,0" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                  AutomationProperties.Name="Voice input"/>
-          <Button x:Name="SendBtn" Grid.Column="2" Content="Send" Width="46" Height="28"
-                  Margin="6,0,0,0" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                  AutomationProperties.Name="Send message"/>
-          <Button x:Name="StopBtn" Grid.Column="3" Content="Stop" Width="46" Height="28"
-                  Margin="6,0,0,0" Visibility="Collapsed" Background="#F2263348"
-                  Foreground="#EAEAEA" BorderBrush="#55FFFFFF" BorderThickness="1"
-                  Cursor="Hand" AutomationProperties.Name="Stop request"/>
-          <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Width="34" Height="28"
-                  Margin="6,0,0,0" Background="#F2263348" Foreground="#EAEAEA"
-                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
-                  AutomationProperties.Name="Stop speaking"/>
+                     Style="{StaticResource SlopTextPlaceholder}"/>
+          <Button x:Name="MicBtn" Grid.Column="1" Content="🎤" Width="34" Style="{StaticResource SlopComposerButton}"
+                  Margin="{StaticResource SlopMarginGap}" AutomationProperties.Name="Voice input"/>
+          <Button x:Name="SendBtn" Grid.Column="2" Content="Send" Width="46" Style="{StaticResource SlopComposerButton}"
+                  Margin="{StaticResource SlopMarginGap}" AutomationProperties.Name="Send message"/>
+          <Button x:Name="StopBtn" Grid.Column="3" Content="Stop" Width="46" Visibility="Collapsed"
+                  Style="{StaticResource SlopComposerButton}" Margin="{StaticResource SlopMarginGap}"
+                  AutomationProperties.Name="Stop request"/>
+          <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Width="34" Style="{StaticResource SlopComposerButton}"
+                  Margin="{StaticResource SlopMarginGap}" AutomationProperties.Name="Stop speaking"/>
         </Grid>
       </StackPanel>
     </Border>

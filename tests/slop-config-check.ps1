@@ -725,7 +725,7 @@ Describe 'Slop quick replies' {    BeforeAll {
         $help | Should -Match '/control'
         $help.Length | Should -BeLessThan 600
         $full = Get-SlopCommandCatalogText -Scope control
-        $full | Should -Match 'Overview'
+        $full | Should -Match 'control deck: Settings'
         $full | Should -Match '/feel'
         foreach ($trick in Get-SlopTrickNames) { $full | Should -Match ([regex]::Escape("/$trick")) }
     }

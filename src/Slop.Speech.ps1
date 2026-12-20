@@ -38,9 +38,11 @@ function Get-SlopSpeakableText {
 }
 
 function Get-SlopSpeechSsml {
-    # Wrap cleaned text in a speak document. No explicit <break> elements:
-    # SAPI splices them into the audio hard, which is heard as a cut and a
-    # fade-in around every pause. Pauses come from punctuation instead; lines
+    # Wrap cleaned text in a speak document. The only explicit <break> is a
+    # short silent buffer at the very start: it absorbs audio-device startup
+    # latency, and with no preceding audio there is nothing to splice, unlike
+    # the mid-sentence breaks that were removed for sounding like a cut and a
+    # fade-in. Pauses inside the prompt come from punctuation instead; lines
     # without a terminator get one so list items and paragraphs still pause.
     param([AllowEmptyString()][string]$Text)
     if ([string]::IsNullOrWhiteSpace($Text)) { return '' }
@@ -55,7 +57,7 @@ function Get-SlopSpeechSsml {
     }
     # Drop prose commas (SAPI over-pauses on them) but keep them inside numbers.
     $body = ($lines -join ' ') -replace ',(?=\s)', '' -replace '&', '&amp;' -replace '<', '&lt;' -replace '>', '&gt;'
-    return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US">' + $body + '</speak>'
+    return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><break time="150ms"/>' + $body + '</speak>'
 }
 
 function Get-SlopSpeechSynthesizer {
@@ -212,13 +214,19 @@ function Start-SlopSpeech {
     $clean = Get-SlopSpeakableText -Text $Text
     if ([string]::IsNullOrWhiteSpace($clean)) { return $false }
     if ($null -eq $Synthesizer) { $Synthesizer = Get-SlopSpeechSynthesizer }
-    if ($null -ne $Rate) {
+    if ($null -ne $Rate -and [int]$Synthesizer.Rate -ne [int]$Rate) {
         try { $Synthesizer.Rate = [int]$Rate } catch { }
     }
     if (-not [string]::IsNullOrWhiteSpace($Voice)) {
         # An uninstalled voice name must not kill the utterance; SAPI keeps its
-        # current voice when SelectVoice fails.
-        try { $Synthesizer.SelectVoice($Voice) } catch { }
+        # current voice when SelectVoice fails. Re-selecting the current voice
+        # can reset the engine mid-queue and clip the next attack, so only
+        # switch when the voice actually differs.
+        $currentVoice = ''
+        try { $currentVoice = [string]$Synthesizer.Voice.Name } catch { }
+        if (-not [string]::Equals($currentVoice, $Voice, [StringComparison]::OrdinalIgnoreCase)) {
+            try { $Synthesizer.SelectVoice($Voice) } catch { }
+        }
     }
     $Synthesizer.SpeakSsmlAsync((Get-SlopSpeechSsml -Text $clean)) | Out-Null
     return $true

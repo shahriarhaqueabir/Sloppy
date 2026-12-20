@@ -48,7 +48,7 @@ Describe 'Slop information architecture' {
         $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
         ([regex]::Matches($settings, '<Expander ')).Count | Should -Be 2
         $settings | Should -Match '<Expander Header="Advanced / developer"'
-        $settings | Should -Match 'x:Name="AdvancedStack"'
+        $settings | Should -Match 'x:Name="DeckUnderHoodText"'
     }
 
     It 'Settings no longer writes brain values that Brain owns' {
@@ -78,9 +78,14 @@ Describe 'Slop information architecture' {
     It 'Customize is the only writable identity home' {
         $customize = [regex]::Match($script:ChatSrc, 'x:Name="CustomizePanel"[\s\S]*?(?=x:Name="PrivacyPanel")').Value
         $customize | Should -Match 'only place'
-        foreach ($id in @('CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox','ChatTransparencySlider')) {
+        foreach ($id in @('CustomizeNameBox','CustomizeColourCombo','PersonaListBox','CustomizePersonaBox','ChatTransparencySlider')) {
             $customize | Should -Match ('x:Name="' + $id + '"')
         }
+        $customize | Should -Match 'x:Name="PersonaPreviewVoiceText"'
+        $customize | Should -Match 'x:Name="PersonaEditorPanel"[^>]*Visibility="Collapsed"'
+        $customize | Should -Match 'x:Name="PersonaVoiceCountText"'
+        $customize | Should -Match 'x:Name="PersonaOverlayCountText"'
+        $customize | Should -Not -Match 'x:Name="CustomizePersonalityCombo"'
     }
 
     It 'Privacy keeps three deletion actions and explains that they cannot be undone' {

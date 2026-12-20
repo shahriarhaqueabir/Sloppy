@@ -70,19 +70,25 @@ Describe 'speakable text' {
 }
 
 Describe 'ssml document' {
-    It 'wraps punctuation-shaped text without explicit breaks' {
+    It 'leads the prompt with one short silent buffer' {
+        $ssml = Get-SlopSpeechSsml 'Hi, there. Done'
+        $ssml | Should -Match '^<speak[^>]*><break time="150ms"/>Hi there\. Done\.</speak>$'
+        ([regex]::Matches($ssml, '<break ')).Count | Should -Be 1
+    }
+    It 'wraps punctuation-shaped text and keeps the buffer as the only break' {
         $ssml = Get-SlopSpeechSsml 'Hi, there. Done'
         $ssml | Should -Match '^<speak'
         $ssml | Should -Match 'Hi there\. Done\.'
         $ssml | Should -Match '</speak>$'
-        $ssml | Should -Not -Match '<break'
+        ([regex]::Matches($ssml, '<break ')).Count | Should -Be 1
     }
-    It 'turns bullets and sections into sentence punctuation instead of breaks' {
+    It 'turns bullets and sections into sentence punctuation, never extra breaks' {
         $bullet = Get-SlopSpeechSsml "- one`n- two"
         $bullet | Should -Match 'one\. two\.'
-        $bullet | Should -Not -Match '<break'
+        ([regex]::Matches($bullet, '<break ')).Count | Should -Be 1
         $section = Get-SlopSpeechSsml "Para.`n`nNext"
         $section | Should -Match 'Para\. Next\.'
+        ([regex]::Matches($section, '<break ')).Count | Should -Be 1
     }
     It 'keeps bullets through the full sanitiser pipeline' {
         Get-SlopSpeechSsml (Get-SlopSpeakableText "- one`n- two") | Should -Match 'one\. two\.'
@@ -182,6 +188,12 @@ Describe 'speech playback' {
         $other = New-FakeSynth
         Start-SlopSpeech -Text 'Hello there' -Synthesizer $other | Out-Null
         $other.SelectedVoice | Should -BeNullOrEmpty
+    }
+    It 'does not re-apply a voice that is already current' {
+        $fake = New-FakeSynth
+        $fake | Add-Member -NotePropertyName Voice -NotePropertyValue ([pscustomobject]@{ Name = 'Microsoft Mark' })
+        Start-SlopSpeech -Text 'Hello there' -Voice 'Microsoft Mark' -Synthesizer $fake | Out-Null
+        $fake.SelectedVoice | Should -BeNullOrEmpty
     }
     It 'tolerates stop with no synthesizer created' {
         { Stop-SlopSpeech -Synthesizer $null } | Should -Not -Throw

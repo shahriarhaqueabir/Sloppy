@@ -29,14 +29,14 @@ if ($m.Success) {
     . (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1')
     $cw = [System.Windows.Markup.XamlReader]::Parse((Get-SlopChatWindowXaml))
     Assert-True ($null -eq $w.FindName('SettingsPanel')) 'pet XAML no longer hosts the destination panels'
-    foreach ($name in @('SettingsPanel','CustomizePanel','PrivacyPanel','BrainCard','AdvancedStack',
+    foreach ($name in @('SettingsPanel','CustomizePanel','PrivacyPanel','BrainCard',
                         'PrivacyRouteText','PrivacyTermsLink','PrivacyConversationCopy','PrivacySessionCopy','PrivacyLocalDataCopy',
                         'VoiceEnabledCheck','SpeakRepliesCheck','VoiceLanguageCombo','VoiceMaxSecondsBox','VoiceRepairButton','VoiceReadyText')) {
         Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
     }
     foreach ($name in @(
         'SettingsStatusText','CustomizeStatusText','BrainStatusText','PrivacyStatusText',
-        'CustomizeNameBox','CustomizeColourCombo','CustomizePersonalityCombo','CustomizePersonaBox','CustomizeSaveButton',
+        'CustomizeNameBox','CustomizeColourCombo','PersonaListBox','CustomizePersonaBox','CustomizeSaveButton',
         'BrainTypeCombo','BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo','BrainSaveButton'
     )) {
         Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
@@ -238,8 +238,8 @@ Assert-True ($src -match "ChatMode -eq 'Full'") 'full chat mode is tracked separ
 Assert-True ($src -match '\[System\.Windows\.SystemParameters\]::WorkArea') 'chat window sizes to the work area'
 Assert-True ($src -match 'Screen\]::FromHandle') 'Full uses the display the window is on'
 Assert-True ($src -match 'if \(-not \$Target\.FindName\(''SettingsPanel''\)\) \{ return \}') 'destination wiring is chat-only'
-Assert-True ($src -match '(?s)if \(-not \$Target\.FindName\(''SettingsPanel''\)\) \{ return \}[\s\S]{0,2500}AutostartButton') 'autostart handler still wires after the chat-only guard'
-Assert-True ($src -match '(?s)if \(-not \$Target\.FindName\(''SettingsPanel''\)\) \{ return \}[\s\S]{0,2500}DeleteConversationButton''\)\.Add_Click') 'deletion handlers still wire after the chat-only guard'
+Assert-True ($src -match '(?s)if \(-not \$Target\.FindName\(''SettingsPanel''\)\) \{ return \}[\s\S]{0,3500}AutostartButton') 'autostart handler still wires after the chat-only guard'
+Assert-True ($src -match '(?s)if \(-not \$Target\.FindName\(''SettingsPanel''\)\) \{ return \}[\s\S]{0,3500}DeleteConversationButton''\)\.Add_Click') 'deletion handlers still wire after the chat-only guard'
 # A click closure outlives the function that wired it: locals like $Target are
 # gone by the time the event fires (it crashed the voice setup button). Closures
 # may only use script-scope state.
@@ -401,7 +401,7 @@ Assert-True ($src -match 'if \(\$null -ne \[System\.Windows\.Application\]::Curr
 
 Assert-True ($src -match '\. \(Join-Path \$PSScriptRoot ''Slop\.AgentPack\.ps1''\)') 'agent pack module is dot-sourced by the shell'
 Assert-True ($src -match 'Test-SlopAgentOverlay -Text \$personaText') 'Customize validates persona overlay length before saving'
-Assert-True ($src -match 'CustomizePersonalityCombo\.Add_SelectionChanged') 'personality selection updates the preview'
+Assert-True ($src -match 'PersonaListBox\.Add_SelectionChanged') 'persona selection updates the preview'
 Assert-True ($src -match 'Get-SlopPersonalityVoice') 'preview uses the shared personality voice'
 Assert-True ($src -match 'SLOP_DEBUG_SIGNALS') 'the dev signal command is behind an env guard'
 Assert-True ($src -match 'Customize invalid: " \+ \(\$overlay\.Errors -join ''; ''\)') 'Customize reports an overlong overlay with a specific message'

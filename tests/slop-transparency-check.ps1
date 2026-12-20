@@ -237,7 +237,7 @@ Describe 'Slop transparent chat window contract' {
         $body = [regex]::Match($xaml, 'x:Name="DeckBody"[\s\S]*?x:Name="SettingsPanel"').Value
         $body | Should -Match 'x:Name="DeckSectionsStack"'
         $xaml | Should -Match 'x:Name="DeckStatusText"'
-        foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckControlButton','DeckExitButton')) {
+        foreach ($name in @('DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckControlButton','DeckExitButton')) {
             $xaml | Should -Match ([regex]::Escape($name + '"'))
         }
         foreach ($gone in @('DeckBrainButton','DeckUnderHoodButton')) {

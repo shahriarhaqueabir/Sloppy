@@ -460,7 +460,7 @@ $script:ChatMode = 'Extended'
 $script:ChatStoredPetRect = $null
 $script:ChatDragLast = $null
 $script:ChatDeckOpen = $false
-$script:ChatDeckSection = 'Overview'
+$script:ChatDeckSection = 'Settings'
 # Only {Id, Name} pairs are cached here. Raw catalog payloads and auth headers
 # never leave the model catalog module.
 $script:DeckModelUiUpdating = $false
@@ -546,20 +546,16 @@ function Use-SlopChatControls {
     $script:StopBtn = $Target.FindName('StopBtn')
     $script:ChatDeckPanel = $Target.FindName('ChatDeckPanel')
     $script:DeckStatusText = $Target.FindName('DeckStatusText')
-    $script:DeckOverviewText = $Target.FindName('DeckOverviewText')
-    $script:DeckConversationLengthText = $Target.FindName('DeckConversationLengthText')
     $script:DeckUnderHoodText = $Target.FindName('DeckUnderHoodText')
     $script:DeckBody = $Target.FindName('DeckBody')
     $script:DeckDataPathText = $Target.FindName('DeckDataPathText')
     # These are initialized before any use: the population loops below would
     # otherwise call methods on $null on the first open of the chat window.
-    $script:AdvancedStack = $Target.FindName('AdvancedStack')
     $script:VoiceLanguageCombo = $Target.FindName('VoiceLanguageCombo')
     foreach ($language in Get-SlopWhisperLanguages) {
         $script:VoiceLanguageCombo.Items.Add($language) | Out-Null
     }
     Move-SlopChatBubbles -From $script:PetControls.ChatStack -To $script:ChatStack
-    $script:AdvancedStack = $Target.FindName('AdvancedStack')
     $script:AutostartButton = $Target.FindName('AutostartButton')
     $script:SettingsRouteText = $Target.FindName('SettingsRouteText')
     $script:SettingsModelBox = $Target.FindName('SettingsModelBox')
@@ -576,8 +572,22 @@ function Use-SlopChatControls {
     $script:SetupVoicesButton = $Target.FindName('SetupVoicesButton')
     $script:CustomizeNameBox = $Target.FindName('CustomizeNameBox')
     $script:CustomizeColourCombo = $Target.FindName('CustomizeColourCombo')
-    $script:CustomizePersonalityCombo = $Target.FindName('CustomizePersonalityCombo')
-    $script:CustomizePersonalityPreview = $Target.FindName('CustomizePersonalityPreview')
+    $script:PersonaListBox = $Target.FindName('PersonaListBox')
+    $script:PersonaPreviewVoiceText = $Target.FindName('PersonaPreviewVoiceText')
+    $script:PersonaPreviewSampleText = $Target.FindName('PersonaPreviewSampleText')
+    $script:PersonaNewButton = $Target.FindName('PersonaNewButton')
+    $script:PersonaDuplicateButton = $Target.FindName('PersonaDuplicateButton')
+    $script:PersonaEditButton = $Target.FindName('PersonaEditButton')
+    $script:PersonaDeleteButton = $Target.FindName('PersonaDeleteButton')
+    $script:PersonaEditorPanel = $Target.FindName('PersonaEditorPanel')
+    $script:PersonaLabelBox = $Target.FindName('PersonaLabelBox')
+    $script:PersonaTaglineBox = $Target.FindName('PersonaTaglineBox')
+    $script:PersonaVoiceBox = $Target.FindName('PersonaVoiceBox')
+    $script:PersonaVoiceCountText = $Target.FindName('PersonaVoiceCountText')
+    $script:PersonaSampleBox = $Target.FindName('PersonaSampleBox')
+    $script:PersonaEditorSaveButton = $Target.FindName('PersonaEditorSaveButton')
+    $script:PersonaEditorCancelButton = $Target.FindName('PersonaEditorCancelButton')
+    $script:PersonaOverlayCountText = $Target.FindName('PersonaOverlayCountText')
     $script:CustomizePersonaBox = $Target.FindName('CustomizePersonaBox')
     $script:BrainTypeCombo = $Target.FindName('BrainTypeCombo')
     $script:BrainProviderBox = $Target.FindName('BrainProviderBox')
@@ -606,12 +616,9 @@ function Restore-SlopMainChatControls {
     $script:StopBtn = $script:PetControls.StopBtn
     $script:ChatDeckPanel = $null
     $script:DeckStatusText = $null
-    $script:DeckOverviewText = $null
-    $script:DeckConversationLengthText = $null
     $script:DeckUnderHoodText = $null
     $script:DeckBody = $null
     $script:DeckDataPathText = $null
-    $script:AdvancedStack = $null
     $script:AutostartButton = $null
     $script:SettingsRouteText = $null
     $script:SettingsModelBox = $null
@@ -628,8 +635,22 @@ function Restore-SlopMainChatControls {
     $script:SetupVoicesButton = $null
     $script:CustomizeNameBox = $null
     $script:CustomizeColourCombo = $null
-    $script:CustomizePersonalityCombo = $null
-    $script:CustomizePersonalityPreview = $null
+    $script:PersonaListBox = $null
+    $script:PersonaPreviewVoiceText = $null
+    $script:PersonaPreviewSampleText = $null
+    $script:PersonaNewButton = $null
+    $script:PersonaDuplicateButton = $null
+    $script:PersonaEditButton = $null
+    $script:PersonaDeleteButton = $null
+    $script:PersonaEditorPanel = $null
+    $script:PersonaLabelBox = $null
+    $script:PersonaTaglineBox = $null
+    $script:PersonaVoiceBox = $null
+    $script:PersonaVoiceCountText = $null
+    $script:PersonaSampleBox = $null
+    $script:PersonaEditorSaveButton = $null
+    $script:PersonaEditorCancelButton = $null
+    $script:PersonaOverlayCountText = $null
     $script:CustomizePersonaBox = $null
     $script:BrainTypeCombo = $null
     $script:BrainProviderBox = $null
@@ -652,17 +673,6 @@ function Update-SlopControlDeckState {
     if (-not $script:ChatDeckPanel -or -not $script:ChatWindow) { return }
     $cfg = $script:SlopConfigResult.Config
     $route = Resolve-SlopRouteKind -Config $cfg
-    $brain = [string]$cfg.model
-    if ([string]::IsNullOrWhiteSpace($brain)) { $brain = [string]$cfg.modelName }
-    if ([string]::IsNullOrWhiteSpace($brain)) { $brain = 'unset' }
-    $session = if ($script:OpenCodeSessionId) { [string]$script:OpenCodeSessionId } else { 'none' }
-    $messages = if ($script:ChatStack) { $script:ChatStack.Children.Count } else { 0 }
-    if ($script:DeckOverviewText) {
-        $script:DeckOverviewText.Text = "Route: $route`nBrain/model: $brain`nSession: $session`nSignal: $($script:Motion.Signal.Status)"
-    }
-    if ($script:DeckConversationLengthText) {
-        $script:DeckConversationLengthText.Text = "Conversation length: $messages messages"
-    }
     if ($script:DeckUnderHoodText) {
         $baseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $cfg
         $agent = [string]$cfg.agentId
@@ -726,7 +736,7 @@ function Save-SlopChatAppearance {
     $script:SlopConfigResult.Exists = $true
     if ($script:ChatWindow) { Set-SlopChatSurfaceTransparency -Target $script:ChatWindow -Transparency $value }
     Sync-SlopRuntimeIdentity
-    Set-SlopDestinationStatus -Name Settings -Text 'Chat appearance saved.' -Tone 'success'
+    Set-SlopDestinationStatus -Name Customize -Text 'Chat appearance saved.' -Tone 'success'
     return $true
 }
 
@@ -737,7 +747,6 @@ function Set-SlopControlDeckSection {
     $script:ChatDeckSection = $Name
     # One surface: the destination panels now live inside the deck too.
     $map = @{
-        Overview     = 'DeckOverviewSection'
         Settings     = 'SettingsPanel'
         Brain        = 'SettingsPanel'
         Customize    = 'CustomizePanel'
@@ -757,7 +766,6 @@ function Set-SlopControlDeckSection {
         if ($null -ne $panel) { $panel.Visibility = if ($panelName -eq $targetPanel) { 'Visible' } else { 'Collapsed' } }
     }
     $buttonMap = @{
-        Overview     = 'DeckOverviewButton'
         Settings     = 'DeckSettingsButton'
         Brain        = 'DeckSettingsButton'
         Customize    = 'DeckCustomizeButton'
@@ -768,11 +776,12 @@ function Set-SlopControlDeckSection {
         UnderTheHood = 'DeckSettingsButton'
         Exit         = 'DeckExitButton'
     }
-    $converter = [System.Windows.Media.BrushConverter]::new()
-    $selectedBrush = $converter.ConvertFromString('#334155')
-    $idleBrush = $converter.ConvertFromString('#F2263348')
-    $activeAccent = $converter.ConvertFromString('#A5B4FC')
-    $idleAccent = $converter.ConvertFromString('#55FFFFFF')
+    # Tab state comes from the chat window's style layer, never from a second
+    # palette in code.
+    $selectedBrush = $script:ChatWindow.FindResource('SlopBrushTabSelected')
+    $idleBrush = $script:ChatWindow.FindResource('SlopBrushRaised')
+    $activeAccent = $script:ChatWindow.FindResource('SlopBrushTextAccent')
+    $idleAccent = $script:ChatWindow.FindResource('SlopBrushBorderControl')
     # A shared button is active when any of its names is the current section.
     $buttonActive = @{}
     foreach ($entry in $buttonMap.GetEnumerator()) {
@@ -1339,7 +1348,7 @@ function Open-SlopChatWindow {
     $chat.FindName('ChatDeckButton').Add_Click({
         Set-SlopDeckExpandedState -Open (-not $script:ChatDeckOpen)
     })
-    foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckControlButton','DeckExitButton')) {
+    foreach ($name in @('DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckControlButton','DeckExitButton')) {
         $button = $chat.FindName($name)
         if ($null -eq $button) { continue }
         $button.Add_Click({
@@ -1370,7 +1379,7 @@ function Open-SlopChatWindow {
     }
     $deckShutdown = $chat.FindName('DeckShutdownButton')
     if ($null -ne $deckShutdown) {
-        $deckShutdown.Add_Click({ Invoke-SlopShutdownRequest -Text 'Sloppy, shutdown' | Out-Null })
+        $deckShutdown.Add_Click({ Request-SlopExit })
     }
     # The grip is a transparent top strip over the chrome. Drag moves only the
     # chat pane through the pure clamped helper; the pet is never moved/resized.
@@ -1412,7 +1421,7 @@ function Open-SlopChatWindow {
         $script:ChatWindow = $null
         $script:ChatDragLast = $null
         $script:ChatDeckOpen = $false
-        $script:ChatDeckSection = 'Overview'
+        $script:ChatDeckSection = 'Settings'
         Restore-SlopMainChatControls
         if ($script:ChatStoredPetRect) {
             # Closing from Full restores the pet at its exact stored rect.
@@ -1689,12 +1698,20 @@ function Update-SlopVoiceReadinessUi {
     $SpeechVoiceCombo.Items.Add('(system default)') | Out-Null
     foreach ($voiceName in Get-SlopInstalledSpeechVoices) { $SpeechVoiceCombo.Items.Add($voiceName) | Out-Null }
     $wantedVoice = if ([string]::IsNullOrWhiteSpace([string]$cfg.speechVoice)) { '(system default)' } else { [string]$cfg.speechVoice }
+    $savedVoiceMissing = $false
+    if ($wantedVoice -ne '(system default)' -and -not $SpeechVoiceCombo.Items.Contains($wantedVoice)) {
+        # Never silently drop a saved voice: keep it in the list so a Save
+        # round-trips it, and say it is not available right now.
+        $SpeechVoiceCombo.Items.Add($wantedVoice) | Out-Null
+        $savedVoiceMissing = $true
+    }
     $SpeechVoiceCombo.SelectedItem = $wantedVoice
     if ($null -eq $SpeechVoiceCombo.SelectedItem) { $SpeechVoiceCombo.SelectedIndex = 0 }
     $SpeechRateBox.Text = [string]$cfg.speechRate
     $VoiceLanguageCombo.Text = [string]$cfg.whisperLanguage
     $VoiceMaxSecondsBox.Text = [string]$cfg.voiceMaxSeconds
     $VoiceReadyText.Text = 'Whisper readiness: ' + (Get-SlopVoiceReadinessText -Config $cfg -InstallRoot $script:VoiceInstallRoot)
+    if ($savedVoiceMissing) { $VoiceReadyText.Text += " (saved voice '$wantedVoice' is not available right now)" }
     Set-SlopMicUiState -State idle
 }
 
@@ -1774,18 +1791,130 @@ function Save-SlopSettings {
     $script:SlopConfigResult.Ok = $true
     $script:SlopConfigResult.Exists = $true
     $script:OpenCodeBaseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $cfg
-    Initialize-SlopDestinationPanels
+    Load-SlopSettings
     Update-SlopRouteBadgeFromConfig
     Set-SlopDestinationStatus -Name Settings -Text 'Settings saved.' -Tone 'success'
     return $true
 }
 
+function Update-SlopPersonaVoiceCount {
+    if (-not $script:PersonaVoiceCountText -or -not $script:PersonaVoiceBox) { return }
+    $script:PersonaVoiceCountText.Text = "$(([string]$script:PersonaVoiceBox.Text).Length)/1200"
+}
+
+function Update-SlopPersonaPreview {
+    if (-not $script:PersonaListBox) { return }
+    $item = $script:PersonaListBox.SelectedItem
+    if ($null -eq $item) { return }
+    if ($script:PersonaPreviewVoiceText) { $script:PersonaPreviewVoiceText.Text = Get-SlopPersonalityVoice -Personality ([string]$item.Id) }
+    if ($script:PersonaPreviewSampleText) { $script:PersonaPreviewSampleText.Text = [string]$item.Sample }
+    $isUser = -not [bool]$item.BuiltIn
+    if ($script:PersonaEditButton) { $script:PersonaEditButton.IsEnabled = $isUser }
+    if ($script:PersonaDeleteButton) { $script:PersonaDeleteButton.IsEnabled = $isUser }
+}
+
+function Update-SlopPersonaSurface {
+    # One refresh path for the persona list, its preview, the editor gates and
+    # the two live counters. Selecting a row previews only; config.personality
+    # is written by Save-SlopCustomize.
+    param([AllowEmptyString()][string]$SelectId = '')
+    if (-not $script:PersonaListBox) { return }
+    $savedId = [string]$script:SlopConfigResult.Config.personality
+    $library = @(Get-SlopPersonaLibrary)
+    $wanted = if (-not [string]::IsNullOrWhiteSpace($SelectId)) { $SelectId } else { $savedId }
+    $match = @($library | Where-Object { $_.Id -eq $wanted }) | Select-Object -First 1
+    if ($null -eq $match) { $match = Find-SlopPersona -Id $wanted }
+    if ($savedId -and $match.Id -ne $savedId -and [string]::IsNullOrWhiteSpace($SelectId)) {
+        Set-SlopDestinationStatus -Name Customize -Text "Saved persona '$savedId' was not found; showing $($match.Label)." -Tone 'info'
+    }
+    $script:PersonaListBox.Items.Clear()
+    foreach ($persona in $library) {
+        $mark = if ($persona.BuiltIn) { '' } else { ' *' }
+        [void]$script:PersonaListBox.Items.Add([pscustomobject]@{
+            Id      = [string]$persona.Id
+            Label   = [string]$persona.Label
+            Tagline = [string]$persona.Tagline
+            Voice   = [string]$persona.Voice
+            Sample  = [string]$persona.Sample
+            BuiltIn = [bool]$persona.BuiltIn
+            Display = "$($persona.Label)$mark - $($persona.Tagline)"
+        })
+    }
+    $script:PersonaListBox.SelectedItem = @($script:PersonaListBox.Items | Where-Object { $_.Id -eq $match.Id }) | Select-Object -First 1
+    Update-SlopPersonaPreview
+    if ($script:PersonaOverlayCountText -and $script:CustomizePersonaBox) {
+        $script:PersonaOverlayCountText.Text = "$(([string]$script:CustomizePersonaBox.Text).Length)/1200"
+    }
+}
+
+function Open-SlopPersonaEditor {
+    param([Parameter(Mandatory)][ValidateSet('New', 'Duplicate', 'Edit')][string]$Mode)
+    if (-not $script:PersonaEditorPanel) { return }
+    $item = $script:PersonaListBox.SelectedItem
+    if ($Mode -eq 'Edit' -and ($null -eq $item -or $item.BuiltIn)) { return }
+    $source = if ($item) { $item } else { Find-SlopPersona -Id 'calm' }
+    $script:PersonaEditorMode = $Mode
+    $script:PersonaEditorId = if ($Mode -eq 'Edit') { [string]$source.Id } else { '' }
+    $script:PersonaLabelBox.Text = [string]$source.Label
+    $script:PersonaTaglineBox.Text = [string]$source.Tagline
+    $script:PersonaVoiceBox.Text = [string]$source.Voice
+    $script:PersonaSampleBox.Text = [string]$source.Sample
+    Update-SlopPersonaVoiceCount
+    $script:PersonaEditorPanel.Visibility = 'Visible'
+}
+
+function Save-SlopPersonaEdit {
+    if (-not $script:PersonaEditorPanel) { return }
+    $label = ([string]$script:PersonaLabelBox.Text).Trim()
+    $id = if ($script:PersonaEditorMode -eq 'Edit' -and $script:PersonaEditorId) {
+        [string]$script:PersonaEditorId
+    } else {
+        New-SlopPersonaId -Label $label -Existing @(Get-SlopPersonaLibrary | Where-Object { -not $_.BuiltIn } | ForEach-Object { $_.Id })
+    }
+    $result = Save-SlopUserPersona -Persona @{
+        Id      = $id
+        Label   = $label
+        Tagline = [string]$script:PersonaTaglineBox.Text
+        Voice   = [string]$script:PersonaVoiceBox.Text
+        Sample  = [string]$script:PersonaSampleBox.Text
+    } -CreateOnly:($script:PersonaEditorMode -ne 'Edit')
+    if (-not $result.Ok) {
+        Set-SlopDestinationStatus -Name Customize -Text ("Persona invalid: " + ($result.Errors -join '; ')) -Tone 'error'
+        return
+    }
+    $script:PersonaEditorPanel.Visibility = 'Collapsed'
+    Set-SlopDestinationStatus -Name Customize -Text "Persona '$($result.Persona.Label)' saved." -Tone 'success'
+    if ($id -eq [string]$script:SlopConfigResult.Config.personality) { Sync-SlopRuntimeIdentity }
+    Update-SlopPersonaSurface -SelectId $id
+}
+
+function Remove-SlopPersonaSelection {
+    $item = $script:PersonaListBox.SelectedItem
+    if ($null -eq $item -or $item.BuiltIn) { return }
+    if (-not (Show-SlopConfirm -Text "Delete persona '$($item.Label)'? This cannot be undone.")) { return }
+    $result = Remove-SlopUserPersona -Id ([string]$item.Id)
+    if (-not $result.Ok) {
+        Set-SlopDestinationStatus -Name Customize -Text ("Persona not deleted: " + ($result.Errors -join '; ')) -Tone 'error'
+        return
+    }
+    $next = Resolve-SlopPersonaAfterDelete -ConfigId ([string]$script:SlopConfigResult.Config.personality) -DeletedId ([string]$item.Id)
+    if ($next -ne [string]$script:SlopConfigResult.Config.personality) {
+        $script:SlopConfigResult.Config.personality = $next
+        Write-SlopConfig -Config $script:SlopConfigResult.Config
+        Sync-SlopRuntimeIdentity
+    }
+    Set-SlopDestinationStatus -Name Customize -Text "Persona '$($item.Label)' deleted." -Tone 'success'
+    Update-SlopPersonaSurface
+}
+
 function Save-SlopCustomize {
+    $selectedPersona = $script:PersonaListBox.SelectedItem
+    $personalityId = if ($selectedPersona) { [string]$selectedPersona.Id } else { [string]$script:SlopConfigResult.Config.personality }
     $result = Set-SlopConfigIdentity `
         -Config $script:SlopConfigResult.Config `
         -Name ([string]$CustomizeNameBox.Text) `
         -Color ([string]$CustomizeColourCombo.Text) `
-        -Personality ([string]$CustomizePersonalityCombo.Text)
+        -Personality $personalityId
     if (-not $result.Ok) {
         Set-SlopDestinationStatus -Name Customize -Text ("Customize invalid: " + ($result.Errors -join '; ')) -Tone 'error'
         return $false
@@ -1811,7 +1940,7 @@ function Save-SlopCustomize {
     $script:SlopConfigResult.Exists = $true
     Sync-SlopRuntimeIdentity
     Update-SlopIdentityFromConfig
-    Initialize-SlopDestinationPanels
+    Update-SlopPersonaSurface
     Update-SlopRouteBadgeFromConfig
     Set-SlopDestinationStatus -Name Customize -Text 'Customize saved.' -Tone 'success'
     return $true
@@ -1842,7 +1971,8 @@ function Save-SlopBrain {
     $script:SlopConfigResult.Config = $result.Config
     $script:SlopConfigResult.Ok = $true
     $script:SlopConfigResult.Exists = $true
-    Initialize-SlopDestinationPanels
+    $script:OpenCodeBaseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $result.Config
+    Update-SlopBrainTierPreview
     Initialize-SlopControlDeckToggles
     Update-SlopRouteBadgeFromConfig
     Set-SlopDestinationStatus -Name Brain -Text 'Brain saved.' -Tone 'success'
@@ -1914,13 +2044,14 @@ function Set-SlopDestinationStatus {
     $contract = Get-SlopDestinationContract -Name $Name
     $status = if ($script:ChatWindow) { $script:ChatWindow.FindName($contract.Status) } else { $null }
     if (-not $status) { return }
-    $color = switch ($Tone) {
-        'success' { '#86EFAC' }
-        'error'   { '#FCA5A5' }
-        default   { '#93A4BD' }
+    $key = switch ($Tone) {
+        'success' { 'SlopBrushStatusSuccess' }
+        'error'   { 'SlopBrushStatusError' }
+        default   { 'SlopBrushStatusInfo' }
     }
     $status.Text = $Text
-    $status.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($color)
+    $brush = $script:ChatWindow.TryFindResource($key)
+    if ($brush) { $status.Foreground = $brush }
 }
 
 function Initialize-SlopDestinationPanels {
@@ -1935,10 +2066,9 @@ function Initialize-SlopDestinationPanels {
     Load-SlopSettings
 
     Set-SlopComboItems -Combo $CustomizeColourCombo -Items @( (Get-SlopIdentityColors).Keys | Sort-Object ) -Selected ([string]$cfg.color)
-    Set-SlopComboItems -Combo $CustomizePersonalityCombo -Items @( Get-SlopPersonalities ) -Selected ([string]$cfg.personality)
-    $CustomizePersonalityPreview.Text = Get-SlopPersonalityVoice -Personality ([string]$cfg.personality)
     $CustomizeNameBox.Text = [string]$cfg.name
     $CustomizePersonaBox.Text = Read-SlopUserPersona
+    Update-SlopPersonaSurface
 
     Set-SlopComboItems -Combo $BrainTypeCombo -Items @( Get-SlopBrainOrder ) -Selected ([string]$cfg.brain)
     Set-SlopComboItems -Combo $BrainProfileCombo -Items @( Get-SlopCapabilityProfiles ) -Selected ([string]$cfg.capabilityProfile)
@@ -1975,7 +2105,7 @@ function Initialize-SlopDestinationPanels {
 function Show-SlopDestination {
     param([Parameter(Mandatory)][string]$Name)
     $map = Get-SlopDestinationMap
-    $deckSections = @('Overview', 'Settings', 'Customize', 'Privacy', 'Tools', 'Exit', 'Brain', 'Data', 'UnderTheHood')
+    $deckSections = @('Settings', 'Customize', 'Privacy', 'Tools', 'Exit', 'Brain', 'Data', 'UnderTheHood')
     if ($Name -ne '__chat__' -and -not $map.ContainsKey($Name) -and $Name -notin $deckSections) { throw "unknown destination: $Name" }
     # The panels live in the chat window; nothing to show without it.
     if (-not $script:ChatWindow) { return }
@@ -1989,7 +2119,7 @@ function Show-SlopDestination {
 }
 
 # The strip mirrors the deck tabs so both surfaces lead to the same places.
-$script:SlopDestinations = @('Overview','Settings','Customize','Privacy','Tools','Exit')
+$script:SlopDestinations = @('Settings','Customize','Privacy','Tools','Exit')
 
 
 # --- Deletion scopes ---------------------------------------------------------
@@ -2136,7 +2266,7 @@ function Add-SlopGreeting {
             'Hi! I am Sloppy. Quick tour:'
             '  Header dots: * ball view, - chat view, square full screen.'
             '  Drag me or the chat pane anywhere; Esc closes the chat.'
-            '  The menu button (three lines) opens the control deck: Overview, Settings, Customize, Privacy, Tools, Control, Exit.'
+            '  The menu button (three lines) opens the control deck: Settings, Customize, Privacy, Tools, Control, Exit.'
             '  The box below: type, or use the mic; Send, Stop and Hush sit beside it.'
             '  Say "Sloppy, shutdown" to exit cleanly.'
             ''
@@ -2828,10 +2958,17 @@ $Target.FindName('AutostartButton').Add_Click({
 })
 $Target.FindName('SettingsSaveButton').Add_Click({ param($s,$e) Save-SlopSettings | Out-Null })
 $Target.FindName('CustomizeSaveButton').Add_Click({ param($s,$e) Save-SlopCustomize | Out-Null })
-$script:CustomizePersonalityCombo.Add_SelectionChanged({
-    param($s,$e)
-    if ($script:CustomizePersonalityPreview) {
-        $script:CustomizePersonalityPreview.Text = Get-SlopPersonalityVoice -Personality ([string]$script:CustomizePersonalityCombo.Text)
+$script:PersonaListBox.Add_SelectionChanged({ param($s,$e) Update-SlopPersonaPreview })
+$script:PersonaNewButton.Add_Click({ Open-SlopPersonaEditor -Mode 'New' })
+$script:PersonaDuplicateButton.Add_Click({ Open-SlopPersonaEditor -Mode 'Duplicate' })
+$script:PersonaEditButton.Add_Click({ Open-SlopPersonaEditor -Mode 'Edit' })
+$script:PersonaDeleteButton.Add_Click({ Remove-SlopPersonaSelection })
+$script:PersonaEditorSaveButton.Add_Click({ Save-SlopPersonaEdit })
+$script:PersonaEditorCancelButton.Add_Click({ $script:PersonaEditorPanel.Visibility = 'Collapsed' })
+$script:PersonaVoiceBox.Add_TextChanged({ Update-SlopPersonaVoiceCount })
+$script:CustomizePersonaBox.Add_TextChanged({
+    if ($script:PersonaOverlayCountText) {
+        $script:PersonaOverlayCountText.Text = "$($script:CustomizePersonaBox.Text.Length)/1200"
     }
 })
 $Target.FindName('BrainSaveButton').Add_Click({ param($s,$e) Save-SlopBrain | Out-Null })
