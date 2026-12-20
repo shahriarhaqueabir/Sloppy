@@ -204,4 +204,22 @@ Describe 'Sloppy agent pack resolver' {
             Remove-Item -LiteralPath $appRoot -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
+
+    It 'resolves the selected persona through the library in both tiers' {
+        $r = Get-SlopResolvedAgentPack -AppRoot $script:root -Identity @{ personality='curious' } -PersonaText ''
+        $r.Text | Should -Match ([regex]::Escape((Find-SlopPersona -Id 'curious').Voice))
+        $appRoot = Join-Path ([IO.Path]::GetTempPath()) ('slop-runtime-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $appRoot -Force | Out-Null
+        try {
+            $path = Write-SlopRuntimeIdentityFile -AppRoot $appRoot -Identity @{ personality='curious' } -PersonaText ''
+            (Get-Content -LiteralPath $path -Raw) | Should -Match ([regex]::Escape((Find-SlopPersona -Id 'curious').Voice))
+        } finally {
+            Remove-Item -LiteralPath $appRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It 'falls back to the default persona for an unknown saved id' {
+        $r = Get-SlopResolvedAgentPack -AppRoot $script:root -Identity @{ personality='gone-user' } -PersonaText ''
+        $r.Text | Should -Match ([regex]::Escape((Find-SlopPersona -Id 'calm').Voice))
+    }
 }
