@@ -1869,6 +1869,23 @@ function Get-SlopTier2ModelList {
     return @(Get-SlopBrainModelOptions -Brain 'opencode')
 }
 
+function Update-SlopBrainCardFromConfig {
+    # After a save the card must show what was saved, not a tier preview.
+    if (-not $script:ChatWindow) { return }
+    $cfg = $script:SlopConfigResult.Config
+    if ($null -eq $cfg) { return }
+    $defaults = New-SlopDefaultConfig
+    $model = if ([string]$cfg.brain -eq 'builtin') { [string]$defaults.localModelName }
+        elseif (-not [string]::IsNullOrWhiteSpace([string]$cfg.model)) { [string]$cfg.model }
+        else { [string]$cfg.modelName }
+    if ($script:SettingsModelBox) { $script:SettingsModelBox.Text = $model }
+    if ($script:SettingsBaseUrlBox) { $script:SettingsBaseUrlBox.Text = Get-SlopEffectiveOpenCodeBaseUrl -Config $cfg }
+    if ($script:SettingsRouteText) {
+        $kind = Resolve-SlopRouteKind -Config $cfg
+        $script:SettingsRouteText.Text = if ($kind -like 'opencode*') { Get-SlopCopy -Key 'route.opencode' } else { Get-SlopCopy -Key 'route.local' }
+    }
+}
+
 function Update-SlopBrainTierPreview {
     # The Brain card must describe the tier that is selected, not the last
     # saved one. These values are a preview; Save-SlopBrain persists them.
@@ -2109,7 +2126,7 @@ function Save-SlopBrain {
     $script:SlopConfigResult.Ok = $true
     $script:SlopConfigResult.Exists = $true
     $script:OpenCodeBaseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $result.Config
-    Update-SlopBrainTierPreview
+    Update-SlopBrainCardFromConfig
     Initialize-SlopControlDeckToggles
     Update-SlopRouteBadgeFromConfig
     Set-SlopDestinationStatus -Name Brain -Text 'Brain saved.' -Tone 'success'

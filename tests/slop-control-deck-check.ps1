@@ -303,13 +303,22 @@ Describe 'Slop control deck' {
         $obj.nested.ok | Should -BeTrue
     }
 
+    It 'shows the saved brain model after a save, not the tier default' {
+        $brain = [regex]::Match($script:ShellSrc, 'function Save-SlopBrain[\s\S]{0,6000}(?=\r?\nfunction )').Value
+        $brain | Should -Not -Match 'Update-SlopBrainTierPreview'
+        $brain | Should -Match 'Update-SlopBrainCardFromConfig'
+        $refresh = [regex]::Match($script:ShellSrc, 'function Update-SlopBrainCardFromConfig[\s\S]{0,1600}(?=\r?\nfunction )').Value
+        $refresh | Should -Match '\$cfg\.model'
+        $refresh | Should -Match 'SettingsModelBox'
+    }
+
     It 'never reloads sibling cards after a save' {
         foreach ($fn in @('Save-SlopSettings', 'Save-SlopCustomize', 'Save-SlopBrain')) {
             $body = [regex]::Match($script:ShellSrc, "function $fn[\s\S]{0,6000}(?=\r?\nfunction )").Value
             $body | Should -Not -Match 'Initialize-SlopDestinationPanels' -Because "$fn must not reload unsaved edits in other cards"
         }
         ([regex]::Match($script:ShellSrc, 'function Save-SlopSettings[\s\S]{0,6000}(?=\r?\nfunction )').Value) | Should -Match 'Load-SlopSettings'
-        ([regex]::Match($script:ShellSrc, 'function Save-SlopBrain[\s\S]{0,6000}(?=\r?\nfunction )').Value) | Should -Match 'Update-SlopBrainTierPreview'
+        ([regex]::Match($script:ShellSrc, 'function Save-SlopBrain[\s\S]{0,6000}(?=\r?\nfunction )').Value) | Should -Match 'Update-SlopBrainCardFromConfig'
         ([regex]::Match($script:ShellSrc, 'function Save-SlopCustomize[\s\S]{0,6000}(?=\r?\nfunction )').Value) | Should -Match 'Update-SlopPersonaSurface'
     }
 
