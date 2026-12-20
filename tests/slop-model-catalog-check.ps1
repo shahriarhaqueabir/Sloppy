@@ -89,7 +89,7 @@ Describe 'Slop.ModelCatalog' {
         $result = Get-SlopModelCatalogResult -BaseUrl 'http://example.test'
         $result.Ok | Should -BeFalse
         @($result.Models).Count | Should -Be 0
-        $result.Error | Should -Be 'OpenCode service URL must be loopback.'
+        $result.Error | Should -Be 'The OpenCode address must be a local (loopback) URL.'
     }
 
     It 'renders short status copy for failure, empty and populated results' {

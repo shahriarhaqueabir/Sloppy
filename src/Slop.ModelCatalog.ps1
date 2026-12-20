@@ -83,19 +83,19 @@ function Get-SlopModelCatalogResult {
     )
 
     if (-not (Test-SlopLoopbackHttpUrl -Url $BaseUrl)) {
-        return @{ Ok = $false; Models = @(); Error = 'OpenCode service URL must be loopback.' }
+        return @{ Ok = $false; Models = @(); Error = 'The OpenCode address must be a local (loopback) URL.' }
     }
     try {
         $uri = $BaseUrl.Trim().TrimEnd('/') + '/api/model'
         $response = Invoke-WebRequest -Uri $uri -Headers $Headers -UseBasicParsing -TimeoutSec 8
         if ([int]$response.StatusCode -ne 200) {
-            return @{ Ok = $false; Models = @(); Error = 'OpenCode model catalog could not be read.' }
+            return @{ Ok = $false; Models = @(); Error = 'I could not read the model list from OpenCode. Check that it is running, then reopen this panel.' }
         }
         $payload = $response.Content | ConvertFrom-Json
         $models = @(Get-SlopChatModels -CatalogData $payload)
         return @{ Ok = $true; Models = $models; Error = '' }
     } catch {
-        return @{ Ok = $false; Models = @(); Error = 'OpenCode model catalog could not be read.' }
+        return @{ Ok = $false; Models = @(); Error = 'I could not read the model list from OpenCode. Check that it is running, then reopen this panel.' }
     }
 }
 

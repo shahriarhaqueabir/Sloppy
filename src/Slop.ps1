@@ -748,7 +748,7 @@ function Save-SlopChatAppearance {
     }
     try { Write-SlopConfig -Config $cfg }
     catch {
-        Set-SlopDestinationStatus -Name Settings -Text "Appearance could not be saved: $($_.Exception.Message)" -Tone 'error'
+        Set-SlopDestinationStatus -Name Settings -Text "Could not save the appearance: $($_.Exception.Message) Try again." -Tone 'error'
         return $false
     }
     $script:SlopConfigResult.Config = $cfg
@@ -1388,7 +1388,7 @@ function Open-SlopChatWindow {
         $chat = [System.Windows.Markup.XamlReader]::Parse((Get-SlopChatWindowXaml))
     } catch {
         Update-SlopDiagnosticLog -Message ("chat window could not open: {0}" -f $_.Exception.Message)
-        Add-Bubble -Text "[error: chat window could not open: $($_.Exception.Message)]" -IsUser $false
+        Add-Bubble -Text "[error: I couldn't open the chat window - $($_.Exception.Message). Restart Sloppy and try again.]" -IsUser $false
         return
     }
     $script:ChatWindow = $chat
@@ -1918,7 +1918,7 @@ function Save-SlopSettings {
 
     try { Write-SlopConfig -Config $cfg }
     catch {
-        Set-SlopDestinationStatus -Name Settings -Text "Settings could not be saved: $($_.Exception.Message)" -Tone 'error'
+        Set-SlopDestinationStatus -Name Settings -Text "Could not save settings: $($_.Exception.Message) Try again." -Tone 'error'
         return $false
     }
     Update-SlopActivityLog -Event 'settings-saved' -Detail @{ speakReplies = [bool]$cfg.speakReplies; speechVoice = [string]$cfg.speechVoice }
@@ -2068,7 +2068,7 @@ function Save-SlopCustomize {
         Write-SlopConfig -Config $result.Config
     }
     catch {
-        Set-SlopDestinationStatus -Name Customize -Text "Customize could not be saved: $($_.Exception.Message)" -Tone 'error'
+        Set-SlopDestinationStatus -Name Customize -Text "Could not save your changes: $($_.Exception.Message) Try again." -Tone 'error'
         return $false
     }
 
@@ -2100,7 +2100,7 @@ function Save-SlopBrain {
 
     try { Write-SlopConfig -Config $result.Config }
     catch {
-        Set-SlopDestinationStatus -Name Brain -Text "Brain could not be saved: $($_.Exception.Message)" -Tone 'error'
+        Set-SlopDestinationStatus -Name Brain -Text "Could not save the brain settings: $($_.Exception.Message) Try again." -Tone 'error'
         return $false
     }
     Update-SlopActivityLog -Event 'brain-saved' -Detail @{ brain = [string]$result.Config.brain }
@@ -2281,7 +2281,7 @@ function Remove-SlopOpenCodeSession {
         foreach ($h in $auth.GetEnumerator()) { $req.Headers.TryAddWithoutValidation($h.Key, $h.Value) | Out-Null }
         $resp = $client.SendAsync($req).GetAwaiter().GetResult()
         if (-not $resp.IsSuccessStatusCode) {
-            Set-SlopDestinationStatus -Name Privacy -Text "OpenCode session could not be deleted: $($resp.StatusCode)" -Tone 'error'
+            Set-SlopDestinationStatus -Name Privacy -Text "I couldn't delete that OpenCode session ($($resp.StatusCode)) - it may already be gone. Nothing else was touched." -Tone 'error'
             return $false
         }
         $script:OpenCodeSessionId = $null
@@ -2290,7 +2290,7 @@ function Remove-SlopOpenCodeSession {
         return $true
     }
     catch {
-        Set-SlopDestinationStatus -Name Privacy -Text "OpenCode session could not be deleted: $($_.Exception.Message)" -Tone 'error'
+        Set-SlopDestinationStatus -Name Privacy -Text "I couldn't delete that OpenCode session: $($_.Exception.Message)" -Tone 'error'
         return $false
     }
     finally { if ($client) { $client.Dispose() } }
@@ -2402,12 +2402,12 @@ function Add-SlopGreeting {
     $firstRunMarker = Join-Path (Get-SlopUserDataPath) '.first-run-done'
     if (-not (Test-Path -LiteralPath $firstRunMarker)) {
         $intro = @(
-            'Hi! I am Sloppy. Quick tour:'
-            '  Header dots: * ball view, - chat view, square full screen.'
-            '  Drag me or the chat pane anywhere; Esc closes the chat.'
-            '  The menu button (three lines) opens the control deck: Settings, Customize, Privacy, Tools, Control, Exit.'
-            '  The box below: type, or use the mic; Send, Stop and Hush sit beside it.'
-            '  Say "Sloppy, shutdown" to exit cleanly.'
+            'Hi, I am Sloppy. Here is the quick tour:'
+            '  Top buttons: the circle shows just me, the chat line opens the chat, the square fills the screen, X exits.'
+            '  Drag me or the chat window anywhere. Esc closes the chat.'
+            '  The menu button (three lines) opens my control deck: Settings, Customize, Privacy, Tools, Control, Exit.'
+            '  The box below: type, or press the mic and talk. Send, Stop and Hush sit beside it.'
+            '  Want me gone? Say "Sloppy, shutdown".'
             ''
         ) -join "`n"
         Add-Bubble -Text ($intro + (Get-SlopCommandCatalogText -Scope help)) -IsUser $false
@@ -2587,26 +2587,26 @@ function Start-Stream {
     $configCheck = Test-SlopConfig -Config $config
     if (-not $configCheck.Ok) {
         Clear-SlopSignalEvent -State $script:Motion -Id 'request:preflight' | Out-Null
-        Add-Bubble -Text "[error: invalid config: $($configCheck.Errors -join '; ')]" -IsUser $false
+        Add-Bubble -Text "[error: some of my settings are not valid - $($configCheck.Errors -join '; '). Open Settings to fix them.]" -IsUser $false
         return
     }
     # Keep personal-opencode compatibility, but be explicit and fail closed for unsupported brains.
     if ([string]$config.brain -notin @('builtin','custom','opencode')) {
         Clear-SlopSignalEvent -State $script:Motion -Id 'request:preflight' | Out-Null
-        Add-Bubble -Text "[error: unsupported brain '$($config.brain)']" -IsUser $false
+        Add-Bubble -Text "[error: I don't recognise the brain '$($config.brain)'. Pick one in Settings > Brain.]" -IsUser $false
         return
     }
     if (-not [string]::IsNullOrWhiteSpace([string]$config.openCodeBaseUrl) -and
         -not (Test-SlopLoopbackHttpUrl -Url ([string]$config.openCodeBaseUrl))) {
         Clear-SlopSignalEvent -State $script:Motion -Id 'request:preflight' | Out-Null
-        Add-Bubble -Text "[error: openCodeBaseUrl must be a loopback http URL]" -IsUser $false
+        Add-Bubble -Text "[error: the OpenCode address must be a local address, like http://127.0.0.1:28894.]" -IsUser $false
         return
     }
     $agentPack = Get-SlopResolvedAgentPack -AppRoot (Split-Path $PSScriptRoot -Parent) `
         -Identity $config -PersonaText (Read-SlopUserPersona)
     if (-not $agentPack.Ok) {
         Clear-SlopSignalEvent -State $script:Motion -Id 'request:preflight' | Out-Null
-        Add-Bubble -Text "[error: Sloppy identity could not be resolved: $(($agentPack.Errors -join '; '))]" -IsUser $false
+        Add-Bubble -Text "[error: Sloppy identity could not be resolved - $(($agentPack.Errors -join '; ')). My identity files may be missing; check the app folder or reinstall.]" -IsUser $false
         return
     }
     $streamPlan = Get-SlopStreamPlan `
@@ -3128,7 +3128,7 @@ $Target.FindName('VoiceRepairButton').Add_Click({
         Add-SlopThoughtBubble -Text ($report.Lines -join "`n")
         Update-SlopVoiceReadinessUi
     }
-    catch { Add-SlopThoughtBubble -Text "Voice repair failed: $($_.Exception.Message)" }
+    catch { Add-SlopThoughtBubble -Text "Voice repair did not finish: $($_.Exception.Message)" }
 })
 $Target.FindName('DeleteConversationButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'conversation' })
 $Target.FindName('DeleteSessionButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'session' })
@@ -3159,7 +3159,7 @@ $Target.FindName('SetupVoicesButton').Add_Click({
         if ($script:SpeechVoiceCombo -and $state.AvaVoice) { $script:SpeechVoiceCombo.SelectedItem = $state.AvaVoice }
         if ($script:NaturalVoiceStatusText) { $script:NaturalVoiceStatusText.Text = "Ava is ready. Press Save to keep it as your voice." }
     }
-    catch { if ($script:NaturalVoiceStatusText) { $script:NaturalVoiceStatusText.Text = "Voice setup failed: $($_.Exception.Message)" } }
+    catch { if ($script:NaturalVoiceStatusText) { $script:NaturalVoiceStatusText.Text = "Voice setup did not finish: $($_.Exception.Message)" } }
     finally { $script:SetupVoicesButton.IsEnabled = $true }
 })
 $Target.FindName('OpenReleasesButton').Add_Click({
@@ -3243,7 +3243,7 @@ function Start-SlopVoiceTranscription {
         -CliFile ([string]$cfg.whisperRuntimeFile) -ModelFile ([string]$cfg.whisperModelFile)
     $ready = Test-SlopWhisperReady -Paths $paths
     if (-not $ready.Ok) {
-        Add-Bubble -Text "[error: voice input unavailable: $($ready.Errors -join '; ')]" -IsUser $false
+        Add-Bubble -Text "[error: I can't use the microphone - $($ready.Errors -join '; '). Check Settings > Voice.]" -IsUser $false
         Set-SlopMicUiState -State idle
         return
     }
@@ -3276,13 +3276,13 @@ function Stop-SlopMicAndTranscribe {
     $wav = $script:MicRecorderPath
     $script:MicRecorderPath = $null
     if (-not $wav -or -not (Test-Path -LiteralPath $wav -PathType Leaf)) {
-        Add-Bubble -Text '[error: microphone recording was not saved]' -IsUser $false
+        Add-Bubble -Text "[error: I couldn't save that recording, so nothing was transcribed. Try again.]" -IsUser $false
         Set-SlopMicUiState -State idle
         return
     }
     if ((Get-Item -LiteralPath $wav).Length -le 44) {
         Remove-Item -LiteralPath $wav -Force -ErrorAction SilentlyContinue
-        Add-Bubble -Text '[error: microphone recording was empty]' -IsUser $false
+        Add-Bubble -Text "[error: I didn't hear anything in that recording. Try again, a little closer to the mic.]" -IsUser $false
         Set-SlopMicUiState -State idle
         return
     }
@@ -3371,7 +3371,7 @@ public static class SlopWinMM {
         }
         $script:MicRecorderPath = $null
         Set-SlopMicUiState -State idle
-        Add-Bubble -Text "[error: mic recording unavailable: $($_.Exception.Message)]" -IsUser $false
+        Add-Bubble -Text "[error: I can't start recording - $($_.Exception.Message). Check your microphone.]" -IsUser $false
     }
 }
 

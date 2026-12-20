@@ -69,15 +69,19 @@ function Get-SlopCommandCatalogText {
     $orbs = if ($script:SlopFacePatterns) { Get-SlopOrbCatalogText } else { 'Use /orbs in the app for every pattern.' }
     $feels = if ($script:SlopFeelCatalog) { @($script:SlopFeelCatalog.Keys | Sort-Object) -join ', ' } else { 'Use /feels in the app for every state.' }
     return @(
-        'Sloppy controls - everything:'
+        'Sloppy controls - everything I can do'
         ''
-        'Chat window:'
-        '  Header dots: * Ball view   - Chat view   square Full view'
-        '  Drag the pet or the chat pane anywhere; Esc closes the chat.'
-        '  Composer: mic (push to talk, local transcription), Send, Stop, Hush (stop my voice).'
-        '  Menu button (three lines) opens the control deck: Settings, Customize, Privacy, Tools, Control, Exit.'
+        'What I am for:'
+        '  Ask me in plain words. I use the real tool and tell you what I found - I never guess.'
+        '  Try: "what time is it", "check the battery", "what is running", "where is report.pdf in D:\Docs", "read C:\notes.txt".'
         ''
-        "Tricks (/trick <name> also works):"
+        'The chat window:'
+        '  Top buttons: the circle shows just me, the chat line opens the chat, the square fills the screen, X exits.'
+        '  Drag me or the chat window anywhere. Esc closes the chat.'
+        '  The box below: type, or press the mic and talk. Send sends it, Stop halts a reply, Hush stops my voice.'
+        '  The menu button (three lines) opens the control deck: Settings, Customize, Privacy, Tools, Control, Exit.'
+        ''
+        "Tricks (or /trick <name>):"
         "  $tricks"
         ''
         'Orbs:'
@@ -86,13 +90,9 @@ function Get-SlopCommandCatalogText {
         'Feelings:'
         "  /feel <state> plays one; /feels lists them all. States: $feels"
         ''
-        'Ask me (I call the real tool, never guess):'
-        '  "what time is it"  "check the battery"  "open ports"  "what is running"  "system info"  "what do you remember"'
-        '  "where is report.pdf in D:\Docs"  "read C:\notes.txt"  "search TODO in C:\code"  "list D:\Photos"  "tree D:\src"'
+        'Leaving:'
+        '  Say "Sloppy, shutdown" then yes / y / confirm, press X, or use the tray icon > Exit.'
         ''
-        'Exit:'
-        '  Say "Sloppy, shutdown" then yes / y / confirm, or close with the X, or tray > Exit.'
-        ''
-        '/help shows the highlights. /control (or the Control tab) shows everything.'
+        '/help shows the highlights. /control (or this Control tab) shows everything.'
     ) -join "`n"
 }
