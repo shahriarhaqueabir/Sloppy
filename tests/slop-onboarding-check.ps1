@@ -145,4 +145,11 @@ Describe 'Slop.Onboarding' {
         }
         $unbound | Should -Be @()
     }
+
+    It 'shows persona taglines and keeps profiles out of the persona list' {
+        $src = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw
+        $src | Should -Match 'PresetList'
+        $src | Should -Match '\$preset\.Tagline'
+        $src | Should -Not -Match 'foreach \(\$preset in Get-SlopPersonalities\) \{ \$ProfileCombo\.Items\.Add'
+    }
 }

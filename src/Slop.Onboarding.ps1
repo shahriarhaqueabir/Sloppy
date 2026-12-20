@@ -294,7 +294,6 @@ function Show-SlopOnboarding {
     $ProviderBox.Text = if ($Config.provider) { [string]$Config.provider } else { [string]$defaults.provider }
     $RouteModelBox.Text = if ($Config.model) { [string]$Config.model } else { Get-SlopTierDefaultModel -TierId 'tier-2' }
     $AgentBox.Text = if ($Config.agentId) { [string]$Config.agentId } else { 'sloppy' }
-    foreach ($preset in Get-SlopPersonalities) { $ProfileCombo.Items.Add($preset) | Out-Null }
     foreach ($profile in Get-SlopCapabilityProfiles) { $ProfileCombo.Items.Add($profile) | Out-Null }
     $ProfileCombo.SelectedItem = if ($Config.capabilityProfile) { [string]$Config.capabilityProfile } else { 'companion' }
     $VoiceEnabledCheck.IsChecked = [bool]$Config.voiceEnabled
@@ -342,7 +341,7 @@ function Show-SlopOnboarding {
         $id = [string]$preset.Id
         $radio = New-Object System.Windows.Controls.RadioButton
         $radio.GroupName = 'SlopPreset'
-        $radio.Content = $preset.Label
+        $radio.Content = "$($preset.Label) - $($preset.Tagline)"
         $radio.Tag = $id
         $radio.Foreground = [System.Windows.Media.Brushes]::White
         $radio.FontSize = 11
