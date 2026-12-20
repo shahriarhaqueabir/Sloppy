@@ -27,44 +27,141 @@ function Set-SlopSenseEnabled {
     ([ordered]@{ SystemSense = $Enabled } | ConvertTo-Json) | Set-Content $path
 }
 
+function Convert-SlopThermalToCelsius {
+    # ACPI reports tenths of Kelvin; the perf counter reports Kelvin. A missing
+    # or nonsense sensor is $null - never a fake zero.
+    param([AllowNull()]$Value, [ValidateSet('acpi', 'perf')][string]$Source = 'acpi')
+    if ($null -eq $Value -or [string]::IsNullOrWhiteSpace([string]$Value)) { return $null }
+    $raw = 0.0
+    if (-not [double]::TryParse([string]$Value, [ref]$raw) -or $raw -le 0) { return $null }
+    $kelvin = if ($Source -eq 'acpi') { $raw / 10.0 } else { $raw }
+    return [Math]::Round($kelvin - 273.15, 1)
+}
+
+function Select-SlopNewWindowedProcesses {
+    # Only apps that own a visible window count as "started"; the list is
+    # deduped and Sloppy's own hosts are ignored.
+    param([string[]]$Current = @(), [string[]]$Baseline = @(), [string[]]$Ignore = @())
+    $seen = @{}
+    $result = [Collections.Generic.List[string]]::new()
+    foreach ($name in @($Current)) {
+        if ([string]::IsNullOrWhiteSpace($name)) { continue }
+        if ($Baseline -contains $name) { continue }
+        if ($Ignore -contains $name) { continue }
+        if ($seen.ContainsKey($name)) { continue }
+        $seen[$name] = $true
+        $result.Add($name)
+    }
+    return @($result)
+}
+
 function Get-SlopSenseReading {
+    # Every probe is independently optional: a missing sensor or an unreadable
+    # log leaves its key $null and never disables the rest. Sloppy ships to the
+    # general public, so nothing here may assume this machine's hardware,
+    # locale or privileges.
+    $reading = @{
+        CpuPct = $null; RamPct = $null; DiskFreePct = $null
+        Listeners = $null; Connections = $null; Processes = $null; ProcessNames = $null
+        FailedLogins = $null; LogonEventsReadable = $false; LogonTopProcess = ''
+        BatteryPercent = $null; BatteryOnAc = $null
+        ThermalC = $null
+        GatewayLatencyMs = $null
+        FirewallOff = $false; FirewallBlocks = 0; FirewallBlockNames = @()
+        CpuHighStreak = 0
+    }
+
     try {
-        $cpu = [System.Diagnostics.PerformanceCounter]::new('Processor', '% Processor Time', '_Total')
-        try { $cpuPct = [Math]::Round($cpu.NextValue(), 1) } finally { $cpu.Dispose() }
+        $cpuData = Get-CimInstance -ClassName Win32_PerfFormattedData_PerfOS_Processor -ErrorAction Stop |
+            Where-Object { $_.Name -eq '_Total' } | Select-Object -First 1
+        if ($cpuData) { $reading.CpuPct = [double]$cpuData.PercentProcessorTime }
+    } catch { }
 
+    try {
         $ci = [Microsoft.VisualBasic.Devices.ComputerInfo]::new()
-        $ramPct = 0.0
         if ($ci.TotalPhysicalMemory -gt 0) {
-            $ramPct = [Math]::Round(100.0 * ($ci.TotalPhysicalMemory - $ci.AvailablePhysicalMemory) / $ci.TotalPhysicalMemory, 1)
+            $reading.RamPct = [Math]::Round(100.0 * ($ci.TotalPhysicalMemory - $ci.AvailablePhysicalMemory) / $ci.TotalPhysicalMemory, 1)
         }
+    } catch { }
 
-        $root = [System.IO.Path]::GetPathRoot($env:SystemDrive)
-        $drive = [System.IO.DriveInfo]::new($root)
-        $diskPct = 0.0
-        if ($drive.TotalSize -gt 0) {
-            $diskPct = [Math]::Round(100.0 * $drive.AvailableFreeSpace / $drive.TotalSize, 1)
-        }
+    try {
+        $drive = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($env:SystemDrive))
+        if ($drive.TotalSize -gt 0) { $reading.DiskFreePct = [Math]::Round(100.0 * $drive.AvailableFreeSpace / $drive.TotalSize, 1) }
+    } catch { }
 
+    try {
         $net = [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties()
-        $listeners = @($net.GetActiveTcpListeners() | ForEach-Object { $_.Port } | Sort-Object -Unique)
-        $connections = @($net.GetActiveTcpConnections() | Where-Object { $_.State -eq 'Established' }).Count
-        $processes = [System.Diagnostics.Process]::GetProcesses().Count
+        $reading.Listeners = @($net.GetActiveTcpListeners() | ForEach-Object { $_.Port } | Sort-Object -Unique)
+        $reading.Connections = @($net.GetActiveTcpConnections() | Where-Object { $_.State -eq 'Established' }).Count
+    } catch { }
 
-        $failedLogins = 0
-        try {
-            $ev = Get-WinEvent -FilterHashtable @{
-                LogName = 'Security'; Id = 4625; StartTime = [DateTime]::Now.AddMinutes(-5)
-            } -MaxEvents 5 -ErrorAction Stop
-            if ($ev) { $failedLogins = @($ev).Count }
-        } catch { }
+    try {
+        $procs = [System.Diagnostics.Process]::GetProcesses()
+        $reading.Processes = @($procs).Count
+        $reading.ProcessNames = @($procs |
+            Where-Object { -not [string]::IsNullOrWhiteSpace($_.MainWindowTitle) } |
+            ForEach-Object { $_.ProcessName } | Sort-Object -Unique)
+    } catch { }
 
-        return @{
-            CpuPct = $cpuPct; RamPct = $ramPct; DiskFreePct = $diskPct
-            Listeners = $listeners; Connections = $connections
-            Processes = $processes; FailedLogins = $failedLogins
-            CpuHighStreak = 0
+    try {
+        Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+        $power = [System.Windows.Forms.SystemInformation]::PowerStatus
+        if ($power.BatteryChargeStatus -ne [System.Windows.Forms.BatteryChargeStatus]::NoSystemBattery) {
+            if ([double]$power.BatteryLifePercent -ne 255.0) { $reading.BatteryPercent = [int][Math]::Round([double]$power.BatteryLifePercent * 100) }
+            $reading.BatteryOnAc = ($power.PowerLineStatus -eq [System.Windows.Forms.PowerLineStatus]::Online)
         }
-    } catch { return $null }
+    } catch { }
+
+    try {
+        $celsius = @()
+        $zones = @(Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction Stop)
+        $celsius = @($zones | ForEach-Object { Convert-SlopThermalToCelsius -Value $_.CurrentTemperature -Source 'acpi' } | Where-Object { $null -ne $_ })
+        if ($celsius.Count -eq 0) {
+            $perf = @(Get-CimInstance -ClassName Win32_PerfFormattedData_Counters_ThermalZoneInformation -ErrorAction SilentlyContinue)
+            $celsius = @($perf | ForEach-Object { Convert-SlopThermalToCelsius -Value $_.Temperature -Source 'perf' } | Where-Object { $null -ne $_ })
+        }
+        if ($celsius.Count -gt 0) { $reading.ThermalC = ($celsius | Measure-Object -Maximum).Maximum }
+    } catch { }
+
+    try {
+        $gateway = (Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction Stop |
+            Sort-Object RouteMetric | Select-Object -First 1).NextHop
+        if ($gateway) {
+            $latencies = @(Test-Connection -TargetName $gateway -Count 2 -ErrorAction Stop | ForEach-Object { [double]$_.Latency })
+            if ($latencies.Count -gt 0) { $reading.GatewayLatencyMs = [Math]::Round(($latencies | Measure-Object -Average).Average, 0) }
+        }
+    } catch { }
+
+    try {
+        $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+        $reading.FirewallOff = @($profiles | Where-Object { -not [bool]$_.Enabled }).Count -gt 0
+    } catch { }
+
+    try {
+        $blocked = @(Get-WinEvent -FilterHashtable @{
+            LogName = 'Security'; Id = 5157; StartTime = [DateTime]::Now.AddMinutes(-5)
+        } -MaxEvents 20 -ErrorAction Stop)
+        $reading.FirewallBlocks = @($blocked).Count
+        $reading.FirewallBlockNames = @($blocked | ForEach-Object {
+            $app = [string]$_.Properties[0].Value
+            if ($app) { [System.IO.Path]::GetFileNameWithoutExtension($app) }
+        } | Where-Object { $_ } | Sort-Object -Unique | Select-Object -First 3)
+    } catch { }
+
+    try {
+        $logons = @(Get-WinEvent -FilterHashtable @{
+            LogName = 'Security'; Id = 4625; StartTime = [DateTime]::Now.AddMinutes(-5)
+        } -MaxEvents 10 -ErrorAction Stop)
+        $reading.LogonEventsReadable = $true
+        $reading.FailedLogins = @($logons).Count
+        $top = @($logons | ForEach-Object {
+            $proc = [string]$_.Properties[18].Value
+            if ($proc) { [System.IO.Path]::GetFileNameWithoutExtension($proc) }
+        } | Where-Object { $_ } | Group-Object | Sort-Object Count -Descending | Select-Object -First 1)
+        if ($top) { $reading.LogonTopProcess = [string]$top.Name }
+    } catch { }
+
+    return $reading
 }
 
 function Get-SlopSenseAlerts {

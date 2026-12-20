@@ -46,6 +46,16 @@ foreach ($kind in $senseFaceCases.Keys) {
 }
 Assert-True ($null -eq (Get-SlopSenseFacePattern -Kind 'unknown')) 'unknown sense kind maps to no pattern'
 
+Assert-True ((Convert-SlopThermalToCelsius -Value 3572 -Source 'acpi') -gt 83 -and (Convert-SlopThermalToCelsius -Value 3572 -Source 'acpi') -lt 85) 'ACPI thermal is converted from tenths of Kelvin'
+Assert-True ((Convert-SlopThermalToCelsius -Value 368 -Source 'perf') -gt 94 -and (Convert-SlopThermalToCelsius -Value 368 -Source 'perf') -lt 96) 'perf thermal is converted from Kelvin'
+Assert-True ($null -eq (Convert-SlopThermalToCelsius -Value $null -Source 'acpi')) 'a missing sensor is null, not zero'
+$new = @(Select-SlopNewWindowedProcesses -Current @('Slop','chrome','chrome','pwsh','Code') -Baseline @('chrome') -Ignore @('Slop','pwsh','conhost'))
+Assert-True ($new -join ',' -eq 'Code') "only new, non-ignored, deduped windowed apps (got $($new -join ','))"
+$reading = Get-SlopSenseReading
+foreach ($key in @('CpuPct','RamPct','DiskFreePct','Listeners','Connections','Processes','ProcessNames','FailedLogins','LogonEventsReadable','BatteryPercent','BatteryOnAc','ThermalC','GatewayLatencyMs','FirewallOff','FirewallBlocks','FirewallBlockNames')) {
+    Assert-True ($reading.ContainsKey($key)) "reading exposes $key"
+}
+
 $env:APPDATA = $oldAppData
 if (Test-Path $testRoot) { Remove-Item $testRoot -Recurse -Force }
 
