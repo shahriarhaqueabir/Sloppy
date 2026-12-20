@@ -430,6 +430,12 @@ Assert-True ($statesSrc -match "'spiro-bloom','burst'") 'success blooms first, t
 Assert-True ($statesSrc -match "'cross'") 'a failure keeps the cross face'
 Assert-True ($src -match 'Get-SlopStateOrbPattern -State \$state') 'the shell renders the catalog orb pattern'
 Assert-True ($src -match 'Get-SlopSenseFacePattern -Kind') 'sense alerts drive the face'
+Assert-True ($src -match 'function Initialize-SlopStateOverlay') 'state overlay is initialised'
+Assert-True ($src -match 'function Update-SlopStateOverlay') 'state overlay has an update path'
+Assert-True ($src -match 'OverlayCircle') 'overlay mirrors the circle glyph'
+Assert-True ($src -match 'Get-SlopStateOverlayAlpha') 'overlay opacity comes from the lane alpha'
+$overlayFn = [regex]::Match($src, 'function Update-SlopStateOverlay[\s\S]*?(?m)^\}').Value
+Assert-True ($overlayFn -notmatch 'ColorBrushes') 'the overlay never touches the identity brushes'
 Assert-True ($src -match "-notin @\('error','critical','approval'\)") 'transient override never masks an urgent state'
 
 Assert-True ($src -match '\$SlopColors\[''idle''\]\s*=\s*\$identity') 'identity colour feeds the idle signal colour'

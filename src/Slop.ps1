@@ -222,6 +222,12 @@ $xaml = @'
         <Rectangle.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Rectangle.RenderTransform>
         <Rectangle.Effect><DropShadowEffect Color="#000" BlurRadius="4" ShadowDepth="2" Opacity="0.5"/></Rectangle.Effect>
       </Rectangle>
+      <!-- Semantic overlay: same geometry as the glyphs, above them. One shared
+           gradient brush carries the state tint; the identity base is untouched. -->
+      <Ellipse x:Name="OverlayCircle" Width="26" Height="26" IsHitTestVisible="False" Visibility="Collapsed"/>
+      <Rectangle x:Name="OverlaySquare" Width="26" Height="26" IsHitTestVisible="False" Visibility="Collapsed"/>
+      <Polygon x:Name="OverlayTri" Points="13,0 26,26 0,26" IsHitTestVisible="False" Visibility="Collapsed"/>
+      <Rectangle x:Name="OverlayRect" Width="26" Height="18" Canvas.Left="0" Canvas.Top="4" IsHitTestVisible="False" Visibility="Collapsed"/>
       <Rectangle Width="5" Height="4" Canvas.Left="5" Canvas.Top="4" Fill="#BFDBFE" Opacity="0.7" IsHitTestVisible="False"/>
       <Rectangle Width="3" Height="2" Canvas.Left="18" Canvas.Top="18" Fill="#1E3A8A" Opacity="0.5" IsHitTestVisible="False"/>
     </Canvas>
@@ -307,6 +313,14 @@ $ShapeSquare = $window.FindName('ShapeSquare')
 $ShapeCircle = $window.FindName('ShapeCircle')
 $ShapeTri = $window.FindName('ShapeTri')
 $ShapeRect = $window.FindName('ShapeRect')
+# Same order as $script:Shapes (circle, square, tri, rect) so visibility can
+# mirror the glyph index directly.
+$script:OverlayShapes = @(
+    $window.FindName('OverlayCircle'),
+    $window.FindName('OverlaySquare'),
+    $window.FindName('OverlayTri'),
+    $window.FindName('OverlayRect')
+)
 
 # park on the primary monitor, top-left area so it is always visible
 $script:WorkArea = [System.Windows.SystemParameters]::WorkArea
@@ -1116,6 +1130,72 @@ function Initialize-MotionVisuals {
         $g.Fill = [System.Windows.Media.SolidColorBrush]::new($initial)
         $script:ColorBrushes += $g.Fill
     }
+    Initialize-SlopStateOverlay
+}
+
+# --- Semantic state overlay ---------------------------------------------
+# The identity base brushes are never recoloured by signals. One gradient
+# brush tints four overlay shapes that mirror the glyphs; the lane decides
+# the alpha (ambient blends at 0.35, attention overrides at 0.90).
+function Initialize-SlopStateOverlay {
+    $brush = [System.Windows.Media.LinearGradientBrush]::new()
+    $brush.StartPoint = [System.Windows.Point]::new(0.5, 0.0)
+    $brush.EndPoint = [System.Windows.Point]::new(0.5, 1.0)
+    foreach ($offset in @(0.0, 0.35, 0.65, 1.0)) {
+        $brush.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.Colors]::Transparent, $offset))
+    }
+    $rotation = [System.Windows.Media.RotateTransform]::new(0.0, 0.5, 0.5)
+    $brush.RelativeTransform = $rotation
+    $script:StateOverlayBrush = $brush
+    $script:StateOverlayRotation = $rotation
+    foreach ($s in $script:OverlayShapes) {
+        $s.Fill = $brush
+        $s.Opacity = 0.0
+        $s.RenderTransformOrigin = [System.Windows.Point]::new(0.5, 0.5)
+    }
+}
+
+function Update-SlopStateOverlay {
+    param(
+        [AllowNull()][hashtable]$State = $null,
+        [double]$Seconds = 0.0,
+        [bool]$ReducedMotion = $false
+    )
+    if (-not $State -or -not $script:StateOverlayBrush) { return }
+    $alpha = Get-SlopStateOverlayAlpha -State $State
+    $driver = if ($ReducedMotion) { 0.5 } else { Get-SlopStateFill -State $State -Seconds $Seconds }
+    $hue = if ($State.Hue -eq 'self') { $SlopColors['idle'] } else { Get-SlopDesignToken -Name "hue.$($State.Hue)" }
+    $color = [System.Windows.Media.BrushConverter]::new().ConvertFromString($hue).Color
+    $stops = $script:StateOverlayBrush.GradientStops
+    $angle = 0.0
+    switch ([string]$State.Fill) {
+        'pulse' {
+            $stops[0].Offset = 0.0; $stops[1].Offset = 0.35; $stops[2].Offset = 0.65; $stops[3].Offset = 1.0
+            $stops[1].Color = $color; $stops[2].Color = $color
+            $alpha = $alpha * (0.55 + 0.45 * $driver)
+        }
+        'flicker' {
+            $stops[0].Offset = 0.0; $stops[1].Offset = 0.35; $stops[2].Offset = 0.65; $stops[3].Offset = 1.0
+            $stops[1].Color = $color; $stops[2].Color = $color
+            $alpha = $alpha * (0.45 + 0.55 * $driver)
+        }
+        'sweep' {
+            $stops[0].Offset = 0.0; $stops[1].Offset = 0.35; $stops[2].Offset = 0.65; $stops[3].Offset = 1.0
+            $stops[1].Color = $color; $stops[2].Color = $color
+            $angle = 360.0 * $driver
+        }
+        default {
+            $edge = 1.0 - $driver
+            $stops[0].Offset = 0.0; $stops[1].Offset = $edge; $stops[2].Offset = $edge; $stops[3].Offset = 1.0
+            $stops[1].Color = $color; $stops[2].Color = $color
+        }
+    }
+    $script:StateOverlayRotation.Angle = $angle
+    for ($i = 0; $i -lt $script:OverlayShapes.Count; $i++) {
+        $glyph = $script:Shapes[$i]
+        $script:OverlayShapes[$i].Opacity = [double]$glyph.Opacity * $alpha
+        $script:OverlayShapes[$i].Visibility = $glyph.Visibility
+    }
 }
 
 function Apply-SlopMotion {
@@ -1141,6 +1221,12 @@ function Apply-SlopMotion {
         $g.Children[0].ScaleX = $sx * $puff * $w
         $g.Children[0].ScaleY = $sy * $puff * $w
         $g.Children[1].Angle = $angle
+        if ($script:OverlayShapes) {
+            $og = Get-ShapeTransform $script:OverlayShapes[$i]
+            $og.Children[0].ScaleX = $g.Children[0].ScaleX
+            $og.Children[0].ScaleY = $g.Children[0].ScaleY
+            $og.Children[1].Angle = $angle
+        }
     }
 
     $x = if ($script:ReducedMotion) { 0.0 } else { Get-SlopBodyAmplitude -Value (1.6 * [Math]::Sin([DateTime]::UtcNow.Ticks / 10000000.0 * 0.9)) }
@@ -3408,6 +3494,7 @@ $script:MotionTimer.Add_Tick({
     $state = Resolve-SlopState -Signal $sig -ActiveTrick $(if ($script:Motion.Trick) { "trick:$($script:Motion.Trick)" } else { '' }) -AmbientHint $script:AmbientHint
     $pattern = Get-SlopStateOrbPattern -State $state -Seconds $script:StateSeconds
     if ($null -eq $pattern) { $pattern = Get-SlopIdleFacePattern -Seconds $script:IdleSeconds }
+    Update-SlopStateOverlay -State $state -Seconds $script:StateSeconds -ReducedMotion $script:ReducedMotion
     # A user-invoked trick or feel owns the orb story unless the agent is in an
     # error/approval state that must stay visible.
     if (($script:Motion.Trick -or $script:Motion.Feel) -and $sig.Kind -notin @('critical','approval')) {
