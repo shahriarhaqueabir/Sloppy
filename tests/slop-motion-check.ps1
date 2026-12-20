@@ -695,6 +695,13 @@ foreach ($case in $cases) {
     Assert-True ($got -eq $case.Trick) "trick command '$($case.Text)' resolves to $label (got '$got')"
 }
 
+$st = New-SlopMotionState
+Set-SlopSignalEvent -State $st -Id 'req:1' -Kind 'error' -Sticky
+Assert-True ((Get-SlopSignal -State $st).Kind -eq 'error') 'sticky error is active'
+Assert-True (Confirm-SlopProblem -State $st) 'acknowledgement reports it cleared a problem'
+Assert-True ((Get-SlopSignal -State $st).Kind -ne 'error') 'sticky error clears on acknowledgement'
+Assert-True (-not (Confirm-SlopProblem -State $st)) 'second acknowledgement is a no-op'
+
 Describe 'Slop motion math' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name

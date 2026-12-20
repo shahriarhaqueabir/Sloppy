@@ -1710,7 +1710,10 @@ $PeaCanvas.Add_MouseMove({
 })
 $PeaCanvas.Add_MouseLeftButtonUp({
     $PeaCanvas.ReleaseMouseCapture()
-    if (-not $script:blobDragged) { Expand-Chat }
+    if (-not $script:blobDragged) {
+        $null = Confirm-SlopProblem -State $script:Motion
+        Expand-Chat
+    }
     $script:blobPressPos = $null
 })
 
@@ -2742,21 +2745,21 @@ function Start-Stream {
                     Set-SlopRequestFailed -State $script:RequestState -Generation $gen -Reason $ev.Reason | Out-Null
                     $script:CurrentAssistantBlock.Child.Text = Format-SlopStreamFailure -PartialText $script:CurrentAssistantText -Kind 'timeout' -Reason $ev.Reason
                     Set-SlopSignalEvent -State $script:Motion -Id "request:$gen" -Kind error `
-                        -Status "Request timed out: $($ev.Reason)" -DurationSeconds 2.0
+                        -Status "Request timed out: $($ev.Reason)" -Sticky
                 }
                 'http' {
                     $script:Failed = $true
                     Set-SlopRequestFailed -State $script:RequestState -Generation $gen -Reason $ev.Reason | Out-Null
                     $script:CurrentAssistantBlock.Child.Text = Format-SlopStreamFailure -PartialText $script:CurrentAssistantText -Kind 'http' -Reason $ev.Reason
                     Set-SlopSignalEvent -State $script:Motion -Id "request:$gen" -Kind error `
-                        -Status "Request failed: $($ev.Reason)" -DurationSeconds 2.0
+                        -Status "Request failed: $($ev.Reason)" -Sticky
                 }
                 'error' {
                     $script:Failed = $true
                     Set-SlopRequestFailed -State $script:RequestState -Generation $gen -Reason $ev.Reason | Out-Null
                     $script:CurrentAssistantBlock.Child.Text = Format-SlopStreamFailure -PartialText $script:CurrentAssistantText -Kind 'error' -Reason $ev.Reason
                     Set-SlopSignalEvent -State $script:Motion -Id "request:$gen" -Kind error `
-                        -Status "Request failed: $($ev.Reason)" -DurationSeconds 2.0
+                        -Status "Request failed: $($ev.Reason)" -Sticky
                 }
                 'done' {
                     if (-not $script:Failed) {
@@ -2765,7 +2768,7 @@ function Start-Stream {
                             $script:CurrentAssistantBlock.Child.Text = $emptyLabel
                             $script:CurrentAssistantText = $emptyLabel
                             Set-SlopSignalEvent -State $script:Motion -Id "request:$gen" -Kind error `
-                                -Status 'Request returned no response' -DurationSeconds 2.0
+                                -Status 'Request returned no response' -Sticky
                         }
                         else {
                             Add-SlopConversationTurn -Role 'assistant' -Text $script:CurrentAssistantText

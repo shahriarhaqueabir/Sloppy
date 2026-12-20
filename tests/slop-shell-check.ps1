@@ -436,6 +436,8 @@ Assert-True ($src -match 'OverlayCircle') 'overlay mirrors the circle glyph'
 Assert-True ($src -match 'Get-SlopStateOverlayAlpha') 'overlay opacity comes from the lane alpha'
 $overlayFn = [regex]::Match($src, 'function Update-SlopStateOverlay[\s\S]*?(?m)^\}').Value
 Assert-True ($overlayFn -notmatch 'ColorBrushes') 'the overlay never touches the identity brushes'
+Assert-True ($src -match 'Confirm-SlopProblem -State \$script:Motion') 'clicking Sloppy acknowledges a sticky problem'
+Assert-True ($src -match '-Kind error `[\s\S]{0,120}-Sticky') 'request failures leave a sticky problem until acknowledged'
 Assert-True ($src -match "-notin @\('error','critical','approval'\)") 'transient override never masks an urgent state'
 
 Assert-True ($src -match '\$SlopColors\[''idle''\]\s*=\s*\$identity') 'identity colour feeds the idle signal colour'

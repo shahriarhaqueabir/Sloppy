@@ -245,6 +245,17 @@ function Clear-SlopSignalEvents {
     $null = Get-SlopSignal -State $State
 }
 
+# Acknowledges a sticky failure: the user clicked Sloppy to see what happened.
+# Returns $true only when something was actually cleared, so the click handler
+# can tell "dismissed an alarm" from "just opened the chat".
+function Confirm-SlopProblem {
+    param([Parameter(Mandatory)][hashtable]$State)
+    $sticky = @($State.Signal.Events.Values | Where-Object { $_.Kind -in @('error','critical') -and $_.Sticky })
+    if ($sticky.Count -eq 0) { return $false }
+    foreach ($e in $sticky) { Clear-SlopSignalEvent -State $State -Id $e.Id | Out-Null }
+    return $true
+}
+
 function Set-SlopSignalEvent {
     param(
         [Parameter(Mandatory)][hashtable]$State,
