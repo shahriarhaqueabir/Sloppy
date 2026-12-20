@@ -204,8 +204,8 @@ function New-SlopDefaultConfig {
         speakReplies      = $false
         # Installed SAPI voice name for speech output; '' keeps the system default.
         speechVoice       = ''
-        # SAPI speaking rate, -10..10; the default is a touch faster than natural.
-        speechRate        = 2
+        # SAPI speaking rate, -10..10; 0 is the voice's natural pace.
+        speechRate        = 0
         # Opt-in activity trail (data\activity.jsonl) for debugging and review.
         debugLogging      = $false
         whisperRuntimeFile = 'runtime\whisper\whisper-cli.exe'
@@ -576,6 +576,38 @@ function Set-SlopConfigIdentity {
         Config = $candidate
         Errors = @($check.Errors)
     }
+}
+
+function Get-SlopBrainTierPreview {
+    # What the Brain card should show for a tier selection that is not saved
+    # yet. Mirrors Set-SlopConfigBrain's per-tier normalization.
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Brain,
+        [hashtable]$Config = @{}
+    )
+    $defaults = New-SlopDefaultConfig
+    $brainKey = ([string]$Brain).Trim().ToLowerInvariant()
+    $preview = @{
+        Brain    = $brainKey
+        Provider = ''
+        Endpoint = ''
+        Model    = ''
+        AgentId  = 'sloppy'
+        Profile  = [string]$Config.capabilityProfile
+    }
+    if ([string]::IsNullOrWhiteSpace($preview.Profile)) { $preview.Profile = 'companion' }
+    switch ($brainKey) {
+        'builtin' { $preview.Model = [string]$defaults.localModelName }
+        'opencode' {
+            $preview.Provider = 'opencode'
+            $preview.Model = Get-SlopTierDefaultModel -TierId 'tier-2'
+        }
+        'custom' {
+            $preview.Endpoint = [string]$defaults.endpointUrl
+            $preview.Profile = 'companion'
+        }
+    }
+    return $preview
 }
 
 function Set-SlopConfigBrain {

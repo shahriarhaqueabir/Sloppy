@@ -6,10 +6,10 @@ Describe 'Slop control deck' {
         $script:ChatSrc = Get-Content (Join-Path $PSScriptRoot '../src/Slop.ChatWindow.ps1') -Raw
     }
 
-    It 'exposes exactly the six accepted sections' {
+    It 'exposes exactly the seven accepted sections' {
         $sections = Get-SlopControlDeckSections
-        @($sections).Count | Should -Be 6
-        @($sections).Name | Should -Be @('Overview','Settings','Customize','Privacy','Tools & Skills','Exit')
+        @($sections).Count | Should -Be 7
+        @($sections).Name | Should -Be @('Overview','Settings','Customize','Privacy','Tools & Skills','Control','Exit')
     }
 
     It 'declares the six capability toggles in the deck' {
@@ -70,8 +70,8 @@ Describe 'Slop control deck' {
         $script:ChatSrc | Should -Match 'change files'
     }
 
-    It 'declares six section buttons and six toggle controls in chat XAML' {
-        foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckExitButton',
+    It 'declares seven section buttons and seven toggle controls in chat XAML' {
+        foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckControlButton','DeckExitButton',
                             'WorkspaceFilesToggle','WebAccessToggle','ShellCommandsToggle','SkillsPluginsToggle','SubagentsTasksToggle','ExternalFoldersToggle','SystemToolsToggle')) {
             $script:ChatSrc | Should -Match ([regex]::Escape('x:Name="' + $name + '"'))
         }

@@ -12,7 +12,7 @@ $script:SlopQuickReplyText = @{
     'what are you'         = $script:SlopQuickReplyIdentity
     'what can you do'      = 'Sloppy can chat, look around your computer when you allow it, do tricks, keep little memories local, and hand big jobs to OpenCode. You set what Sloppy can touch in Settings.'
     'what are you good at' = 'Little things: chat, quick looks at files, tricks, company. Big jobs go to OpenCode.'
-    'list your commands'   = 'Tricks start with /: /jump /dance /spin /wave /nod /no /wiggle /bow /pop /heartbeat /saturn /tornado and more. /orbs lists every orb pattern, /feels lists every feeling, /trick <name> runs one by name.'
+    'list your commands'   = 'Try /help for the fun ones and /control for everything: tricks, orb patterns, feelings, chat buttons and the phrases I understand.'
     'show me your specs'   = $script:SlopQuickReplySpecs
     'what are your specs'  = $script:SlopQuickReplySpecs
 }
@@ -39,4 +39,60 @@ function Resolve-SlopQuickReply {
         return @{ Kind = 'text'; Text = [string]$script:SlopQuickReplyText[$key] }
     }
     return $null
+}
+
+function Get-SlopTrickNames {
+    # Keep in step with Invoke-SlopTrick's ValidateSet (guarded by a test).
+    return @(
+        'jump', 'dance', 'spin', 'wave', 'nod', 'no', 'wiggle', 'bow', 'startle',
+        'sleepy', 'peekaboo', 'celebrate', 'flip', 'stretch', 'squish', 'beckon',
+        'pop', 'heartbeat', 'saturn', 'tornado', 'rosette', 'lotus', 'weave',
+        'bloom', 'comet', 'strobe', 'cascade'
+    )
+}
+
+function Get-SlopCommandCatalogText {
+    # One catalog, two depths: /help is the curated fun-and-useful shortlist,
+    # /control is everything (and the deck's Control tab shows the same text).
+    param([ValidateSet('help', 'control')][string]$Scope = 'help')
+    if ($Scope -eq 'help') {
+        return @(
+            'Sloppy - things worth knowing:'
+            '/orbs - every orb pattern      /feels - every feeling'
+            '/dance /wave /jump /celebrate - a few tricks (all: /control)'
+            'Ask me: "what time is it" or "where is report.pdf in D:\Docs"'
+            'Say "Sloppy, shutdown" to leave cleanly.'
+            '/control - everything I can do'
+        ) -join "`n"
+    }
+    $tricks = (Get-SlopTrickNames | ForEach-Object { "/$_" }) -join ' '
+    $orbs = if ($script:SlopFacePatterns) { Get-SlopOrbCatalogText } else { 'Use /orbs in the app for every pattern.' }
+    $feels = if ($script:SlopFeelCatalog) { @($script:SlopFeelCatalog.Keys | Sort-Object) -join ', ' } else { 'Use /feels in the app for every state.' }
+    return @(
+        'Sloppy controls - everything:'
+        ''
+        'Chat window:'
+        '  Header dots: * Ball view   - Chat view   square Full view'
+        '  Drag the pet or the chat pane anywhere; Esc closes the chat.'
+        '  Composer: mic (push to talk, local transcription), Send, Stop, Hush (stop my voice).'
+        '  Menu button (three lines) opens the control deck: Overview, Settings, Customize, Privacy, Tools, Control, Exit.'
+        ''
+        "Tricks (/trick <name> also works):"
+        "  $tricks"
+        ''
+        'Orbs:'
+        "  $orbs"
+        ''
+        'Feelings:'
+        "  /feel <state> plays one; /feels lists them all. States: $feels"
+        ''
+        'Ask me (I call the real tool, never guess):'
+        '  "what time is it"  "check the battery"  "open ports"  "what is running"  "system info"  "what do you remember"'
+        '  "where is report.pdf in D:\Docs"  "read C:\notes.txt"  "search TODO in C:\code"  "list D:\Photos"  "tree D:\src"'
+        ''
+        'Exit:'
+        '  Say "Sloppy, shutdown" then yes / y / confirm, or close with the X, or tray > Exit.'
+        ''
+        '/help shows the highlights. /control (or the Control tab) shows everything.'
+    ) -join "`n"
 }

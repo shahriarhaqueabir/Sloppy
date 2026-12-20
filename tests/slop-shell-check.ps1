@@ -240,6 +240,17 @@ Assert-True ($src -match 'Screen\]::FromHandle') 'Full uses the display the wind
 Assert-True ($src -match 'if \(-not \$Target\.FindName\(''SettingsPanel''\)\) \{ return \}') 'destination wiring is chat-only'
 Assert-True ($src -match '(?s)if \(-not \$Target\.FindName\(''SettingsPanel''\)\) \{ return \}[\s\S]{0,2500}AutostartButton') 'autostart handler still wires after the chat-only guard'
 Assert-True ($src -match '(?s)if \(-not \$Target\.FindName\(''SettingsPanel''\)\) \{ return \}[\s\S]{0,2500}DeleteConversationButton''\)\.Add_Click') 'deletion handlers still wire after the chat-only guard'
+# A click closure outlives the function that wired it: locals like $Target are
+# gone by the time the event fires (it crashed the voice setup button). Closures
+# may only use script-scope state.
+$closureParts = $src -split 'Add_Click\(\{'
+$targetUses = 0
+for ($ci = 1; $ci -lt $closureParts.Count; $ci++) {
+    $end = $closureParts[$ci].IndexOf('})')
+    if ($end -lt 0) { $end = [Math]::Min(600, $closureParts[$ci].Length) }
+    if ($closureParts[$ci].Substring(0, $end) -match '\$Target\.') { $targetUses++ }
+}
+Assert-True ($targetUses -eq 0) 'click closures never capture the wiring function local $Target'
 Assert-True ($src -notmatch "WindowState\s*=\s*'Maximized'") 'shell no longer toggles true maximize'
 Assert-True ($src -match 'Get-SlopChatWindowRect') 'chat geometry is computed by the pure contract'
 Assert-True ($src -match '\$window\.Add_LocationChanged') 'pet window location changes are clamped'
@@ -358,7 +369,7 @@ Assert-True ($toggleSave -notmatch 'Save-SlopSettings\s*[\|\)]') 'the switch sav
 Assert-True ($src -match 'FaceOverridePattern\s*=\s*\$orb') 'the orb preview drives the face override'
 Assert-True ($src.IndexOf('Resolve-SlopTrickCommand -Text $text') -lt $src.IndexOf('Resolve-SlopOrbCommand -Text $text')) 'tricks take priority over same-named orb patterns'
 Assert-True ($src -match 'Motion\.FaceSpeed') 'the face tick reads the per-phase orb speed'
-Assert-True ($src -match 'if \(\$script:Motion\.Trick -and \$sig\.Kind -notin @\(''critical'',''approval''\)\)') 'a trick owns the orb pattern except for urgent states'
+Assert-True ($src -match 'if \(\(\$script:Motion\.Trick -or \$script:Motion\.Feel\) -and \$sig\.Kind -notin @\(''critical'',''approval''\)\)') 'a trick or feel owns the orb pattern except for urgent states'
 Assert-True ($src -match 'if \(\$trick\) \{[\s\S]{0,300}FaceOverrideUntil\s*=\s*\[DateTime\]::MinValue') 'starting a trick clears an orb preview override'
 Assert-True ($src -match 'if \(\$text -imatch') 'the unknown-orb guard is case-insensitive'
 Assert-True ($src -match 'ReducedMotion[\s\S]{0,300}motion is reduced') 'reduced motion is announced instead of a silent trick'
@@ -406,6 +417,9 @@ Assert-True ($src -match '\$script:IdleSeconds\s*=\s*0\.0') 'idle sequence clock
 Assert-True ($src -match 'Get-SlopIdleFacePattern -Seconds \$script:IdleSeconds') 'idle face follows the idle sequence'
 Assert-True ($src -match 'if \(\$idleMood\) \{ \$script:IdleSeconds \+= \$dt \} else \{ \$script:IdleSeconds = 0\.0 \}') 'idle clock runs on wall time while idle'
 Assert-True ($src -match "'idle'\s+\{ Get-SlopIdleFacePattern") 'idle face always follows the idle sequence'
+Assert-True ($src -match "BrainTypeCombo'\)\.Add_SelectionChanged\(\{[\s\S]{0,1200}Update-SlopBrainTierPreview") 'selecting a tier refreshes the Brain card preview'
+Assert-True ($src -match '\(\$script:Motion\.Trick -or \$script:Motion\.Feel\)') 'a feel owns the face like a trick'
+Assert-True ($src -match 'elseif \(\$script:Motion\.Feel\) \{ Get-SlopFacePatternSpeed') 'a feel picks its orb speed'
 Assert-True ($src -match "'working'\s*\{\s*'spiro-draw'") 'working draws a rosette'
 Assert-True ($src -match "'thinking'\s*\{\s*'spiro-tight'") 'thinking tightens the rosette'
 Assert-True ($src -match "'approval'\s*\{\s*'spiro-rose'") 'approval pulses a rose'

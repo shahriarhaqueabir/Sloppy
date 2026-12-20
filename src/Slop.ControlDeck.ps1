@@ -8,6 +8,7 @@ function Get-SlopControlDeckSections {
         @{ Name = 'Customize';      Key = 'customize' }
         @{ Name = 'Privacy';        Key = 'privacy' }
         @{ Name = 'Tools & Skills'; Key = 'tools' }
+        @{ Name = 'Control';        Key = 'control' }
         @{ Name = 'Exit';           Key = 'exit' }
     )
 }

@@ -581,6 +581,77 @@ function ConvertFrom-SlopTextToolCalls {
     return @{ Text = $clean.Trim(); ToolCalls = @($calls) }
 }
 
+function Get-SlopPhraseToolCall {
+    # Deterministic phrase -> tool mapping. The human names what they want in
+    # plain words, the app makes the call, and the brain only words the answer.
+    # Patterns stay narrow on purpose: a phrase that misfires is worse than a
+    # phrase that misses and falls back to the normal tool loop.
+    param(
+        [AllowEmptyString()][string]$Text,
+        [string[]]$AvailableTools = @()
+    )
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
+    $t = $Text.Trim()
+    # Loose lead-ins: "hey sloppy, could you ..." still names the same intent.
+    # Strip stacked fillers, then match the phrase itself.
+    while ($true) {
+        $stripped = $t -replace '^(?i)(?:hey\s+sloppy|sloppy|ok(?:ay)?|so|please|can you|could you|would you|will you|i want you to|go ahead and)\b[\s,]*', ''
+        if ($stripped -eq $t) { break }
+        $t = $stripped
+    }
+    $pathMatch = [regex]::Match($t, '("(?<q>[^"]*[\\/][^"]*)"|(?<p>[A-Za-z]:\\[^\s"]*))')
+    $path = if (-not $pathMatch.Success) { '' }
+        elseif ($pathMatch.Groups['q'].Success) { $pathMatch.Groups['q'].Value }
+        else { $pathMatch.Groups['p'].Value }
+    # Match the wording with the path removed, so "show me the files in D:\x"
+    # cannot be mistaken for "read D:\x".
+    $rest = if ($pathMatch.Success) { ($t.Remove($pathMatch.Index, $pathMatch.Length)).Trim() } else { $t }
+    $call = $null
+    if ($path) {
+        if ($rest -match '^(?:where is|find)\s+(?<name>[^\s"]+)\s+in$') {
+            $call = @{ Tool = 'search_files'; Arguments = (@{ root = $path; name_pattern = $Matches['name'] } | ConvertTo-Json -Compress) }
+        }
+        elseif ($rest -match '^(?:grep|search)(?:\s+for)?\s+(?<q>.+?)\s+in$') {
+            $call = @{ Tool = 'grep_text'; Arguments = (@{ pattern = $Matches['q'].Trim(); root = $path } | ConvertTo-Json -Compress) }
+        }
+        elseif ($rest -match '^(?:read|open|show)(?:\s+me)?(?:\s+the)?(?:\s+file)?$') {
+            $call = @{ Tool = 'read_file'; Arguments = (@{ path = $path } | ConvertTo-Json -Compress) }
+        }
+        elseif ($rest -match '^(?:tree|folder tree)$') {
+            $call = @{ Tool = 'list_tree'; Arguments = (@{ path = $path } | ConvertTo-Json -Compress) }
+        }
+        elseif ($rest -match '^(?:list|ls)(?:\s+the)?(?:\s+(?:folder|dir|directory|files))?$') {
+            $call = @{ Tool = 'list_dir'; Arguments = (@{ path = $path } | ConvertTo-Json -Compress) }
+        }
+    }
+    if (-not $call) {
+        if ($t -match '\b(what time is it|what''s the time|what is the time|current time|what''s the date|what is the date|current date|today''s date|check the clock)\b') {
+            $call = @{ Tool = 'get_time'; Arguments = '{}' }
+        }
+        elseif ($t -match '\b(open ports|listening ports|port listeners)\b') {
+            $call = @{ Tool = 'port_listeners'; Arguments = '{}' }
+        }
+        elseif ($t -match '\b(running processes|process list|running apps|what is running)\b') {
+            $call = @{ Tool = 'process_list'; Arguments = '{}' }
+        }
+        elseif ($t -match '\b(battery|charging|power status)\b') {
+            $call = @{ Tool = 'battery_status'; Arguments = '{}' }
+        }
+        elseif ($t -match '^\s*(system info|machine info|check the system)\s*$') {
+            $call = @{ Tool = 'system_info'; Arguments = '{}' }
+        }
+        elseif ($t -match '\b(what do you remember|list your memory|memory list)\b') {
+            $call = @{ Tool = 'memory_list'; Arguments = '{}' }
+        }
+        elseif ($t -match '^\s*memory\s+file\s+(?<name>\S+)\s*$') {
+            $call = @{ Tool = 'memory_read'; Arguments = (@{ name = $Matches['name'] } | ConvertTo-Json -Compress) }
+        }
+    }
+    if (-not $call) { return $null }
+    if (@($AvailableTools).Count -gt 0 -and $AvailableTools -notcontains $call.Tool) { return $null }
+    return $call
+}
+
 function Invoke-SlopToolLoop {
     param(
         [Parameter(Mandatory)][AllowEmptyCollection()][array]$Messages,

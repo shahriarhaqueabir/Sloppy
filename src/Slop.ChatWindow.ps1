@@ -168,6 +168,9 @@ function Get-SlopChatWindowXaml {
                       <Trigger Property="IsMouseOver" Value="True">
                         <Setter TargetName="Bd" Property="BorderBrush" Value="#77FFFFFF"/>
                       </Trigger>
+                      <Trigger Property="IsChecked" Value="True">
+                        <Setter TargetName="Bd" Property="BorderBrush" Value="#A5B4FC"/>
+                      </Trigger>
                     </ControlTemplate.Triggers>
                   </ControlTemplate>
                 </ToggleButton.Template>
@@ -183,11 +186,21 @@ function Get-SlopChatWindowXaml {
                 </Border>
               </Popup>
             </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.5"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
     <Style x:Key="SlopButton" TargetType="Button">
+      <!-- Dark defaults: a Button that forgets its colours must never fall
+           back to the light system chrome on this surface. -->
+      <Setter Property="Background" Value="#F2263348"/>
+      <Setter Property="Foreground" Value="#EAEAEA"/>
+      <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
       <Style.Triggers>
@@ -203,6 +216,15 @@ function Get-SlopChatWindowXaml {
           <Setter Property="Opacity" Value="0.72"/>
         </Trigger>
       </Style.Triggers>
+    </Style>
+    <!-- Quiet secondary action ("Back to chat"): same dark field as the deck,
+         one shared look across every panel. -->
+    <Style x:Key="SlopBackButton" TargetType="Button" BasedOn="{StaticResource SlopButton}">
+      <Setter Property="Background" Value="#0FFFFFFF"/>
+      <Setter Property="Foreground" Value="#DADAE2"/>
+      <Setter Property="BorderBrush" Value="#44FFFFFF"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Padding" Value="10,4"/>
     </Style>
     <!-- Bento toolbar tile: rounded segments instead of square buttons. -->
     <Style x:Key="SlopToolbarTile" TargetType="Button">
@@ -327,10 +349,14 @@ function Get-SlopChatWindowXaml {
                   Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Control deck privacy"/>
-          <Button x:Name="DeckToolsButton" Style="{StaticResource SlopToolbarTile}" Content="Tools" Tag="Tools" Width="100" Height="24"
+          <Button x:Name="DeckToolsButton" Style="{StaticResource SlopToolbarTile}" Content="Tools" Tag="Tools" Width="76" Height="24"
                   Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
                   AutomationProperties.Name="Control deck tools and skills"/>
+          <Button x:Name="DeckControlButton" Style="{StaticResource SlopToolbarTile}" Content="Control" Tag="Control" Width="76" Height="24"
+                  Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
+                  BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
+                  AutomationProperties.Name="Control deck command reference"/>
           <Button x:Name="DeckExitButton" Style="{StaticResource SlopToolbarTile}" Content="Exit" Tag="Exit" Width="60" Height="24"
                   Margin="0,0,4,4" FontSize="10" Background="#F2263348" Foreground="#EAEAEA"
                   BorderBrush="#55FFFFFF" BorderThickness="1" Cursor="Hand"
@@ -345,7 +371,7 @@ function Get-SlopChatWindowXaml {
             </Grid.RowDefinitions>
             <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="DeckSectionsStack">
-                <StackPanel x:Name="DeckOverviewSection">
+                <StackPanel x:Name="DeckOverviewSection" Margin="12">
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
                       <TextBlock Text="Overview" Style="{StaticResource SlopBentoHeading}"/>
@@ -357,7 +383,7 @@ function Get-SlopChatWindowXaml {
                     </StackPanel>
                   </Border>
                 </StackPanel>
-                <StackPanel x:Name="DeckToolsSection" Visibility="Collapsed">
+                <StackPanel x:Name="DeckToolsSection" Visibility="Collapsed" Margin="12">
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
                       <TextBlock Text="Tools &amp; Skills" Style="{StaticResource SlopBentoHeading}"/>
@@ -389,7 +415,7 @@ function Get-SlopChatWindowXaml {
                     </StackPanel>
                   </Border>
                 </StackPanel>
-                <StackPanel x:Name="DeckExitSection" Visibility="Collapsed">
+                <StackPanel x:Name="DeckExitSection" Visibility="Collapsed" Margin="12">
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
                       <TextBlock Text="Exit" Style="{StaticResource SlopBentoHeading}"/>
@@ -403,8 +429,20 @@ function Get-SlopChatWindowXaml {
                     </StackPanel>
                   </Border>
                 </StackPanel>
-            <StackPanel x:Name="SettingsPanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
+                <StackPanel x:Name="DeckControlSection" Visibility="Collapsed" Margin="12">
+                  <Border Style="{StaticResource SlopBentoCard}">
+                    <StackPanel>
+                      <TextBlock Text="Control" Style="{StaticResource SlopBentoHeading}"/>
+                      <TextBlock Text="Every command and control, in one place - the same list /control shows in chat."
+                                 Foreground="#93A4BD" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,6"
+                                 IsHitTestVisible="False"/>
+                      <TextBox x:Name="DeckControlText" IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                               AcceptsReturn="True" TextWrapping="Wrap" FontSize="10"
+                               Background="#F2263348" Foreground="#B8B8C0" BorderBrush="#44FFFFFF" Padding="6,4"/>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+            <StackPanel x:Name="SettingsPanel" Visibility="Collapsed" Margin="12">
                 <StackPanel Margin="0,0,4,0">
                   <TextBlock Text="Settings" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
                   <Border Style="{StaticResource SlopBentoCard}">
@@ -440,6 +478,12 @@ function Get-SlopChatWindowXaml {
                           Background="#22FFFFFF" Foreground="#EAEAEA" Padding="10,4"/>
                   <TextBlock x:Name="VoiceReadyText" Text="Whisper readiness: unknown" Foreground="#93A4BD"
                              FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                  <Button x:Name="SetupVoicesButton" Content="Set up natural voices" HorizontalAlignment="Left"
+                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,0,6,6"
+                          Background="#22FFFFFF" Foreground="#EAEAEA" Padding="10,4"
+                          AutomationProperties.Name="Set up natural voices"/>
+                  <TextBlock x:Name="NaturalVoiceStatusText" Text="" Foreground="#93A4BD"
+                             FontSize="10" TextWrapping="Wrap" Margin="0,0,0,4"/>
                     </StackPanel>
                   </Border>
 
@@ -486,16 +530,6 @@ function Get-SlopChatWindowXaml {
 
                   <Border Style="{StaticResource SlopBentoCard}">
                     <StackPanel>
-                      <Button x:Name="SettingsSaveButton" Content="Save" HorizontalAlignment="Left"
-                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,6"
-                              Background="#4F46E5" Foreground="White" Padding="10,4"/>
-                      <TextBlock x:Name="SettingsStatusText" Text="" Foreground="#93A4BD" FontSize="11"
-                                 TextWrapping="Wrap" Margin="0"/>
-                    </StackPanel>
-                  </Border>
-
-                  <Border Style="{StaticResource SlopBentoCard}">
-                    <StackPanel>
                       <TextBlock Text="Startup behaviour" Style="{StaticResource SlopBentoHeading}"/>
                       <Button x:Name="AutostartButton" Content="Autostart: Off" HorizontalAlignment="Left"
                               Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,8"/>
@@ -526,13 +560,20 @@ function Get-SlopChatWindowXaml {
                       </Expander>
                     </StackPanel>
                   </Border>
+                  <Border Style="{StaticResource SlopBentoCard}">
+                    <StackPanel>
+                      <Button x:Name="SettingsSaveButton" Content="Save" HorizontalAlignment="Left"
+                              Style="{StaticResource SlopButton}" FontSize="11" Margin="0,0,0,6"
+                              Background="#4F46E5" Foreground="White" Padding="10,4"/>
+                      <TextBlock x:Name="SettingsStatusText" Text="" Foreground="#93A4BD" FontSize="11"
+                                 TextWrapping="Wrap" Margin="0"/>
+                    </StackPanel>
+                  </Border>
                   <Button x:Name="SettingsBack" Content="Back to chat" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,2,6,6"/>
+                          Style="{StaticResource SlopBackButton}" Margin="6,2,6,6"/>
                 </StackPanel>
-              </ScrollViewer>
             </StackPanel>
-            <StackPanel x:Name="CustomizePanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
+            <StackPanel x:Name="CustomizePanel" Visibility="Collapsed" Margin="12">
                 <StackPanel Margin="0,0,4,0">
                   <TextBlock Text="Customize" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
                   <TextBlock Text="This is the only place your name, colour, personality and persona text are edited."
@@ -595,12 +636,10 @@ function Get-SlopChatWindowXaml {
                     </StackPanel>
                   </Border>
                   <Button x:Name="CustomizeBack" Content="Back to chat" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="10" Margin="6,2,6,6"/>
+                          Style="{StaticResource SlopBackButton}" Margin="6,2,6,6"/>
                 </StackPanel>
-              </ScrollViewer>
             </StackPanel>
-            <StackPanel x:Name="PrivacyPanel" Visibility="Collapsed" Margin="12" Background="#1AFFFFFF">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="560">
+            <StackPanel x:Name="PrivacyPanel" Visibility="Collapsed" Margin="12">
                 <StackPanel Margin="0,0,4,0">
                   <TextBlock Text="Privacy" FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEA" Margin="6,6,6,10"/>
                   <Border Style="{StaticResource SlopBentoCard}">
@@ -640,9 +679,8 @@ function Get-SlopChatWindowXaml {
                     </StackPanel>
                   </Border>
                   <Button x:Name="PrivacyBack" Content="Back to chat" HorizontalAlignment="Left"
-                          Style="{StaticResource SlopButton}" FontSize="11" Margin="6,2,6,6"/>
+                          Style="{StaticResource SlopBackButton}" Margin="6,2,6,6"/>
                 </StackPanel>
-              </ScrollViewer>
             </StackPanel>
             </StackPanel>
             </ScrollViewer>

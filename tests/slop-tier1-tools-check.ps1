@@ -506,6 +506,9 @@ Describe 'OpenAI adapter tool-loop branch' {
     It 'cancellation stays honoured inside the loop' {
         $script:adapter | Should -Match 'IsCancellationRequested'
     }
+    It 'routes human phrases to a direct call before the tool loop' {
+        $script:adapter | Should -Match 'Get-SlopPhraseToolCall'
+    }
 }
 
 Describe 'Dispatcher tool cue' {
@@ -515,6 +518,62 @@ Describe 'Dispatcher tool cue' {
         $ocIdx = $shell.IndexOf("StartsWith('__OC')")
         $toolIdx | Should -BeGreaterThan 0
         $ocIdx | Should -BeGreaterThan $toolIdx
+    }
+    It 'gives every tier 1 tool its own hardwired status phrase' {
+        $shell = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..' 'src' 'Slop.ps1') -Raw
+        foreach ($t in @(Get-SlopTier1ToolDefinitions)) {
+            $name = [string]$t.function.name
+            $shell | Should -Match ([regex]::Escape("'$name' {")) -Because "$name must not fall back to the generic cue"
+        }
+    }
+}
+
+Describe 'Phrase-driven tool calls' {
+    It 'maps machine questions to their exact tool' {
+        (Get-SlopPhraseToolCall 'what time is it?').Tool | Should -Be 'get_time'
+        (Get-SlopPhraseToolCall 'check the battery').Tool | Should -Be 'battery_status'
+        (Get-SlopPhraseToolCall 'what is running?').Tool | Should -Be 'process_list'
+        (Get-SlopPhraseToolCall 'open ports').Tool | Should -Be 'port_listeners'
+        (Get-SlopPhraseToolCall 'system info').Tool | Should -Be 'system_info'
+        (Get-SlopPhraseToolCall 'what do you remember').Tool | Should -Be 'memory_list'
+    }
+    It 'extracts path arguments for file phrases' {
+        $find = Get-SlopPhraseToolCall 'where is report.pdf in D:\Docs'
+        $find.Tool | Should -Be 'search_files'
+        $parsed = $find.Arguments | ConvertFrom-Json
+        $parsed.root | Should -Be 'D:\Docs'
+        $parsed.name_pattern | Should -Be 'report.pdf'
+        $read = Get-SlopPhraseToolCall 'read C:\notes.txt'
+        $read.Tool | Should -Be 'read_file'
+        ($read.Arguments | ConvertFrom-Json).path | Should -Be 'C:\notes.txt'
+        $grep = Get-SlopPhraseToolCall 'search TODO in C:\code'
+        $grep.Tool | Should -Be 'grep_text'
+        ($grep.Arguments | ConvertFrom-Json).pattern | Should -Be 'TODO'
+        (Get-SlopPhraseToolCall 'list D:\Photos').Tool | Should -Be 'list_dir'
+        (Get-SlopPhraseToolCall 'memory file topics/foo.md').Tool | Should -Be 'memory_read'
+    }
+    It 'prefers the file phrase when a path is present' {
+        (Get-SlopPhraseToolCall 'find battery.txt in D:\temp').Tool | Should -Be 'search_files'
+    }
+    It 'tolerates polite lead-ins before the phrase' {
+        (Get-SlopPhraseToolCall 'hey sloppy, could you find report.pdf in D:\Docs').Tool | Should -Be 'search_files'
+        (Get-SlopPhraseToolCall 'please check the battery').Tool | Should -Be 'battery_status'
+    }
+    It 'does not read a folder just because a path appears' {
+        Get-SlopPhraseToolCall 'show me the files in D:\Photos' | Should -BeNullOrEmpty
+    }
+    It 'accepts a drive root and a quoted path with spaces' {
+        (Get-SlopPhraseToolCall 'list D:\').Tool | Should -Be 'list_dir'
+        $read = Get-SlopPhraseToolCall 'read "D:\my notes.txt"'
+        $read.Tool | Should -Be 'read_file'
+        ($read.Arguments | ConvertFrom-Json).path | Should -Be 'D:\my notes.txt'
+    }
+    It 'never routes to a tool the request did not offer' {
+        Get-SlopPhraseToolCall 'what time is it' -AvailableTools @('read_file') | Should -BeNullOrEmpty
+        (Get-SlopPhraseToolCall 'what time is it' -AvailableTools @('get_time')).Tool | Should -Be 'get_time'
+    }
+    It 'leaves ordinary conversation to the model' {
+        Get-SlopPhraseToolCall 'tell me a joke about robots' | Should -BeNullOrEmpty
     }
 }
 

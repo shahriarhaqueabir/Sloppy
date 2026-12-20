@@ -69,22 +69,29 @@ Describe 'speakable text' {
     }
 }
 
-Describe 'ssml pauses' {
-    It 'builds a speak document with breaks after commas and sentences' {
+Describe 'ssml document' {
+    It 'wraps punctuation-shaped text without explicit breaks' {
         $ssml = Get-SlopSpeechSsml 'Hi, there. Done'
         $ssml | Should -Match '^<speak'
-        $ssml | Should -Match 'Hi,<break time="250ms"/> there\.<break time="600ms"/>'
+        $ssml | Should -Match 'Hi there\. Done\.'
         $ssml | Should -Match '</speak>$'
+        $ssml | Should -Not -Match '<break'
     }
-    It 'gives bullets and sections their own longer breaks' {
+    It 'turns bullets and sections into sentence punctuation instead of breaks' {
         $bullet = Get-SlopSpeechSsml "- one`n- two"
-        $bullet | Should -Match 'one<break time="450ms"/>'
-        $bullet | Should -Match 'two<break time="450ms"/>'
+        $bullet | Should -Match 'one\. two\.'
+        $bullet | Should -Not -Match '<break'
         $section = Get-SlopSpeechSsml "Para.`n`nNext"
-        $section | Should -Match '<break time="1000ms"/>'
+        $section | Should -Match 'Para\. Next\.'
     }
     It 'keeps bullets through the full sanitiser pipeline' {
-        Get-SlopSpeechSsml (Get-SlopSpeakableText "- one`n- two") | Should -Match 'one<break time="450ms"/>'
+        Get-SlopSpeechSsml (Get-SlopSpeakableText "- one`n- two") | Should -Match 'one\. two\.'
+    }
+    It 'keeps commas inside numbers' {
+        Get-SlopSpeechSsml 'It costs 1,000 dollars' | Should -Match '1,000'
+    }
+    It 'turns a trailing colon into a sentence end' {
+        Get-SlopSpeechSsml "Plan:`nnext step" | Should -Match 'Plan\. next step\.'
     }
     It 'escapes xml metacharacters' {
         Get-SlopSpeechSsml 'a < b & c' | Should -Match 'a &lt; b &amp; c'
@@ -99,34 +106,49 @@ Describe 'streaming sentence buffer' {
         $st = New-SlopSpeechStream
         Add-SlopSpeechChunk -State $st -Text 'Hello there' | Should -BeNullOrEmpty
     }
-    It 'holds one sentence and merges it with the next to cut prompt boundaries' {
+    It 'holds two sentences and merges them with the next to cut prompt boundaries' {
         $st = New-SlopSpeechStream
         Add-SlopSpeechChunk -State $st -Text 'First one. ' | Should -BeNullOrEmpty
-        Add-SlopSpeechChunk -State $st -Text 'Second. ' | Should -Be 'First one. Second.'
+        Add-SlopSpeechChunk -State $st -Text 'Second. ' | Should -BeNullOrEmpty
+        Add-SlopSpeechChunk -State $st -Text 'Third. ' | Should -Be 'First one. Second. Third.'
     }
     It 'emits several sentences from one chunk as one merged prompt' {
         $st = New-SlopSpeechStream
-        Add-SlopSpeechChunk -State $st -Text 'One. Two! Three? four' | Should -Be 'One. Two!'
-        Complete-SlopSpeechStream -State $st | Should -Be 'Three? four'
+        Add-SlopSpeechChunk -State $st -Text 'One. Two! Three? four' | Should -Be 'One. Two! Three?'
+        Complete-SlopSpeechStream -State $st | Should -Be 'four'
     }
     It 'keeps newline structure inside the merged prompt' {
         $st = New-SlopSpeechStream
         Add-SlopSpeechChunk -State $st -Text "One.`nTwo" | Out-Null
-        $next = Add-SlopSpeechChunk -State $st -Text ' more. '
-        @($next)[0] | Should -Match "(?s)One\.\s+`nTwo more\."
+        $next = Complete-SlopSpeechStream -State $st
+        $next | Should -Match "(?s)One\.\s+`nTwo"
+    }
+    It 'flushes a long single sentence once it passes the length cap' {
+        $st = New-SlopSpeechStream
+        Add-SlopSpeechChunk -State $st -Text (('word ' * 90) + 'done. ') | Should -Not -BeNullOrEmpty
     }
     It 'skips code that spans chunks, fence to fence' {
         $fence = '```'
         $st = New-SlopSpeechStream
         Add-SlopSpeechChunk -State $st -Text ('Before. ' + $fence + 'powershell') | Should -BeNullOrEmpty
         Add-SlopSpeechChunk -State $st -Text ("`n" + '$cfg.x = 1') | Should -BeNullOrEmpty
-        Add-SlopSpeechChunk -State $st -Text ("`n" + $fence + ' After. ') | Should -Be 'Before. After.'
+        Add-SlopSpeechChunk -State $st -Text ("`n" + $fence + ' After. ') | Should -BeNullOrEmpty
+        Complete-SlopSpeechStream -State $st | Should -Be 'Before. After.'
     }
     It 'flushes the tail at completion and empties the buffer' {
         $st = New-SlopSpeechStream
         Add-SlopSpeechChunk -State $st -Text 'No terminator yet' | Out-Null
         Complete-SlopSpeechStream -State $st | Should -Be 'No terminator yet'
         Complete-SlopSpeechStream -State $st | Should -Be ''
+    }
+}
+
+Describe 'natural voice setup plan' {
+    It 'orders adapter, restart, voice, then selection' {
+        Get-SlopNaturalVoiceNextStep -State @{ AdapterRegistered = $false; AvaInstalled = $false } | Should -Be 'install-adapter'
+        Get-SlopNaturalVoiceNextStep -State @{ AdapterRegistered = $true; AvaInstalled = $false; AvaPackageInstalled = $false } | Should -Be 'install-ava'
+        Get-SlopNaturalVoiceNextStep -State @{ AdapterRegistered = $true; AvaInstalled = $false; AvaPackageInstalled = $true } | Should -Be 'restart-app'
+        Get-SlopNaturalVoiceNextStep -State @{ AdapterRegistered = $true; AvaInstalled = $true } | Should -Be 'select-ava'
     }
 }
 
@@ -141,7 +163,7 @@ Describe 'speech playback' {
         Start-SlopSpeech -Text 'Hello **world**' -Synthesizer $fake | Should -BeTrue
         $fake.Spoken[0] | Should -Match '^<speak'
         $fake.Spoken[0] | Should -Match 'Hello world'
-        $fake.Spoken[0] | Should -Match '<break'
+        $fake.Spoken[0] | Should -Not -Match '<break time="\d+ms"/>\s*</speak>'
     }
     It 'applies the configured rate' {
         $fake = New-FakeSynth

@@ -66,6 +66,23 @@ function Invoke-SlopAdapter {
             $client = [Net.Http.HttpClient]::new()
             $client.Timeout = [TimeSpan]::FromSeconds($TimeoutSeconds)
             $Queue.Enqueue('__CONNECTED__')
+            # Phrase routing: when the human's wording names a tool intent, run
+            # that exact call here. The brain never chooses - it only words the
+            # result in one final pass with tools withdrawn.
+            $lastUser = ''
+            for ($i = $messages.Count - 1; $i -ge 0; $i--) {
+                if ([string]$messages[$i].role -eq 'user' -and $messages[$i].content -is [string]) { $lastUser = [string]$messages[$i].content; break }
+            }
+            $phraseCall = Get-SlopPhraseToolCall -Text $lastUser -AvailableTools @($tools | ForEach-Object { [string]$_.function.name })
+            if ($null -ne $phraseCall) {
+                $Queue.Enqueue("__TOOL__$($phraseCall.Tool)")
+                $phraseResult = Invoke-SlopFileTool -Name $phraseCall.Tool -Arguments $phraseCall.Arguments -Policy $ToolPolicy
+                if ($phraseResult.Length -gt 12000) { $phraseResult = $phraseResult.Substring(0, 12000) }
+                $messages += @{ role = 'user'; content = "[tool result: $($phraseCall.Tool)]`n$phraseResult" }
+                $phraseResp = & $requestFn $messages @()
+                if (-not $state.FinalEmitted -and $phraseResp.Content) { $Queue.Enqueue('__TOK__' + $phraseResp.Content) }
+                return
+            }
             # OnTool surfaces a status cue; Invoke-SlopToolLoop owns the
             # cap (6) and deadline (60 s) and forces a no-tools final pass.
             $loop = Invoke-SlopToolLoop -Messages $messages -Tools $tools `

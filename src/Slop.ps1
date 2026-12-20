@@ -587,6 +587,8 @@ foreach ($cmd in $script:ShortcutCommands) {
     $script:VoiceLanguageCombo = $Target.FindName('VoiceLanguageCombo')
     $script:VoiceMaxSecondsBox = $Target.FindName('VoiceMaxSecondsBox')
     $script:VoiceReadyText = $Target.FindName('VoiceReadyText')
+    $script:NaturalVoiceStatusText = $Target.FindName('NaturalVoiceStatusText')
+    $script:SetupVoicesButton = $Target.FindName('SetupVoicesButton')
     $script:CustomizeNameBox = $Target.FindName('CustomizeNameBox')
     $script:CustomizeColourCombo = $Target.FindName('CustomizeColourCombo')
     $script:CustomizePersonalityCombo = $Target.FindName('CustomizePersonalityCombo')
@@ -637,6 +639,8 @@ function Restore-SlopMainChatControls {
     $script:VoiceLanguageCombo = $null
     $script:VoiceMaxSecondsBox = $null
     $script:VoiceReadyText = $null
+    $script:NaturalVoiceStatusText = $null
+    $script:SetupVoicesButton = $null
     $script:CustomizeNameBox = $null
     $script:CustomizeColourCombo = $null
     $script:CustomizePersonalityCombo = $null
@@ -755,6 +759,7 @@ function Set-SlopControlDeckSection {
         Privacy      = 'PrivacyPanel'
         Data         = 'PrivacyPanel'
         Tools        = 'DeckToolsSection'
+        Control      = 'DeckControlSection'
         UnderTheHood = 'SettingsPanel'
         Exit         = 'DeckExitSection'
     }
@@ -774,6 +779,7 @@ function Set-SlopControlDeckSection {
         Privacy      = 'DeckPrivacyButton'
         Data         = 'DeckPrivacyButton'
         Tools        = 'DeckToolsButton'
+        Control      = 'DeckControlButton'
         UnderTheHood = 'DeckSettingsButton'
         Exit         = 'DeckExitButton'
     }
@@ -801,6 +807,11 @@ function Set-SlopControlDeckSection {
     # The switch panel depends on the active tier, which can change while the
     # window is open (Brain save), so re-evaluate on every visit.
     if ($Name -eq 'Tools') { Initialize-SlopControlDeckToggles }
+    # The Control tab renders the same full catalog as /control in chat.
+    if ($Name -eq 'Control') {
+        $controlText = $script:ChatWindow.FindName('DeckControlText')
+        if ($controlText) { $controlText.Text = Get-SlopCommandCatalogText -Scope control }
+    }
 }
 
 function Update-SlopControlDeckVisibility {
@@ -1297,6 +1308,10 @@ function Open-SlopChatWindow {
     # Destination pages are opened from the deck strip buttons.
     Initialize-SlopControlDeckToggles
     Initialize-SlopChatControlHandlers -Target $chat
+    if (-not $script:SlopSessionGreeted) {
+        $script:SlopSessionGreeted = $true
+        Add-SlopGreeting
+    }
     $chatRoot = $chat.FindName('ChatRoot')
     $chatScroll = $chat.FindName('ChatScroll')
     $chatRoot.Add_PreviewMouseWheel({
@@ -1339,7 +1354,7 @@ function Open-SlopChatWindow {
     $chat.FindName('ChatDeckButton').Add_Click({
         Set-SlopDeckExpandedState -Open (-not $script:ChatDeckOpen)
     })
-    foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckExitButton')) {
+    foreach ($name in @('DeckOverviewButton','DeckSettingsButton','DeckPrivacyButton','DeckToolsButton','DeckControlButton','DeckExitButton')) {
         $button = $chat.FindName($name)
         if ($null -eq $button) { continue }
         $button.Add_Click({
@@ -1567,6 +1582,8 @@ Initialize-SlopTrayIcon
 function Finish-Stream {
     param([Parameter(Mandatory)][int]$Generation)
     Clear-SlopSignalEvent -State $script:Motion -Id "request:${Generation}:phase" | Out-Null
+    # The per-tool cue is sticky; without this it outlives the reply.
+    Clear-SlopSignalEvent -State $script:Motion -Id "request:${Generation}:tool" | Out-Null
     if ($script:Failed) { Reject-SlopPendingApprovals -Generation $Generation }
     else { Clear-SlopPendingApprovalCards -Generation $Generation }
     Remove-SlopCompletedSideJobs
@@ -1703,7 +1720,7 @@ function Load-SlopSettings {
     $defaults = New-SlopDefaultConfig
     $kind = Resolve-SlopRouteKind -Config $cfg
     $SettingsRouteText.Text = if ($kind -like 'opencode*') { Get-SlopCopy -Key 'route.opencode' } else { Get-SlopCopy -Key 'route.local' }
-    $model = [string]$cfg.model
+    $model = if ([string]$cfg.brain -eq 'builtin') { [string]$defaults.localModelName } else { [string]$cfg.model }
     if ([string]::IsNullOrWhiteSpace($model)) { $model = [string]$cfg.modelName }
     if ([string]::IsNullOrWhiteSpace($model)) { $model = [string]$defaults.model }
     $SettingsModelBox.Text = $model
@@ -1711,6 +1728,22 @@ function Load-SlopSettings {
     if ([string]::IsNullOrWhiteSpace([string]$cfg.agentId)) { $cfg.agentId = 'sloppy' }
     $SettingsAgentIdBox.Text = [string]$cfg.agentId
     Update-SlopVoiceReadinessUi
+}
+
+function Update-SlopBrainTierPreview {
+    # The Brain card must describe the tier that is selected, not the last
+    # saved one. These values are a preview; Save-SlopBrain persists them.
+    if (-not $script:ChatWindow) { return }
+    $brain = [string]$script:BrainTypeCombo.SelectedItem
+    $preview = Get-SlopBrainTierPreview -Brain $brain -Config $script:SlopConfigResult.Config
+    if ($script:BrainProviderBox) { $script:BrainProviderBox.Text = $preview.Provider }
+    if ($script:BrainEndpointBox) { $script:BrainEndpointBox.Text = $preview.Endpoint }
+    if ($script:BrainAgentIdBox) { $script:BrainAgentIdBox.Text = $preview.AgentId }
+    if ($script:BrainProfileCombo) { $script:BrainProfileCombo.SelectedItem = $preview.Profile }
+    if ($script:SettingsModelBox) { $script:SettingsModelBox.Text = $preview.Model }
+    if ($script:SettingsRouteText) {
+        $script:SettingsRouteText.Text = if ($preview.Brain -eq 'opencode') { Get-SlopCopy -Key 'route.opencode' } else { Get-SlopCopy -Key 'route.local' }
+    }
 }
 
 function Save-SlopSettings {
@@ -2120,6 +2153,27 @@ function Add-Bubble {
     return $border
 }
 
+function Add-SlopGreeting {
+    # Once per app run, when the chat first opens: a controls tour the first
+    # time ever, then a short reminder of the useful slash commands.
+    $firstRunMarker = Join-Path (Get-SlopUserDataPath) '.first-run-done'
+    if (-not (Test-Path -LiteralPath $firstRunMarker)) {
+        $intro = @(
+            'Hi! I am Sloppy. Quick tour:'
+            '  Header dots: * ball view, - chat view, square full screen.'
+            '  Drag me or the chat pane anywhere; Esc closes the chat.'
+            '  The menu button (three lines) opens the control deck: Overview, Settings, Customize, Privacy, Tools, Control, Exit.'
+            '  The box below: type, or use the mic; Send, Stop and Hush sit beside it.'
+            '  Say "Sloppy, shutdown" to exit cleanly.'
+            ''
+        ) -join "`n"
+        Add-Bubble -Text ($intro + (Get-SlopCommandCatalogText -Scope help)) -IsUser $false
+        try { [IO.File]::WriteAllText($firstRunMarker, (Get-Date).ToString('o')) } catch { }
+        return
+    }
+    Add-Bubble -Text ('Welcome back!' + "`n" + (Get-SlopCommandCatalogText -Scope help)) -IsUser $false
+}
+
 # Approval cards are the actionable detail for a persistent attention signal.
 # Only `once` and `reject` are reachable from the UI.
 function Add-SlopApprovalCard {
@@ -2434,6 +2488,16 @@ function Start-Stream {
                     'search_files' { 'Searching files' }
                     'read_file' { 'Reading a file' }
                     'list_dir' { 'Looking around' }
+                    'grep_text' { 'Searching inside files' }
+                    'read_file_range' { 'Reading more of a file' }
+                    'list_tree' { 'Mapping the folders' }
+                    'get_time' { 'Checking the clock' }
+                    'system_info' { 'Checking the machine' }
+                    'battery_status' { 'Checking the battery' }
+                    'port_listeners' { 'Checking open ports' }
+                    'process_list' { 'Checking running apps' }
+                    'memory_list' { 'Checking memory' }
+                    'memory_read' { 'Remembering' }
                     default { 'Using a tool' }
                 }
                 Set-SlopSignalEvent -State $script:Motion -Id "request:${gen}:tool" `
@@ -2648,6 +2712,11 @@ $script:SlopSendAction = {
         Add-Bubble -Text "*debug signal: $debugKind*" -IsUser $false
         return
     }
+    if ($text -imatch '^/(help|control)\s*$') {
+        $scope = $Matches[1].ToLowerInvariant()
+        Add-Bubble -Text (Get-SlopCommandCatalogText -Scope $scope) -IsUser $false
+        return
+    }
     $trick = Resolve-SlopTrickCommand -Text $text
     if ($trick) {
         # A trick takes over the field; drop any /orb preview still holding it.
@@ -2794,11 +2863,12 @@ $script:CustomizePersonalityCombo.Add_SelectionChanged({
 $Target.FindName('BrainSaveButton').Add_Click({ param($s,$e) Save-SlopBrain | Out-Null })
 $Target.FindName('BrainTypeCombo').Add_SelectionChanged({
     param($s,$e)
-    $BrainModelBox.Items.Clear()
-    foreach ($m in @( Get-SlopBrainModelOptions -Brain ([string]$BrainTypeCombo.SelectedItem) )) {
-        [void]$BrainModelBox.Items.Add($m)
+    $script:BrainModelBox.Items.Clear()
+    foreach ($m in @( Get-SlopBrainModelOptions -Brain ([string]$script:BrainTypeCombo.SelectedItem) )) {
+        [void]$script:BrainModelBox.Items.Add($m)
     }
-    if ($BrainModelBox.Items.Count -gt 0) { $BrainModelBox.SelectedIndex = 0 }
+    if ($script:BrainModelBox.Items.Count -gt 0) { $script:BrainModelBox.SelectedIndex = 0 }
+    Update-SlopBrainTierPreview
 })
 $Target.FindName('VoiceRepairButton').Add_Click({
     try {
@@ -2811,6 +2881,35 @@ $Target.FindName('VoiceRepairButton').Add_Click({
 $Target.FindName('DeleteConversationButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'conversation' })
 $Target.FindName('DeleteSessionButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'session' })
 $Target.FindName('DeleteLocalDataButton').Add_Click({ param($s,$e) Invoke-SlopDeletion -Action 'local-data' })
+$Target.FindName('SetupVoicesButton').Add_Click({
+    # Script-scope state only: a click closure outlives this function, so a
+    # local like $Target is already gone when the event fires.
+    $script:SetupVoicesButton.IsEnabled = $false
+    try {
+        $state = Get-SlopNaturalVoiceSetupState
+        $step = Get-SlopNaturalVoiceNextStep -State $state
+        if ($step -eq 'install-adapter') {
+            if ($script:NaturalVoiceStatusText) { $script:NaturalVoiceStatusText.Text = 'Downloading the voice adapter (one admin prompt for registration)...' }
+            Install-SlopNaturalVoiceAdapter | Out-Null
+            $state = Get-SlopNaturalVoiceSetupState
+            $step = Get-SlopNaturalVoiceNextStep -State $state
+        }
+        Update-SlopVoiceReadinessUi
+        if ($step -eq 'restart-app') {
+            if ($script:NaturalVoiceStatusText) { $script:NaturalVoiceStatusText.Text = 'The adapter is registered, but Sloppy reads the voice list at startup. Restart Sloppy, then pick Ava in the list.' }
+            return
+        }
+        if ($step -eq 'install-ava') {
+            Start-Process 'ms-settings:easeofaccess-narrator'
+            if ($script:NaturalVoiceStatusText) { $script:NaturalVoiceStatusText.Text = 'Add a natural voice in Narrator settings (Ava), then press Set up natural voices again.' }
+            return
+        }
+        if ($script:SpeechVoiceCombo -and $state.AvaVoice) { $script:SpeechVoiceCombo.SelectedItem = $state.AvaVoice }
+        if ($script:NaturalVoiceStatusText) { $script:NaturalVoiceStatusText.Text = "Ava is ready. Press Save to keep it as your voice." }
+    }
+    catch { if ($script:NaturalVoiceStatusText) { $script:NaturalVoiceStatusText.Text = "Voice setup failed: $($_.Exception.Message)" } }
+    finally { $script:SetupVoicesButton.IsEnabled = $true }
+})
 $Target.FindName('OpenReleasesButton').Add_Click({
     Start-Process 'https://github.com/shahriarhaqueabir/Sloppy/releases'
 })
@@ -3188,7 +3287,7 @@ $script:MotionTimer.Add_Tick({
     # pattern sequence on wall time, so each pattern holds its full 5 s even
     # while an ambient idle action plays. Only a non-idle signal, an override
     # or a trick restarts it.
-    $idleMood = ($sig.Kind -in @('idle','chat-open')) -and ($nowTs -ge $script:FaceOverrideUntil) -and (-not $script:Motion.Trick)
+    $idleMood = ($sig.Kind -in @('idle','chat-open')) -and ($nowTs -ge $script:FaceOverrideUntil) -and (-not $script:Motion.Trick) -and (-not $script:Motion.Feel)
     if ($idleMood) { $script:IdleSeconds += $dt } else { $script:IdleSeconds = 0.0 }
     $overrideActive = ($nowTs -lt $script:FaceOverrideUntil) -and ($sig.Kind -notin @('error','critical','approval'))
     $pattern = switch -Exact ($sig.Kind) {
@@ -3206,14 +3305,15 @@ $script:MotionTimer.Add_Tick({
         'idle'      { Get-SlopIdleFacePattern -Seconds $script:IdleSeconds }
         default     { $script:Motion.FaceExpression }
     }
-    # A user-invoked trick owns the orb story unless the agent is in an
+    # A user-invoked trick or feel owns the orb story unless the agent is in an
     # error/approval state that must stay visible.
-    if ($script:Motion.Trick -and $sig.Kind -notin @('critical','approval')) {
+    if (($script:Motion.Trick -or $script:Motion.Feel) -and $sig.Kind -notin @('critical','approval')) {
         $pattern = $script:Motion.FaceExpression
     }
     if ($overrideActive) { $pattern = $script:FaceOverridePattern }
     $speed = if ($overrideActive) { $script:FaceOverrideSpeed } else {
         if ($script:Motion.Trick) { [double]$script:Motion.FaceSpeed }
+        elseif ($script:Motion.Feel) { Get-SlopFacePatternSpeed -Pattern $pattern }
         elseif ($pattern -eq 'burst') { 0.3 + 1.7 * $script:Motion.MoodPulse.Value }
         elseif ($sig.Kind -eq 'approval') { 0.6 }
         elseif ($sig.Kind -eq 'stalled') { 0.4 }

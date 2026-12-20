@@ -300,16 +300,16 @@ Describe 'Slop.Config' {
         $r.Config.debugLogging | Should -Be $false
     }
 
-    It 'defaults speechRate to 2 and rejects out-of-range values' {
+    It 'defaults speechRate to 0 and rejects out-of-range values' {
         $cfg = New-SlopDefaultConfig
-        $cfg.speechRate | Should -Be 2
+        $cfg.speechRate | Should -Be 0
         $bad = New-SlopDefaultConfig
         $bad.speechRate = 11
         ((Test-SlopConfig -Config $bad).Errors -join '; ') | Should -Match 'speechRate'
         [IO.File]::WriteAllText($script:ConfigPath, '{"speechRate":"fast"}', [Text.UTF8Encoding]::new($false))
         $r = Read-SlopConfig -ConfigPath $script:ConfigPath
         $r.Ok | Should -BeTrue
-        $r.Config.speechRate | Should -Be 2
+        $r.Config.speechRate | Should -Be 0
     }
 
     It 'normalizes a malformed speakReplies to the safe default' {
@@ -672,8 +672,7 @@ Describe 'Slop version and update check' {
     }
 }
 
-Describe 'Slop quick replies' {
-    BeforeAll {
+Describe 'Slop quick replies' {    BeforeAll {
         . (Join-Path $PSScriptRoot '../src/Slop.QuickReply.ps1')
     }
 
@@ -694,5 +693,54 @@ Describe 'Slop quick replies' {
         Resolve-SlopQuickReply -Text 'where are my documents' | Should -BeNullOrEmpty
         Resolve-SlopQuickReply -Text 'what is using my disk' | Should -BeNullOrEmpty
         Resolve-SlopQuickReply -Text 'who are you and what do you know about me' | Should -BeNullOrEmpty
+    }
+
+    It 'builds a short curated help list and a full control list' {
+        $help = Get-SlopCommandCatalogText -Scope help
+        $help | Should -Match '/orbs'
+        $help | Should -Match '/control'
+        $help.Length | Should -BeLessThan 600
+        $full = Get-SlopCommandCatalogText -Scope control
+        $full | Should -Match 'Overview'
+        $full | Should -Match '/feel'
+        foreach ($trick in Get-SlopTrickNames) { $full | Should -Match ([regex]::Escape("/$trick")) }
+    }
+    It 'keeps the trick catalog in step with Invoke-SlopTrick' {
+        $motion = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../src/Slop.Motion.ps1') -Raw
+        $set = [regex]::Match($motion, 'Invoke-SlopTrick[\s\S]{0,400}?ValidateSet\(([^)]+)\)').Groups[1].Value
+        $set | Should -Not -BeNullOrEmpty
+        foreach ($trick in Get-SlopTrickNames) { $set | Should -Match ("'" + [regex]::Escape($trick) + "'") }
+    }
+}
+
+Describe 'Brain tier preview' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '../src/Slop.Config.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.ModelCatalog.ps1')
+    }
+    It 'describes each tier exactly as saving it would normalize' {
+        $t1 = Get-SlopBrainTierPreview -Brain 'builtin'
+        $t1.Provider | Should -Be ''
+        $t1.Endpoint | Should -Be ''
+        $t1.Model | Should -Be 'Gemma-4-E2B Q4_0'
+        $t1.AgentId | Should -Be 'sloppy'
+        $t2 = Get-SlopBrainTierPreview -Brain 'opencode'
+        $t2.Provider | Should -Be 'opencode'
+        $t2.Endpoint | Should -Be ''
+        $t2.Model | Should -Be 'big-pickle'
+        $t2.AgentId | Should -Be 'sloppy'
+        $custom = Get-SlopBrainTierPreview -Brain 'custom'
+        $custom.Endpoint | Should -Be 'http://127.0.0.1:11434'
+        $custom.Profile | Should -Be 'companion'
+        $custom.Model | Should -Be ''
+    }
+    It 'matches the saved config after Set-SlopConfigBrain' {
+        $saved = Set-SlopConfigBrain -Config (New-SlopDefaultConfig) -Brain 'opencode' `
+            -Provider 'opencode' -ProviderLocality 'remote' -EndpointUrl '' -Model 'big-pickle' `
+            -AgentId 'sloppy' -CapabilityProfile 'companion'
+        $saved.Ok | Should -BeTrue
+        $preview = Get-SlopBrainTierPreview -Brain 'opencode' -Config $saved.Config
+        $preview.Model | Should -Be $saved.Config.model
+        $preview.Profile | Should -Be $saved.Config.capabilityProfile
     }
 }

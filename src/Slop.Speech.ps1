@@ -3,15 +3,6 @@
 $ErrorActionPreference = 'Stop'
 
 $script:SlopSpeechSynthesizer = $null
-# Measured pause defaults for the SAPI engine: it under-pauses periods and
-# gives bullets/sections no pause at all, so speech shapes them explicitly.
-$script:SlopSpeechPauses = @{
-    CommaMs    = 250
-    SentenceMs = 600
-    BulletMs   = 450
-    LineMs     = 400
-    SectionMs  = 1000
-}
 
 function Get-SlopSpeakableText {
     # Reply text is markdown with emoji; speech should read the words, not the
@@ -47,36 +38,24 @@ function Get-SlopSpeakableText {
 }
 
 function Get-SlopSpeechSsml {
-    # Turn cleaned text into a SAPI speak document with an explicit break per
-    # pause type. Breaks measured working on this engine (+1 s for 1000ms).
+    # Wrap cleaned text in a speak document. No explicit <break> elements:
+    # SAPI splices them into the audio hard, which is heard as a cut and a
+    # fade-in around every pause. Pauses come from punctuation instead; lines
+    # without a terminator get one so list items and paragraphs still pause.
     param([AllowEmptyString()][string]$Text)
     if ([string]::IsNullOrWhiteSpace($Text)) { return '' }
-    $p = $script:SlopSpeechPauses
-    $sb = [System.Text.StringBuilder]::new()
-    [void]$sb.Append('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US">')
-    $previousWasContent = $false
+    $lines = [System.Collections.Generic.List[string]]::new()
     foreach ($rawLine in ($Text -split '\r?\n')) {
         $line = $rawLine.Trim()
-        if (-not $line) {
-            if ($previousWasContent) {
-                [void]$sb.Append(('<break time="{0}ms"/>' -f $p.SectionMs))
-                $previousWasContent = $false
-            }
-            continue
-        }
-        $isBullet = $line -match '^(?:[-•]|\d+[.)])\s+(?<item>.+)$'
-        if ($isBullet) { $line = $Matches['item'] }
-        $line = $line -replace '&', '&amp;' -replace '<', '&lt;' -replace '>', '&gt;'
-        $line = $line -replace ',\s*', (',<break time="{0}ms"/> ' -f $p.CommaMs)
-        $endsSentence = $line -match '[.!?]$'
-        $line = $line -replace '([.!?])\s*', ('$1<break time="{0}ms"/> ' -f $p.SentenceMs)
-        [void]$sb.Append($line)
-        if ($isBullet) { [void]$sb.Append(('<break time="{0}ms"/>' -f $p.BulletMs)) }
-        elseif (-not $endsSentence) { [void]$sb.Append(('<break time="{0}ms"/>' -f $p.LineMs)) }
-        $previousWasContent = $true
+        if (-not $line) { continue }
+        $line = $line -replace '^(?:[-•]|\d+[.)])\s+', ''
+        if ($line -match '[:;]$') { $line = $line.Substring(0, $line.Length - 1) + '.' }
+        elseif ($line -notmatch '[.!?]$') { $line += '.' }
+        $lines.Add($line)
     }
-    [void]$sb.Append('</speak>')
-    return $sb.ToString()
+    # Drop prose commas (SAPI over-pauses on them) but keep them inside numbers.
+    $body = ($lines -join ' ') -replace ',(?=\s)', '' -replace '&', '&amp;' -replace '<', '&lt;' -replace '>', '&gt;'
+    return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US">' + $body + '</speak>'
 }
 
 function Get-SlopSpeechSynthesizer {
@@ -124,7 +103,7 @@ function Add-SlopSpeechChunk {
         # Remove only the sentence: the separator stays so the next sentence
         # knows whether it follows a space, a newline or a list item.
         [void]$State.Buffer.Remove(0, $m.Groups[1].Length)
-        if ($State.PendingSentences -ge 2 -or $State.Pending.Length -ge 240) {
+        if ($State.PendingSentences -ge 3 -or $State.Pending.Length -ge 400) {
             $merged = $State.Pending.ToString().Trim()
             [void]$State.Pending.Clear()
             $State.PendingSentences = 0
@@ -149,6 +128,77 @@ function Get-SlopInstalledSpeechVoices {
     $probe = [System.Speech.Synthesis.SpeechSynthesizer]::new()
     try { return @($probe.GetInstalledVoices() | Where-Object Enabled | ForEach-Object { $_.VoiceInfo.Name }) }
     finally { $probe.Dispose() }
+}
+
+function Get-SlopNaturalVoiceAdapterPath {
+    return (Join-Path (Join-Path (Get-SlopAppRoot) 'data\tools') 'NaturalVoiceSAPIAdapter')
+}
+
+function Test-SlopNaturalVoiceAdapterRegistered {
+    # The adapter registers its SAPI engine COM class under HKCR; either the
+    # 64-bit or the 32-bit view counts as installed.
+    foreach ($view in @('', 'Wow6432Node\')) {
+        $clsid = "HKLM:\SOFTWARE\Classes\${view}CLSID\{013ab33b-ad1a-401c-8bee-f6e2b046a94e}"
+        if (Test-Path -LiteralPath $clsid) { return $true }
+    }
+    return $false
+}
+
+function Get-SlopNaturalVoiceSetupState {
+    # Read-only snapshot for the Settings voice card.
+    $voices = @(Get-SlopInstalledSpeechVoices)
+    $ava = @($voices | Where-Object { $_ -match '(?i)\bAva\b' })
+    $avaPackage = @(Get-AppxPackage -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '(?i)^MicrosoftWindows\.Voice\..*Ava' })
+    return @{
+        AdapterRegistered   = (Test-SlopNaturalVoiceAdapterRegistered)
+        AvaInstalled        = ($ava.Count -gt 0)
+        AvaPackageInstalled = ($avaPackage.Count -gt 0)
+        AvaVoice            = if ($ava.Count -gt 0) { [string]$ava[0] } else { '' }
+        AdapterPath         = (Get-SlopNaturalVoiceAdapterPath)
+        Voices              = $voices
+    }
+}
+
+function Get-SlopNaturalVoiceNextStep {
+    # Pure ordering for the setup flow, so the plan is testable without a machine.
+    # The SAPI voice catalog is read once per process: a freshly registered
+    # adapter needs an app restart before Ava can appear.
+    param([Parameter(Mandatory)][hashtable]$State)
+    if (-not $State.AdapterRegistered) { return 'install-adapter' }
+    if ($State.AvaInstalled) { return 'select-ava' }
+    if ($State.AvaPackageInstalled) { return 'restart-app' }
+    return 'install-ava'
+}
+
+function Install-SlopNaturalVoiceAdapter {
+    # Downloads the MIT-licensed SAPI adapter and registers its 64-bit engine
+    # (one UAC prompt for the COM registration). It never touches the Store
+    # voice package itself - that install stays with the user and Microsoft.
+    $dir = Get-SlopNaturalVoiceAdapterPath
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/gexgd0419/NaturalVoiceSAPIAdapter/releases/latest' `
+        -Headers @{ 'User-Agent' = 'Sloppy' }
+    $assets = @($release.assets | Where-Object { $_.name -match '\.zip$' })
+    $asset = @($assets | Where-Object { $_.name -match '(?i)x64|x86' } | Select-Object -First 1)
+    if ($asset.Count -eq 0) { $asset = @($assets | Select-Object -First 1) }
+    if ($asset.Count -eq 0) { throw 'No adapter download found in the latest release.' }
+    $zip = Join-Path $dir 'adapter.zip'
+    Invoke-WebRequest -Uri $asset[0].browser_download_url -OutFile $zip -UseBasicParsing
+    Expand-Archive -LiteralPath $zip -DestinationPath $dir -Force
+    Remove-Item -LiteralPath $zip -Force
+    $dll = @(Get-ChildItem -LiteralPath $dir -Recurse -Filter 'NaturalVoiceSAPIAdapter.dll' -File |
+        Where-Object { $_.FullName -match '(?i)[\\/](x64|64)[\\/]' } | Select-Object -First 1)
+    if ($dll.Count -eq 0) { $dll = @(Get-ChildItem -LiteralPath $dir -Recurse -Filter 'NaturalVoiceSAPIAdapter.dll' -File | Select-Object -First 1) }
+    if ($dll.Count -eq 0) { throw 'Adapter DLL not found after download.' }
+    $proc = Start-Process -FilePath 'regsvr32.exe' -ArgumentList @('/s', ('"' + $dll[0].FullName + '"')) -Verb RunAs -Wait -PassThru
+    if ($proc.ExitCode -ne 0) { throw "Adapter registration failed (regsvr32 exit $($proc.ExitCode))." }
+    # Local Narrator voices on, online voices off: offline and private by default.
+    $enumerator = 'HKCU:\Software\NaturalVoiceSAPIAdapter\Enumerator'
+    New-Item -Path $enumerator -Force | Out-Null
+    Set-ItemProperty -Path $enumerator -Name 'NoNarratorVoices' -Value 0 -Type DWord
+    Set-ItemProperty -Path $enumerator -Name 'NoEdgeVoices' -Value 1 -Type DWord
+    Set-ItemProperty -Path $enumerator -Name 'NoAzureVoices' -Value 1 -Type DWord
+    return @{ Ok = $true; Dll = $dll[0].FullName }
 }
 
 function Start-SlopSpeech {
