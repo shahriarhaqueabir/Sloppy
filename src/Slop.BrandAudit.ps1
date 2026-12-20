@@ -119,6 +119,8 @@ function Test-SlopBrandCopyException {
     if ($Value -match '^Say something') { return $true }
     if ($Value -match '^\d+(?:[.,]\d+)*$') { return $true }
     if ($Value -match '^[^\p{L}\p{N}]{1,4}$') { return $true }
+    # Icon-font glyph entities (&#xE713;) are icons, not words.
+    if ($Value -match '^&#x[0-9A-Fa-f]{2,6};$') { return $true }
     if ($Value -match $script:SlopBrandLegalCopy) { return $true }
     return $false
 }

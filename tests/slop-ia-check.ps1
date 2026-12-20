@@ -12,8 +12,8 @@ Describe 'Slop information architecture' {
 
     It 'Settings owns app behaviour, not brain or appearance' {
         $settings = [regex]::Match($script:ChatSrc, 'x:Name="SettingsPanel"[\s\S]*?(?=x:Name="CustomizePanel")').Value
-        $settings | Should -Match 'Text="Voice"'
-        $settings | Should -Match 'Text="Startup behaviour"'
+        $settings | Should -Match 'Text="\s*Voice"'
+        $settings | Should -Match 'Text="\s*Startup behaviour"'
         $settings | Should -Not -Match 'Text="Companion"'
         $settings | Should -Not -Match 'Name, colour and personality are set in Customize\.'
         $settings | Should -Not -Match 'Text="Chat appearance"'

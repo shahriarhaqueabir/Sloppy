@@ -2,7 +2,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 315,
+    "Line": 325,
     "Rule": "token.literal",
     "Value": "8,0,0,0",
     "Severity": "baselined",
@@ -11,7 +11,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 332,
+    "Line": 342,
     "Rule": "token.literal",
     "Value": "8,0,8,0",
     "Severity": "baselined",
@@ -20,7 +20,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 337,
+    "Line": 347,
     "Rule": "token.literal",
     "Value": "0,4,0,0",
     "Severity": "baselined",
@@ -29,7 +29,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 493,
+    "Line": 503,
     "Rule": "token.literal",
     "Value": "0,0,150,0",
     "Severity": "baselined",
@@ -38,7 +38,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 494,
+    "Line": 504,
     "Rule": "copy.literal",
     "Value": "Drag chat pane",
     "Severity": "baselined",
@@ -47,7 +47,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 499,
+    "Line": 509,
     "Rule": "copy.literal",
     "Value": "Sloppy chat",
     "Severity": "baselined",
@@ -56,7 +56,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 502,
+    "Line": 512,
     "Rule": "token.literal",
     "Value": "0,0,8,0",
     "Severity": "baselined",
@@ -65,7 +65,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 505,
+    "Line": 516,
     "Rule": "copy.literal",
     "Value": "Toggle control deck",
     "Severity": "baselined",
@@ -74,7 +74,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 506,
+    "Line": 517,
     "Rule": "token.literal",
     "Value": "4,2",
     "Severity": "baselined",
@@ -83,7 +83,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 508,
+    "Line": 520,
     "Rule": "copy.literal",
     "Value": "Back to the ball",
     "Severity": "baselined",
@@ -92,7 +92,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 510,
+    "Line": 523,
     "Rule": "copy.literal",
     "Value": "Expanded chat",
     "Severity": "baselined",
@@ -101,7 +101,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 512,
+    "Line": 526,
     "Rule": "copy.literal",
     "Value": "Full screen",
     "Severity": "baselined",
@@ -110,16 +110,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 513,
-    "Rule": "copy.literal",
-    "Value": "X",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 514,
+    "Line": 529,
     "Rule": "copy.literal",
     "Value": "Exit Sloppy",
     "Severity": "baselined",
@@ -128,54 +119,9 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 528,
+    "Line": 547,
     "Rule": "copy.literal",
     "Value": "Settings",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 530,
-    "Rule": "copy.literal",
-    "Value": "Customize",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 534,
-    "Rule": "copy.literal",
-    "Value": "Tools",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 536,
-    "Rule": "copy.literal",
-    "Value": "Control",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 538,
-    "Rule": "copy.literal",
-    "Value": "Exit",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 553,
-    "Rule": "copy.literal",
-    "Value": "Tools &amp; Skills",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -184,61 +130,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 554,
     "Rule": "copy.literal",
-    "Value": "Switches apply immediately.",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 556,
-    "Rule": "copy.literal",
-    "Value": "Workspace files",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 557,
-    "Rule": "copy.literal",
-    "Value": "Web access",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 559,
-    "Rule": "copy.literal",
-    "Value": "Can fetch web content; requests can reach beyond this PC.",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 562,
-    "Rule": "copy.literal",
-    "Value": "Shell commands",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 564,
-    "Rule": "copy.literal",
-    "Value": "Can run shell commands that may change files on this PC.",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 567,
-    "Rule": "copy.literal",
-    "Value": "Skills and plugins",
+    "Value": "Customize",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -247,86 +139,14 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 568,
     "Rule": "copy.literal",
-    "Value": "Subagents and tasks",
+    "Value": "Tools",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 569,
-    "Rule": "copy.literal",
-    "Value": "External folders",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 570,
-    "Rule": "copy.literal",
-    "Value": "System info tools",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 571,
-    "Rule": "copy.literal",
-    "Value": "Can read local system status: time, CPU, battery, ports, processes.",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 581,
-    "Rule": "copy.literal",
-    "Value": "Back to chat",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 587,
-    "Rule": "copy.literal",
-    "Value": "Exit",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 588,
-    "Rule": "copy.literal",
-    "Value": "Exit stops Sloppy cleanly after one confirmation. In chat you can also say 'Sloppy, shutdown'.",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 591,
-    "Rule": "copy.literal",
-    "Value": "Exit Sloppy",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 596,
-    "Rule": "copy.literal",
-    "Value": "Back to chat",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 602,
+    "Line": 575,
     "Rule": "copy.literal",
     "Value": "Control",
     "Severity": "baselined",
@@ -335,9 +155,72 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 603,
+    "Line": 582,
     "Rule": "copy.literal",
-    "Value": "Every command and control, in one place - the same list /control shows in chat.",
+    "Value": "Exit",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 598,
+    "Rule": "copy.literal",
+    "Value": "  Tools &amp; Skills",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 599,
+    "Rule": "copy.literal",
+    "Value": "Switches apply immediately.",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 601,
+    "Rule": "copy.literal",
+    "Value": "Workspace files",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 602,
+    "Rule": "copy.literal",
+    "Value": "Web access",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 604,
+    "Rule": "copy.literal",
+    "Value": "Can fetch web content; requests can reach beyond this PC.",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 607,
+    "Rule": "copy.literal",
+    "Value": "Shell commands",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 609,
+    "Rule": "copy.literal",
+    "Value": "Can run shell commands that may change files on this PC.",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -346,7 +229,25 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 612,
     "Rule": "copy.literal",
-    "Value": "Settings",
+    "Value": "Skills and plugins",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 613,
+    "Rule": "copy.literal",
+    "Value": "Subagents and tasks",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 614,
+    "Rule": "copy.literal",
+    "Value": "External folders",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -355,7 +256,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 615,
     "Rule": "copy.literal",
-    "Value": "Data location",
+    "Value": "System info tools",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -364,52 +265,16 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 616,
     "Rule": "copy.literal",
-    "Value": "Config location (read-only)",
+    "Value": "Can read local system status: time, CPU, battery, ports, processes.",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 617,
+    "Line": 626,
     "Rule": "copy.literal",
-    "Value": "unavailable",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 624,
-    "Rule": "copy.literal",
-    "Value": "Voice",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 625,
-    "Rule": "copy.literal",
-    "Value": "Voice changes apply when you press Save.",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 628,
-    "Rule": "copy.literal",
-    "Value": "Speak replies aloud (local voice, off by default)",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 629,
-    "Rule": "copy.literal",
-    "Value": "Speech voice",
+    "Value": "Back to chat",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -418,25 +283,25 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 632,
     "Rule": "copy.literal",
-    "Value": "Speech speed (-10 to 10)",
+    "Value": "  Exit",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 635,
+    "Line": 633,
     "Rule": "copy.literal",
-    "Value": "Language",
+    "Value": "Exit stops Sloppy cleanly after one confirmation. In chat you can also say 'Sloppy, shutdown'.",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 638,
+    "Line": 636,
     "Rule": "copy.literal",
-    "Value": "Max seconds",
+    "Value": "Exit Sloppy",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -445,43 +310,25 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 641,
     "Rule": "copy.literal",
-    "Value": "Repair voice",
+    "Value": "Back to chat",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 643,
+    "Line": 647,
     "Rule": "copy.literal",
-    "Value": "Whisper readiness: unknown",
+    "Value": "  Control",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 645,
+    "Line": 648,
     "Rule": "copy.literal",
-    "Value": "Set up natural voices",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 654,
-    "Rule": "copy.literal",
-    "Value": "Brain",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 655,
-    "Rule": "copy.literal",
-    "Value": "Effective route",
+    "Value": "Every command and control, in one place - the same list /control shows in chat.",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -490,7 +337,25 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 657,
     "Rule": "copy.literal",
-    "Value": "Brain tier",
+    "Value": "Settings",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 660,
+    "Rule": "copy.literal",
+    "Value": "  Voice",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 661,
+    "Rule": "copy.literal",
+    "Value": "Voice changes apply when you press Save.",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -499,34 +364,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 664,
     "Rule": "copy.literal",
-    "Value": "Model (synced to model/modelName)",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 666,
-    "Rule": "copy.literal",
-    "Value": "OpenCode base URL",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 668,
-    "Rule": "copy.literal",
-    "Value": "OpenCode agent id",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 673,
-    "Rule": "copy.literal",
-    "Value": "Endpoint URL (custom, loopback only)",
+    "Value": "Speak replies aloud (local voice, off by default)",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -535,7 +373,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 676,
     "Rule": "copy.literal",
-    "Value": "Model",
+    "Value": "Speech voice",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -544,16 +382,34 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 679,
     "Rule": "copy.literal",
-    "Value": "Agent id",
+    "Value": "Speech speed",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 682,
+    "Line": 683,
     "Rule": "copy.literal",
-    "Value": "Capability profile",
+    "Value": "Language",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 686,
+    "Rule": "copy.literal",
+    "Value": "Max seconds",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 690,
+    "Rule": "copy.literal",
+    "Value": "Repair voice",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -562,25 +418,25 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 692,
     "Rule": "copy.literal",
-    "Value": "Save",
+    "Value": "Whisper readiness: unknown",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 701,
+    "Line": 694,
     "Rule": "copy.literal",
-    "Value": "Startup behaviour",
+    "Value": "Set up natural voices",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 702,
+    "Line": 703,
     "Rule": "copy.literal",
-    "Value": "Autostart: Off",
+    "Value": "  Brain",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -589,7 +445,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 704,
     "Rule": "copy.literal",
-    "Value": "About and version",
+    "Value": "Effective route",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -598,43 +454,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 706,
     "Rule": "copy.literal",
-    "Value": "Check for updates",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 708,
-    "Rule": "copy.literal",
-    "Value": "Releases",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 715,
-    "Rule": "copy.literal",
-    "Value": "Advanced / developer",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 717,
-    "Rule": "copy.literal",
-    "Value": "Log activity for debugging (data\\activity.jsonl)",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 721,
-    "Rule": "copy.literal",
-    "Value": "Effective route and state appear here.",
+    "Value": "Brain tier",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -643,124 +463,70 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 728,
     "Rule": "copy.literal",
-    "Value": "Save",
+    "Value": "Model (synced to model/modelName)",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 734,
+    "Line": 732,
     "Rule": "copy.literal",
-    "Value": "Back to chat",
+    "Value": "OpenCode base URL",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 740,
+    "Line": 736,
     "Rule": "copy.literal",
-    "Value": "Customize",
+    "Value": "OpenCode agent id",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 741,
+    "Line": 744,
     "Rule": "copy.literal",
-    "Value": "This is the only place your name, colour, personality and persona text are edited.",
+    "Value": "Endpoint URL (custom, loopback only)",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 745,
+    "Line": 748,
     "Rule": "copy.literal",
-    "Value": "Who you are",
+    "Value": "Model",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 746,
+    "Line": 753,
     "Rule": "copy.literal",
-    "Value": "Name",
+    "Value": "Agent id",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 749,
+    "Line": 757,
     "Rule": "copy.literal",
-    "Value": "Colour",
+    "Value": "Capability profile",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 756,
+    "Line": 769,
     "Rule": "copy.literal",
-    "Value": "Personality",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 761,
-    "Rule": "copy.literal",
-    "Value": "Voice",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 764,
-    "Rule": "copy.literal",
-    "Value": "Sample",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 768,
-    "Rule": "copy.literal",
-    "Value": "New",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 770,
-    "Rule": "copy.literal",
-    "Value": "Duplicate",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 772,
-    "Rule": "copy.literal",
-    "Value": "Edit",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 774,
-    "Rule": "copy.literal",
-    "Value": "Delete",
+    "Value": "Save brain",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -769,61 +535,52 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 778,
     "Rule": "copy.literal",
-    "Value": "Label",
+    "Value": "  Startup behaviour",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 781,
+    "Line": 779,
     "Rule": "copy.literal",
-    "Value": "Tagline",
+    "Value": "Autostart: Off",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 784,
+    "Line": 785,
     "Rule": "copy.literal",
-    "Value": "Voice",
+    "Value": "Advanced / developer",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 788,
+    "Line": 787,
     "Rule": "copy.literal",
-    "Value": "0/1200",
+    "Value": "Log activity for debugging (data\\activity.jsonl)",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 790,
+    "Line": 791,
     "Rule": "copy.literal",
-    "Value": "Sample",
+    "Value": "Effective route and state appear here.",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 794,
+    "Line": 798,
     "Rule": "copy.literal",
-    "Value": "Save persona",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 797,
-    "Rule": "copy.literal",
-    "Value": "Cancel",
+    "Value": "Save voice &amp; debug",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -832,7 +589,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 806,
     "Rule": "copy.literal",
-    "Value": "Your additions",
+    "Value": "  About &amp; updates",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -841,16 +598,25 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 807,
     "Rule": "copy.literal",
-    "Value": "Applied on top of the personality.",
+    "Value": "About and version",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 811,
+    "Line": 810,
     "Rule": "copy.literal",
-    "Value": "0/1200",
+    "Value": "Check for updates",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 812,
+    "Rule": "copy.literal",
+    "Value": "Releases",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -859,51 +625,6 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 817,
     "Rule": "copy.literal",
-    "Value": "Chat appearance",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 818,
-    "Rule": "copy.literal",
-    "Value": "Extra transparency for the chat surfaces. 0 keeps the readable default.",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 827,
-    "Rule": "copy.literal",
-    "Value": "0%",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 830,
-    "Rule": "copy.literal",
-    "Value": "Save appearance",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 837,
-    "Rule": "copy.literal",
-    "Value": "Save",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.ChatWindow",
-    "File": "src/Slop.ChatWindow.ps1",
-    "Line": 843,
-    "Rule": "copy.literal",
     "Value": "Back to chat",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
@@ -911,36 +632,135 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 852,
+    "Line": 823,
     "Rule": "copy.literal",
-    "Value": "Active data route",
+    "Value": "Customize",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 860,
+    "Line": 824,
     "Rule": "copy.literal",
-    "Value": "Deletion scopes",
+    "Value": "This is the only place your name, colour, personality and persona text are edited.",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 868,
+    "Line": 828,
     "Rule": "copy.literal",
-    "Value": "Deletion actions",
+    "Value": "  Who you are",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 869,
+    "Line": 829,
     "Rule": "copy.literal",
-    "Value": "These actions cannot be undone.",
+    "Value": "Name",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 832,
+    "Rule": "copy.literal",
+    "Value": "Colour",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 839,
+    "Rule": "copy.literal",
+    "Value": "  Personality",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 844,
+    "Rule": "copy.literal",
+    "Value": "Voice",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 847,
+    "Rule": "copy.literal",
+    "Value": "Sample",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 851,
+    "Rule": "copy.literal",
+    "Value": "New",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 853,
+    "Rule": "copy.literal",
+    "Value": "Duplicate",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 855,
+    "Rule": "copy.literal",
+    "Value": "Edit",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 857,
+    "Rule": "copy.literal",
+    "Value": "Delete",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 861,
+    "Rule": "copy.literal",
+    "Value": "Label",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 864,
+    "Rule": "copy.literal",
+    "Value": "Tagline",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 867,
+    "Rule": "copy.literal",
+    "Value": "Voice",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -949,7 +769,7 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 871,
     "Rule": "copy.literal",
-    "Value": "Clear conversation",
+    "Value": "0/1200",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -958,23 +778,104 @@
     "File": "src/Slop.ChatWindow.ps1",
     "Line": 873,
     "Rule": "copy.literal",
-    "Value": "Delete OpenCode session",
+    "Value": "Sample",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 875,
+    "Line": 877,
     "Rule": "copy.literal",
-    "Value": "Clear Sloppy local data",
+    "Value": "Save persona",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 884,
+    "Line": 880,
+    "Rule": "copy.literal",
+    "Value": "Cancel",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 889,
+    "Rule": "copy.literal",
+    "Value": "  Your additions",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 890,
+    "Rule": "copy.literal",
+    "Value": "Applied on top of the personality.",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 894,
+    "Rule": "copy.literal",
+    "Value": "0/1200",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 900,
+    "Rule": "copy.literal",
+    "Value": "  Chat appearance",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 901,
+    "Rule": "copy.literal",
+    "Value": "Extra transparency for the chat surfaces. 0 keeps the readable default.",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 910,
+    "Rule": "copy.literal",
+    "Value": "0%",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 913,
+    "Rule": "copy.literal",
+    "Value": "Save appearance",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 920,
+    "Rule": "copy.literal",
+    "Value": "Save",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 926,
     "Rule": "copy.literal",
     "Value": "Back to chat",
     "Severity": "baselined",
@@ -983,7 +884,106 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 896,
+    "Line": 935,
+    "Rule": "copy.literal",
+    "Value": "  Data location",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 936,
+    "Rule": "copy.literal",
+    "Value": "Config location (read-only)",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 937,
+    "Rule": "copy.literal",
+    "Value": "unavailable",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 943,
+    "Rule": "copy.literal",
+    "Value": "  Active data route",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 951,
+    "Rule": "copy.literal",
+    "Value": "  Deletion scopes",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 959,
+    "Rule": "copy.literal",
+    "Value": "  Deletion actions",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 960,
+    "Rule": "copy.literal",
+    "Value": "These actions cannot be undone.",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 962,
+    "Rule": "copy.literal",
+    "Value": "Clear conversation",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 964,
+    "Rule": "copy.literal",
+    "Value": "Delete OpenCode session",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 966,
+    "Rule": "copy.literal",
+    "Value": "Clear Sloppy local data",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 975,
+    "Rule": "copy.literal",
+    "Value": "Back to chat",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.ChatWindow",
+    "File": "src/Slop.ChatWindow.ps1",
+    "Line": 987,
     "Rule": "token.literal",
     "Value": "12,6,12,6",
     "Severity": "baselined",
@@ -992,7 +992,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 918,
+    "Line": 1009,
     "Rule": "copy.literal",
     "Value": "Send",
     "Severity": "baselined",
@@ -1001,7 +1001,7 @@
   {
     "Surface": "Slop.ChatWindow",
     "File": "src/Slop.ChatWindow.ps1",
-    "Line": 920,
+    "Line": 1011,
     "Rule": "copy.literal",
     "Value": "Stop",
     "Severity": "baselined",

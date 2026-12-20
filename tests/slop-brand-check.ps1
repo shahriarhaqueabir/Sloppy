@@ -106,6 +106,12 @@ $fixture = @'
         }
     }
 
+    It 'treats icon-font entities as glyphs, not copy' {
+        Test-SlopBrandCopyException -Value '&#xE713;' | Should -BeTrue
+        Test-SlopBrandCopyException -Value '&#xE7E8;' | Should -BeTrue
+        Test-SlopBrandCopyException -Value 'Settings' | Should -BeFalse
+    }
+
     It 'computes contrast deterministically' {
         Test-SlopBrandContrast -Foreground '#FFFFFF' -Background '#000000' |
             Should -BeGreaterThan 20.9
