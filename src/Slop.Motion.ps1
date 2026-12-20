@@ -470,6 +470,14 @@ function Complete-SlopIdleAction {
     }
 }
 
+function Test-SlopSemanticFace {
+    # True when a semantic state owns the face, so a feel must yield. Only
+    # called while a feel is active; without the catalog loaded it is inert.
+    param([Parameter(Mandatory)][hashtable]$State)
+    if (-not (Get-Command Resolve-SlopState -ErrorAction SilentlyContinue)) { return $false }
+    return (Resolve-SlopState -Signal (Get-SlopSignal -State $State)).Id -ne 'ready'
+}
+
 function Update-SlopFeelState {
     param(
         [Parameter(Mandatory)][hashtable]$State,
@@ -478,11 +486,7 @@ function Update-SlopFeelState {
     # A /feel state runs its orb sequence with a bounded body behaviour. It
     # yields to an explicit trick, which is the stronger performance, and to
     # any active semantic state (the catalog owns the face then).
-    $semanticActive = $false
-    if (Get-Command Resolve-SlopState -ErrorAction SilentlyContinue) {
-        $semanticActive = (Resolve-SlopState -Signal (Get-SlopSignal -State $State)).Id -ne 'ready'
-    }
-    if ($State.Feel -and -not $State.Trick -and -not $semanticActive) {
+    if ($State.Feel -and -not $State.Trick -and -not (Test-SlopSemanticFace -State $State)) {
         $State.FeelTime += $Dt
         $spec = $script:SlopFeelCatalog[$State.Feel]
         if ($null -ne $spec) {

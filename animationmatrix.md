@@ -27,17 +27,17 @@ So a `Squash 0.85` target on screen is `0.79`, and a `Lean 20` is `28` degrees. 
 | 3.0-4.0 s | Feel states |
 | Continuous | Moods and micro-motion |
 
-## Layer model
+## Layer model (state catalog)
 
 | Layer | Count | What it is | Duration |
 |---|---:|---|---|
-| Mood | 4 | Persistent state set by the status signal (`idle`, `thinking`, `success`, `error`) | Until the signal changes; success/error pulse decays |
-| Feel | 31 | One-shot emotional/cognitive/system identity: orb sequence + one body behaviour | 3.0-4.0 s |
-| Trick | 27 | Command-driven performance with its own orb choreography | 3.0-5.0 s |
-| Idle action | 9 | Random ambient behaviour while mood is `idle` | 3.0 s |
+| Semantic state | 12 | One signature per situation, from `src/Slop.States.ps1` | Until the signal or ambient source changes |
+| Performance state | 27 | A trick registered for precedence and orb vocabulary; its timeline stays in `Slop.Motion.ps1` | 3.0-5.0 s |
+| Feel (play row) | 31 | A playful orb sequence + body behaviour; only plays when the resolved state is `ready` | 3.0-4.0 s |
+| Idle action | 9 | Random ambient behaviour inside the `ready` state | 3.0 s |
 | Face pattern | 39 | Orb expression (formations, dynamic particles, rosettes) | Until the next pattern |
 
-Priority: a trick outranks a feel (a feel pauses while a trick runs); a mood keeps running underneath and is restored when a trick ends. `/wave` resolves to the trick, not the orb pattern; the orb is `/orb wave`.
+Two lanes: **attention** (`needs-you`, `problem`, `careful`, `done`) always wins the ball; **ambient** (`listening`, `watching`, `pressure`, `offline`, `stuck`, `busy`, `background`, `ready`) resumes after it. Exactly one signature owns the ball and orbs at a time. A performance outranks ambient life but not an attention signal. `/wave` resolves to the trick, not the orb pattern; the orb is `/orb wave`.
 
 ## When and why: trigger flow
 
@@ -46,26 +46,27 @@ Every frame resolves in this order. The first match wins.
 1. **Signal arbitration.** Status events compete by priority; the lowest number wins, ties go to the newest event. Non-sticky events expire after their hold. The winner's colour sets the mood (colour `working` maps to mood `thinking`).
 2. **Automatic trick.** If the winning colour is `success` and no trick is running, fire `/celebrate` (2.4 s). If it is `error`, fire `/no` (1.2 s). Reduced motion skips this.
 3. **Explicit command.** `/trick` starts a trick immediately, `/orb` pins a pattern for 8 s, `/feel` is refused while a trick runs.
-4. **Idle scheduler.** Only when mood is `idle`, no trick is active and the hop timer expired: roll one ambient action by weight.
-5. **Face pattern.** Chosen from the signal kind (table below), then overridden by an active trick's orb phase, then by an `/orb` pin. Error, critical and approval keep their face over trick and pin.
-6. **Motion tick.** 33 ms while animating (30 fps), 66 ms when settled, 100 ms while the window is large.
+4. **State resolution.** `Resolve-SlopState` picks one catalog entry: attention signal, then performance, then ambient hint (Sense, reminders, connectivity, privacy), then ambient signal, then `ready`.
+5. **Face pattern.** The state's orb sequence (`Get-SlopStateOrbPattern`), falling back to the idle repertoire for `ready`, then overridden by an active trick's orb phase, then by an `/orb` pin. Error, critical and approval keep their face over trick and pin.
+6. **Idle scheduler.** Inside `ready`, when the hop timer expires: roll one ambient action by weight.
+7. **Motion tick.** 33 ms while animating (30 fps), 66 ms when settled, 100 ms while the window is large.
 
 ### Signals
 
-| Kind | Priority | Hold | Face pattern | Mood |
-|---|---:|---:|---|---|
-| `approval` | 0 | Sticky | `spiro-rose` @0.6 | thinking |
-| `critical` | 1 | Sticky | `cross` / `spiro-fever` alternating every 2 s | error |
-| `success` | 1 | 3.0 s | `spiro-bloom` for 1.2 s, then `burst` | success |
-| `error` | 1 | 3.0 s | `cross`, then the `/no` trick's orbs | error |
-| `stalled` | 2 | Sticky | `spiro-fade` @0.4 | thinking |
-| `warning` | 3 | 4.0 s | `spiro-shard` | thinking |
-| `thinking` | 4 | Until cleared | `spiro-tight` | thinking |
-| `working` | 4 | Until cleared | `spiro-draw` | thinking |
-| `tool` | 4 | Until cleared | `spiro-helix` | thinking |
-| `cancelled` | 6 | 2.5 s | `cluster` for 1.2 s, then `breath` | idle |
-| `idle` | 7 | Baseline | Idle repertoire (60 s loop) | idle |
-| `chat-open` | 7 | Baseline | `spiro-orbit`; stays a circle | idle |
+| Kind | Priority | Hold | Resolves to |
+|---|---:|---:|---|
+| `approval` | 0 | Sticky | `needs-you` |
+| `critical` | 1 | Sticky | `problem` (alarm re-arms every 2.5 s) |
+| `success` | 1 | 3.0 s | `done` |
+| `error` | 1 | Sticky until acknowledged | `problem` |
+| `stalled` | 2 | Sticky | `stuck` |
+| `warning` | 3 | 4.0 s | `careful` |
+| `thinking` | 4 | Until cleared | `busy` |
+| `working` | 4 | Until cleared | `busy` |
+| `tool` | 4 | Until cleared | `busy` |
+| `cancelled` | 6 | 2.5 s | transition back to `ready` |
+| `idle` | 7 | Baseline | `ready` |
+| `chat-open` | 7 | Baseline | `ready` (idle repertoire) |
 
 ### Held-state cadence
 
@@ -90,22 +91,32 @@ Every frame resolves in this order. The first match wins.
 | Boredom | Weighted idle action | 0.35-3.0 s, next in 1-3 s |
 | Startup | Greeting `/wave` | 1.8 s |
 
-## 1. Moods
+## 1. The 12 semantic states
 
-Persistent states set from the winning signal's colour. The mood owns body micro-motion; the face is owned by the signal kind (see above).
+Every entry below is a unique signature: hue family (domain), fill behaviour (urgency/time), orb formation (identity) and body motion. No two states share more than one of those axes, enforced by `Test-SlopStateUniqueness`.
 
-| Mood | Trigger | Body motion | Face | Timing |
-|---|---|---|---|---|
-| `idle` | Baseline / ready | Breath: Puff `1.0 + 0.018*sin(2.1t)`; sway: Lean `1.2*sin(0.5t)` degrees | Idle repertoire: `spiro-calm`, `heart`, `wave` | Continuous; schedules an idle action every 1-3 s |
-| `thinking` | Thinking/working signal | Lean `3.5*sin(6.2t)`; Wobble `0.045*sin(9.1t)`; breathing suppressed | Signal-driven (`spiro-tight`, `spiro-draw`, `spiro-helix`...); streaming adds an open pulse `0.05 + 0.03*sin(5t)` | Continuous while active |
-| `success` | Success signal | Puff `+0.10*MoodPulse`; Open pulse `0.10*MoodPulse` | `spiro-bloom` then `burst`; burst speed `0.3 + 1.7*MoodPulse` | MoodPulse impulse decays (spring 170/13); status holds 3.0 s; also fires `/celebrate` |
-| `error` | Error signal | Lean `7.0*MoodPulse*sin(42t)` (about 6.7 Hz shake) | `cross` | MoodPulse impulse decays; status holds 3.0 s; also fires `/no` |
+| State | Lane | Says | Hue | Fill | Orbs | Body |
+|---|---|---|---|---|---|---|
+| `ready` | ambient | "I'm fine." | self | steady | idle repertoire | breath + sway |
+| `busy` | ambient | "I'm on it." | work | rising | `spiro-draw` -> `spiro-helix` | sway |
+| `background` | ambient | "I'm doing something without you." | work (dim) | sweep | `helix` | calm |
+| `stuck` | ambient | "No answer yet." | work (desaturated) | draining | `spiro-fade` | blink |
+| `offline` | ambient | "I can't reach anything." | net (drained) | draining | `crescent` | settle |
+| `pressure` | ambient | "This machine is straining." | machine | rising (severity floor) | `grid` | wobble |
+| `listening` | ambient | "Mic or camera is live." | private | pulse | `ring` | still |
+| `watching` | ambient | "I can see screen or clipboard." | private (magenta) | sweep | `diamond` | lean |
+| `needs-you` | attention | "Decide for me." | work | pulse (hard) | `spiro-rose` | rock |
+| `careful` | attention | "Degraded, still running." | alert (edge) | steady half | `spiro-shard` | glance |
+| `problem` | attention | "Something failed." | alert | flicker | `cross` | shake |
+| `done` | attention | "It worked." | ok | rising to full | `spiro-bloom` -> `burst` | hop |
 
-Status hold durations from the signal table: `success` 3.0 s, `error` 3.0 s, `warning` 4.0 s, `cancelled` 2.5 s. `approval`, `critical` and `stalled` are sticky; `thinking`, `working`, `tool` and `idle` have no auto-expiry.
+Lane ranks: attention `needs-you` 0, `problem` 1, `careful` 2, `done` 3; ambient `listening` 0, `watching` 1, `pressure` 2, `offline` 3, `stuck` 4, `busy` 5, `background` 6, `ready` 7.
+
+The body micro-motion that used to belong to moods still runs underneath: `busy` sways with `Lean 3.5*sin(6.2t)` and `Wobble 0.045*sin(9.1t)`; `problem` shakes with `Lean 7.0*MoodPulse*sin(42t)`; `done` adds `Puff +0.10*MoodPulse`; `ready` breathes `Puff 1.0 + 0.018*sin(2.1t)` and sways `Lean 1.2*sin(0.5t)`.
 
 ## 2. Feel states
 
-`/feel <state>` plays an orb sequence plus one bounded body behaviour. Each orb gets an equal slice: `slice = Duration / orb count`.
+Demoted to play rows: a feel no longer owns the face when any semantic state is active. `/feel <state>` plays its orb sequence plus one bounded body behaviour only while the resolved state is `ready`. Each orb gets an equal slice: `slice = Duration / orb count`.
 
 ### Body behaviours
 
@@ -185,7 +196,7 @@ Rolled when mood is `idle` and the hop timer expires. After any action, the next
 
 ## 4. Tricks
 
-Command performances. Aliases: `/yes` -> `/nod`, `/shake` -> `/no`, `/sleep` -> `/sleepy`, `/scared` -> `/startle`, `/yay`, `/party` -> `/celebrate`, `/come`, `/come here` -> `/beckon`. Retired: `/dizzy`, `/excited` (now chat). Automatic triggers: startup `/wave`, success -> `/celebrate`, error -> `/no`.
+Performance rows: every trick registers in the performance table for precedence and orb vocabulary, while its timeline stays in `Slop.Motion.ps1`. Pruning the command list is deferred to a later pass. Command performances. Aliases: `/yes` -> `/nod`, `/shake` -> `/no`, `/sleep` -> `/sleepy`, `/scared` -> `/startle`, `/yay`, `/party` -> `/celebrate`, `/come`, `/come here` -> `/beckon`. Retired: `/dizzy`, `/excited` (now chat). Automatic triggers: startup `/wave`, success -> `/celebrate`, error -> `/no`.
 
 ### Expressive (3.0 s unless noted)
 
