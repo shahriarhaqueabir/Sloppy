@@ -10,6 +10,25 @@ if (Test-Path -LiteralPath $capabilityModule) { . $capabilityModule }
 # function is called from the WPF shell or a Pester container.
 $script:SlopConfigFileRoot = $PSScriptRoot
 $script:SlopConfigVersion = 3
+# The user's free-text persona overlay (data/persona.md) cap, shared by the
+# Customize editor, the agent-pack resolver and the persona library.
+$script:SlopAgentOverlayMax = 1200
+
+function Test-SlopAgentOverlay {
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Text,
+        [int]$MaxLength = $script:SlopAgentOverlayMax
+    )
+    if ([string]::IsNullOrWhiteSpace($Text)) { return @{ Ok = $true; Errors = @() } }
+    $errors = [Collections.Generic.List[string]]::new()
+    if ($Text.Length -gt $MaxLength) {
+        $errors.Add("persona overlay must be at most $MaxLength characters")
+    }
+    if ($Text -match '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]') {
+        $errors.Add('persona overlay contains control characters')
+    }
+    return @{ Ok = ($errors.Count -eq 0); Errors = @($errors) }
+}
 $script:SlopIdentityColors = @{
     ocean = '#6366F1'
     moss  = '#14B8A6'

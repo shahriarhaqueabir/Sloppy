@@ -5,7 +5,6 @@ if (-not (Get-Command Get-SlopAppRoot -ErrorAction SilentlyContinue)) {
 }
 
 $script:SlopAgentPackMaxPrompt = 32000
-$script:SlopAgentOverlayMax = 1200
 $script:SlopAgentCoreFiles = @('agent/SLOPPY.md', 'agent/BRAND.md')
 $script:SlopAgentAbilityDir = 'agent/abilities'
 
@@ -26,22 +25,6 @@ function Test-SlopAgentText {
     }
     if ($MaxLength -gt 0 -and $Text.Length -gt $MaxLength) {
         $errors.Add("$Label exceeds $MaxLength characters")
-    }
-    return @{ Ok = ($errors.Count -eq 0); Errors = @($errors) }
-}
-
-function Test-SlopAgentOverlay {
-    param(
-        [Parameter(Mandatory)][AllowEmptyString()][string]$Text,
-        [int]$MaxLength = $script:SlopAgentOverlayMax
-    )
-    if ([string]::IsNullOrWhiteSpace($Text)) { return @{ Ok = $true; Errors = @() } }
-    $errors = [Collections.Generic.List[string]]::new()
-    if ($Text.Length -gt $MaxLength) {
-        $errors.Add("persona overlay must be at most $MaxLength characters")
-    }
-    if ($Text -match '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]') {
-        $errors.Add('persona overlay contains control characters')
     }
     return @{ Ok = ($errors.Count -eq 0); Errors = @($errors) }
 }

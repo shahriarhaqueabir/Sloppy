@@ -38,6 +38,13 @@ Describe 'Slop.Config' {
         @($result.Errors).Count | Should -Be 0
     }
 
+    It 'owns the overlay validator and its cap' {
+        (Test-SlopAgentOverlay -Text ('x' * 1200)).Ok | Should -BeTrue
+        (Test-SlopAgentOverlay -Text ('x' * 1201)).Errors |
+            Should -Contain 'persona overlay must be at most 1200 characters'
+        (Test-SlopAgentOverlay -Text "a`0b").Ok | Should -BeFalse
+    }
+
     It 'defaults autostart off' {
         (New-SlopDefaultConfig).autostart | Should -BeFalse
     }
