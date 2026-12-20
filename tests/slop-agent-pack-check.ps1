@@ -59,8 +59,15 @@ Describe 'Sloppy identity assets' {
 }
 Describe 'Sloppy agent pack resolver' {
     BeforeAll {
+        # Keep the pack's profile and memory reads off the real install.
+        $script:previousRoot = $env:SLOP_TEST_INSTALL_ROOT
+        $env:SLOP_TEST_INSTALL_ROOT = Join-Path $TestDrive 'identity-root'
+        New-Item -ItemType Directory -Path (Join-Path $env:SLOP_TEST_INSTALL_ROOT 'data') -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $env:SLOP_TEST_INSTALL_ROOT '.memory') -Force | Out-Null
         . (Join-Path $PSScriptRoot '../src/Slop.Config.ps1')
         . (Join-Path $PSScriptRoot '../src/Slop.Personas.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.Profile.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.Tools.ps1')
         . (Join-Path $PSScriptRoot '../src/Slop.AgentPack.ps1')
         $script:root = Split-Path $PSScriptRoot -Parent
     }
@@ -221,5 +228,34 @@ Describe 'Sloppy agent pack resolver' {
     It 'falls back to the default persona for an unknown saved id' {
         $r = Get-SlopResolvedAgentPack -AppRoot $script:root -Identity @{ personality='gone-user' } -PersonaText ''
         $r.Text | Should -Match ([regex]::Escape((Find-SlopPersona -Id 'calm').Voice))
+    }
+
+    It 'carries the profile and memory into both tiers' {
+        $root = $env:SLOP_TEST_INSTALL_ROOT
+        New-Item -ItemType Directory -Path (Join-Path $root 'data') -Force | Out-Null
+        New-Item -ItemType Directory -Path (Join-Path $root '.memory/topics') -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $root 'data/profile.json') -Value '{"displayName":"Abir","gender":"man","pronouns":"he/him","bio":"Builder."}'
+        Set-Content -LiteralPath (Join-Path $root '.memory/state.md') -Value 'Working on Sloppy.'
+        $r = Get-SlopResolvedAgentPack -AppRoot $script:root -Identity @{} -PersonaText ''
+        $r.Text | Should -Match 'About the human'
+        $r.Text | Should -Match 'Abir'
+        $r.Text | Should -Match 'What I remember'
+        $r.Text | Should -Match 'Working on Sloppy'
+        @($r.Sources) | Should -Contain 'user:profile.json'
+        @($r.Sources) | Should -Contain 'memory:digest'
+    }
+
+    It 'caps the memory digest in the prompt' {
+        $root = $env:SLOP_TEST_INSTALL_ROOT
+        Set-Content -LiteralPath (Join-Path $root '.memory/state.md') -Value ('x' * 5000)
+        $r = Get-SlopResolvedAgentPack -AppRoot $script:root -Identity @{} -PersonaText ''
+        $section = [regex]::Match($r.Text, 'What I remember[\s\S]*?(?=\n\n|\z)').Value
+        $section | Should -Match 'What I remember'
+        $section.Length | Should -BeLessOrEqual 2100
+    }
+
+    AfterAll {
+        if ($null -eq $script:previousRoot) { Remove-Item Env:SLOP_TEST_INSTALL_ROOT -ErrorAction SilentlyContinue }
+        else { $env:SLOP_TEST_INSTALL_ROOT = $script:previousRoot }
     }
 }

@@ -75,6 +75,30 @@ function Get-SlopAgentDynamicLayer {
         $sources.Add('identity:personality')
     }
 
+    # Who the human is and what Sloppy remembers: structured facts plus the
+    # memory digest, capped, so both tiers know the person across sessions.
+    $profileText = ''
+    if (Get-Command Get-SlopProfilePrompt -ErrorAction SilentlyContinue) {
+        $profileText = Get-SlopProfilePrompt -Profile (Read-SlopProfile)
+    }
+    if (-not [string]::IsNullOrWhiteSpace($profileText)) {
+        $sections.Add($profileText)
+        $sources.Add('user:profile.json')
+    }
+    $memoryText = ''
+    if (Get-Command Get-SlopMemoryDigest -ErrorAction SilentlyContinue) {
+        $memoryRoot = if (Get-Command Get-SlopToolMemoryRoot -ErrorAction SilentlyContinue) {
+            Get-SlopToolMemoryRoot
+        } else {
+            Join-Path $AppRoot '.memory'
+        }
+        $memoryText = Get-SlopMemoryDigest -MemoryRoot $memoryRoot -MaxLength 2000
+    }
+    if (-not [string]::IsNullOrWhiteSpace($memoryText)) {
+        $sections.Add("What I remember`n$memoryText")
+        $sources.Add('memory:digest')
+    }
+
     # Environment anchors: computed at runtime only, never committed. Small
     # local models cannot map folder names like "Downloads" onto absolute paths,
     # so give them the real roots for the file tools.
