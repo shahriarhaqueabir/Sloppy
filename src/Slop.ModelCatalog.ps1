@@ -49,6 +49,11 @@ function Get-SlopChatModels {
     $all = @($byKey.Values)
     $pinned = @($all | Where-Object { $_.Id -ceq 'big-pickle' })
     $rest = @($all | Where-Object { $_.Id -cne 'big-pickle' } | Sort-Object -Property Name -CaseSensitive)
+    if ($pinned.Count -eq 0) {
+        # The default must always be advertised, even when the live catalog
+        # omits it - a provider can retire or meter a model at any time.
+        $pinned = @(@{ Id = 'big-pickle'; Name = 'big-pickle'; ProviderId = 'opencode'; Canonical = 'opencode/big-pickle' })
+    }
     return @($pinned + $rest)
 }
 

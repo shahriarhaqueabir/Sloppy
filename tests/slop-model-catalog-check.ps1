@@ -34,6 +34,18 @@ Describe 'Slop.ModelCatalog' {
         $models.Id | Should -Be @('big-pickle', 'a-free', 'paid', 'dup', 'z-free')
     }
 
+    It 'always advertises big-pickle first even when the catalog omits it' {
+        $without = @{ data = @(
+            @{ id = 'a-free'; name = 'A Free'; type = 'chat'; status = 'active'; enabled = $true; providerID = 'other' }
+            @{ id = 'go-model'; name = 'Go'; type = 'chat'; status = 'active'; enabled = $true; providerID = 'opencode-go' }
+        ) } | ConvertTo-Json -Depth 6 | ConvertFrom-Json
+        $models = @(Get-SlopChatModels -CatalogData $without)
+        $models[0].Id | Should -Be 'big-pickle'
+        $models[0].Canonical | Should -Be 'opencode/big-pickle'
+        @($models.Id) | Should -Contain 'go-model'
+        @($models.Id) | Should -Contain 'a-free'
+    }
+
     It 'still drops non-chat, inactive and disabled entries' {
         $ids = @(Get-SlopChatModels -CatalogData $script:Fixture).Id
         $ids | Should -Not -Contain 'tool'

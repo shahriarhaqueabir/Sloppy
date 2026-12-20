@@ -481,6 +481,9 @@ $script:ChatDeckSection = 'Settings'
 # Only {Id, Name} pairs are cached here. Raw catalog payloads and auth headers
 # never leave the model catalog module.
 $script:DeckModelUiUpdating = $false
+# Tier 2 model list cache: the live catalog is throttled and shared by the
+# panel initializer and the tier switch, so neither hits the network per open.
+$script:Tier2ModelCache = @{ Models = @(); FetchedAt = $null }
 # Tier 1 conversation memory: the last turns resent to the builtin brain.
 # Errors, cancellations and empty bubbles never enter it; conversation
 # deletion clears it. Capped at 24 entries to match New-SlopChatRequestBody.
@@ -1845,6 +1848,27 @@ function Load-SlopSettings {
     Update-SlopVoiceReadinessUi
 }
 
+function Get-SlopTier2ModelList {
+    # Every free and Go model the running service advertises, with Big Pickle
+    # always first as the default. The network fetch is throttled and cached;
+    # callers (panel open, tier switch) only ever read the cache.
+    param([switch]$Refresh)
+    if ($Refresh -or @($script:Tier2ModelCache.Models).Count -eq 0) {
+        if (Test-SlopCatalogRefreshDue -LastAttemptAt $script:Tier2ModelCache.FetchedAt -Now ([DateTime]::UtcNow)) {
+            $script:Tier2ModelCache.FetchedAt = [DateTime]::UtcNow
+            try {
+                $cfg = $script:SlopConfigResult.Config
+                $result = Get-SlopModelCatalogResult -BaseUrl (Get-SlopEffectiveOpenCodeBaseUrl -Config $cfg) `
+                    -Headers (New-SlopOpenCodeAuthHeader)
+                if ($result.Ok -and @($result.Models).Count -gt 0) { $script:Tier2ModelCache.Models = @($result.Models) }
+            } catch { }
+        }
+    }
+    $models = @($script:Tier2ModelCache.Models)
+    if ($models.Count -gt 0) { return @($models | ForEach-Object { [string]$_.Canonical }) }
+    return @(Get-SlopBrainModelOptions -Brain 'opencode')
+}
+
 function Update-SlopBrainTierPreview {
     # The Brain card must describe the tier that is selected, not the last
     # saved one. These values are a preview; Save-SlopBrain persists them.
@@ -2185,9 +2209,11 @@ function Initialize-SlopDestinationPanels {
 
     Set-SlopComboItems -Combo $BrainTypeCombo -Items @( Get-SlopBrainOrder ) -Selected ([string]$cfg.brain)
     Set-SlopComboItems -Combo $BrainProfileCombo -Items @( Get-SlopCapabilityProfiles ) -Selected ([string]$cfg.capabilityProfile)
-    # Populate model choices for the selected tier.
+    # Populate model choices for the selected tier. Tier 2 advertises the live
+    # catalog (all free and Go models) with Big Pickle pinned first.
     $BrainModelBox.Items.Clear()
-    foreach ($m in @( Get-SlopBrainModelOptions -Brain ([string]$cfg.brain) )) {
+    $brainModels = if ([string]$cfg.brain -eq 'opencode') { @(Get-SlopTier2ModelList) } else { @(Get-SlopBrainModelOptions -Brain ([string]$cfg.brain)) }
+    foreach ($m in $brainModels) {
         [void]$BrainModelBox.Items.Add($m)
     }
     $BrainProviderBox.Text = [string]$cfg.provider
@@ -3087,8 +3113,10 @@ $script:CustomizePersonaBox.Add_TextChanged({
 $Target.FindName('BrainSaveButton').Add_Click({ param($s,$e) Save-SlopBrain | Out-Null })
 $Target.FindName('BrainTypeCombo').Add_SelectionChanged({
     param($s,$e)
+    $brain = [string]$script:BrainTypeCombo.SelectedItem
+    $models = if ($brain -eq 'opencode') { @(Get-SlopTier2ModelList) } else { @(Get-SlopBrainModelOptions -Brain $brain) }
     $script:BrainModelBox.Items.Clear()
-    foreach ($m in @( Get-SlopBrainModelOptions -Brain ([string]$script:BrainTypeCombo.SelectedItem) )) {
+    foreach ($m in $models) {
         [void]$script:BrainModelBox.Items.Add($m)
     }
     if ($script:BrainModelBox.Items.Count -gt 0) { $script:BrainModelBox.SelectedIndex = 0 }

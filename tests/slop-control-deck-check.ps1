@@ -195,8 +195,11 @@ Describe 'Slop control deck' {
     It 'keeps main Settings on the static brain model helper' {
         $brainHandler = [regex]::Match($script:ShellSrc,
             '\$Target\.FindName\(''BrainTypeCombo''\)\.Add_SelectionChanged\(\{[\s\S]{0,1600}\}\)').Value
-        $brainHandler | Should -Match 'Get-SlopBrainModelOptions'
-        $brainHandler | Should -Not -Match 'Invoke-SlopModelCatalogRefresh'
+        $brainHandler | Should -Match 'Get-SlopTier2ModelList'
+        $brainHandler | Should -Not -Match 'Get-SlopModelCatalogResult'
+        $script:ShellSrc | Should -Match 'function Get-SlopTier2ModelList'
+        ([regex]::Match($script:ShellSrc, 'function Get-SlopTier2ModelList[\s\S]{0,1600}(?=\r?\nfunction )').Value) |
+            Should -Match 'Get-SlopModelCatalogResult'
     }
 
     It 'expands and collapses through one shared height-and-mode owner' {
