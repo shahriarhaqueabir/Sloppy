@@ -5,19 +5,6 @@ if (-not (Get-Command Get-SlopIdentityColors -ErrorAction SilentlyContinue)) {
     throw 'Slop.Config.ps1 must be dot-sourced before Slop.Onboarding.ps1'
 }
 
-$script:SlopPresetPersonas = @{
-    calm         = @{ Label = 'Calm';         Sample = 'Let us take this one step at a time. No rush.' }
-    playful      = @{ Label = 'Playful';      Sample = 'Okay, that is a delightfully weird question. I am in.' }
-    curious      = @{ Label = 'Curious';      Sample = 'Ooh — tell me more about that. What made you think of it?' }
-    professional = @{ Label = 'Professional'; Sample = 'Understood. Here is the concise answer, then the trade-offs.' }
-}
-
-function Get-SlopPersonaPresets {
-    return @($script:SlopPresetPersonas.Keys | Sort-Object | ForEach-Object {
-        [pscustomobject]@{ Id = $_; Label = $script:SlopPresetPersonas[$_].Label; Sample = $script:SlopPresetPersonas[$_].Sample }
-    })
-}
-
 # A first-run dismissal still needs a usable default persona. Kept headless so
 # the shell bootstrap can call it without opening a second window. personaText
 # is the user overlay only: the preset voice is composed at request time.
@@ -53,16 +40,86 @@ function Show-SlopOnboarding {
       <Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
     <Style x:Key="SlopComboItem" TargetType="ComboBoxItem">
-      <Setter Property="Background" Value="#1E293B"/>
       <Setter Property="Foreground" Value="#EAEAEA"/>
+      <Setter Property="Padding" Value="8,3"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#334155"/>
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#4F46E5"/>
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
     <Style x:Key="SlopCombo" TargetType="ComboBox">
       <!-- Dark field and popup so the dropdown never renders as a white box
-           with inherited light text. -->
+           with inherited light text; same template as the chat window. -->
       <Setter Property="Background" Value="#1E293B"/>
       <Setter Property="Foreground" Value="#EAEAEA"/>
       <Setter Property="BorderBrush" Value="#44FFFFFF"/>
       <Setter Property="ItemContainerStyle" Value="{StaticResource SlopComboItem}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
+                      BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
+              <ToggleButton x:Name="ToggleButton" Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent"/>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <Grid Margin="8,0,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ContentPresenter Grid.Column="0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                  Content="{TemplateBinding SelectionBoxItem}"
+                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                  ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
+                <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0" Stroke="#B8B8C0" StrokeThickness="1.5"
+                      Margin="8,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              </Grid>
+              <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                     AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                <Border CornerRadius="8" Background="#1E293B" BorderBrush="#55FFFFFF" BorderThickness="1"
+                        Margin="0,4,0,0" MinWidth="{TemplateBinding ActualWidth}"
+                        MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                  <ScrollViewer>
+                    <ItemsPresenter/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.5"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="#77FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsDropDownOpen" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="#A5B4FC"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
   </Window.Resources>
   <Border Margin="12" CornerRadius="18" Background="#F21E293B"

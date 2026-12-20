@@ -121,7 +121,7 @@ Describe 'Slop.Config' {
         $base = New-SlopDefaultConfig
         $cases = @(
             @{ key='color'; value='not-a-swatch' }
-            @{ key='personality'; value='chaotic' }
+            @{ key='personality'; value='Not A Slug!' }
             @{ key='brain'; value='telepathy' }
             @{ key='name'; value=('x' * 41) }
             @{ key='autostart'; value='yes' }
@@ -134,6 +134,22 @@ Describe 'Slop.Config' {
             $cfg[$case.key] = $case.value
             (Test-SlopConfig -Config $cfg).Ok | Should -BeFalse
         }
+    }
+
+    It 'accepts a user persona id and never resets the config over an unknown one' {
+        $cfg = New-SlopDefaultConfig
+        $cfg.personality = 'my-sidekick'
+        (Test-SlopConfig -Config $cfg).Ok | Should -BeTrue
+        $dir = Join-Path ([IO.Path]::GetTempPath()) ('slopcfg-' + [Guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        try {
+            $cfgPath = Join-Path $dir 'config.json'
+            $cfg | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $cfgPath -Encoding utf8
+            $r = Read-SlopConfig -ConfigPath $cfgPath
+            $r.Ok | Should -BeTrue
+            $r.Config.personality | Should -Be 'my-sidekick'
+            $r.Config.name | Should -Be $cfg.name
+        } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
     }
 
     It 'accepts an OpenCode route config' {
@@ -579,6 +595,7 @@ Describe 'Tier 2 config drift guards' {
     BeforeAll {
         . (Join-Path $PSScriptRoot '../src/Slop.Config.ps1')
         . (Join-Path $PSScriptRoot '../src/Slop.CapabilityToggles.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.Personas.ps1')
     }
     It 'Read-SlopConfig coerces an empty tier-2 model to the tier default' {
         $dir = Join-Path ([IO.Path]::GetTempPath()) ('slopcfg-' + [Guid]::NewGuid().ToString('N'))

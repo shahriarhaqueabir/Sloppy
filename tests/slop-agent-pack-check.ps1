@@ -2,6 +2,9 @@
 Describe 'Sloppy identity assets' {
     BeforeAll {
         $script:root = Split-Path $PSScriptRoot -Parent
+        . (Join-Path $script:root 'src/Slop.Config.ps1')
+        . (Join-Path $script:root 'src/Slop.Personas.ps1')
+        . (Join-Path $script:root 'src/Slop.AgentPack.ps1')
         $script:identityFiles = @(
             'agent/SLOPPY.md'
             'agent/BRAND.md'
@@ -57,6 +60,7 @@ Describe 'Sloppy identity assets' {
 Describe 'Sloppy agent pack resolver' {
     BeforeAll {
         . (Join-Path $PSScriptRoot '../src/Slop.Config.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.Personas.ps1')
         . (Join-Path $PSScriptRoot '../src/Slop.AgentPack.ps1')
         $script:root = Split-Path $PSScriptRoot -Parent
     }

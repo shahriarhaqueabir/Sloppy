@@ -18,6 +18,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 # Config; Route also needs OpenCodeProfile, LocalModel and the OpenCode bridge.
 # Config owns paths and identity; AgentPack resolves the tracked persona pack.
 . (Join-Path $PSScriptRoot 'Slop.Config.ps1')
+. (Join-Path $PSScriptRoot 'Slop.Personas.ps1')
 . (Join-Path $PSScriptRoot 'Slop.ModelCatalog.ps1')
 # The control deck reports the live Tier 1 tool set the moment the chat window
 # opens, before any request has been routed. Load the pure tool module here so

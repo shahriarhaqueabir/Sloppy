@@ -2,19 +2,25 @@
 Describe 'Slop.Onboarding' {
     BeforeAll {
         . (Join-Path $PSScriptRoot '../src/Slop.Config.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.Personas.ps1')
         . (Join-Path $PSScriptRoot '../src/Slop.Route.ps1')
         . (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1')
     }
 
-    It 'offers exactly four persona presets with non-empty live preview copy' {
+    It 'offers the persona library with non-empty live preview copy' {
         $presets = @(Get-SlopPersonaPresets)
-        (@($presets.Id | Sort-Object) -join ',') | Should -Be 'calm,curious,playful,professional'
-        foreach ($p in $presets) { [string]::IsNullOrWhiteSpace([string]$p.Sample) | Should -BeFalse }
+        $presets.Count | Should -BeGreaterOrEqual 4
+        foreach ($id in @('calm', 'curious', 'playful', 'professional')) { @($presets.Id) | Should -Contain $id }
+        foreach ($p in $presets) {
+            [string]::IsNullOrWhiteSpace([string]$p.Label) | Should -BeFalse
+            [string]::IsNullOrWhiteSpace([string]$p.Sample) | Should -BeFalse
+        }
     }
 
     It 'produces a distinct voice for every preset' {
-        $voices = @(Get-SlopPersonaPresets | ForEach-Object { Get-SlopPersonalityVoice -Personality $_.Id })
-        ($voices | Select-Object -Unique).Count | Should -Be 4
+        $presets = @(Get-SlopPersonaPresets)
+        $voices = @($presets | ForEach-Object { Get-SlopPersonalityVoice -Personality $_.Id })
+        ($voices | Select-Object -Unique).Count | Should -Be $presets.Count
     }
 
     It 'generates the swatches from the config palette and keeps the honest brain note' {

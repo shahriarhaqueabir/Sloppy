@@ -44,14 +44,7 @@ $script:SlopIdentityColors = @{
     rose  = '#F472B6'
 }
 $script:SlopBrains = @('builtin', 'custom', 'opencode')
-$script:SlopPersonalities = @('calm', 'playful', 'curious', 'professional')
 $script:SlopCapabilityProfiles = @('companion', 'workspace', 'power')
-$script:SlopPersonalityVoices = @{
-    calm         = 'Slow breath, soft blink. Stay calm and unhurried - let the user set the pace; short, steady replies.'
-    playful      = 'Tail wag. Be warm, light and silly - a small flourish now and then, never overdone.'
-    curious      = 'Ears up, head tilt. Sniff at the new thing first, then ask one good follow-up question.'
-    professional = 'Sit up straight. Be concise and precise; name trade-offs plainly.'
-}
 
 function Get-SlopAppRoot {
     # Hidden CI/headless isolation only. Never surfaced in the UI or docs as a
@@ -117,13 +110,6 @@ function Update-SlopActivityLog {
 }
 
 function Get-SlopIdentityColors { return @{} + $script:SlopIdentityColors }
-function Get-SlopPersonalities  { return @($script:SlopPersonalities) }
-function Get-SlopPersonalityVoice {
-    param([AllowEmptyString()][string]$Personality)
-    $key = ([string]$Personality).Trim().ToLowerInvariant()
-    if ($script:SlopPersonalityVoices.ContainsKey($key)) { return [string]$script:SlopPersonalityVoices[$key] }
-    return ''
-}
 
 function Get-SlopInstalledVersion {
     # The installer writes .sloppy-install.json at the app root. A git clone has
@@ -354,7 +340,10 @@ function Test-SlopConfig {
     }
     if (([string]$Config.ownerName).Length -gt 40) { $errors.Add('ownerName must be at most 40 characters') }
     if (-not $script:SlopIdentityColors.ContainsKey([string]$Config.color)) { $errors.Add('color is not an identity swatch') }
-    if ($script:SlopPersonalities -notcontains [string]$Config.personality) { $errors.Add('personality preset is unknown') }
+    # The id shape only: the persona library is IO and this check is pure.
+    # An unknown-but-well-formed id resolves to the default persona at runtime
+    # instead of resetting the whole config.
+    if ([string]$Config.personality -notmatch '^[a-z0-9][a-z0-9-]{0,31}$') { $errors.Add('personality must be a persona id') }
     if ($script:SlopBrains -notcontains [string]$Config.brain) { $errors.Add('brain choice is unknown') }
     if (([string]$Config.modelName).Length -gt 120) { $errors.Add('modelName is too long') }
     if ($Config.brain -eq 'custom') {
