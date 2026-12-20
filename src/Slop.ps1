@@ -1170,6 +1170,11 @@ function Update-SlopStateOverlay {
     $hue = if ($State.Hue -eq 'self') { $SlopColors['idle'] } else { Get-SlopDesignToken -Name "hue.$($State.Hue)" }
     $color = [System.Windows.Media.BrushConverter]::new().ConvertFromString($hue).Color
     $stops = $script:StateOverlayBrush.GradientStops
+    # Attention overlays get a thin neutral backing under the tint so the
+    # user's base colour cannot shift the state hue; ambient ones stay clear.
+    $backing = if (Get-SlopStateHasBacking -State $State) { [System.Windows.Media.Color]::FromArgb(64, 0, 0, 0) } else { [System.Windows.Media.Colors]::Transparent }
+    $stops[0].Color = $backing
+    $stops[3].Color = $backing
     $angle = 0.0
     switch ([string]$State.Fill) {
         'pulse' {
@@ -3490,7 +3495,9 @@ $script:MotionTimer.Add_Tick({
                 if ([string]::IsNullOrWhiteSpace($alert)) { continue }
                 Add-SlopThoughtBubble -Text $alert
                 $script:SenseAlertUntil = [DateTime]::UtcNow.AddMinutes(5)
-                $senseFace = Get-SlopSenseFacePattern -Kind $script:SlopSenseLastKind
+                $senseKind = Get-SlopTopPressureKind -Kinds $script:SlopSenseFreshKinds
+                if (-not $senseKind) { $senseKind = $script:SlopSenseLastKind }
+                $senseFace = Get-SlopSenseFacePattern -Kind $senseKind
                 if ($senseFace) {
                     $script:FaceOverridePattern = $senseFace
                     $script:FaceOverrideUntil = [DateTime]::UtcNow.AddSeconds(6.0)
@@ -3525,7 +3532,7 @@ $script:MotionTimer.Add_Tick({
     $dueReminders = @()
     try { $dueReminders = @(Get-SlopDueReminders -Reminders $script:SlopReminders) } catch { }
     $script:AmbientHint = Get-SlopAmbientHint -SenseKind $(if ($senseFresh) { $script:SlopSenseLastKind } else { '' }) -ReminderActive ($dueReminders.Count -gt 0) -Offline $script:Offline -PrivacyChannel $script:PrivacyChannel
-    $script:PressureLevel = if ($script:AmbientHint -eq 'pressure') { Get-SlopPressureLevel -SenseKind $script:SlopSenseLastKind } else { 0.0 }
+    $script:PressureLevel = if ($script:AmbientHint -eq 'pressure') { Get-SlopPressureLevel -SenseKind (Get-SlopTopPressureKind -Kinds $script:SlopSenseFreshKinds) } else { 0.0 }
     # fade/remove old thought bubbles
     $now = [DateTime]::UtcNow
     foreach ($child in @($Stage.Children)) {

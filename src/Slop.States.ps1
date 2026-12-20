@@ -167,6 +167,25 @@ function Get-SlopPressureLevel {
     }
 }
 
+function Get-SlopTopPressureKind {
+    # The most severe fresh alert, independent of the order Sense reported it.
+    param([string[]]$Kinds = @())
+    $best = ''
+    $bestLevel = -1.0
+    foreach ($k in $Kinds) {
+        $level = Get-SlopPressureLevel -SenseKind $k
+        if ($level -gt $bestLevel) { $bestLevel = $level; $best = $k }
+    }
+    return $best
+}
+
+function Get-SlopStateHasBacking {
+    # Attention overlays sit on a thin neutral backing so the user's base
+    # colour cannot shift the state hue; ambient overlays blend instead.
+    param([Parameter(Mandatory)][hashtable]$State)
+    return ($State.Lane -eq 'attention')
+}
+
 function Get-SlopAmbientHint {
     param(
         [string]$SenseKind = '',

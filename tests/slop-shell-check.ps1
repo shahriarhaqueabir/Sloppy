@@ -434,6 +434,8 @@ Assert-True ($src -match 'function Initialize-SlopStateOverlay') 'state overlay 
 Assert-True ($src -match 'function Update-SlopStateOverlay') 'state overlay has an update path'
 Assert-True ($src -match 'OverlayCircle') 'overlay mirrors the circle glyph'
 Assert-True ($src -match 'Get-SlopStateOverlayAlpha') 'overlay opacity comes from the lane alpha'
+Assert-True ($src -match 'Get-SlopStateHasBacking') 'attention overlay applies a neutral backing'
+Assert-True ($src -match 'Get-SlopTopPressureKind') 'pressure severity uses the top alert kind'
 $overlayFn = [regex]::Match($src, 'function Update-SlopStateOverlay[\s\S]*?(?m)^\}').Value
 Assert-True ($overlayFn -notmatch 'ColorBrushes') 'the overlay never touches the identity brushes'
 Assert-True ($src -match 'Confirm-SlopProblem -State \$script:Motion') 'clicking Sloppy acknowledges a sticky problem'

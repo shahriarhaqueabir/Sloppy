@@ -2,6 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Import-Module Pester -MinimumVersion 6.0
 . (Join-Path $PSScriptRoot '..\src\Slop.Sense.ps1')
+. (Join-Path $PSScriptRoot '..\src\Slop.States.ps1')
 
 $script:SlopChecks = [System.Collections.Generic.List[object]]::new()
 function Assert-True {
@@ -30,6 +31,9 @@ Assert-True (($alerts -join ' ') -match 'RAM') 'RAM threshold alert present'
 Assert-True (($alerts -join ' ') -match '8080') 'new listener alert present'
 Assert-True (@(Get-SlopSenseAlerts -Reading $hot -Baseline $base -Now $now).Count -eq 0) 'cooldown suppresses repeat alerts'
 Assert-True (@(Get-SlopSenseAlerts -Reading $hot -Baseline $base -Now $now.AddMinutes(6)).Count -ge 5) 'cooldown expires after five minutes'
+Assert-True (($script:SlopSenseFreshKinds -contains 'ram') -and ($script:SlopSenseFreshKinds -contains 'disk')) 'all fresh pressure kinds are recorded'
+Assert-True ((Get-SlopTopPressureKind -Kinds $script:SlopSenseFreshKinds) -eq 'ram') 'highest-severity kind wins over iteration order'
+Assert-True ((Get-SlopTopPressureKind -Kinds @('cpu','disk')) -eq 'disk') 'top kind is order independent'
 
 $streakReading = @{ CpuPct = 95.0; RamPct = 50.0; DiskFreePct = 60.0; Listeners = @(80,443); Connections = 10; Processes = 100; FailedLogins = 0 }
 $first = @(Get-SlopSenseAlerts -Reading $streakReading -Baseline $base -Now $now.AddMinutes(20))

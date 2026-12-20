@@ -66,6 +66,8 @@ $careful = Get-SlopStateById 'careful'
 Assert-True ([Math]::Abs((Get-SlopStateFill -State $careful -Seconds 5.0) - 0.5) -lt 0.001) 'steady uses the fixed fill level'
 Assert-True ([Math]::Abs((Get-SlopStateOverlayAlpha -State $busy) - 0.35) -lt 0.001) 'ambient overlay alpha is 0.35'
 Assert-True ([Math]::Abs((Get-SlopStateOverlayAlpha -State $done) - 0.90) -lt 0.001) 'attention overlay alpha is 0.90'
+Assert-True (-not (Get-SlopStateHasBacking -State $busy)) 'ambient overlay has no neutral backing'
+Assert-True (Get-SlopStateHasBacking -State $done) 'attention overlay carries a neutral backing stop'
 
 foreach ($t in @('hue.self','hue.work','hue.alert','hue.ok','hue.private','hue.machine','hue.net','text.private','text.machine','text.net','state.overlay.ambient.alpha','state.overlay.attention.alpha')) {
     $ok = $true

@@ -4,6 +4,7 @@ Add-Type -AssemblyName Microsoft.VisualBasic -ErrorAction SilentlyContinue
 
 $script:SlopSenseBaseline = $null
 $script:SlopSenseLastAlert = @{}
+$script:SlopSenseFreshKinds = @()
 
 function Get-SlopSenseSettingsPath {
     $root = if ($env:APPDATA) { $env:APPDATA } else { Join-Path $HOME '.config' }
@@ -258,15 +259,18 @@ function Get-SlopSenseAlerts {
     }
 
     $fresh = @()
+    $freshKinds = @()
     foreach ($a in $alerts) {
         $last = $null
         if ($script:SlopSenseLastAlert.ContainsKey($a.Kind)) { $last = $script:SlopSenseLastAlert[$a.Kind] }
         if (-not $last -or ($Now - $last).TotalMinutes -ge 5) {
             $script:SlopSenseLastAlert[$a.Kind] = $Now
             $script:SlopSenseLastKind = $a.Kind
+            $freshKinds += $a.Kind
             $fresh += $a.Text
         }
     }
+    $script:SlopSenseFreshKinds = $freshKinds
     return $fresh
 }
 
