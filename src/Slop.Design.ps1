@@ -23,6 +23,21 @@ $script:SlopDesignTokens = [ordered]@{
     'text.success'         = '#86EFAC'
     'text.error'           = '#FCA5A5'
 
+    # Semantic state hues (Slop.States.ps1). The identity base stays the
+    # user's colour; these hues only tint the overlay and the orb palette.
+    'hue.self'                     = '#3B82F6'
+    'hue.work'                     = '#F59E0B'
+    'hue.alert'                    = '#EF4444'
+    'hue.ok'                       = '#22C55E'
+    'hue.private'                  = '#C084FC'
+    'hue.machine'                  = '#FB923C'
+    'hue.net'                      = '#22D3EE'
+    'text.private'                 = '#E9D5FF'
+    'text.machine'                 = '#FED7AA'
+    'text.net'                     = '#A5F3FC'
+    'state.overlay.ambient.alpha'   = 0.35
+    'state.overlay.attention.alpha' = 0.90
+
     # Filled controls. White on fill.primary is 6.29:1; the old lighter ocean
     # value sat just under AA and is kept only as a decorative mark.
     'fill.primary'         = '#4F46E5'

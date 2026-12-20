@@ -139,6 +139,20 @@ function Get-SlopStateOverlayAlpha {
     return [double]$value
 }
 
+function Get-SlopStatePaletteRole {
+    param([Parameter(Mandatory)][hashtable]$State)
+    switch ([string]$State.Hue) {
+        'self'    { return 'focus' }
+        'work'    { return 'thinking' }
+        'alert'   { return 'error' }
+        'ok'      { return 'success' }
+        'private' { return 'private' }
+        'machine' { return 'machine' }
+        'net'     { return 'net' }
+        default   { return 'focus' }
+    }
+}
+
 function Test-SlopStateUniqueness {
     $entries = Get-SlopStateCatalog
     $collisions = [System.Collections.Generic.List[string]]::new()

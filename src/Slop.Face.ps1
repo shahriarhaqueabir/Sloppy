@@ -41,6 +41,9 @@ $script:FacePalette = @{
     error    = @('text.error', 'text.accent', 'text.primary')
     accent   = @('text.accent', 'text.focus', 'text.primary')
     primary  = @('text.primary', 'text.focus', 'text.accent')
+    private  = @('text.private', 'text.accent', 'text.primary')
+    machine  = @('text.machine', 'text.thinking', 'text.primary')
+    net      = @('text.net', 'text.focus', 'text.primary')
 }
 
 # The public pattern catalog. Keep in sync with Update-SlopFaceLayer's

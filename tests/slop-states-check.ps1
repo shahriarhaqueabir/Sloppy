@@ -3,6 +3,8 @@ $ErrorActionPreference = 'Stop'
 Import-Module Pester -MinimumVersion 6.0
 . (Join-Path $PSScriptRoot '..\src\Slop.Design.ps1')
 . (Join-Path $PSScriptRoot '..\src\Slop.States.ps1')
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase -ErrorAction SilentlyContinue
+. (Join-Path $PSScriptRoot '..\src\Slop.Face.ps1')
 
 $script:SlopChecks = [System.Collections.Generic.List[object]]::new()
 function Assert-True {
@@ -59,6 +61,17 @@ $careful = Get-SlopStateById 'careful'
 Assert-True ([Math]::Abs((Get-SlopStateFill -State $careful -Seconds 5.0) - 0.5) -lt 0.001) 'steady uses the fixed fill level'
 Assert-True ([Math]::Abs((Get-SlopStateOverlayAlpha -State $busy) - 0.35) -lt 0.001) 'ambient overlay alpha is 0.35'
 Assert-True ([Math]::Abs((Get-SlopStateOverlayAlpha -State $done) - 0.90) -lt 0.001) 'attention overlay alpha is 0.90'
+
+foreach ($t in @('hue.self','hue.work','hue.alert','hue.ok','hue.private','hue.machine','hue.net','text.private','text.machine','text.net','state.overlay.ambient.alpha','state.overlay.attention.alpha')) {
+    $ok = $true
+    try { $null = Get-SlopDesignToken -Name $t } catch { $ok = $false }
+    Assert-True $ok "design token $t exists"
+}
+foreach ($e in Get-SlopStateCatalog) {
+    $role = $null
+    if (Get-Command Get-SlopStatePaletteRole -ErrorAction SilentlyContinue) { $role = Get-SlopStatePaletteRole -State $e }
+    Assert-True ($null -ne $role -and $script:FacePalette.ContainsKey($role)) "$($e.Id) maps to a real face palette role ($role)"
+}
 
 Describe 'Slop state catalog' {
     foreach ($check in $script:SlopChecks) {
