@@ -6,6 +6,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Windows.Forms
 . (Join-Path $PSScriptRoot 'Slop.Motion.ps1')
 . (Join-Path $PSScriptRoot 'Slop.States.ps1')
+Initialize-SlopPerformanceStates -Durations $script:SlopTrickDurations -OrbPhases $script:SlopTrickOrbPhases
 . (Join-Path $PSScriptRoot 'Slop.Sense.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Frame.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Face.ps1')
@@ -3473,7 +3474,6 @@ $script:MotionTimer.Add_Tick({
                     $script:FaceOverrideSpeed = 0.6
                 }
                 $script:IdleSeconds = 0.0
-                break
             }
         }
     } else {

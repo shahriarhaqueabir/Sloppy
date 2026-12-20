@@ -201,8 +201,36 @@ function Get-SlopSenseAlerts {
             $alerts.Add(@{ Kind = 'processes'; Text = "Process count jumped $([int]$oldProc) -> $([int]$Reading.Processes)." })
         }
     }
-    if ([int]$Reading.FailedLogins -gt 0) {
-        $alerts.Add(@{ Kind = 'logins'; Text = "$([int]$Reading.FailedLogins) failed login(s) in the last 5 minutes." })
+    if ($null -ne $Reading.BatteryPercent -and [int]$Reading.BatteryPercent -le 20 -and $Reading.BatteryOnAc -eq $false) {
+        $alerts.Add(@{ Kind = 'battery'; Text = "Battery at $([int]$Reading.BatteryPercent)% - find a charger?" })
+    }
+    if ($Baseline -is [hashtable] -and $Baseline.ContainsKey('BatteryOnAc') -and $Baseline.BatteryOnAc -eq $false -and $Reading.BatteryOnAc -eq $true) {
+        $alerts.Add(@{ Kind = 'battery-ac'; Text = 'Plugged in - charging.' })
+    }
+    if ($null -ne $Reading.ThermalC -and [double]$Reading.ThermalC -ge 90.0) {
+        $alerts.Add(@{ Kind = 'thermal'; Text = "Running warm: $([int][Math]::Round([double]$Reading.ThermalC)) C. Give it some air." })
+    }
+    if ($Baseline -and $null -ne $Reading.ProcessNames) {
+        $ignore = @('Slop', 'pwsh', 'conhost', 'opencode')
+        $newApps = @(Select-SlopNewWindowedProcesses -Current @($Reading.ProcessNames) -Baseline @($Baseline.ProcessNames) -Ignore $ignore)
+        if ($newApps.Count -gt 0) {
+            $alerts.Add(@{ Kind = 'process'; Text = "New app: $(($newApps | Select-Object -First 3) -join ', ')." })
+        }
+    }
+    if ($null -ne $Reading.GatewayLatencyMs -and [double]$Reading.GatewayLatencyMs -ge 150) {
+        $alerts.Add(@{ Kind = 'network'; Text = "Network feels slow: $([int]$Reading.GatewayLatencyMs) ms to your router." })
+    }
+    if ($Reading.FirewallOff -eq $true) {
+        $alerts.Add(@{ Kind = 'firewall'; Text = 'Windows Firewall is off.' })
+    }
+    if ([int]$Reading.FirewallBlocks -gt 0) {
+        $names = @($Reading.FirewallBlockNames | Where-Object { $_ })
+        $who = if ($names.Count -gt 0) { " ($($names -join ', '))" } else { '' }
+        $alerts.Add(@{ Kind = 'firewall-block'; Text = "Firewall blocked $([int]$Reading.FirewallBlocks) connection(s)$who." })
+    }
+    if ($Reading.LogonEventsReadable -eq $true -and [int]$Reading.FailedLogins -gt 0) {
+        $who = if ($Reading.LogonTopProcess) { " ($($Reading.LogonTopProcess))" } else { '' }
+        $alerts.Add(@{ Kind = 'logins'; Text = "$([int]$Reading.FailedLogins) failed login(s) in the last 5 minutes$who." })
     }
 
     $fresh = @()
@@ -229,9 +257,25 @@ function Get-SlopSenseFacePattern {
         'listener'    { return 'spiro-scan' }
         'connections' { return 'spiro-scan' }
         'processes'   { return 'spiro-orbit' }
+        'process'     { return 'spiro-orbit' }
+        'network'     { return 'spiro-scan' }
+        'firewall'    { return 'cross' }
+        'firewall-block' { return 'spiro-scan' }
+        'battery'     { return 'cross' }
+        'battery-ac'  { return 'spiro-heavy' }
+        'thermal'     { return 'spiro-fever' }
         'logins'      { return 'cross' }
         default       { return $null }
     }
+}
+
+function Get-SlopSenseRollup {
+    # At most two bubbles per scan: the two most important alerts, with the
+    # remainder counted on the second so a burst never becomes a bubble storm.
+    param([AllowEmptyCollection()][string[]]$Alerts = @())
+    $all = @($Alerts | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    if ($all.Count -le 2) { return $all }
+    return @($all[0], (($all[1] -replace '\.$', '') + ". (+$($all.Count - 2) more)"))
 }
 
 function Invoke-SlopSenseScan {
@@ -240,5 +284,5 @@ function Invoke-SlopSenseScan {
     if (-not $reading) { return @() }
     $alerts = Get-SlopSenseAlerts -Reading $reading -Baseline $script:SlopSenseBaseline -Now ([DateTime]::UtcNow)
     $script:SlopSenseBaseline = $reading
-    return @($alerts)
+    return @(Get-SlopSenseRollup -Alerts @($alerts))
 }
