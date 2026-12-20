@@ -108,8 +108,9 @@ function Get-SlopStateFill {
             return 0.5
         }
         'rising' {
-            if ($State.Lane -eq 'attention') { return [Math]::Min(1.0, $t / $period) }
-            return ($t % $period) / $period
+            $phase = if ($State.Lane -eq 'attention') { [Math]::Min(1.0, $t / $period) } else { ($t % $period) / $period }
+            if ($Level -gt 0) { return $Level * 0.5 + 0.5 * $phase }
+            return $phase
         }
         'draining' { return 1.0 - (($t % $period) / $period) }
         'pulse' {
@@ -137,6 +138,37 @@ function Get-SlopStateOverlayAlpha {
     # documented constants are the defaults and the tokens override them.
     if ($null -eq $value) { $value = if ($lane -eq 'attention') { 0.90 } else { 0.35 } }
     return [double]$value
+}
+
+function Get-SlopPressureLevel {
+    param([string]$SenseKind = '')
+    switch ($SenseKind) {
+        'ram'  { return 0.9 }
+        'disk' { return 0.8 }
+        'cpu'  { return 0.7 }
+        default { return 0.0 }
+    }
+}
+
+function Get-SlopAmbientHint {
+    param(
+        [string]$SenseKind = '',
+        [bool]$ReminderActive = $false,
+        [bool]$Offline = $false,
+        [string]$PrivacyChannel = ''
+    )
+    # Ordered by the catalog's ambient ranks: privacy (0/1), pressure (2),
+    # offline (3), background (6).
+    switch ($PrivacyChannel) {
+        'mic'       { return 'listening' }
+        'camera'    { return 'listening' }
+        'screen'    { return 'watching' }
+        'clipboard' { return 'watching' }
+    }
+    if ((Get-SlopPressureLevel -SenseKind $SenseKind) -gt 0) { return 'pressure' }
+    if ($Offline) { return 'offline' }
+    if ($ReminderActive) { return 'background' }
+    return ''
 }
 
 function Get-SlopStateOrbPattern {

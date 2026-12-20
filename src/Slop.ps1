@@ -1159,11 +1159,12 @@ function Update-SlopStateOverlay {
     param(
         [AllowNull()][hashtable]$State = $null,
         [double]$Seconds = 0.0,
+        [double]$Level = 0.0,
         [bool]$ReducedMotion = $false
     )
     if (-not $State -or -not $script:StateOverlayBrush) { return }
     $alpha = Get-SlopStateOverlayAlpha -State $State
-    $driver = if ($ReducedMotion) { 0.5 } else { Get-SlopStateFill -State $State -Seconds $Seconds }
+    $driver = if ($ReducedMotion) { 0.5 } else { Get-SlopStateFill -State $State -Seconds $Seconds -Level $Level }
     $hue = if ($State.Hue -eq 'self') { $SlopColors['idle'] } else { Get-SlopDesignToken -Name "hue.$($State.Hue)" }
     $color = [System.Windows.Media.BrushConverter]::new().ConvertFromString($hue).Color
     $stops = $script:StateOverlayBrush.GradientStops
@@ -1674,6 +1675,7 @@ function Finish-Stream {
     if ($script:Cts) { $script:Cts.Dispose(); $script:Cts = $null }
     $script:IsStreaming = $false
     $script:StreamTextSpring = $null
+    $script:Offline = [bool]$script:Failed
     Set-SlopBaseCondition -State $script:Motion -Streaming $false -ChatOpen ([bool]$script:ChatWindow) -Stalled $false
     $SendBtn.Visibility = 'Visible'
     $StopBtn.Visibility = 'Collapsed'
@@ -3331,6 +3333,10 @@ $script:LastMotionTick = [DateTime]::UtcNow
 $script:IdleSeconds = 0.0
 $script:StateSeconds = 0.0
 $script:AmbientHint = ''
+$script:PressureLevel = 0.0
+$script:Offline = $false
+$script:PrivacyChannel = ''
+$script:SenseAlertUntil = [DateTime]::MinValue
 $script:FaceOverridePattern = $null
 $script:FaceOverrideUntil = [DateTime]::MinValue
 $script:FaceOverrideSpeed = 1.0
@@ -3456,6 +3462,7 @@ $script:MotionTimer.Add_Tick({
             foreach ($alert in @(Invoke-SlopSenseScan)) {
                 if ([string]::IsNullOrWhiteSpace($alert)) { continue }
                 Add-SlopThoughtBubble -Text $alert
+                $script:SenseAlertUntil = [DateTime]::UtcNow.AddMinutes(5)
                 $senseFace = Get-SlopSenseFacePattern -Kind $script:SlopSenseLastKind
                 if ($senseFace) {
                     $script:FaceOverridePattern = $senseFace
@@ -3469,6 +3476,13 @@ $script:MotionTimer.Add_Tick({
     } else {
         $script:SenseAccumulator = 0.0
     }
+    # Ambient meaning: OS pressure, connectivity, scheduled activity and (once
+    # OS detection exists) privacy channels. One winner, ranked by the catalog.
+    $senseFresh = ([DateTime]::UtcNow -lt $script:SenseAlertUntil)
+    $dueReminders = @()
+    try { $dueReminders = @(Get-SlopDueReminders -Reminders $script:SlopReminders) } catch { }
+    $script:AmbientHint = Get-SlopAmbientHint -SenseKind $(if ($senseFresh) { $script:SlopSenseLastKind } else { '' }) -ReminderActive ($dueReminders.Count -gt 0) -Offline $script:Offline -PrivacyChannel $script:PrivacyChannel
+    $script:PressureLevel = if ($script:AmbientHint -eq 'pressure') { Get-SlopPressureLevel -SenseKind $script:SlopSenseLastKind } else { 0.0 }
     # fade/remove old thought bubbles
     $now = [DateTime]::UtcNow
     foreach ($child in @($Stage.Children)) {
@@ -3494,7 +3508,7 @@ $script:MotionTimer.Add_Tick({
     $state = Resolve-SlopState -Signal $sig -ActiveTrick $(if ($script:Motion.Trick) { "trick:$($script:Motion.Trick)" } else { '' }) -AmbientHint $script:AmbientHint
     $pattern = Get-SlopStateOrbPattern -State $state -Seconds $script:StateSeconds
     if ($null -eq $pattern) { $pattern = Get-SlopIdleFacePattern -Seconds $script:IdleSeconds }
-    Update-SlopStateOverlay -State $state -Seconds $script:StateSeconds -ReducedMotion $script:ReducedMotion
+    Update-SlopStateOverlay -State $state -Seconds $script:StateSeconds -Level $script:PressureLevel -ReducedMotion $script:ReducedMotion
     # A user-invoked trick or feel owns the orb story unless the agent is in an
     # error/approval state that must stay visible.
     if (($script:Motion.Trick -or $script:Motion.Feel) -and $sig.Kind -notin @('critical','approval')) {

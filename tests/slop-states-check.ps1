@@ -77,6 +77,16 @@ foreach ($e in Get-SlopStateCatalog) {
     Assert-True ($null -ne $role -and $script:FacePalette.ContainsKey($role)) "$($e.Id) maps to a real face palette role ($role)"
 }
 
+Assert-True ((Get-SlopAmbientHint -SenseKind 'ram' -ReminderActive $false -Offline $false) -eq 'pressure') 'sense alert maps to pressure'
+Assert-True ((Get-SlopPressureLevel -SenseKind 'ram') -eq 0.9) 'ram pressure is 0.9'
+Assert-True ([Math]::Max((Get-SlopPressureLevel -SenseKind 'ram'), (Get-SlopPressureLevel -SenseKind 'cpu')) -eq 0.9) 'multiple alerts take the max'
+# The spec's ambient ranks put pressure above offline; the plan's draft line said the reverse.
+Assert-True ((Get-SlopAmbientHint -SenseKind 'ram' -ReminderActive $false -Offline $true) -eq 'pressure') 'pressure outranks offline per the ambient ranks'
+Assert-True ((Get-SlopAmbientHint -SenseKind '' -ReminderActive $true -Offline $false) -eq 'background') 'reminder activity maps to background'
+Assert-True ((Get-SlopAmbientHint -SenseKind '' -ReminderActive $false -Offline $false -PrivacyChannel 'mic') -eq 'listening') 'mic maps to listening'
+Assert-True ((Get-SlopAmbientHint -SenseKind '' -ReminderActive $false -Offline $false) -eq '') 'nothing active maps to no hint'
+Assert-True ([Math]::Abs((Get-SlopStateFill -State (Get-SlopStateById 'pressure') -Seconds 0.0 -Level 0.9) - 0.45) -lt 0.001) 'severity raises the pressure floor'
+
 Describe 'Slop state catalog' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name
