@@ -1,6 +1,7 @@
 # tests/slop-states-check.ps1
 $ErrorActionPreference = 'Stop'
 Import-Module Pester -MinimumVersion 6.0
+. (Join-Path $PSScriptRoot '..\src\Slop.Design.ps1')
 . (Join-Path $PSScriptRoot '..\src\Slop.States.ps1')
 
 $script:SlopChecks = [System.Collections.Generic.List[object]]::new()
@@ -40,6 +41,24 @@ Assert-True ((Resolve-SlopState -Signal (& $mk 'stalled')).Id -eq 'stuck') 'stal
 Assert-True ((Resolve-SlopState -Signal $null).Id -eq 'ready') 'null signal falls back to ready'
 Assert-True ($null -ne (Get-SlopPerformanceState -Id 'trick:test')) 'performance entries are retrievable'
 Assert-True ($null -eq (Get-SlopPerformanceState -Id 'trick:nope')) 'unknown performance ids resolve to null'
+
+$busy = Get-SlopStateById 'busy'
+Assert-True ([Math]::Abs((Get-SlopStateFill -State $busy -Seconds 1.5) - 0.5) -lt 0.001) 'ambient rising loops at half period'
+Assert-True ([Math]::Abs((Get-SlopStateFill -State $busy -Seconds 0.0) - 0.0) -lt 0.001) 'rising starts at zero'
+$done = Get-SlopStateById 'done'
+Assert-True ([Math]::Abs((Get-SlopStateFill -State $done -Seconds 1.5) - 0.5) -lt 0.001) 'attention rising is one-shot'
+Assert-True ([Math]::Abs((Get-SlopStateFill -State $done -Seconds 9.0) - 1.0) -lt 0.001) 'attention rising holds full'
+$stuck = Get-SlopStateById 'stuck'
+Assert-True ((Get-SlopStateFill -State $stuck -Seconds 0.0) -gt (Get-SlopStateFill -State $stuck -Seconds 1.0)) 'draining falls over time'
+$problem = Get-SlopStateById 'problem'
+Assert-True ((Get-SlopStateFill -State $problem -Seconds 2.0) -eq (Get-SlopStateFill -State $problem -Seconds 2.0)) 'flicker is deterministic'
+Assert-True ((Get-SlopStateFill -State $problem -Seconds 2.0) -ne (Get-SlopStateFill -State $problem -Seconds 2.1)) 'flicker changes per step'
+$needsYou = Get-SlopStateById 'needs-you'
+Assert-True ([Math]::Abs((Get-SlopStateFill -State $needsYou -Seconds 0.25) - 1.0) -lt 0.001) 'pulse peaks at a quarter period'
+$careful = Get-SlopStateById 'careful'
+Assert-True ([Math]::Abs((Get-SlopStateFill -State $careful -Seconds 5.0) - 0.5) -lt 0.001) 'steady uses the fixed fill level'
+Assert-True ([Math]::Abs((Get-SlopStateOverlayAlpha -State $busy) - 0.35) -lt 0.001) 'ambient overlay alpha is 0.35'
+Assert-True ([Math]::Abs((Get-SlopStateOverlayAlpha -State $done) - 0.90) -lt 0.001) 'attention overlay alpha is 0.90'
 
 Describe 'Slop state catalog' {
     foreach ($check in $script:SlopChecks) {

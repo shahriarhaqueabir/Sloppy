@@ -94,6 +94,51 @@ function Resolve-SlopState {
     return Get-SlopStateById -Id 'ready'
 }
 
+function Get-SlopStateFill {
+    param(
+        [Parameter(Mandatory)][hashtable]$State,
+        [double]$Seconds = 0.0,
+        [double]$Level = 0.0
+    )
+    $period = [Math]::Max(0.001, [double]$State.FillSeconds)
+    $t = if ($Seconds -lt 0) { 0.0 } else { $Seconds }
+    switch ([string]$State.Fill) {
+        'steady' {
+            if ($State.FillLevel -is [ValueType] -and $State.FillLevel -ne 'dynamic') { return [double]$State.FillLevel }
+            return 0.5
+        }
+        'rising' {
+            if ($State.Lane -eq 'attention') { return [Math]::Min(1.0, $t / $period) }
+            return ($t % $period) / $period
+        }
+        'draining' { return 1.0 - (($t % $period) / $period) }
+        'pulse' {
+            return 0.5 + 0.5 * [Math]::Sin(2.0 * [Math]::PI * [double]$State.Speed * $t)
+        }
+        'flicker' {
+            $step = [Math]::Floor($t * 12.0)
+            $h = (($step * 1103515245 + 12345) -band 0x7fffffff) / 0x7fffffff
+            return [double]$h
+        }
+        'sweep' { return ($t % $period) / $period }
+        default { return 0.5 }
+    }
+}
+
+function Get-SlopStateOverlayAlpha {
+    param([Parameter(Mandatory)][hashtable]$State)
+    $lane = if ($State.Lane -eq 'attention') { 'attention' } else { 'ambient' }
+    $token = "state.overlay.$lane.alpha"
+    $value = $null
+    if (Get-Command Get-SlopDesignToken -ErrorAction SilentlyContinue) {
+        try { $value = Get-SlopDesignToken -Name $token } catch { $value = $null }
+    }
+    # The alpha tokens arrive with the design-token task; until then the
+    # documented constants are the defaults and the tokens override them.
+    if ($null -eq $value) { $value = if ($lane -eq 'attention') { 0.90 } else { 0.35 } }
+    return [double]$value
+}
+
 function Test-SlopStateUniqueness {
     $entries = Get-SlopStateCatalog
     $collisions = [System.Collections.Generic.List[string]]::new()
