@@ -309,11 +309,23 @@ Other current visual behavior:
 
 System Sense (`src/Slop.Sense.ps1`) is opt-in, off by default, and persisted in
 `%APPDATA%\Slop\settings.json`. A tray toggle enables it; one cached evaluation
-runs per minute on the existing 33 ms UI timer. It performs read-only local .NET
-reads (CPU, RAM, disk, TCP listeners/connections, process count, best-effort
-4625 events), emits at most one thought bubble per scan with a 5-minute
-per-alert cooldown, and never takes action, spawns jobs, or contacts the network.
-Thought bubbles are reserved for these alerts — no canned facts, jokes or tips.
+runs per minute on the existing 33 ms UI timer. It performs read-only local
+reads where every probe is independently optional: a missing sensor or an
+unreadable log leaves that signal `$null` and never disables the rest (CPU, RAM,
+disk, TCP listeners/connections, processes, battery, thermal, firewall state and
+blocked connections, gateway latency, windowed app starts, best-effort 4625
+events). It uses culture-invariant sources only - no English performance-counter
+names or parsed `netsh` text - never prompts for admin, emits at most two thought
+bubbles per scan with a 5-minute per-alert cooldown, and never takes action,
+spawns jobs, or contacts the network.
+
+Companion (`src/Slop.Companion.ps1`) is a separate opt-in layer of care, also off
+by default: deterministic template nudges for water, breaks, a "what are you
+working on?" prompt and a check-in after long active stretches, plus a
+welcome-back line after 30+ idle minutes. Active time accrues only while the
+user is present (idle under 5 minutes), everything is silenced 23:00-07:00, and
+at most one nudge appears per 10 minutes. It never calls the model, so it works
+offline in both tiers and cannot invent a fact.
 
 ### Pane views, capability deck and confirmed exit
 

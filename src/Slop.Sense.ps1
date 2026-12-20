@@ -10,21 +10,45 @@ function Get-SlopSenseSettingsPath {
     return Join-Path $root 'Slop\settings.json'
 }
 
-function Get-SlopSenseEnabled {
+function Get-SlopSenseSettings {
+    # One tolerant reader for the shared settings file: a missing file or a
+    # broken key is a default, never an error.
     $path = Get-SlopSenseSettingsPath
+    $map = @{}
+    if (-not (Test-Path $path)) { return $map }
     try {
-        if (-not (Test-Path $path)) { return $false }
-        $cfg = Get-Content $path -Raw | ConvertFrom-Json
-        return [bool]$cfg.SystemSense
-    } catch { return $false }
+        foreach ($prop in (Get-Content $path -Raw | ConvertFrom-Json).PSObject.Properties) { $map[$prop.Name] = $prop.Value }
+    } catch { }
+    return $map
+}
+
+function Get-SlopSenseSetting {
+    param([Parameter(Mandatory)][string]$Name, $Default = $null)
+    $settings = Get-SlopSenseSettings
+    if ($settings.ContainsKey($Name) -and $null -ne $settings[$Name]) { return $settings[$Name] }
+    return $Default
+}
+
+function Set-SlopSenseSetting {
+    # Merge one key: writing the whole map back keeps the other switches.
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)]$Value)
+    $settings = Get-SlopSenseSettings
+    $settings[$Name] = $Value
+    $ordered = [ordered]@{}
+    foreach ($key in ($settings.Keys | Sort-Object)) { $ordered[$key] = $settings[$key] }
+    $path = Get-SlopSenseSettingsPath
+    $dir = Split-Path $path -Parent
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    ($ordered | ConvertTo-Json) | Set-Content $path
+}
+
+function Get-SlopSenseEnabled {
+    return [bool](Get-SlopSenseSetting -Name 'SystemSense' -Default $false)
 }
 
 function Set-SlopSenseEnabled {
     param([Parameter(Mandatory)][bool]$Enabled)
-    $path = Get-SlopSenseSettingsPath
-    $dir = Split-Path $path -Parent
-    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-    ([ordered]@{ SystemSense = $Enabled } | ConvertTo-Json) | Set-Content $path
+    Set-SlopSenseSetting -Name 'SystemSense' -Value $Enabled
 }
 
 function Convert-SlopThermalToCelsius {
@@ -285,4 +309,26 @@ function Invoke-SlopSenseScan {
     $alerts = Get-SlopSenseAlerts -Reading $reading -Baseline $script:SlopSenseBaseline -Now ([DateTime]::UtcNow)
     $script:SlopSenseBaseline = $reading
     return @(Get-SlopSenseRollup -Alerts @($alerts))
+}
+
+function Get-SlopIdleMinutes {
+    # Time since the last keyboard/mouse input. user32 exists on every Windows
+    # machine; a probe failure reports 0 (treat as active) rather than throwing.
+    if (-not ('SlopIdleProbe' -as [type])) {
+        Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class SlopIdleProbe {
+  [StructLayout(LayoutKind.Sequential)] struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+  [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
+  [DllImport("kernel32.dll")] static extern uint GetTickCount();
+  public static uint IdleMilliseconds() {
+    var info = new LASTINPUTINFO(); info.cbSize = (uint)Marshal.SizeOf(info);
+    if (!GetLastInputInfo(ref info)) return 0;
+    return GetTickCount() - info.dwTime;
+  }
+}
+"@
+    }
+    return [int][Math]::Floor([SlopIdleProbe]::IdleMilliseconds() / 60000.0)
 }

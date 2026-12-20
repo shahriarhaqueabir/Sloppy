@@ -71,6 +71,14 @@ $rollup = @(Get-SlopSenseRollup -Alerts $many)
 Assert-True ($rollup.Count -eq 2) 'rollup caps at two bubbles'
 Assert-True ($rollup[1] -match '2 more') 'rollup counts the rest'
 
+Set-SlopSenseEnabled -Enabled $true
+Set-SlopSenseSetting -Name 'Companion' -Value $true
+Assert-True (Get-SlopSenseSetting -Name 'Companion' -Default $false) 'companion setting round-trips'
+Set-SlopSenseSetting -Name 'WaterMinutes' -Value 45
+Assert-True ((Get-SlopSenseSetting -Name 'WaterMinutes' -Default 60) -eq 45) 'numeric setting round-trips'
+Assert-True ((Get-SlopSenseSetting -Name 'QuietStart' -Default 23) -eq 23) 'missing key returns the default'
+Assert-True ((Get-SlopSenseSetting -Name 'SystemSense' -Default $false) -eq $true) 'writing one key preserves the others'
+
 $env:APPDATA = $oldAppData
 if (Test-Path $testRoot) { Remove-Item $testRoot -Recurse -Force }
 
