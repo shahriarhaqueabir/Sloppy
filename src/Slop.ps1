@@ -8,6 +8,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 . (Join-Path $PSScriptRoot 'Slop.States.ps1')
 Initialize-SlopPerformanceStates -Durations $script:SlopTrickDurations -OrbPhases $script:SlopTrickOrbPhases
 . (Join-Path $PSScriptRoot 'Slop.Sense.ps1')
+. (Join-Path $PSScriptRoot 'Slop.Companion.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Frame.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Face.ps1')
 . (Join-Path $PSScriptRoot 'Slop.ChatWindow.ps1')
