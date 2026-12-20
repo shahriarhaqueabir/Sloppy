@@ -91,7 +91,7 @@
       "file": "src/Slop.ps1",
       "line": 1451,
       "title": "Window Workflow: expand, collapse, maximize, tray",
-      "description": "**Situation:** the same Sloppy becomes a 760x540 chat frame, a large preset inset from the work area, or a tray icon. **Mechanism:** Expand-Chat opens the membrane from the Sloppy origin; Collapse-Chat reverses it; Minimize-ToTray creates the NotifyIcon. The deck can expand to the full chat height and hide chat until it collapses, then restores the exact pane height and mode. Header controls trigger these actions. **Implication:** manual resizes are remembered and compact size is restored after collapse. **Gotcha:** shortcut chips only insert text through Insert-SlopShortcut; they never execute a command."
+      "description": "**Situation:** the same Sloppy becomes a 760x540 chat frame, a large preset inset from the work area, or a tray icon. **Mechanism:** Expand-Chat opens the membrane from the Sloppy origin; Collapse-Chat reverses it; Minimize-ToTray creates the NotifyIcon. The deck can expand to the full chat height and hide chat until it collapses, then restores the exact pane height and mode. Header controls trigger these actions. **Implication:** manual resizes are remembered and compact size is restored after collapse."
     },
     {
       "file": "src/Slop.ps1",

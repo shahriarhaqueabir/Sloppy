@@ -558,22 +558,6 @@ function Use-SlopChatControls {
     foreach ($language in Get-SlopWhisperLanguages) {
         $script:VoiceLanguageCombo.Items.Add($language) | Out-Null
     }
-    if ($script:AdvancedStack -and $script:AdvancedStack.Children.Count -eq 0) {
-$script:ShortcutCommands = @('startslop','stopslop','slopstatus','verify','review','kickoff','sign out')
-foreach ($cmd in $script:ShortcutCommands) {
-    $chip = New-Object System.Windows.Controls.Button
-    $chip.Content = $cmd
-    $chip.Style = $Target.Resources['SlopButton']
-    $chip.FontSize = 9
-    $chip.Padding = [System.Windows.Thickness]::new(6,2,6,2)
-    $chip.Margin = [System.Windows.Thickness]::new(0,0,5,4)
-    $chip.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#F2263348')
-    $chip.Foreground = [System.Windows.Media.Brushes]::White
-    $chip.Tag = $cmd
-    $chip.Add_Click({ param($s,$e) Insert-SlopShortcut -Command $s.Tag })
-    $script:AdvancedStack.Children.Add($chip) | Out-Null
-}
-    }
     Move-SlopChatBubbles -From $script:PetControls.ChatStack -To $script:ChatStack
     $script:AdvancedStack = $Target.FindName('AdvancedStack')
     $script:AutostartButton = $Target.FindName('AutostartButton')
@@ -2007,17 +1991,6 @@ function Show-SlopDestination {
 # The strip mirrors the deck tabs so both surfaces lead to the same places.
 $script:SlopDestinations = @('Overview','Settings','Customize','Privacy','Tools','Exit')
 
-function Insert-SlopShortcut {
-    param([Parameter(Mandatory)][string]$Command)
-    $InputBox.Text = if ($InputBox.Text) { $InputBox.Text.TrimEnd() + ' ' + $Command } else { $Command }
-    $InputBox.CaretIndex = $InputBox.Text.Length
-    $InputPlaceholder.Visibility = 'Collapsed'
-    $InputBox.Focus() | Out-Null
-}
-
-# Legacy developer commands now live only under Settings -> Advanced / developer.
-# They still insert text; none of them executes a command on the user's behalf.
-
 
 # --- Deletion scopes ---------------------------------------------------------
 # Each destructive action requires an explicit Yes; copy is owned by the
@@ -2135,7 +2108,7 @@ function Add-Bubble {
     $tb.Padding = [System.Windows.Thickness]::new(0,0,0,0)
     $tb.TextWrapping = 'Wrap'
     $tb.FontSize = 12
-    if ($Text -match '^(>|&|\$)\s|^(startslop|stopslop|slopstatus|verify|review|kickoff|sign out)\b') {
+    if ($Text -match '^(>|&|\$)\s') {
         $tb.FontFamily = [System.Windows.Media.FontFamily]::new('Consolas')
     }
     $border.Child = $tb
