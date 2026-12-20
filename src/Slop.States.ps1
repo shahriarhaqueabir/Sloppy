@@ -139,6 +139,18 @@ function Get-SlopStateOverlayAlpha {
     return [double]$value
 }
 
+function Get-SlopStateOrbPattern {
+    param(
+        [Parameter(Mandatory)][hashtable]$State,
+        [double]$Seconds = 0.0
+    )
+    $orbs = @($State.Orbs)
+    if ($orbs.Count -eq 0) { return $null }
+    $slice = 1.0
+    $index = [int][Math]::Floor([Math]::Max(0.0, $Seconds) / $slice) % $orbs.Count
+    return [string]$orbs[$index]
+}
+
 function Get-SlopStatePaletteRole {
     param([Parameter(Mandatory)][hashtable]$State)
     switch ([string]$State.Hue) {

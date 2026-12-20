@@ -255,7 +255,7 @@ Assert-True ($src -notmatch "WindowState\s*=\s*'Maximized'") 'shell no longer to
 Assert-True ($src -match 'Get-SlopChatWindowRect') 'chat geometry is computed by the pure contract'
 Assert-True ($src -match '\$window\.Add_LocationChanged') 'pet window location changes are clamped'
 Assert-True ($src -match 'Test-SlopPaneClampNeeded') 'location clamp tolerates tiny corrections'
-Assert-True ($src -match '\$pattern = switch -Exact \(\$sig\.Kind\)') 'face tick chooses a pattern from effective signal before drawing'
+Assert-True ($src -match '\$state = Resolve-SlopState -Signal \$sig') 'face tick resolves the state catalog before drawing'
 Assert-True ($src -match '\$sig = Get-SlopSignal -State \$script:Motion') 'face tick resolves the effective signal explicitly'
 Assert-True ($src -notmatch '\$sig\.Kind -in @\(''approval'',''stalled'',''warning'',''thinking'',''error'',''critical''\)') 'attention states are not frozen - the face always moves'
 Assert-True ($src -match 'if \(\$script:ReducedMotion\) \{ \$frozen = \$true') 'reduced motion is the only thing that freezes the face'
@@ -416,18 +416,20 @@ Assert-True ($architecture -match 'agent/SLOPPY\.md') 'architecture documents th
 Assert-True ($src -match '\$script:IdleSeconds\s*=\s*0\.0') 'idle sequence clock is initialised'
 Assert-True ($src -match 'Get-SlopIdleFacePattern -Seconds \$script:IdleSeconds') 'idle face follows the idle sequence'
 Assert-True ($src -match 'if \(\$idleMood\) \{ \$script:IdleSeconds \+= \$dt \} else \{ \$script:IdleSeconds = 0\.0 \}') 'idle clock runs on wall time while idle'
-Assert-True ($src -match "'idle'\s+\{ Get-SlopIdleFacePattern") 'idle face always follows the idle sequence'
+Assert-True ($src -match 'if \(\$null -eq \$pattern\) \{ \$pattern = Get-SlopIdleFacePattern -Seconds \$script:IdleSeconds \}') 'idle repertoire is the fallback when a state has no orbs'
 Assert-True ($src -match "BrainTypeCombo'\)\.Add_SelectionChanged\(\{[\s\S]{0,1200}Update-SlopBrainTierPreview") 'selecting a tier refreshes the Brain card preview'
 Assert-True ($src -match '\(\$script:Motion\.Trick -or \$script:Motion\.Feel\)') 'a feel owns the face like a trick'
 Assert-True ($src -match 'elseif \(\$script:Motion\.Feel\) \{ Get-SlopFacePatternSpeed') 'a feel picks its orb speed'
-Assert-True ($src -match "'working'\s*\{\s*'spiro-draw'") 'working draws a rosette'
-Assert-True ($src -match "'thinking'\s*\{\s*'spiro-tight'") 'thinking tightens the rosette'
-Assert-True ($src -match "'approval'\s*\{\s*'spiro-rose'") 'approval pulses a rose'
+# Orb patterns moved into the state catalog; tests/slop-states-check.ps1 owns
+# the per-state behaviour. thinking and working intentionally collapse into
+# `busy`, and cancelled is a transition back to `ready` by design.
+$statesSrc = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../src/Slop.States.ps1')
+Assert-True ($statesSrc -match "'spiro-draw','spiro-helix'") 'busy draws then helixes a rosette'
+Assert-True ($statesSrc -match "'spiro-rose'") 'approval pulses a rose'
+Assert-True ($statesSrc -match "'spiro-bloom','burst'") 'success blooms first, then bursts'
+Assert-True ($statesSrc -match "'cross'") 'a failure keeps the cross face'
+Assert-True ($src -match 'Get-SlopStateOrbPattern -State \$state') 'the shell renders the catalog orb pattern'
 Assert-True ($src -match 'Get-SlopSenseFacePattern -Kind') 'sense alerts drive the face'
-Assert-True ($src -match 'spiro-bloom') 'success blooms'
-Assert-True ($src -match "HeldTime -lt 1\.2\) \{ 'spiro-bloom' \} else \{ 'burst' \}") 'success blooms first, then bursts'
-Assert-True ($src -match "'critical'\s*\{\s*if \(\(\`$script:Motion\.HeldTime % 4\.0\) -lt 2\.0\) \{ 'cross' \} else \{ 'spiro-fever' \}") 'critical alternates cross and fever'
-Assert-True ($src -match "'cancelled'\s*\{\s*if \(\`$script:Motion\.HeldTime -lt 1\.2\) \{ 'cluster' \} else \{ 'breath' \}") 'cancelled deflates through cluster and breath'
 Assert-True ($src -match "-notin @\('error','critical','approval'\)") 'transient override never masks an urgent state'
 
 Assert-True ($src -match '\$SlopColors\[''idle''\]\s*=\s*\$identity') 'identity colour feeds the idle signal colour'

@@ -5,6 +5,7 @@ $ErrorActionPreference = 'Stop'
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Windows.Forms
 . (Join-Path $PSScriptRoot 'Slop.Motion.ps1')
+. (Join-Path $PSScriptRoot 'Slop.States.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Sense.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Frame.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Face.ps1')
@@ -3242,6 +3243,8 @@ $script:ReducedMotion = -not (Test-SlopClientAreaAnimation)
 $script:MotionAccumulator = 0.0
 $script:LastMotionTick = [DateTime]::UtcNow
 $script:IdleSeconds = 0.0
+$script:StateSeconds = 0.0
+$script:AmbientHint = ''
 $script:FaceOverridePattern = $null
 $script:FaceOverrideUntil = [DateTime]::MinValue
 $script:FaceOverrideSpeed = 1.0
@@ -3400,22 +3403,11 @@ $script:MotionTimer.Add_Tick({
     # or a trick restarts it.
     $idleMood = ($sig.Kind -in @('idle','chat-open')) -and ($nowTs -ge $script:FaceOverrideUntil) -and (-not $script:Motion.Trick) -and (-not $script:Motion.Feel)
     if ($idleMood) { $script:IdleSeconds += $dt } else { $script:IdleSeconds = 0.0 }
+    $script:StateSeconds += $dt
     $overrideActive = ($nowTs -lt $script:FaceOverrideUntil) -and ($sig.Kind -notin @('error','critical','approval'))
-    $pattern = switch -Exact ($sig.Kind) {
-        'working'   { 'spiro-draw' }
-        'tool'      { 'spiro-helix' }
-        'success'   { if ($script:Motion.HeldTime -lt 1.2) { 'spiro-bloom' } else { 'burst' } }
-        'error'     { 'cross' }
-        'critical'  { if (($script:Motion.HeldTime % 4.0) -lt 2.0) { 'cross' } else { 'spiro-fever' } }
-        'approval'  { 'spiro-rose' }
-        'stalled'   { 'spiro-fade' }
-        'warning'   { 'spiro-shard' }
-        'thinking'  { 'spiro-tight' }
-        'chat-open' { Get-SlopIdleFacePattern -Seconds $script:IdleSeconds }
-        'cancelled' { if ($script:Motion.HeldTime -lt 1.2) { 'cluster' } else { 'breath' } }
-        'idle'      { Get-SlopIdleFacePattern -Seconds $script:IdleSeconds }
-        default     { $script:Motion.FaceExpression }
-    }
+    $state = Resolve-SlopState -Signal $sig -ActiveTrick $(if ($script:Motion.Trick) { "trick:$($script:Motion.Trick)" } else { '' }) -AmbientHint $script:AmbientHint
+    $pattern = Get-SlopStateOrbPattern -State $state -Seconds $script:StateSeconds
+    if ($null -eq $pattern) { $pattern = Get-SlopIdleFacePattern -Seconds $script:IdleSeconds }
     # A user-invoked trick or feel owns the orb story unless the agent is in an
     # error/approval state that must stay visible.
     if (($script:Motion.Trick -or $script:Motion.Feel) -and $sig.Kind -notin @('critical','approval')) {
