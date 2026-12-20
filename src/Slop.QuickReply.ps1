@@ -61,6 +61,7 @@ function Get-SlopCommandCatalogText {
             '/orbs - every orb pattern      /feels - every feeling'
             '/dance /wave /jump /celebrate - a few tricks (all: /control)'
             'Ask me: "what time is it" or "where is report.pdf in D:\Docs"'
+            '/remember <thing> - keep it in your long-term memory'
             'Say "Sloppy, shutdown" to leave cleanly.'
             '/control - everything I can do'
         ) -join "`n"
@@ -89,6 +90,10 @@ function Get-SlopCommandCatalogText {
         ''
         'Feelings:'
         "  /feel <state> plays one; /feels lists them all. States: $feels"
+        ''
+        'Memory:'
+        '  /remember <thing> - I keep it in my long-term memory and bring it back in later chats.'
+        '  I can also read my memory files when you ask me to.'
         ''
         'Leaving:'
         '  Say "Sloppy, shutdown" then yes / y / confirm, press X, or use the tray icon > Exit.'

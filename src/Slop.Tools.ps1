@@ -295,6 +295,54 @@ function Get-SlopToolMemoryRoot {
     return Join-Path ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))) '.memory'
 }
 
+function Get-SlopMemoryDigest {
+    # What Sloppy remembers, compact enough to sit in every prompt: the state
+    # head plus the topic index. Topic bodies stay on disk, read on demand.
+    param([string]$MemoryRoot = (Get-SlopToolMemoryRoot), [int]$MaxLength = 2000)
+    if ([string]::IsNullOrWhiteSpace($MemoryRoot) -or -not (Test-Path -LiteralPath $MemoryRoot)) { return '' }
+    $parts = [Collections.Generic.List[string]]::new()
+    $statePath = Join-Path $MemoryRoot 'state.md'
+    if (Test-Path -LiteralPath $statePath) { $parts.Add((Get-Content -LiteralPath $statePath -Raw).Trim()) }
+    $indexPath = Join-Path $MemoryRoot 'index.md'
+    if (Test-Path -LiteralPath $indexPath) { $parts.Add((Get-Content -LiteralPath $indexPath -Raw).Trim()) }
+    $text = ($parts -join "`n`n").Trim()
+    if ($MaxLength -le 0) { return '' }
+    if ($text.Length -gt $MaxLength) { $text = $text.Substring(0, [Math]::Max(0, $MaxLength - 3)).TrimEnd() + '...' }
+    return $text
+}
+
+function Resolve-SlopRememberCommand {
+    # '/remember <text>' -> the text to store. One place owns the limits so the
+    # command and the writer never disagree.
+    param([AllowEmptyString()][string]$Text)
+    $value = ((([string]$Text) -replace '^\s*/remember\b', '') -replace '\s+', ' ').Trim()
+    if ([string]::IsNullOrWhiteSpace($value)) { return @{ Ok = $false; Text = ''; Reason = 'Tell me what to remember: /remember <something>' } }
+    if ($value.Length -gt 500) { return @{ Ok = $false; Text = ''; Reason = 'That is too long to remember at once - keep it under 500 characters.' } }
+    return @{ Ok = $true; Text = $value; Reason = '' }
+}
+
+function Add-SlopMemoryEntry {
+    # Append one dated line to the journal and keep the index pointing at it.
+    # UTF-8 without BOM, the same convention as config and persona files.
+    param([Parameter(Mandatory)][string]$MemoryRoot, [Parameter(Mandatory)][string]$Text, [datetime]$Now = [datetime]::Now)
+    $topics = Join-Path $MemoryRoot 'topics'
+    if (-not (Test-Path -LiteralPath $topics)) { New-Item -ItemType Directory -Path $topics -Force | Out-Null }
+    $journal = Join-Path $topics 'journal.md'
+    $line = "- $($Now.ToString('yyyy-MM-dd')): $Text"
+    if (-not (Test-Path -LiteralPath $journal)) {
+        [IO.File]::WriteAllText($journal, "# Journal`n`n$line`n", [Text.UTF8Encoding]::new($false))
+    } else {
+        [IO.File]::AppendAllText($journal, "$line`n", [Text.UTF8Encoding]::new($false))
+    }
+    $index = Join-Path $MemoryRoot 'index.md'
+    $indexText = if (Test-Path -LiteralPath $index) { Get-Content -LiteralPath $index -Raw } else { "# Memory index`n" }
+    if ($indexText -notmatch 'topics/journal\.md') {
+        $indexText = $indexText.TrimEnd() + "`n- topics/journal.md: things the human asked me to remember`n"
+        [IO.File]::WriteAllText($index, $indexText, [Text.UTF8Encoding]::new($false))
+    }
+    return $journal
+}
+
 function Get-SlopTimeInfo {
     $now = [DateTimeOffset]::Now
     return (@{
