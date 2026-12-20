@@ -395,9 +395,14 @@ and `agent/BRAND.md` are hard requirements; `agent/abilities/*.md` are additive
 ability cards. `src/Slop.AgentPack.ps1` combines them with the Customize identity
 fields and the read-only `data/persona.md` overlay, caps the result at 32000
 characters, and sends it as the system prompt on both OpenCode and local routes.
-The overlay is user-owned: Sloppy reads it but never migrates or rewrites it
-implicitly. The bundled OpenCode fallback config expects this resolved persona in
-the request and does not depend on a machine-level personality file.
+The personality is resolved from the persona library (`src/Slop.Personas.ps1`):
+four read-only built-ins plus the user's own personas in `data/personas.json`
+(`data/` is gitignored). The same dynamic layer is written to
+`data/runtime-identity.md` for the OpenCode agent, so a selection carries in
+both tiers without a restart. The overlay is user-owned: Sloppy reads it but
+never migrates or rewrites it implicitly. The bundled OpenCode fallback config
+expects this resolved persona in the request and does not depend on a
+machine-level personality file.
 
 ## Open questions
 

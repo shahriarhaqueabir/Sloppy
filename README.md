@@ -30,7 +30,7 @@ Sloppy is the face, not the whole machine: a WPF / PowerShell front end draws Sl
 - **Three views.** Ball (just Sloppy), Chat (Extended pane beside it), and Full (chat fills the work area of the display it's on, still draggable).
 - **One signal, one face.** Incoming agent events are stored with an identity, priority and lifetime, then resolved into a single effective signal - lower priority wins, newest breaks ties. Colour, shape and motion all follow that one signal, so Sloppy can't disagree with the agent it represents.
 - **A control deck, not a config file hunt.** One toolbar - Overview, Settings, Customize, Privacy, Tools & Skills, Exit - hidden until you open it from the header. Brain and Under the hood live inside Settings; Data lives inside Privacy.
-- **Yours to shape.** Rename it, recolour it, pick a personality preset (calm, playful, curious, professional), dial the chat surface's transparency, and decide exactly what it can touch.
+- **Yours to shape.** Rename it, recolour it, build your own voice personas (four built-ins to start from), dial the chat surface's transparency, and decide exactly what it can touch.
 - **A clean exit.** Say or type `Sloppy, shutdown`, then confirm with `yes`, `y` or `confirm`. Teardown stops timers, cancels the stream, rejects pending approvals, deletes the OpenCode session, closes chat, stops any local model it started, and shuts the app down. It never kills the process.
 
 ## Who it's for
@@ -52,7 +52,7 @@ You can also grab [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/
 
 1. The bootstrap downloads `SloppySetup.exe` from the `v0.5.3` release and verifies it against the release's `SHA256SUMS.txt`. If the asset is missing, unverified, or the download fails, it falls back to the git bootstrap.
 2. The fallback is a git bootstrap: clone, `git lfs pull` for the runtime binaries, download the models (bundled voice from the Sloppy release, Gemma from Google's official repo), Start Menu shortcut. That path needs `git`, `git-lfs` and PowerShell 7.6+.
-3. Pick one folder. Everything lives there: app, runtime, models, and Sloppy's `data\` folder (`config.json`, `persona.md`).
+3. Pick one folder. Everything lives there: app, runtime, models, and Sloppy's `data\` folder (`config.json`, `persona.md`, `personas.json`).
 4. Setup downloads and SHA-256-verifies the brains: `gemma-4-E2B_q4_0-it.gguf` and `ggml-small.bin` for voice input. Budget about 4 GB.
 5. Launch from the Start Menu. No console window; you get SLOPPY and a tray icon.
 
@@ -60,7 +60,7 @@ To skip the folder picker and add a desktop shortcut, pass parameters to the sam
 
 No GPU required. The app prefers the bundled CUDA runtime when an NVIDIA GPU is present and falls back to the CPU build otherwise.
 
-Uninstall later from Apps & Features. `data\config.json` and `data\persona.md` are left behind on purpose, so a reinstall keeps your buddy's name and personality.
+Uninstall later from Apps & Features. `data\config.json`, `data\persona.md` and `data\personas.json` are left behind on purpose, so a reinstall keeps your buddy's name and personality.
 
 ## Stack
 
@@ -89,7 +89,7 @@ Everything is wired in `Slop.ps1`: window placement and dragging (`Slop.PaneMove
 - **Tier 1 brain** - `runtime\llama-b12676-bin-win-*\llama-server.exe` serving `gemma-4-E2B_q4_0-it.gguf` on `127.0.0.1:18080`. `src/Slop.LocalModel.ps1` starts it, verifies it owns the process on that port (exe path, model argument, loopback listener, health probe), and stops only what it started or adopted.
 - **Tier 2 harness** - the OpenCode service (loopback HTTP + SSE, default `127.0.0.1:28894`), reached through `src/Slop.OpenCode.ps1` and `src/Slop.Adapter.OpenCode.ps1`.
 - **Voice** - `runtime\whisper\whisper-cli.exe` plus `ggml-small.bin`, invoked per utterance by `src/Slop.Audio.ps1`. Audio is written to a temp WAV, transcribed locally, and the WAV is deleted.
-- **State** - `data\config.json` (settings) and `data\persona.md` (your persona overlay), written atomically with a `.bak` copy, plus `data\runtime-identity.md` (generated: the runtime identity layer the OpenCode agent loads).
+- **State** - `data\config.json` (settings), `data\persona.md` (your voice overlay) and `data\personas.json` (your custom personas), written atomically with a `.bak` copy, plus `data\runtime-identity.md` (generated: the runtime identity layer the OpenCode agent loads).
 
 Voice input: opt-in push-to-talk audio is transcribed locally by the bundled Whisper small setup before it goes through the same text path. No spoken replies.
 
@@ -133,7 +133,7 @@ First launch opens a four-step wizard (`src/Slop.Onboarding.ps1`):
 
 1. **Name** - what to call your companion, and (optionally) what to call you.
 2. **Colour** - one of six identity swatches, with a live Sloppy preview.
-3. **Voice** - a personality preset (calm, playful, curious, professional) with a sample line, plus free-text instructions to keep.
+3. **Voice** - a persona (four built-ins, or one you made in Customize) shown with its tagline and sample line, plus free-text instructions to keep.
 4. **Brain** - Built-in (offline, recommended), Custom (local OpenAI-compatible endpoint), or OpenCode with a local or remote provider (remote shows a disclosure first), with an Advanced setup expander.
 
 The result is written to `data\config.json` and `data\persona.md`. You can re-run it any time from the tray (**Restart onboarding**, **Edit personality**, **Change brain**), and it reopens automatically if the config becomes invalid.
@@ -185,7 +185,7 @@ Sloppy/
   tools/       install, asset fetch, preflight, process control, verifiers
   tests/       Pester 6 suites (*-check.ps1)
   docs/        architecture, product direction, security notes, plans
-  data/        local user data: config.json, persona.md, runtime-identity.md (created at runtime)
+  data/        local user data: config.json, persona.md, personas.json, runtime-identity.md (created at runtime)
   assets/      hero art and sloppy.ico
 install.ps1, install.cmd, run.cmd, run.vbs   bootstrap and launchers at the root
 ```

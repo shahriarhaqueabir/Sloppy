@@ -31,5 +31,7 @@ Describe 'Slop.Disclosure' {
         (Get-SlopDeletionCopy -Action 'session') | Should -Match 'child sessions'
         (Get-SlopDeletionCopy -Action 'session') | Should -Match 'does not mean the provider deleted'
         (Get-SlopDeletionCopy -Action 'local-data') | Should -Match 'config.json and persona.md'
+        (Get-SlopDeletionCopy -Action 'local-data') | Should -Match 'personas'
+        (Get-SlopDeletionCopy -Action 'local-data') | Should -Match 'kept|stay|remain'
     }
 }
