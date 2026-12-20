@@ -25,6 +25,22 @@ $script:SlopStateCatalog['done'].Fill = 'pulse'; $script:SlopStateCatalog['done'
 Assert-True (@(Test-SlopStateUniqueness).Count -gt 0) 'uniqueness rule detects a fabricated duplicate'
 $script:SlopStateCatalog['done'].Fill = 'rising'; $script:SlopStateCatalog['done'].Orbs = @('spiro-bloom','burst')
 
+$mk = { param($kind) @{ Kind=$kind; Color='idle'; Shape='circle'; Priority=7; Status=$kind; Source='test' } }
+Register-SlopPerformanceState -Id 'trick:test' -Orbs @('star') -Body 'hop' -Duration 3.0
+Assert-True ((Resolve-SlopState -Signal (& $mk 'approval')).Id -eq 'needs-you') 'approval resolves to needs-you'
+Assert-True ((Resolve-SlopState -Signal (& $mk 'critical')).Id -eq 'problem') 'critical resolves to problem'
+Assert-True ((Resolve-SlopState -Signal (& $mk 'warning')).Id -eq 'careful') 'warning resolves to careful'
+Assert-True ((Resolve-SlopState -Signal (& $mk 'success')).Id -eq 'done') 'success resolves to done'
+Assert-True ((Resolve-SlopState -Signal (& $mk 'approval') -ActiveTrick 'trick:test').Id -eq 'needs-you') 'attention beats a running trick'
+Assert-True ((Resolve-SlopState -Signal (& $mk 'idle') -ActiveTrick 'trick:test').Id -eq 'trick:test') 'trick beats ambient'
+Assert-True ((Resolve-SlopState -Signal (& $mk 'idle') -AmbientHint 'pressure').Id -eq 'pressure') 'ambient hint beats ambient signal'
+Assert-True ((Resolve-SlopState -Signal (& $mk 'approval') -AmbientHint 'pressure').Id -eq 'needs-you') 'attention beats an ambient hint'
+Assert-True ((Resolve-SlopState -Signal (& $mk 'thinking')).Id -eq 'busy') 'thinking resolves to busy'
+Assert-True ((Resolve-SlopState -Signal (& $mk 'stalled')).Id -eq 'stuck') 'stalled resolves to stuck'
+Assert-True ((Resolve-SlopState -Signal $null).Id -eq 'ready') 'null signal falls back to ready'
+Assert-True ($null -ne (Get-SlopPerformanceState -Id 'trick:test')) 'performance entries are retrievable'
+Assert-True ($null -eq (Get-SlopPerformanceState -Id 'trick:nope')) 'unknown performance ids resolve to null'
+
 Describe 'Slop state catalog' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name

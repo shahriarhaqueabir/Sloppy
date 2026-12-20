@@ -28,6 +28,72 @@ function Get-SlopStateById {
     return $script:SlopStateCatalog[$Id]
 }
 
+# Performance states (tricks) live beside the semantic catalog: they take part
+# in precedence but not in the 12-state uniqueness rule. Their timelines stay
+# in Slop.Motion.ps1; this table only registers their identity.
+$script:SlopPerformanceStates = [ordered]@{}
+
+function Register-SlopPerformanceState {
+    param(
+        [Parameter(Mandatory)][string]$Id,
+        [string[]]$Orbs = @(),
+        [string]$Body = 'hop',
+        [double]$Duration = 3.0
+    )
+    $script:SlopPerformanceStates[$Id] = @{
+        Id = $Id; Lane = 'attention'; Rank = 9; Says = ''
+        Hue = 'work'; HueVariant = $null; Fill = 'rising'; FillLevel = 1.0
+        FillSeconds = $Duration; Speed = 1.0; Orbs = @($Orbs); Body = $Body
+        Play = $false; Performance = $true; Duration = $Duration; Source = "trick:$Id"
+    }
+}
+
+function Get-SlopPerformanceState {
+    param([Parameter(Mandatory)][string]$Id)
+    return $script:SlopPerformanceStates[$Id]
+}
+
+function Get-SlopStateBySource {
+    param([string]$Kind, [string]$Lane)
+    if (-not $Kind) { return $null }
+    foreach ($e in Get-SlopStateCatalog) {
+        if ($e.Lane -ne $Lane) { continue }
+        if ($Kind -in @($e.Source -split '\|')) { return $e }
+    }
+    return $null
+}
+
+function Resolve-SlopState {
+    param(
+        [AllowNull()][hashtable]$Signal = $null,
+        [string]$ActiveTrick = '',
+        [string]$AmbientHint = ''
+    )
+    $kind = if ($Signal) { [string]$Signal.Kind } else { 'idle' }
+
+    # 1. Explicit attention signals own the ball.
+    $attention = Get-SlopStateBySource -Kind $kind -Lane 'attention'
+    if ($attention) { return $attention }
+
+    # 2. A performance (trick) outranks ambient life.
+    if ($ActiveTrick) {
+        $performance = Get-SlopPerformanceState -Id $ActiveTrick
+        if ($performance) { return $performance }
+    }
+
+    # 3. OS/workstation hint from Sense, reminders or connectivity.
+    if ($AmbientHint) {
+        $hint = Get-SlopStateById -Id $AmbientHint
+        if ($hint -and $hint.Lane -eq 'ambient') { return $hint }
+    }
+
+    # 4. The ambient meaning of the current signal.
+    $ambient = Get-SlopStateBySource -Kind $kind -Lane 'ambient'
+    if ($ambient) { return $ambient }
+
+    return Get-SlopStateById -Id 'ready'
+}
+
 function Test-SlopStateUniqueness {
     $entries = Get-SlopStateCatalog
     $collisions = [System.Collections.Generic.List[string]]::new()
