@@ -33,12 +33,6 @@ Sloppy is the face, not the whole machine: a WPF / PowerShell front end draws Sl
 - **Yours to shape.** Rename it, recolour it, build your own voice personas (four built-ins to start from), dial the chat surface's transparency, and decide exactly what it can touch.
 - **A clean exit.** Say or type `Sloppy, shutdown`, then confirm with `yes`, `y` or `confirm`. Teardown stops timers, cancels the stream, rejects pending approvals, deletes the OpenCode session, closes chat, stops any local model it started, and shuts the app down. It never kills the process.
 
-## Who it's for
-
-- People who like a bit of company while they work.
-- People who want something small and friendly, not another giant chat window.
-- People who secretly miss Clippy and are finally ready to admit it.
-
 ## How to install
 
 You need Windows, an internet connection, and PowerShell 7.6 or newer. The app declares the 7.6 requirement itself (`#requires -Version 7.6` in `src/Slop.ps1`); the packaged setup will try to install it with `winget` if it's missing. If `winget` is unavailable, or an older PowerShell 7 is already installed, install 7.6+ manually (`winget install Microsoft.PowerShell`, or the MSI from the PowerShell releases page) and re-run setup. The git bootstrap never installs PowerShell for you.
@@ -61,6 +55,12 @@ To skip the folder picker and add a desktop shortcut, pass parameters to the sam
 No GPU required. The app prefers the bundled CUDA runtime when an NVIDIA GPU is present and falls back to the CPU build otherwise.
 
 Uninstall later from Apps & Features. `data\config.json`, `data\persona.md` and `data\personas.json` are left behind on purpose, so a reinstall keeps your buddy's name and personality.
+
+## Who it's for
+
+- People who like a bit of company while they work.
+- People who want something small and friendly, not another giant chat window.
+- People who secretly miss Clippy and are finally ready to admit it.
 
 ## Stack
 
