@@ -19,13 +19,13 @@ function New-SlopFallbackOnboardingResult {
 function Show-SlopOnboarding {
     param(
         [Parameter(Mandatory)][hashtable]$Config,
-        [ValidateRange(1,4)][int]$StartScreen = 1
+        [ValidateRange(1,7)][int]$StartScreen = 1
     )
 
     $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Sloppy setup" Width="520" Height="360"
+        Title="Sloppy setup" Width="600" Height="470"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
   <Window.Resources>
@@ -134,36 +134,76 @@ function Show-SlopOnboarding {
                  Margin="2,0,0,10" Text="1 of 4 · What should I call you?"/>
       <Grid Grid.Row="1">
         <StackPanel x:Name="Screen1" VerticalAlignment="Center">
-          <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
-                     Text="Pick a name for your companion. You can change it later."/>
-          <TextBox x:Name="NameBox" Height="32" FontSize="13" MaxLength="40"
-                   Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                   Padding="7,4" VerticalContentAlignment="Center"/>
-          <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,14,0,8"
-                     Text="What should I call you? (optional)"/>
-          <TextBox x:Name="OwnerBox" Height="32" FontSize="13" MaxLength="40"
-                   Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                   Padding="7,4" VerticalContentAlignment="Center"/>
+          <Image x:Name="WelcomeArt" Width="96" Height="96" Margin="0,0,0,10" Opacity="0.92"
+                 RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Foreground="#EAEAEA" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
+                     Text="Hello there, my new friend."/>
+          <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"
+                     Text="Thank you for making me a home here. I am super excited to hang out with you. But first - tell me about yourself, so I can be properly useful: who are you?"/>
         </StackPanel>
-        <StackPanel x:Name="Screen2" Visibility="Collapsed" VerticalAlignment="Center"
-                    HorizontalAlignment="Center">
-          <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,12"
-                     HorizontalAlignment="Center" Text="Choose your colour."/>
-          <WrapPanel x:Name="SwatchStrip" Width="300" HorizontalAlignment="Center"/>
-          <Ellipse x:Name="PreviewPea" Width="26" Height="26" Margin="0,20,0,0"
-                   HorizontalAlignment="Center" Fill="#6366F1"/>
-        </StackPanel>
-        <StackPanel x:Name="Screen3" Visibility="Collapsed">
-          <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6"
-                     Text="Pick a voice, then add any instructions you want kept."/>
-          <StackPanel x:Name="PresetList"/>
-          <TextBlock x:Name="SampleLine" Foreground="#D6D6E0" FontSize="11" FontStyle="Italic"
-                     TextWrapping="Wrap" MinHeight="34" Margin="10,6,0,8"/>
-          <TextBox x:Name="CustomBox" Height="66" FontSize="11" AcceptsReturn="True"
-                   TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                   Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                   Padding="7,5" ToolTip="Anything else I should remember?"/>
-        </StackPanel>
+        <ScrollViewer x:Name="Screen2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="0,0,8,0">
+            <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="A few things about you - share only what you like. It stays on this PC."/>
+            <TextBlock Text="What should I call you?" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
+            <TextBox x:Name="ProfileNameBox" Height="30" FontSize="12" MaxLength="40"
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
+                     Padding="7,4" VerticalContentAlignment="Center"/>
+            <TextBlock Text="How do you describe yourself?" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
+            <ComboBox x:Name="ProfileGenderCombo" Style="{StaticResource SlopCombo}" Height="27" FontSize="11" Margin="0,0,0,4"/>
+            <TextBlock Text="Pronouns" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
+            <TextBox x:Name="ProfilePronounsBox" Height="27" FontSize="11" MaxLength="20"
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
+                     Padding="6,3" VerticalContentAlignment="Center"/>
+            <TextBlock Text="A little about you (optional)" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
+            <TextBox x:Name="ProfileBioBox" Height="54" FontSize="11" MaxLength="500" AcceptsReturn="True"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF" Padding="6,4"/>
+            <TextBlock Text="What do you do?" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
+            <TextBox x:Name="ProfileOccupationBox" Height="27" FontSize="11" MaxLength="80"
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
+                     Padding="6,3" VerticalContentAlignment="Center"/>
+            <TextBlock Text="Time zone" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
+            <TextBox x:Name="ProfileTimezoneBox" Height="27" FontSize="11" MaxLength="64"
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
+                     Padding="6,3" VerticalContentAlignment="Center"/>
+            <TextBlock Text="Languages" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
+            <TextBox x:Name="ProfileLanguagesBox" Height="27" FontSize="11" MaxLength="120"
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
+                     Padding="6,3" VerticalContentAlignment="Center"/>
+            <TextBlock Text="Interests" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
+            <TextBox x:Name="ProfileInterestsBox" Height="27" FontSize="11" MaxLength="120"
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
+                     Padding="6,3" VerticalContentAlignment="Center"/>
+            <TextBlock Text="Anything else I should remember?" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
+            <TextBox x:Name="ProfileNotesBox" Height="27" FontSize="11" MaxLength="300"
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
+                     Padding="6,3" VerticalContentAlignment="Center"/>
+          </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="Screen3" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="0,0,8,0">
+            <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="Now me. What should I be called, how should I sound, and what should I look like?"/>
+            <TextBlock Text="My name" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
+            <TextBox x:Name="NameBox" Height="30" FontSize="12" MaxLength="40"
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
+                     Padding="7,4" VerticalContentAlignment="Center"/>
+            <TextBlock Text="My voice" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
+            <StackPanel x:Name="PresetList"/>
+            <TextBlock x:Name="SampleLine" Foreground="#D6D6E0" FontSize="11" FontStyle="Italic"
+                       TextWrapping="Wrap" MinHeight="34" Margin="10,6,0,8"/>
+            <TextBlock Text="Anything you want to add to my personality?" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
+            <TextBox x:Name="CustomBox" Height="56" FontSize="11" AcceptsReturn="True"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
+                     Padding="7,5" ToolTip="Anything else I should remember?"/>
+            <TextBlock Text="My colour" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
+            <WrapPanel x:Name="SwatchStrip" HorizontalAlignment="Left"/>
+            <Ellipse x:Name="PreviewPea" Width="26" Height="26" Margin="0,10,0,0"
+                     HorizontalAlignment="Left" Fill="#6366F1"/>
+          </StackPanel>
+        </ScrollViewer>
         <ScrollViewer x:Name="Screen4" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="0,0,8,0">
             <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
@@ -214,13 +254,32 @@ function Show-SlopOnboarding {
                 </StackPanel>
               </StackPanel>
             </Expander>
-            <TextBlock Text="Voice input" Foreground="#93A4BD" FontSize="11" FontWeight="SemiBold" Margin="0,8,0,4"/>
+          </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="Screen5" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="0,0,8,0">
+            <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="How should I listen? Voice input is transcribed on this PC and off by default. You can pick my spoken voice later in Settings."/>
             <CheckBox x:Name="VoiceEnabledCheck" Foreground="#B8B8C0" FontSize="11" Margin="0,2,0,4"
                       Content="Enable voice input (local transcription, off by default)"/>
             <ComboBox x:Name="VoiceLanguageCombo" Style="{StaticResource SlopCombo}" Height="26" FontSize="11" Width="120"
                       HorizontalAlignment="Left" ToolTip="Whisper language"/>
             <TextBlock x:Name="VoiceReadyText" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap"
                        Margin="0,5,0,0" Text="Whisper readiness: checking"/>
+          </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="Screen6" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="0,0,8,0">
+            <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="What may I touch? Everything starts off - switch on only what you want me to reach."/>
+            <StackPanel x:Name="AbilitiesList"/>
+          </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="Screen7" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="0,0,8,0">
+            <TextBlock Text="That is me. Here is the fast tour." Foreground="#EAEAEA" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <TextBlock x:Name="TutorialText" Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap"
+                       Text="Talk to me in ordinary words - I answer, and I use real tools when a question is about your machine.&#10;The mic transcribes locally; Send, Stop and Hush sit beside the box.&#10;The menu button in the chat opens my deck: Settings, Customize, Privacy, Tools, Control, Exit.&#10;In Customize you can make your own voice personas; in Settings you pick my spoken voice.&#10;I remember: say /remember &lt;something&gt; and I keep it in long-term memory.&#10;&quot;Sloppy, shutdown&quot; (then yes) leaves cleanly."/>
           </StackPanel>
         </ScrollViewer>
       </Grid>
@@ -255,7 +314,17 @@ function Show-SlopOnboarding {
     $script:SelectedPreset = if ($Config.personality) { [string]$Config.personality } else { 'calm' }
 
     $NameBox = $dlg.FindName('NameBox')
-    $OwnerBox = $dlg.FindName('OwnerBox')
+    $WelcomeArt = $dlg.FindName('WelcomeArt')
+    $ProfileNameBox = $dlg.FindName('ProfileNameBox')
+    $ProfileGenderCombo = $dlg.FindName('ProfileGenderCombo')
+    $ProfilePronounsBox = $dlg.FindName('ProfilePronounsBox')
+    $ProfileBioBox = $dlg.FindName('ProfileBioBox')
+    $ProfileOccupationBox = $dlg.FindName('ProfileOccupationBox')
+    $ProfileTimezoneBox = $dlg.FindName('ProfileTimezoneBox')
+    $ProfileLanguagesBox = $dlg.FindName('ProfileLanguagesBox')
+    $ProfileInterestsBox = $dlg.FindName('ProfileInterestsBox')
+    $ProfileNotesBox = $dlg.FindName('ProfileNotesBox')
+    $AbilitiesList = $dlg.FindName('AbilitiesList')
     $SwatchStrip = $dlg.FindName('SwatchStrip')
     # Event handlers cannot close over function locals, so the two live-preview
     # controls are published to script scope before any handler is registered.
@@ -287,7 +356,50 @@ function Show-SlopOnboarding {
 
     $defaults = New-SlopDefaultConfig
     $NameBox.Text = if ($Config.name) { [string]$Config.name } else { [string]$defaults.name }
-    $OwnerBox.Text = if ($Config.ownerName) { [string]$Config.ownerName } else { [string]$defaults.ownerName }
+    $userProfile = Read-SlopProfile
+    $ProfileNameBox.Text = [string]$userProfile.displayName
+    foreach ($gender in @('man', 'woman', 'diverse', 'prefer-not-to-say')) { $ProfileGenderCombo.Items.Add($gender) | Out-Null }
+    $ProfileGenderCombo.SelectedItem = if ($userProfile.gender) { [string]$userProfile.gender } else { 'prefer-not-to-say' }
+    $ProfilePronounsBox.Text = [string]$userProfile.pronouns
+    $ProfileBioBox.Text = [string]$userProfile.bio
+    $ProfileOccupationBox.Text = [string]$userProfile.occupation
+    $ProfileTimezoneBox.Text = if ($userProfile.timezone) { [string]$userProfile.timezone } else { [TimeZoneInfo]::Local.Id }
+    $ProfileLanguagesBox.Text = [string]$userProfile.languages
+    $ProfileInterestsBox.Text = [string]$userProfile.interests
+    $ProfileNotesBox.Text = [string]$userProfile.notes
+    # A handler cannot close over a local, so the pronouns field is published.
+    $script:ProfilePronounsBox = $ProfilePronounsBox
+    $ProfileGenderCombo.Add_SelectionChanged({
+        param($s, $e)
+        $pronouns = switch ([string]$s.SelectedItem) { 'man' { 'he/him' } 'woman' { 'she/her' } 'diverse' { 'they/them' } default { '' } }
+        if ($pronouns -and $script:ProfilePronounsBox) { $script:ProfilePronounsBox.Text = $pronouns }
+    })
+    $artPath = Join-Path (Get-SlopAppRoot) 'assets\sloppy.png'
+    if (Test-Path -LiteralPath $artPath) {
+        $WelcomeArt.Source = [System.Windows.Media.Imaging.BitmapImage]::new([Uri]$artPath)
+    } else {
+        $WelcomeArt.Visibility = 'Collapsed'
+    }
+    $abilityLabels = @{
+        workspaceFiles  = 'Read files in my workspace'
+        webAccess       = 'Browse the web'
+        shellCommands   = 'Run shell commands'
+        skillsPlugins   = 'Use skills and plugins'
+        subagentsTasks  = 'Start subagents and tasks'
+        externalFolders = 'Read folders outside my workspace'
+        systemTools     = 'Check system info (time, CPU, battery, ports)'
+    }
+    $savedToggles = if ($Config.capabilityToggles) { $Config.capabilityToggles } else { @{} }
+    foreach ($key in ((Get-SlopCapabilityToggleMap).Keys | Sort-Object)) {
+        $toggleBox = New-Object System.Windows.Controls.CheckBox
+        $toggleBox.Content = if ($abilityLabels.ContainsKey($key)) { $abilityLabels[$key] } else { $key }
+        $toggleBox.Tag = $key
+        $toggleBox.Foreground = [System.Windows.Media.Brushes]::White
+        $toggleBox.FontSize = 11
+        $toggleBox.Margin = [System.Windows.Thickness]::new(10, 2, 0, 2)
+        $toggleBox.IsChecked = [bool]$savedToggles[$key]
+        $AbilitiesList.Children.Add($toggleBox) | Out-Null
+    }
     $CustomBox.Text = Read-SlopUserPersona
     $EndpointBox.Text = if ($Config.endpointUrl) { [string]$Config.endpointUrl } else { [string]$defaults.endpointUrl }
     $ModelBox.Text = if ($Config.modelName) { [string]$Config.modelName } elseif ($Config.model) { [string]$Config.model } else { [string]$defaults.modelName }
@@ -302,23 +414,26 @@ function Show-SlopOnboarding {
     $VoiceReadyText.Text = 'Whisper readiness: ' + (Get-SlopVoiceReadinessText -Config $Config)
 
     $titles = @(
-        '1 of 4 · What should I call you?',
-        '2 of 4 · Pick your colour',
-        '3 of 4 · Choose your voice',
-        '4 of 4 · Where do answers come from?'
+        '1 of 7 - Hello there',
+        '2 of 7 - Who are you?',
+        '3 of 7 - Who am I?',
+        '4 of 7 - Where do answers come from?',
+        '5 of 7 - How should I listen?',
+        '6 of 7 - What may I touch?',
+        '7 of 7 - Getting started'
     )
 
     function Set-SlopWizardScreen {
         param([int]$Number)
         $script:SlopOnboardingScreen = $Number
-        for ($i = 1; $i -le 4; $i++) {
+        for ($i = 1; $i -le 7; $i++) {
             $screen = $dlg.FindName("Screen$i")
             if ($screen) { $screen.Visibility = if ($i -eq $Number) { 'Visible' } else { 'Collapsed' } }
         }
         $StepTitle.Text = $titles[$Number - 1]
         $ErrorText.Text = ''
         $BackBtn.IsEnabled = ($Number -gt 1)
-        $NextBtn.Content = if ($Number -eq 4) { 'Finish' } else { 'Next' }
+        $NextBtn.Content = if ($Number -eq 7) { 'Start chatting' } else { 'Next' }
     }
 
     foreach ($entry in (Get-SlopIdentityColors).GetEnumerator() | Sort-Object Key) {
@@ -394,7 +509,23 @@ function Show-SlopOnboarding {
     function Get-SlopWizardConfig {
         $result = @{} + (New-SlopDefaultConfig)
         $result.name = $NameBox.Text.Trim()
-        $result.ownerName = $OwnerBox.Text.Trim()
+        $result.ownerName = $ProfileNameBox.Text.Trim()
+        $result.profile = @{
+            displayName = $ProfileNameBox.Text.Trim()
+            gender      = [string]$ProfileGenderCombo.SelectedItem
+            pronouns    = $ProfilePronounsBox.Text.Trim()
+            bio         = $ProfileBioBox.Text.Trim()
+            occupation  = $ProfileOccupationBox.Text.Trim()
+            timezone    = $ProfileTimezoneBox.Text.Trim()
+            languages   = $ProfileLanguagesBox.Text.Trim()
+            interests   = $ProfileInterestsBox.Text.Trim()
+            notes       = $ProfileNotesBox.Text.Trim()
+        }
+        $toggles = @{}
+        foreach ($toggleBox in @($AbilitiesList.Children)) {
+            if ($toggleBox -is [System.Windows.Controls.CheckBox]) { $toggles[[string]$toggleBox.Tag] = [bool]$toggleBox.IsChecked }
+        }
+        $result.capabilityToggles = $toggles
         $result.color = $script:SelectedColor
         $result.personality = $script:SelectedPreset
         $result.autostart = [bool]$Config.autostart
@@ -432,10 +563,16 @@ function Show-SlopOnboarding {
 
     function Test-SlopWizardStep {
         param([int]$Number)
-        if ($Number -eq 1) {
+        if ($Number -eq 2) {
+            $name = $ProfileNameBox.Text.Trim()
+            if ([string]::IsNullOrWhiteSpace($name) -or $name.Length -gt 40) {
+                return 'Tell me what to call you (1-40 characters).'
+            }
+        }
+        if ($Number -eq 3) {
             $name = $NameBox.Text.Trim()
             if ([string]::IsNullOrWhiteSpace($name) -or $name.Length -gt 40) {
-                return 'Give your companion a name between 1 and 40 characters.'
+                return 'Give me a name between 1 and 40 characters.'
             }
         }
         if ($Number -eq 4) {
@@ -457,7 +594,7 @@ function Show-SlopOnboarding {
         if ($Delta -gt 0) {
             $problem = Test-SlopWizardStep -Number $script:SlopOnboardingScreen
             if ($problem) { $ErrorText.Text = $problem; return }
-            if ($script:SlopOnboardingScreen -eq 4) {
+            if ($script:SlopOnboardingScreen -eq 7) {
                 $script:SlopOnboardingResult = Get-SlopWizardConfig
                 $dlg.DialogResult = $true
                 return

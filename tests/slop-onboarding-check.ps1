@@ -152,4 +152,38 @@ Describe 'Slop.Onboarding' {
         $src | Should -Match '\$preset\.Tagline'
         $src | Should -Not -Match 'foreach \(\$preset in Get-SlopPersonalities\) \{ \$ProfileCombo\.Items\.Add'
     }
+
+    It 'walks the conversation phases in order' {
+        $src = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw
+        $order = @('x:Name="Screen1"', 'x:Name="Screen2"', 'x:Name="ProfileNameBox"', 'x:Name="Screen3"', 'x:Name="NameBox"',
+                   'x:Name="Screen4"', 'x:Name="BrainBuiltIn"', 'x:Name="Screen5"', 'x:Name="VoiceEnabledCheck"',
+                   'x:Name="Screen6"', 'x:Name="AbilitiesList"', 'x:Name="Screen7"', 'x:Name="TutorialText"')
+        $last = -1
+        foreach ($needle in $order) {
+            $i = $src.IndexOf($needle)
+            $i | Should -BeGreaterThan $last -Because "$needle comes after the previous phase"
+            $last = $i
+        }
+    }
+    It 'requires a profile name on the you step' {
+        $src = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw
+        $src | Should -Match 'Number -eq 2[\s\S]{0,400}ProfileNameBox'
+    }
+    It 'saves the profile and the config together on finish' {
+        $shell = Get-Content (Join-Path $PSScriptRoot '../src/Slop.ps1') -Raw
+        $save = [regex]::Match($shell, 'function Save-SlopOnboardingResult[\s\S]{0,1600}(?=\r?\nfunction )').Value
+        $save | Should -Match 'Write-SlopProfile'
+        $save | Should -Match 'Write-SlopConfig'
+        $save | Should -Match 'Sync-SlopRuntimeIdentity'
+    }
+    It 'offers the abilities with plain labels' {
+        $src = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw
+        $src | Should -Match 'Get-SlopCapabilityToggleMap'
+        $src | Should -Match 'Read files in my workspace'
+    }
+    It 'welcomes with art and ends with the tutorial' {
+        $src = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw
+        $src | Should -Match 'x:Name="WelcomeArt"'
+        $src | Should -Match 'Start chatting'
+    }
 }

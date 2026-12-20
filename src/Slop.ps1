@@ -3,7 +3,21 @@
 # Launch: pwsh -STA -NoProfile -File src/Slop.ps1
 $ErrorActionPreference = 'Stop'
 
-Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Windows.Forms
+try {
+    Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Windows.Forms
+}
+catch {
+    # Launched from a shortcut the console is hidden: a missing .NET Desktop
+    # Runtime must still be visible. WScript.Shell is COM, so the message works
+    # without WPF or WinForms.
+    $dotnetMajor = [Environment]::Version.Major
+    $bootMessage = "Sloppy needs the .NET Desktop Runtime (WPF) to draw its window.`n`n" +
+        "Install it, then try again:`n  winget install Microsoft.DotNet.DesktopRuntime.$dotnetMajor`n`n" +
+        "Or install PowerShell 7.6+ from https://aka.ms/powershell"
+    try { (New-Object -ComObject WScript.Shell).Popup($bootMessage, 0, 'Sloppy', 16) | Out-Null }
+    catch { Write-Error $bootMessage }
+    exit 1
+}
 . (Join-Path $PSScriptRoot 'Slop.Motion.ps1')
 . (Join-Path $PSScriptRoot 'Slop.States.ps1')
 Initialize-SlopPerformanceStates -Durations $script:SlopTrickDurations -OrbPhases $script:SlopTrickOrbPhases
@@ -2703,6 +2717,9 @@ function Start-Stream {
                 . $Plan.LocalModelModule
                 $start = Start-SlopLocalModel -Paths $Plan.LocalModelPaths -ContextSize ([int]$Plan.LocalModelContextSize)
                 if (-not $start.Ok) { $Queue.Enqueue("__ERR__$($start.Reason)"); return }
+                # A GPU-runtime failure that fell back to the CPU build is not
+                # silent: tell the user before handing the process over.
+                if ($start.Note) { $Queue.Enqueue("__SLOPNOTE__$($start.Note)") }
                 # Hand the owned process back to the UI thread for clean shutdown.
                 $Queue.Enqueue("__SLOPMODEL__$($start.Process.Id)")
             }
@@ -2737,6 +2754,10 @@ function Start-Stream {
                 $script:RequestState.Phase -in @('completed', 'finalized')) { return }
             # Bridge markers must be intercepted before Resolve-SlopStreamToken,
             # which would otherwise treat them as plain assistant text.
+            if ($tok.StartsWith('__SLOPNOTE__')) {
+                Add-Bubble -Text $tok.Substring(12) -IsUser $false
+                continue
+            }
             if ($tok.StartsWith('__SLOPMODEL__')) {
                 $pidText = $tok.Substring(13)
                 $modelProc = Get-Process -Id ([int]$pidText) -ErrorAction SilentlyContinue
@@ -3057,6 +3078,22 @@ $script:SlopSendAction = {
     }
     if ($text -imatch '^/feels?\b') {
         Add-Bubble -Text ("Unknown feel state '$text'. Try /feels for the list.") -IsUser $false
+        return
+    }
+    # /remember <text>: the app owns the memory write, so it works in both
+    # tiers even when the brain has no write tools.
+    if ($text -imatch '^\s*/remember\b') {
+        $remember = Resolve-SlopRememberCommand -Text $text
+        if (-not $remember.Ok) {
+            Add-Bubble -Text $remember.Reason -IsUser $false
+            return
+        }
+        try {
+            Add-SlopMemoryEntry -MemoryRoot (Get-SlopToolMemoryRoot) -Text $remember.Text | Out-Null
+            Add-Bubble -Text 'Noted - I will remember that.' -IsUser $false
+        } catch {
+            Add-Bubble -Text "I could not save that memory: $($_.Exception.Message)" -IsUser $false
+        }
         return
     }
     # Static quick replies: only facts that cannot change with the user or the
@@ -3432,6 +3469,13 @@ function Save-SlopOnboardingResult {
     }
     $check = Test-SlopConfig -Config $cfg
     if (-not $check.Ok) { throw "refusing to save onboarding: $($check.Errors -join '; ')" }
+    $profile = $null
+    if ($Result.ContainsKey('profile') -and $Result['profile']) {
+        $profile = $Result['profile']
+        $profileCheck = Test-SlopProfile -Profile $profile
+        if (-not $profileCheck.Ok) { throw "refusing to save onboarding: $($profileCheck.Errors -join '; ')" }
+    }
+    if ($profile) { Write-SlopProfile -Profile $profile }
     Write-SlopConfig -Config $cfg
     Write-SlopPersona -Text ([string]$Result.personaText)
     Sync-SlopRuntimeIdentity
