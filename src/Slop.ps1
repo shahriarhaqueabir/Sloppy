@@ -3008,6 +3008,37 @@ $script:SlopSendAction = {
         Add-Bubble -Text "*debug signal: $debugKind*" -IsUser $false
         return
     }
+    # /color <swatch> changes the identity accent live and persists it, the same
+    # path the Customize card saves through. /colors (or bare /color) lists.
+    if ($text -imatch '^/colors?\b') {
+        $swatch = ''
+        if ($text -imatch '^/color\s+(\S+)\s*$') { $swatch = $Matches[1].ToLowerInvariant() }
+        $swatches = @((Get-SlopIdentityColors).Keys | Sort-Object)
+        if (-not $swatch) {
+            Add-Bubble -Text ('Identity colours: ' + ($swatches -join ', ') + '. Use /color <name>.') -IsUser $false
+            return
+        }
+        if ($swatches -notcontains $swatch) {
+            Add-Bubble -Text ("Unknown colour '$swatch'. Try: " + ($swatches -join ', ')) -IsUser $false
+            return
+        }
+        $cfgNow = $script:SlopConfigResult.Config
+        $nextCfg = Set-SlopConfigIdentity -Config $cfgNow -Name ([string]$cfgNow.name) -Color $swatch -Personality ([string]$cfgNow.personality)
+        if (-not $nextCfg.Ok) {
+            Add-Bubble -Text ('Could not change colour: ' + ($nextCfg.Errors -join '; ')) -IsUser $false
+            return
+        }
+        try { Write-SlopConfig -Config $nextCfg.Config }
+        catch {
+            Add-Bubble -Text "Could not save the colour: $($_.Exception.Message)" -IsUser $false
+            return
+        }
+        $script:SlopConfigResult.Config = $nextCfg.Config
+        Sync-SlopRuntimeIdentity
+        Update-SlopIdentityFromConfig
+        Add-Bubble -Text "*colour: $swatch*" -IsUser $false
+        return
+    }
     if ($text -imatch '^/(help|control)\s*$') {
         $scope = $Matches[1].ToLowerInvariant()
         Add-Bubble -Text (Get-SlopCommandCatalogText -Scope $scope) -IsUser $false

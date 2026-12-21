@@ -12,10 +12,14 @@
 #   pwsh -NoProfile -File tools\showcase.ps1 -Loop           # repeat forever
 #   pwsh -NoProfile -File tools\showcase.ps1 -Speed 1.5      # faster holds
 #   pwsh -NoProfile -File tools\showcase.ps1 -CaptureDir assets\showcase
+#   pwsh -NoProfile -File tools\showcase.ps1 -Set reel      # 60 s marketing reel (loops)
+#   pwsh -NoProfile -File tools\showcase.ps1 -Set reel -Once
 #   pwsh -NoProfile -File tools\showcase.ps1 -List           # print the cue sheet
 #   pwsh -NoProfile -File tools\showcase.ps1 -NoStart        # reuse a running app
 param(
     [string]$Scene = '',
+    [ValidateSet('full','reel')][string]$Set = 'full',
+    [switch]$Once,
     [switch]$Loop,
     [switch]$Manual,
     [double]$Speed = 1.0,
@@ -116,14 +120,49 @@ $scenes = @(
     @{ Name='feel-list';        Title='Feels: catalog';           Cmds=@('/feels');            Hold=4 }
 )
 
+# ---------------------------------------------------------------------------
+# The marketing reel: one continuous ~60 s story. Entries carry a Kind:
+#   start   place the pet in the lower-right corner, collapse the chat
+#   wander  just let the pet idle around
+#   open    open the chat window (commands need its input box)
+#   colors  send /color <name> for each swatch, one slice each
+#   chat    type a message, send it and wait for the reply
+#   close   collapse the chat window
+#   cmd     (default) fire the Cmds, then hold
+# ---------------------------------------------------------------------------
+$reel = @(
+    @{ Name='start';     Title='Pet to lower-right corner';  Kind='start';  Hold=0.6 }
+    @{ Name='wander';    Title='Wandering';                  Kind='wander'; Hold=5 }
+    @{ Name='open';      Title='Open chat';                  Kind='open';   Hold=1 }
+    @{ Name='colors';    Title='Colour cycle (4)';           Kind='colors'; Colors=@('ocean','lime','plum','ember'); Slice=1.25 }
+    @{ Name='hello';     Title='"hello Sloppy" + reply';     Kind='chat';   Text='hello Sloppy'; Hold=2 }
+    @{ Name='pop';       Title='Trick: pop';                 Cmds=@('/pop');       Hold=3.3 }
+    @{ Name='tornado';   Title='Trick: tornado';             Cmds=@('/tornado');   Hold=5.3 }
+    @{ Name='comet';     Title='Trick: comet';               Cmds=@('/comet');     Hold=5.3 }
+    @{ Name='flip';      Title='Trick: flip';                Cmds=@('/flip');      Hold=3.3 }
+    @{ Name='spin';      Title='Trick: spin';                Cmds=@('/spin');      Hold=3.3 }
+    @{ Name='startle';   Title='Trick: startle';             Cmds=@('/startle');   Hold=3.3 }
+    @{ Name='heartbeat'; Title='Trick: heartbeat';           Cmds=@('/heartbeat'); Hold=5.3 }
+    @{ Name='saturn';    Title='Trick: saturn';              Cmds=@('/saturn');    Hold=5.3 }
+    @{ Name='strobe';    Title='Trick: strobe';              Cmds=@('/strobe');    Hold=5.3 }
+    @{ Name='excited';   Title='Feel: excited';              Cmds=@('/feel excited'); Hold=3.3 }
+    @{ Name='close';     Title='Close chat';                 Kind='close';  Hold=1 }
+)
+
 if ($List) {
-    $scenes | ForEach-Object { '{0,-22} {1}' -f $_.Name, $_.Title }
+    if ($Set -eq 'reel') { $reel | ForEach-Object { '{0,-12} {1}' -f $_.Name, $_.Title } }
+    else { $scenes | ForEach-Object { '{0,-22} {1}' -f $_.Name, $_.Title } }
     return
 }
 
 if ($Scene) {
-    $scenes = @($scenes | Where-Object { $_.Name -eq $Scene })
-    if (-not $scenes.Count) { throw "Unknown scene '$Scene'. Run with -List." }
+    if ($Set -eq 'reel') {
+        $reel = @($reel | Where-Object { $_.Name -eq $Scene })
+        if (-not $reel.Count) { throw "Unknown reel scene '$Scene'. Run with -List." }
+    } else {
+        $scenes = @($scenes | Where-Object { $_.Name -eq $Scene })
+        if (-not $scenes.Count) { throw "Unknown scene '$Scene'. Run with -List." }
+    }
 }
 
 # ---------------------------------------------------------------------------
@@ -227,6 +266,127 @@ function Hold($seconds) {
     Start-Sleep -Milliseconds $ms
 }
 
+function Pause([double]$Seconds) {
+    Start-Sleep -Milliseconds ([int]($Seconds * 1000 / [Math]::Max(0.25, $Speed)))
+}
+
+# --- reel helpers ---------------------------------------------------------
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class _WINPOS {
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hgt, bool repaint);
+}
+'@ -ErrorAction SilentlyContinue
+
+function Get-PetRect($Pet) {
+    $r = New-Object '_WINPOS+RECT'
+    [void][_WINPOS]::GetWindowRect([IntPtr]$Pet.Current.NativeWindowHandle, [ref]$r)
+    @{ X = $r.Left; Y = $r.Top; W = ($r.Right - $r.Left); H = ($r.Bottom - $r.Top) }
+}
+
+function Move-PetWindow($Pet, [int]$X, [int]$Y) {
+    $cur = Get-PetRect $Pet
+    [void][_WINPOS]::MoveWindow([IntPtr]$Pet.Current.NativeWindowHandle, $X, $Y, $cur.W, $cur.H, $true)
+}
+
+function Set-PetCorner($Pet) {
+    # Lower-right corner of the primary work area, a small margin in.
+    $wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+    $cur = Get-PetRect $Pet
+    Move-PetWindow $Pet ($wa.Right - $cur.W - 24) ($wa.Bottom - $cur.H - 24)
+}
+
+function Close-Chat($Chat) {
+    # Ball view collapses the chat window (Exit would quit the app).
+    Invoke-Uia $Chat 'ViewBallButton'
+    Start-Sleep -Milliseconds 900
+}
+
+function Send-ChatAndWait($Chat, $Text, [double]$MaxWait = 180) {
+    Set-UiaValue $Chat 'InputBox' $Text
+    Start-Sleep -Milliseconds 150
+    Invoke-Uia $Chat 'SendBtn'
+    $sent = [DateTime]::UtcNow
+    $deadline = $sent.AddSeconds($MaxWait)
+    Start-Sleep -Milliseconds 800
+    while ([DateTime]::UtcNow -lt $deadline) {
+        $btn = Find-Uia $Chat 'SendBtn'
+        # Send is disabled (or collapsed) while a reply streams.
+        $busy = ($null -eq $btn) -or (-not $btn.Current.IsEnabled)
+        if (-not $busy -and ([DateTime]::UtcNow - $sent).TotalSeconds -gt 2.5) { return $true }
+        Start-Sleep -Milliseconds 250
+    }
+    return $false
+}
+
+function Invoke-ReelPass($Pet, $ChatRef) {
+    $index = 0
+    $originalRect = $null
+    foreach ($s in $reel) {
+        $index++
+        Write-Host ''
+        Write-Host ('▶  {0}/{1}  {2}' -f $index, $reel.Count, $s.Title) -ForegroundColor Cyan
+        $kind = if ($s.Kind) { [string]$s.Kind } else { 'cmd' }
+        switch ($kind) {
+            'start' {
+                if (-not $originalRect) { $originalRect = Get-PetRect $Pet }
+                if ($ChatRef.Value) {
+                    try { Close-Chat $ChatRef.Value } catch { }
+                    $ChatRef.Value = $null
+                }
+                Set-PetCorner $Pet
+                Pause $s.Hold
+            }
+            'wander' { Pause $s.Hold }
+            'open' {
+                if (-not $ChatRef.Value) {
+                    Expand-Chat $Pet
+                    Start-Sleep -Milliseconds 1200
+                    $ChatRef.Value = Get-ChatWindow ([int]$Pet.Current.ProcessId)
+                }
+                Pause $s.Hold
+            }
+            'colors' {
+                foreach ($c in $s.Colors) {
+                    if ($ChatRef.Value) {
+                        try { Send-Cmd $ChatRef.Value "/color $c" } catch { Write-Host "   ! $($_.Exception.Message)" -ForegroundColor Red }
+                    }
+                    Pause $s.Slice
+                }
+            }
+            'chat' {
+                if (-not $ChatRef.Value) {
+                    Expand-Chat $Pet
+                    Start-Sleep -Milliseconds 1200
+                    $ChatRef.Value = Get-ChatWindow ([int]$Pet.Current.ProcessId)
+                }
+                $done = Send-ChatAndWait $ChatRef.Value $s.Text
+                Write-Host ('   reply: ' + $(if ($done) { 'received' } else { 'timed out - moving on' })) -ForegroundColor $(if ($done) { 'Green' } else { 'Yellow' })
+                Pause $s.Hold
+            }
+            'close' {
+                if ($ChatRef.Value) {
+                    try { Close-Chat $ChatRef.Value } catch { }
+                    $ChatRef.Value = $null
+                }
+                Pause $s.Hold
+            }
+            default {
+                foreach ($cmd in $s.Cmds) {
+                    if ($ChatRef.Value) {
+                        try { Send-Cmd $ChatRef.Value $cmd } catch { Write-Host "   ! $($_.Exception.Message)" -ForegroundColor Red }
+                    }
+                    Start-Sleep -Milliseconds 200
+                }
+                Pause $s.Hold
+            }
+        }
+    }
+    return $originalRect
+}
+
 # ---------------------------------------------------------------------------
 # Start / reuse the app
 # ---------------------------------------------------------------------------
@@ -252,6 +412,33 @@ if (-not $NoStart) {
 }
 
 $pet = Get-AppWindow $procId
+
+if ($CaptureDir) {
+    if (-not (Test-Path $CaptureDir)) { New-Item -ItemType Directory -Path $CaptureDir -Force | Out-Null }
+}
+
+if ($Set -eq 'reel') {
+    $chatRef = [ref]$null
+    try { $chatRef.Value = Get-ChatWindow $procId } catch { $chatRef.Value = $null }
+    $originalRect = $null
+    $pass = 0
+    while ($true) {
+        $pass++
+        Write-Host ''
+        Write-Host ("=== reel pass $pass ===") -ForegroundColor Magenta
+        $rect = Invoke-ReelPass -Pet $pet -ChatRef $chatRef
+        if ($rect -and -not $originalRect) { $originalRect = $rect }
+        if ($Once) { break }
+    }
+    if ($originalRect) {
+        Move-PetWindow $pet $originalRect.X $originalRect.Y
+        Write-Host 'pet window restored.' -ForegroundColor DarkGray
+    }
+    Write-Host ''
+    Write-Host 'Reel complete.' -ForegroundColor Green
+    return
+}
+
 $chat = $null
 for ($try = 1; $try -le 3 -and -not $chat; $try++) {
     Expand-Chat $pet
@@ -261,10 +448,6 @@ for ($try = 1; $try -le 3 -and -not $chat; $try++) {
 if (-not $chat) { throw "Sloppy chat window not found (PID $procId)" }
 $root = $pet
 $chatRoot = $chat
-
-if ($CaptureDir) {
-    if (-not (Test-Path $CaptureDir)) { New-Item -ItemType Directory -Path $CaptureDir -Force | Out-Null }
-}
 
 $total = $scenes.Count
 $index = 0

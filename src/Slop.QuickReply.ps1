@@ -91,6 +91,9 @@ function Get-SlopCommandCatalogText {
         'Feelings:'
         "  /feel <state> plays one; /feels lists them all. States: $feels"
         ''
+        'Look:'
+        '  /color <name> changes my accent colour (it sticks); /colors lists them.'
+        ''
         'Memory:'
         '  /remember <thing> - I keep it in my long-term memory and bring it back in later chats.'
         '  I can also read my memory files when you ask me to.'
