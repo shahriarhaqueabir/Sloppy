@@ -488,6 +488,9 @@ Assert-True ($src -match '(?s)try \{\s*Add-Type -AssemblyName PresentationFramew
 Assert-True ($src -match 'Microsoft\.DotNet\.DesktopRuntime\.\$dotnetMajor') 'the boot message names the Desktop Runtime matching pwsh'
 Assert-True ($src -match '__SLOPNOTE__') 'a CPU fallback note is surfaced in chat'
 
+Assert-True ($src -match '\$e\.Exception\.ScriptStackTrace') 'dispatcher handler captures the script stack trace'
+Assert-True ($src -match 'Update-SlopDiagnosticLog[^\n]*\$stack') 'stack trace reaches the diagnostic log'
+
 Describe 'Slop shell / XAML static checks' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name

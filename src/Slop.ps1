@@ -283,7 +283,10 @@ $window.Dispatcher.Add_UnhandledException({
     # Keep the app alive on a stray UI exception, but leave a trace: a silent
     # swallow made a broken click handler indistinguishable from a dead click.
     $detail = if ($e.Exception.InnerException) { $e.Exception.InnerException.Message } else { $e.Exception.Message }
-    Update-SlopDiagnosticLog -Message ("{0}: {1}" -f $e.Exception.GetType().Name, $detail)
+    # A script stack trace names the failing handler and line; the CLR stack is
+    # the fallback when the exception came from outside PowerShell code.
+    $stack = if ($e.Exception.ScriptStackTrace) { $e.Exception.ScriptStackTrace } else { $e.Exception.StackTrace }
+    Update-SlopDiagnosticLog -Message ("{0}: {1} | at {2}" -f $e.Exception.GetType().Name, $detail, $stack)
     Write-Warning $detail
     $e.Handled = $true
 })
