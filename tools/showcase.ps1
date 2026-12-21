@@ -178,18 +178,32 @@ function Invoke-Uia($root, $id) {
 }
 
 function Expand-Chat($root) {
-    # Compact window is 550x500; clicking the pet body expands the chat panel.
-    $r = $root.Current.BoundingRectangle
-    $sx = $r.Width / 550.0; $sy = $r.Height / 500.0
-    $cx = [int]($r.X + 275 * $sx); $cy = [int]($r.Y + 250 * $sy)
-    [System.Windows.Forms.Cursor]::Position = [System.Drawing.Point]::new($cx, $cy)
-    Start-Sleep -Milliseconds 80
+    # Compact pet window: clicking the body expands/opens the chat window.
+    $h = [IntPtr]$root.Current.NativeWindowHandle
     Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class _FG { [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); }
+'@ -ErrorAction SilentlyContinue
+    for ($try = 1; $try -le 3; $try++) {
+        [_FG]::SetForegroundWindow($h) | Out-Null
+        Start-Sleep -Milliseconds 150
+        $r = $root.Current.BoundingRectangle
+        $sx = $r.Width / 550.0; $sy = $r.Height / 500.0
+        $cx = [int]($r.X + 275 * $sx); $cy = [int]($r.Y + 250 * $sy)
+        [System.Windows.Forms.Cursor]::Position = [System.Drawing.Point]::new($cx, $cy)
+        Start-Sleep -Milliseconds 80
+        Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
 public static class _SM { [DllImport("user32.dll")] public static extern void mouse_event(uint f,int x,int y,uint d,int e); }
 '@ -ErrorAction SilentlyContinue
-    [_SM]::mouse_event(2,0,0,0,0); Start-Sleep -Milliseconds 50
-    [_SM]::mouse_event(4,0,0,0,0); Start-Sleep -Milliseconds 700
+        [_SM]::mouse_event(2,0,0,0,0); Start-Sleep -Milliseconds 50
+        [_SM]::mouse_event(4,0,0,0,0)
+        Start-Sleep -Milliseconds 1200
+        $procId = [int]$root.Current.ProcessId
+        $found = $false
+        try { $chat = Get-ChatWindow $procId; $found = [bool]$chat } catch { $found = $false }
+        if ($found) { return }
+    }
 }
 
 function Grab($root) {
@@ -238,9 +252,13 @@ if (-not $NoStart) {
 }
 
 $pet = Get-AppWindow $procId
-Expand-Chat $pet
-Start-Sleep -Milliseconds 900
-$chat = Get-ChatWindow $procId
+$chat = $null
+for ($try = 1; $try -le 3 -and -not $chat; $try++) {
+    Expand-Chat $pet
+    Start-Sleep -Milliseconds 1200
+    try { $chat = Get-ChatWindow $procId } catch { $chat = $null }
+}
+if (-not $chat) { throw "Sloppy chat window not found (PID $procId)" }
 $root = $pet
 $chatRoot = $chat
 
