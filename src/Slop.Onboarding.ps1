@@ -16,14 +16,6 @@ function New-SlopFallbackOnboardingResult {
     return $result
 }
 
-function Set-SlopDialogResult {
-    # A click or a held Enter can arrive after the modal already closed;
-    # assigning DialogResult then throws. Only a visible dialog may resolve.
-    param($Dialog, [bool]$Value)
-    if ($null -eq $Dialog -or -not $Dialog.IsVisible) { return }
-    $Dialog.DialogResult = $Value
-}
-
 function Show-SlopOnboarding {
     param(
         [Parameter(Mandatory)][hashtable]$Config,

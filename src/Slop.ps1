@@ -54,6 +54,7 @@ Initialize-SlopPerformanceStates -Durations $script:SlopTrickDurations -OrbPhase
 . (Join-Path $PSScriptRoot 'Slop.Route.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Disclosure.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Surfaces.ps1')
+. (Join-Path $PSScriptRoot 'Slop.Dialogs.ps1')
 . (Join-Path $PSScriptRoot 'Slop.Shutdown.ps1')
 # Disclosure acceptance is per app lifetime; never persisted.
 $script:SlopDisclosureAccepted = $false

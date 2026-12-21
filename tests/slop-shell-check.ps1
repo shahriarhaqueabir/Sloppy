@@ -490,6 +490,11 @@ Assert-True ($src -match '__SLOPNOTE__') 'a CPU fallback note is surfaced in cha
 
 Assert-True ($src -match '\$e\.Exception\.ScriptStackTrace') 'dispatcher handler captures the script stack trace'
 Assert-True ($src -match 'Update-SlopDiagnosticLog[^\n]*\$stack') 'stack trace reaches the diagnostic log'
+Assert-True ($src -match 'Get-SlopInstalledVersion') 'about text shows the installed version'
+Assert-True ($src -match 'CheckUpdatesButton') 'update check button is wired'
+Assert-True ($src -match 'api\.github\.com/repos/shahriarhaqueabir/Sloppy/releases/latest') 'update check reads the latest release'
+Assert-True ($src -match 'OpenReleasesButton') 'releases button is wired'
+Assert-True ($src -match 'Resolve-SlopQuickReply -Text \$text') 'static quick replies run before the model'
 Assert-True ((Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw) -match 'Set-SlopWindowIcon') 'the onboarding dialog carries the app icon'
 Assert-True ($src -match 'Initialize-SlopTrayIcon[\s\S]{0,700}Update-SlopDiagnosticLog') 'a failed tray icon load is logged, not silent'
 Assert-True ($src -notmatch "PSScriptRoot 'assets") 'the icon path never probes src\assets'
@@ -501,9 +506,3 @@ Describe 'Slop shell / XAML static checks' {
         It $name $sb
     }
 }
-
-Assert-True ($src -match 'Get-SlopInstalledVersion') 'about text shows the installed version'
-Assert-True ($src -match 'CheckUpdatesButton') 'update check button is wired'
-Assert-True ($src -match 'api\.github\.com/repos/shahriarhaqueabir/Sloppy/releases/latest') 'update check reads the latest release'
-Assert-True ($src -match 'OpenReleasesButton') 'releases button is wired'
-Assert-True ($src -match 'Resolve-SlopQuickReply -Text \$text') 'static quick replies run before the model'

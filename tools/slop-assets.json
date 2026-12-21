@@ -1,7 +1,5 @@
 {
   "version": 1,
-  "release": "v0.4.1",
-  "baseUrl": "https://github.com/shahriarhaqueabir/Sloppy/releases/download/v0.4.1",
   "assets": [
     {
       "name": "gemma-4-E2B_q4_0-it.gguf",
