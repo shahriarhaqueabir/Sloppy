@@ -41,6 +41,14 @@ Describe 'Sloppy identity assets' {
         $core | Should -Match '(?i)report honestly'
     }
 
+    It 'draws a boundary against other agents operating rituals' {
+        $core = Get-Content -LiteralPath (Join-Path $script:root 'agent/SLOPPY.md') -Raw
+        $core | Should -Match '(?i)not yours'
+        $core | Should -Match '(?i)never claim to be another agent'
+        $core | Should -Match '(?i)safety'
+        $core | Should -Match '(?i)compaction'
+    }
+
     It 'gives every ability card one short purpose' {
         foreach ($rel in @($script:identityFiles | Where-Object { $_ -like 'agent/abilities/*.md' })) {
             $text = Get-Content -LiteralPath (Join-Path $script:root $rel) -Raw
