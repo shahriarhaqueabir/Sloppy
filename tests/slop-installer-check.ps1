@@ -226,4 +226,9 @@ Describe 'Slop installer contracts' {
                 Should -Be (Get-FileHash (Join-Path $root "site/assets/$asset")).Hash
         }
     }
+    It 'serves the whisper model from the official whisper.cpp repository' {
+        $manifest = Get-Content (Join-Path $root 'tools/slop-assets.json') -Raw | ConvertFrom-Json
+        ($manifest.assets | Where-Object name -eq 'ggml-small.bin').url |
+            Should -Match '^https://huggingface\.co/ggerganov/whisper\.cpp/'
+    }
 }

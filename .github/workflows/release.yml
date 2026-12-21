@@ -92,5 +92,4 @@ jobs:
         run: |
           gh release upload "$env:RELEASE_TAG" `
             artifacts/SloppySetup.exe `
-            runtime/whisper/models/ggml-small.bin `
             SHA256SUMS.txt --clobber
