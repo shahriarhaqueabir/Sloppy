@@ -836,6 +836,9 @@ function Get-SlopChatWindowXaml {
                           <TextBlock Text="What should I call you?" Style="{StaticResource SlopTextLabel}"/>
                           <TextBox x:Name="CustomizeProfileNameBox" Style="{StaticResource SlopInput}" MaxLength="40"
                                    Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your name"/>
+                          <TextBlock Text="How do you describe yourself?" Style="{StaticResource SlopTextLabel}"/>
+                          <ComboBox x:Name="CustomizeGenderCombo" Style="{StaticResource SlopRoundComboBox}" Width="180"
+                                    HorizontalAlignment="Left" Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="How you describe yourself"/>
                           <TextBlock Text="Pronouns" Style="{StaticResource SlopTextLabel}"/>
                           <TextBox x:Name="CustomizePronounsBox" Style="{StaticResource SlopInput}" MaxLength="20"
                                    Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your pronouns"/>

@@ -618,6 +618,7 @@ function Use-SlopChatControls {
     $script:CustomizeNameBox = $Target.FindName('CustomizeNameBox')
     $script:CustomizeColourCombo = $Target.FindName('CustomizeColourCombo')
     $script:CustomizeProfileNameBox = $Target.FindName('CustomizeProfileNameBox')
+    $script:CustomizeGenderCombo = $Target.FindName('CustomizeGenderCombo')
     $script:CustomizePronounsBox = $Target.FindName('CustomizePronounsBox')
     $script:CustomizeBioBox = $Target.FindName('CustomizeBioBox')
     $script:CustomizeOccupationBox = $Target.FindName('CustomizeOccupationBox')
@@ -689,6 +690,7 @@ function Restore-SlopMainChatControls {
     $script:CustomizeNameBox = $null
     $script:CustomizeColourCombo = $null
     $script:CustomizeProfileNameBox = $null
+    $script:CustomizeGenderCombo = $null
     $script:CustomizePronounsBox = $null
     $script:CustomizeBioBox = $null
     $script:CustomizeOccupationBox = $null
@@ -2217,6 +2219,9 @@ function Save-SlopCustomize {
     foreach ($pair in $profileFields) {
         if ($pair[0]) { $profile[$pair[1]] = ([string]$pair[0].Text).Trim() }
     }
+    if ($script:CustomizeGenderCombo -and -not [string]::IsNullOrWhiteSpace([string]$script:CustomizeGenderCombo.Text)) {
+        $profile.gender = [string]$script:CustomizeGenderCombo.Text
+    }
     $writeProfile = -not [string]::IsNullOrWhiteSpace([string]$profile.displayName)
     if ($writeProfile) {
         $profileCheck = Test-SlopProfile -Profile $profile
@@ -2369,6 +2374,9 @@ function Initialize-SlopDestinationPanels {
     Set-SlopComboItems -Combo $CustomizeColourCombo -Items @( (Get-SlopIdentityColors).Keys | Sort-Object ) -Selected ([string]$cfg.color)
     $CustomizeNameBox.Text = [string]$cfg.name
     $userProfile = Read-SlopProfile
+    if ($script:CustomizeGenderCombo) {
+        Set-SlopComboItems -Combo $script:CustomizeGenderCombo -Items @($script:SlopProfileGenders) -Selected ([string]$userProfile.gender)
+    }
     $profileFields = @(
         @($script:CustomizeProfileNameBox, 'displayName'), @($script:CustomizePronounsBox, 'pronouns'),
         @($script:CustomizeBioBox, 'bio'), @($script:CustomizeOccupationBox, 'occupation'),

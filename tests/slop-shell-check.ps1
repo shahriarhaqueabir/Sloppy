@@ -37,7 +37,7 @@ if ($m.Success) {
     foreach ($name in @(
         'SettingsStatusText','CustomizeStatusText','BrainStatusText','PrivacyStatusText',
         'CustomizeNameBox','CustomizeColourCombo','PersonaListBox','CustomizePersonaBox','CustomizeSaveButton',
-        'CustomizeProfileNameBox','CustomizePronounsBox','CustomizeBioBox','CustomizeOccupationBox',
+        'CustomizeProfileNameBox','CustomizeGenderCombo','CustomizePronounsBox','CustomizeBioBox','CustomizeOccupationBox',
         'CustomizeTimezoneBox','CustomizeLanguagesBox','CustomizeInterestsBox','CustomizeNotesBox',
         'BrainTypeCombo','BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo','BrainSaveButton'
     )) {
