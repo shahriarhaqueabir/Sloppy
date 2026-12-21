@@ -139,7 +139,7 @@ function Show-SlopOnboarding {
           <TextBlock Foreground="#EAEAEA" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
                      Text="Hello there, my new friend."/>
           <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"
-                     Text="Thank you for making me a home here. I am super excited to hang out with you. But first - tell me about yourself, so I can be properly useful: who are you?"/>
+                     Text="Thank you for making me a home here. I am so glad you are here, and I cannot wait to hang out with you. But first - tell me about yourself, so I can be properly useful: who are you?"/>
         </StackPanel>
         <ScrollViewer x:Name="Screen2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="0,0,8,0">
