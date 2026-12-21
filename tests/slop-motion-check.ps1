@@ -154,6 +154,46 @@ $clampState.ShadowScale.Target = 50.0
 Update-SlopMotionState -State $clampState -Dt (1.0 / 30.0)
 Assert-True ($clampState.Puff.Target -le 2.5) "runaway puff target is clamped (got $([Math]::Round($clampState.Puff.Target,2)))"
 Assert-True ($clampState.ShadowScale.Target -le 4.0) "runaway shadow target is clamped (got $([Math]::Round($clampState.ShadowScale.Target,2)))"
+for ($i = 0; $i -lt 180; $i++) { Update-SlopMotionState -State $clampState -Dt (1.0 / 120.0) }
+Assert-True ($clampState.Puff.Value -le 2.5) "puff value never overshoots the safety rail (got $([Math]::Round($clampState.Puff.Value,2)))"
+Assert-True ($clampState.ShadowScale.Value -le 4.0) "shadow value never overshoots the safety rail (got $([Math]::Round($clampState.ShadowScale.Value,2)))"
+
+# The error shake must survive the Lean spring's inertia: a 42 rad/s target
+# was filtered down to ~0.4 deg, which reads as nothing on screen.
+$shakeState = New-SlopMotionState
+$shakeState.NextHopIn = 1000.0
+Set-SlopMotionMood -State $shakeState -Mood 'error'
+$shakePeak = 0.0
+for ($i = 0; $i -lt 60; $i++) {
+    Update-SlopMotionState -State $shakeState -Dt (1.0 / 120.0)
+    $shakePeak = [Math]::Max($shakePeak, [Math]::Abs($shakeState.Lean.Value))
+}
+Assert-True ($shakePeak -gt 4.0) "error shake renders a visible swing (peak=$([Math]::Round($shakePeak,2)) deg)"
+Assert-True ($shakePeak -le 7.5) "error shake stays within the authored swing (peak=$([Math]::Round($shakePeak,2)) deg)"
+
+# Critical re-arm cadence must not depend on the step size: the app steps the
+# body at a fixed 1/120 s, other callers use coarser ticks.
+foreach ($stepDt in @((1.0 / 120.0), (1.0 / 30.0))) {
+    $critFast = New-SlopMotionState
+    $critFast.NextHopIn = 1000.0
+    Set-SlopSignalEvent -State $critFast -Id 'test:critical-fast' -Kind critical -Sticky
+    $fires = @(); $prev = 0.0; $elapsed = 0.0
+    $steps = [int][Math]::Ceiling(6.0 / $stepDt)
+    for ($i = 0; $i -lt $steps; $i++) {
+        Update-SlopMotionState -State $critFast -Dt $stepDt
+        $elapsed += $stepDt
+        $p = $critFast.MoodPulse.Value
+        # The spring decays inside the same step, so a coarse step lands below
+        # 0.9 on the re-arm frame: detect the rising edge instead of a peak.
+        if ($p -gt 0.5 -and $prev -lt 0.3) { $fires += $elapsed }
+        $prev = $p
+    }
+    Assert-True ($fires.Count -ge 3) "critical re-arms at dt=$([Math]::Round($stepDt,4)) (got $($fires.Count) in 6 s)"
+    if ($fires.Count -ge 2) {
+        $gap = $fires[1] - $fires[0]
+        Assert-True ([Math]::Abs($gap - 2.5) -lt 0.05) "critical re-arm gap is 2.5 s at dt=$([Math]::Round($stepDt,4)) (got $([Math]::Round($gap,3)))"
+    }
+}
 
 $heldStall = New-SlopMotionState
 $heldStall.NextHopIn = 1000.0

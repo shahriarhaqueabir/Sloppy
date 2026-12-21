@@ -45,10 +45,12 @@ $frozenB = @($face.Children | ForEach-Object { '{0:F4},{1:F4}' -f [System.Window
 Assert-True ($frozenA -eq $frozenB) 'frozen spiral holds positions constant across time'
 Assert-True ($face.Children.Count -eq 32) 'frozen pattern keeps 32 dots'
 
-# Spiral is rotationally distinct from ring.
-Update-SlopFaceLayer -Target $face -Time 1.0 -Speed 1.0 -Width 484 -Height 330 -Pattern 'ring'
+# Spiral is rotationally distinct from ring. Each pattern settles before it
+# is sampled: the blend starts from the dots' current positions, so an
+# unsettled sample would still show the previous formation.
+for ($tt = 9.1; $tt -le 11.0; $tt += 0.1) { Update-SlopFaceLayer -Target $face -Time $tt -Speed 1.0 -Width 484 -Height 330 -Pattern 'ring' }
 $ringA = @($face.Children | ForEach-Object { '{0:F4},{1:F4}' -f [System.Windows.Controls.Canvas]::GetLeft($_), [System.Windows.Controls.Canvas]::GetTop($_) }) -join '|'
-Update-SlopFaceLayer -Target $face -Time 1.0 -Speed 1.0 -Width 484 -Height 330 -Pattern 'spiral'
+for ($tt = 11.1; $tt -le 13.0; $tt += 0.1) { Update-SlopFaceLayer -Target $face -Time $tt -Speed 1.0 -Width 484 -Height 330 -Pattern 'spiral' }
 $spiralA = @($face.Children | ForEach-Object { '{0:F4},{1:F4}' -f [System.Windows.Controls.Canvas]::GetLeft($_), [System.Windows.Controls.Canvas]::GetTop($_) }) -join '|'
 Assert-True ($ringA -ne $spiralA) 'spiral pattern is distinct from ring'
 
@@ -292,6 +294,32 @@ Assert-True ($script:FaceTransition -ge 1.0) "fast blend completes within 1.0 s 
 Update-SlopFaceLayer -Target $face -Time 21.2 -Speed 1.0 -Width 96 -Height 96 -Pattern 'heart'
 Update-SlopFaceLayer -Target $face -Time 21.4 -Speed 1.0 -Width 96 -Height 96 -Pattern 'heart'
 Assert-True ($script:FaceTransition -lt 1.0) "formation blend is slower (got $([Math]::Round($script:FaceTransition,2)))"
+
+# A state whose orbs swap every second must finish its blend inside the slice:
+# the caller caps the blend to slice * 0.6 so an elaborate rosette blend no
+# longer restarts half-way through and never completes.
+Update-SlopFaceLayer -Target $face -Time 30.0 -Speed 1.0 -Width 96 -Height 96 -Pattern 'scattered'
+Update-SlopFaceLayer -Target $face -Time 30.1 -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-rose' -MaxBlendSeconds 0.6
+for ($tt = 30.2; $tt -le 30.9; $tt += 0.1) { Update-SlopFaceLayer -Target $face -Time $tt -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-rose' -MaxBlendSeconds 0.6 }
+Assert-True ($script:FaceTransition -ge 1.0) "capped blend completes within the orb slice (transition=$([Math]::Round($script:FaceTransition,2)))"
+
+# Interrupting a blend must continue from the dots' rendered positions, not
+# snap back to the previous pattern's target formation.
+Update-SlopFaceLayer -Target $face -Time 40.0 -Speed 1.0 -Width 96 -Height 96 -Pattern 'scattered'
+Update-SlopFaceLayer -Target $face -Time 40.1 -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-calm' -MaxBlendSeconds 0.6
+foreach ($k in 2..4) { Update-SlopFaceLayer -Target $face -Time (40.0 + 0.1 * $k) -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-calm' -MaxBlendSeconds 0.6 }
+$beforeX = @(0..31 | ForEach-Object { [System.Windows.Controls.Canvas]::GetLeft($face.Children[$_]) })
+$beforeY = @(0..31 | ForEach-Object { [System.Windows.Controls.Canvas]::GetTop($face.Children[$_]) })
+# A 1 ms tick into the new pattern: only the opening sliver of the blend may
+# show. Snapping to the old pattern's target formation would jump tens of px.
+Update-SlopFaceLayer -Target $face -Time 40.401 -Speed 1.0 -Width 96 -Height 96 -Pattern 'spiro-rose' -MaxBlendSeconds 0.6
+$maxJump = 0.0
+for ($i = 0; $i -lt 32; $i++) {
+    $dx = [System.Windows.Controls.Canvas]::GetLeft($face.Children[$i]) - $beforeX[$i]
+    $dy = [System.Windows.Controls.Canvas]::GetTop($face.Children[$i]) - $beforeY[$i]
+    $maxJump = [Math]::Max($maxJump, [Math]::Sqrt($dx * $dx + $dy * $dy))
+}
+Assert-True ($maxJump -lt 5.0) "interrupted blend continues from rendered positions (max jump=$([Math]::Round($maxJump,2)) px)"
 
 # smile must curve downward in the middle (a smile, not an arch)
 Update-SlopFaceLayer -Target $face -Time 1.0 -Speed 0.4 -Width 200 -Height 200 -Frozen $true -Pattern 'smile'

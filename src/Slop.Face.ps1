@@ -13,6 +13,10 @@ $script:FaceFromNx = @()
 $script:FaceFromNy = @()
 $script:FaceToNx = @()
 $script:FaceToNy = @()
+# Last rendered normalised positions. A pattern change interrupted mid-blend
+# restarts from here so the field never jumps to the old target formation.
+$script:FaceCurrentNx = @()
+$script:FaceCurrentNy = @()
 $script:FacePatternStartTime = 0.0
 $script:FaceDrawSeconds = 0.75
 $script:FaceBaseColors = $null
@@ -269,7 +273,7 @@ function Get-SlopIdleFacePattern {
 }
 
 function Get-SlopChatFacePattern {
-    # The expanded chat shares the idle repertoire exactly: one 5 s pattern at a
+    # The expanded chat shares the idle repertoire exactly: one 10 s pattern at a
     # time, no extra opening accent that would shift the sequence.
     param([double]$Seconds = 0.0)
     return Get-SlopIdleFacePattern -Seconds $Seconds
@@ -300,7 +304,8 @@ function Update-SlopFaceLayer {
         [bool]$Frozen = $false,
         [ValidateSet('scattered','ring','cluster','line','spiral','wave','orbit','pulse','double-ring','grid','cross','x','star','heart','figure8','vortex','random-walk','breath','zigzag','flower','helix','diamond','triangle','crescent','burst',
             'smile','spiro-calm','spiro-orbit','spiro-tight','spiro-draw','spiro-helix','spiro-rose','spiro-fade','spiro-shard','spiro-bloom','spiro-heavy','spiro-fever','spiro-contract','spiro-scan')][string]$Pattern = 'scattered',
-        [double]$Inset = 3.0
+        [double]$Inset = 3.0,
+        [double]$MaxBlendSeconds = 0.0
     )
     if (-not $script:FaceDots) { Initialize-SlopFaceDots }
     $phaseTime = if ($Frozen) { 0.0 } else { $Time }
@@ -309,10 +314,14 @@ function Update-SlopFaceLayer {
     $count = [double]$script:FaceDots.Count
     $scatter = [double](Get-SlopDesignToken -Name 'face.scatter')
 
-    # Transition tracking: blend between pattern states over ~0.7s.
+    # Transition tracking: blend between pattern states (1.0-1.6 s by profile,
+    # capped by the caller when a state's orbs swap inside their slice).
     $patternChanged = ($script:FaceLastPattern -ne $Pattern)
     if ($patternChanged) {
-        if ($script:FaceToNx.Count -eq $script:FaceDots.Count) {
+        if ($script:FaceCurrentNx.Count -eq $script:FaceDots.Count) {
+            $script:FaceFromNx = @($script:FaceCurrentNx)
+            $script:FaceFromNy = @($script:FaceCurrentNy)
+        } elseif ($script:FaceToNx.Count -eq $script:FaceDots.Count) {
             $script:FaceFromNx = @($script:FaceToNx)
             $script:FaceFromNy = @($script:FaceToNy)
         } else {
@@ -334,6 +343,7 @@ function Update-SlopFaceLayer {
         $script:FaceLastTime = $Time
         if ($script:FaceTransition -lt 1.0) {
             $blendSeconds = Get-SlopFaceTransitionSeconds -Style (Get-SlopFaceTransitionStyle -Pattern $Pattern)
+            if ($MaxBlendSeconds -gt 0.0) { $blendSeconds = [Math]::Min($blendSeconds, $MaxBlendSeconds) }
             $script:FaceTransition = [Math]::Min(1.0, $script:FaceTransition + $dt / $blendSeconds)
         }
         $tEase = 1.0 - [Math]::Pow(1.0 - $script:FaceTransition, 3)
@@ -440,6 +450,8 @@ function Update-SlopFaceLayer {
         $toNx[$i] = $nx; $toNy[$i] = $ny
     }
     $script:FaceToNx = $toNx; $script:FaceToNy = $toNy
+    $curNx = New-Object double[] $script:FaceDots.Count
+    $curNy = New-Object double[] $script:FaceDots.Count
 
     for ($i = 0; $i -lt $script:FaceDots.Count; $i++) {
         $el = $Target.Children[$i]
@@ -448,6 +460,7 @@ function Update-SlopFaceLayer {
             $nx = $script:FaceFromNx[$i] + ($nx - $script:FaceFromNx[$i]) * $tEase
             $ny = $script:FaceFromNy[$i] + ($ny - $script:FaceFromNy[$i]) * $tEase
         }
+        $curNx[$i] = $nx; $curNy[$i] = $ny
         $px = $Inset + $nx * $w
         $py = $Inset + $ny * $h
         [System.Windows.Controls.Canvas]::SetLeft($el, $px - $el.Width / 2)
@@ -464,4 +477,6 @@ function Update-SlopFaceLayer {
         if ($drawOn -and ((($i + 0.5) / $count) -gt $drawProgress)) { $dotOpacity = 0.0 }
         if ([Math]::Abs($el.Opacity - $dotOpacity) -gt 0.002) { $el.Opacity = $dotOpacity }
     }
+    $script:FaceCurrentNx = $curNx
+    $script:FaceCurrentNy = $curNy
 }

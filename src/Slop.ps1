@@ -1242,7 +1242,10 @@ function Apply-SlopMotion {
     # The gain multiplies a deviation from rest, so an authored 0 (the /pop
     # vanish) would land at a negative scale and mirror the shape instead of
     # hiding it. Floor the rendered scale at 0.
-    $sx = 1.0 / [Math]::Max(0.4, (Get-SlopBodyAmplitude -Value $m.Squash.Value -Rest 1.0))
+    # 0.3 is the floor: it caps the horizontal stretch at ~3.3x (the /pop burst
+    # reaches 0.35 and must still render), while a runaway squash can never
+    # divide by zero.
+    $sx = 1.0 / [Math]::Max(0.3, (Get-SlopBodyAmplitude -Value $m.Squash.Value -Rest 1.0))
     $sy = [Math]::Max(0.0, (Get-SlopBodyAmplitude -Value $m.Squash.Value -Rest 1.0) + (Get-SlopBodyAmplitude -Value $m.Wobble.Value))
     $angle = Get-SlopBodyAmplitude -Value $m.Lean.Value
     $puff = [Math]::Max(0.0, (Get-SlopBodyAmplitude -Value $m.Puff.Value -Rest 1.0))
@@ -1285,9 +1288,10 @@ function Apply-SlopMotion {
     # stack only selects a mood; it never transforms the content layer.
     # While fully collapsed the outline is invisible, so neither the C# physics
     # nor the WPF Geometry.Parse round trip needs to run.
-    $bodyClosed = $script:Membrane.IsClosed
+    # Sample after Move/Update so the gate below matches this frame's physics.
     $script:Membrane.Move([float]$window.Left, [float]$window.Top)
-    if (-not $bodyClosed) { $script:Membrane.Update([float]$Dt) }
+    if (-not $script:Membrane.IsClosed) { $script:Membrane.Update([float]$Dt) }
+    $bodyClosed = $script:Membrane.IsClosed
     $frameMood = [SlopFrame]::Idle
     if     ($m.Mood -eq 'thinking') { $frameMood = [SlopFrame]::Thinking }
     elseif ($m.Mood -eq 'success')  { $frameMood = [SlopFrame]::Happy }
@@ -3449,6 +3453,7 @@ $script:MotionAccumulator = 0.0
 $script:LastMotionTick = [DateTime]::UtcNow
 $script:IdleSeconds = 0.0
 $script:StateSeconds = 0.0
+$script:StateId = ''
 $script:AmbientHint = ''
 $script:PressureLevel = 0.0
 $script:Offline = $false
@@ -3648,7 +3653,7 @@ $script:MotionTimer.Add_Tick({
     $sig = Get-SlopSignal -State $script:Motion
     $nowTs = [DateTime]::UtcNow
     # Idle clock: a settled, untricked, override-free field advances the
-    # pattern sequence on wall time, so each pattern holds its full 5 s even
+    # pattern sequence on wall time, so each pattern holds its full 10 s even
     # while an ambient idle action plays. Only a non-idle signal, an override
     # or a trick restarts it.
     $idleMood = ($sig.Kind -in @('idle','chat-open')) -and ($nowTs -ge $script:FaceOverrideUntil) -and (-not $script:Motion.Trick) -and (-not $script:Motion.Feel)
@@ -3656,15 +3661,26 @@ $script:MotionTimer.Add_Tick({
     $script:StateSeconds += $dt
     $overrideActive = ($nowTs -lt $script:FaceOverrideUntil) -and ($sig.Kind -notin @('error','critical','approval'))
     $state = Resolve-SlopState -Signal $sig -ActiveTrick $(if ($script:Motion.Trick) { "trick:$($script:Motion.Trick)" } else { '' }) -AmbientHint $script:AmbientHint
-    $pattern = Get-SlopStateOrbPattern -State $state -Seconds $script:StateSeconds
+    # Each state owns its clock: entering a state restarts its fill, its orb
+    # slices and the one-shot attention fill instead of inheriting uptime.
+    if ($state.Id -ne $script:StateId) { $script:StateId = $state.Id; $script:StateSeconds = 0.0 }
+    $statePattern = Get-SlopStateOrbPattern -State $state -Seconds $script:StateSeconds
+    $pattern = $statePattern
     if ($null -eq $pattern) { $pattern = Get-SlopIdleFacePattern -Seconds $script:IdleSeconds }
+    $blendCap = 0.0
+    if ($null -ne $statePattern -and @($state.Orbs).Count -gt 1) {
+        # A sliced orb list swaps every SlopStateOrbSliceSeconds, so the blend
+        # must settle inside the slice instead of restarting half-way through.
+        $blendCap = $script:SlopStateOrbSliceSeconds * 0.6
+    }
     Update-SlopStateOverlay -State $state -Seconds $script:StateSeconds -Level $script:PressureLevel -ReducedMotion $script:ReducedMotion
     # A user-invoked trick or feel owns the orb story unless the agent is in an
     # error/approval state that must stay visible.
-    if (($script:Motion.Trick -or $script:Motion.Feel) -and $sig.Kind -notin @('critical','approval')) {
+    if (($script:Motion.Trick -or $script:Motion.Feel) -and $sig.Kind -notin @('error','critical','approval')) {
         $pattern = $script:Motion.FaceExpression
+        $blendCap = 0.0
     }
-    if ($overrideActive) { $pattern = $script:FaceOverridePattern }
+    if ($overrideActive) { $pattern = $script:FaceOverridePattern; $blendCap = 0.0 }
     $speed = if ($overrideActive) { $script:FaceOverrideSpeed } else {
         if ($script:Motion.Trick) { [double]$script:Motion.FaceSpeed }
         elseif ($script:Motion.Feel) { Get-SlopFacePatternSpeed -Pattern $pattern }
@@ -3678,7 +3694,7 @@ $script:MotionTimer.Add_Tick({
     }
     $frozen = $false
     if ($script:ReducedMotion) { $frozen = $true; $speed = 0.0 }
-    Update-SlopFaceLayer -Target $script:FaceLayer -Time ([DateTime]::UtcNow.Ticks / 1e7) -Speed $speed -Width $script:FaceRegion.Width -Height $script:FaceRegion.Height -Frozen:$frozen -Pattern $pattern -Inset ([double](Get-SlopDesignToken -Name 'face.inset.compact'))
+    Update-SlopFaceLayer -Target $script:FaceLayer -Time ([DateTime]::UtcNow.Ticks / 1e7) -Speed $speed -Width $script:FaceRegion.Width -Height $script:FaceRegion.Height -Frozen:$frozen -Pattern $pattern -Inset ([double](Get-SlopDesignToken -Name 'face.inset.compact')) -MaxBlendSeconds $blendCap
 })
 $script:MotionTimer.Start()
 # Friendly greeting on startup.

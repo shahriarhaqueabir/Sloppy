@@ -62,6 +62,12 @@ foreach ($key in @('CpuPct','RamPct','DiskFreePct','Listeners','Connections','Pr
 
 $nulls = @{ CpuPct = $null; RamPct = $null; DiskFreePct = $null; Listeners = $null; Connections = $null; Processes = $null; ProcessNames = $null; FailedLogins = $null; LogonEventsReadable = $false; BatteryPercent = $null; BatteryOnAc = $null; ThermalC = $null; GatewayLatencyMs = $null; FirewallOff = $false; FirewallBlocks = 0; FirewallBlockNames = @() }
 Assert-True (@(Get-SlopSenseAlerts -Reading $nulls -Baseline $null -Now $now).Count -eq 0) 'missing sensors stay silent'
+# A missing sensor must stay silent even when a baseline exists: [double]$null
+# is 0, so an unguarded DiskFreePct check reads as "disk 0%" and a null
+# Listeners list reads as a brand-new port.
+$nullsWithBaseline = $nulls.Clone()
+$listenerBase = @{ Listeners = @(80,443); Connections = 10; Processes = 100; ProcessNames = @('chrome'); CpuHighStreak = 0 }
+Assert-True (@(Get-SlopSenseAlerts -Reading $nullsWithBaseline -Baseline $listenerBase -Now $now.AddHours(3)).Count -eq 0) 'missing sensors stay silent against a populated baseline'
 
 $busy = @{ CpuPct = 20.0; RamPct = 50.0; DiskFreePct = 60.0; Listeners = @(80); Connections = 10; Processes = 100; ProcessNames = @('chrome'); FailedLogins = 2; LogonEventsReadable = $true; LogonTopProcess = 'chrome'; BatteryPercent = 12; BatteryOnAc = $false; ThermalC = 92.0; GatewayLatencyMs = 210; FirewallOff = $false; FirewallBlocks = 3; FirewallBlockNames = @('chrome') }
 $busyText = (@(Get-SlopSenseAlerts -Reading $busy -Baseline $base -Now $now.AddHours(1)) -join ' | ')

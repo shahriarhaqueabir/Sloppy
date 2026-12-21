@@ -116,13 +116,17 @@ public sealed class SlopFrame
 
         if (haveWin && MotionScale > 0f)
         {   // window acceleration (smoothed): drag the window and the membrane lags behind
+            // Coefficients are dt-normalised so the feel does not change with the
+            // render cadence (33/66/100 ms); they match 0.5 and 0.35 at 30 fps.
+            float av = 1f - (float)Math.Exp(-dt / 0.0481f);
+            float aa = 1f - (float)Math.Exp(-dt / 0.0774f);
             float vx = (wx - pwx) / dt, vy = (wy - pwy) / dt;
             pwx = wx; pwy = wy;
-            vxS += (vx - vxS) * 0.5f; vyS += (vy - vyS) * 0.5f;
+            vxS += (vx - vxS) * av; vyS += (vy - vyS) * av;
             float rax = (vxS - pvxS) / dt, ray = (vyS - pvyS) / dt;
             pvxS = vxS; pvyS = vyS;
-            ax += (Clamp(rax, -12000f, 12000f) - ax) * 0.35f;
-            ay += (Clamp(ray, -12000f, 12000f) - ay) * 0.35f;
+            ax += (Clamp(rax, -12000f, 12000f) - ax) * aa;
+            ay += (Clamp(ray, -12000f, 12000f) - ay) * aa;
         }
 
         acc += dt;

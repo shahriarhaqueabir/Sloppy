@@ -205,7 +205,7 @@ function Get-SlopSenseAlerts {
     if ([double]$Reading.RamPct -ge 85.0) {
         $alerts.Add(@{ Kind = 'ram'; Text = "RAM at $([int]$Reading.RamPct)% — Sloppy feels sluggish." })
     }
-    if ([double]$Reading.DiskFreePct -le 10.0) {
+    if ($null -ne $Reading.DiskFreePct -and [double]$Reading.DiskFreePct -le 10.0) {
         $alerts.Add(@{ Kind = 'disk'; Text = "Disk free space down to $([int]$Reading.DiskFreePct)%." })
     }
     if ($streak -ge 2) {
@@ -213,9 +213,11 @@ function Get-SlopSenseAlerts {
     }
 
     if ($Baseline) {
-        $newPorts = @($Reading.Listeners | Where-Object { $_ -notin $Baseline.Listeners })
-        if ($newPorts.Count -gt 0) {
-            $alerts.Add(@{ Kind = 'listener'; Text = "New listening port: $($newPorts -join ', ')." })
+        if ($null -ne $Reading.Listeners -and $null -ne $Baseline.Listeners) {
+            $newPorts = @($Reading.Listeners | Where-Object { $null -ne $_ -and $_ -notin $Baseline.Listeners })
+            if ($newPorts.Count -gt 0) {
+                $alerts.Add(@{ Kind = 'listener'; Text = "New listening port: $($newPorts -join ', ')." })
+            }
         }
         $oldConn = [double]$Baseline.Connections
         if ($oldConn -gt 0 -and [double]$Reading.Connections -gt $oldConn * 1.3) {

@@ -6,6 +6,11 @@
 # Uniqueness rule: any two semantic states share at most one of Hue, Fill,
 # Orbs, Body. Test-SlopStateUniqueness enforces it.
 
+# Orbs advance one slice at a time while a state is on screen. The shell uses
+# the same value to cap face blends so a pattern change always settles inside
+# its slice instead of restarting half-way through.
+$script:SlopStateOrbSliceSeconds = 1.0
+
 $script:SlopStateCatalog = [ordered]@{
     'ready'      = @{ Id='ready';      Lane='ambient';   Rank=7; Says="I'm fine.";                        Hue='self';    HueVariant=$null;        Fill='steady';   FillLevel='dynamic'; FillSeconds=3.0; Speed=0.3; Orbs=@();                         Body='breath'; Play=$false; Performance=$false; Duration=0.0; Source='idle' }
     'busy'       = @{ Id='busy';       Lane='ambient';   Rank=5; Says="I'm on it.";                       Hue='work';    HueVariant=$null;        Fill='rising';   FillLevel='dynamic'; FillSeconds=3.0; Speed=1.0; Orbs=@('spiro-draw','spiro-helix'); Body='sway';   Play=$false; Performance=$false; Duration=0.0; Source='thinking|working|tool' }
@@ -214,7 +219,7 @@ function Get-SlopStateOrbPattern {
     )
     $orbs = @($State.Orbs)
     if ($orbs.Count -eq 0) { return $null }
-    $slice = 1.0
+    $slice = $script:SlopStateOrbSliceSeconds
     $index = [int][Math]::Floor([Math]::Max(0.0, $Seconds) / $slice) % $orbs.Count
     return [string]$orbs[$index]
 }

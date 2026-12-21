@@ -139,6 +139,7 @@ function New-SlopMotionState {
         TrickApexHeld = $false
         HeldKind    = $null  # current held signal kind (approval, stalled, ...)
         HeldTime    = 0.0    # how long that kind has been showing
+        NextCriticalPulse = 0.0  # absolute HeldTime for the next critical re-arm
         FaceSpeed   = 1.0
         Feel        = $null   # active emotional/cognitive state, see Resolve-SlopFeelCommand
         FeelTime    = 0.0
@@ -1051,57 +1052,33 @@ function Update-SlopMotionState {
             }
         }
         'anticipate' {
-            $trickJump = ($State.Trick -in $script:SlopJumpTricks)
-            $trickHop = ($State.Trick -in $script:SlopHopTricks)
-            $anticipateFor = if ($trickHop) { 0.14 } else { 0.12 }
-            if ($trickHop) {
-                $State.Squash.Target = if ($trickJump) { 0.40 } else { 0.50 }
-                $State.ShadowScale.Target = 0.66
-                $State.ShadowAlpha.Target = 0.55
-                if ($trickJump) { $State.Lean.Target = 0.0 }
-            }
-            if ($State.PhaseTime -ge $anticipateFor) {
+            # Ambient hop only: command tricks run their own TrickPhase timeline
+            # and Invoke-SlopTrick returns Phase to idle.
+            if ($State.PhaseTime -ge 0.12) {
                 $State.Phase = 'airborne'
                 $State.PhaseTime = 0.0
                 $State.Y = 0.0
-                $State.VY = if ($trickJump) { -460.0 } elseif ($State.Trick -in $script:SlopHopTricks) { -300.0 } else { -165.0 }
+                $State.VY = -165.0
                 $State.FaceExpression = 'ring'
-                if ($trickHop) {
-                    $State.Squash.Target = if ($trickJump) { 1.50 } else { 1.30 }
-                    $State.Wobble.Target = 0.26
-                    $State.Puff.Target = if ($trickJump) { 1.30 } else { 1.16 }
-                }
             }
         }
         'airborne' {
-            $trickJump = ($State.Trick -in $script:SlopJumpTricks)
-            $trickHop = ($State.Trick -in $script:SlopHopTricks)
             $State.VY += 620.0 * $Dt
             $State.Y += $State.VY * $Dt
-            if ($trickHop) {
-                # Stretch on the way up, settle toward neutral on the way down.
-                $State.Squash.Target = if ($State.VY -lt 0) { $(if ($trickJump) { 1.42 } else { 1.26 }) } else { 0.88 }
-                $State.ShadowScale.Target = 0.72
-                $State.ShadowAlpha.Target = 0.18
-                $State.FaceExpression = 'ring'
-            }
             if ($State.Y -ge 0 -and $State.VY -gt 0) {
                 $State.Y = 0.0
                 $State.Phase = 'land'
                 $State.PhaseTime = 0.0
-                $State.Squash.Target = if ($trickHop) { $(if ($trickJump) { 0.38 } else { 0.48 }) } else { 0.72 }
-                $State.Wobble.Target = if ($trickHop) { $(if ($trickJump) { 0.42 } else { 0.30 }) } else { 0.18 }
-                $State.ShadowScale.Target = if ($trickHop) { 1.42 } else { 1.22 }
-                $State.ShadowAlpha.Target = if ($trickHop) { 0.70 } else { 0.60 }
+                $State.Squash.Target = 0.72
+                $State.Wobble.Target = 0.18
+                $State.ShadowScale.Target = 1.22
+                $State.ShadowAlpha.Target = 0.60
                 $State.FaceExpression = 'ring'
                 if ($State.Mood -ne 'thinking') { $State.Lean.Target = 0.0 }
-                if ($trickHop) { $State.Puff.Target = 1.0 }
             }
         }
         'land' {
-            $trickHop = ($State.Trick -in $script:SlopHopTricks)
-            $landFor = if ($trickHop) { 0.18 } else { 0.10 }
-            if ($State.PhaseTime -ge $landFor) {
+            if ($State.PhaseTime -ge 0.10) {
                 Complete-SlopIdleAction -State $State
                 $State.HopCount++
             }
@@ -1136,7 +1113,15 @@ function Update-SlopMotionState {
     }
 
     if ($State.Mood -eq 'error') {
-        $State.Lean.Target = 7.0 * $State.MoodPulse.Value * [Math]::Sin($t * 42.0)
+        # A 42 rad/s target is filtered away by the Lean spring (k=90, c=9.5):
+        # it rendered as ~0.4 deg instead of the authored 7. Apply the shake
+        # directly, like the spin trick's angle, so the alarm actually reads.
+        # A running trick owns the lean (Update-SlopTrickState runs later).
+        if (-not $State.Trick) {
+            $State.Lean.Value = 7.0 * $State.MoodPulse.Value * [Math]::Sin($t * 42.0)
+            $State.Lean.Velocity = 0.0
+            $State.Lean.Target = $State.Lean.Value
+        }
     }
     elseif ($State.Mood -eq 'success') {
         $State.Puff.Target += 0.10 * $State.MoodPulse.Value
@@ -1152,6 +1137,7 @@ function Update-SlopMotionState {
         if ($held -ne $State.HeldKind) {
             $State.HeldKind = $held
             $State.HeldTime = 0.0
+            $State.NextCriticalPulse = 0.0
         }
         $State.HeldTime += $Dt
         switch ($held) {
@@ -1172,11 +1158,14 @@ function Update-SlopMotionState {
                 if (($State.HeldTime % 3.0) -lt 0.3) { $State.Squash.Target = 0.96 }
             }
             'critical' {
-                # Sticky alarm: re-arm the shake pulse every 2.5 s.
-                if (($State.HeldTime % 2.5) -lt ($Dt * 1.5)) {
+                # Sticky alarm: re-arm the shake pulse every 2.5 s. Compare
+                # against an explicit deadline so the cadence does not depend on
+                # the step size (the old modulo window was coupled to Dt).
+                if ($State.HeldTime -ge $State.NextCriticalPulse) {
                     $State.MoodPulse.Value = 1.0
                     $State.MoodPulse.Velocity = 0.0
                     $State.MoodPulse.Target = 0.0
+                    $State.NextCriticalPulse = $State.HeldTime + 2.5
                 }
             }
             'warning' {
@@ -1205,6 +1194,12 @@ function Update-SlopMotionState {
     $State.ShadowScale.Target = [Math]::Min(4.0, [Math]::Max(0.0, [double]$State.ShadowScale.Target))
     foreach ($s in $allSprings) { $s.Step($Dt) }
     foreach ($w in $State.Weights) { $w.Step($Dt) }
+    # Clamp the values too: an underdamped spring can overshoot its clamped
+    # target (Puff reached 2.73 on a 2.5 target), which the renderer would show.
+    if ($State.Puff.Value -gt 2.5) { $State.Puff.Value = 2.5; if ($State.Puff.Velocity -gt 0.0) { $State.Puff.Velocity = 0.0 } }
+    elseif ($State.Puff.Value -lt 0.0) { $State.Puff.Value = 0.0; if ($State.Puff.Velocity -lt 0.0) { $State.Puff.Velocity = 0.0 } }
+    if ($State.ShadowScale.Value -gt 4.0) { $State.ShadowScale.Value = 4.0; if ($State.ShadowScale.Velocity -gt 0.0) { $State.ShadowScale.Velocity = 0.0 } }
+    elseif ($State.ShadowScale.Value -lt 0.0) { $State.ShadowScale.Value = 0.0; if ($State.ShadowScale.Velocity -lt 0.0) { $State.ShadowScale.Velocity = 0.0 } }
 }
 
 function Test-SlopClientAreaAnimation {
