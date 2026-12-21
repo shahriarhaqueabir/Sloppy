@@ -618,6 +618,30 @@ function Get-SlopBrainTierPreview {
     return $preview
 }
 
+function Resolve-SlopAgentId {
+    # Tier 2 always talks to OpenCode through the `sloppy` agent. A configured
+    # id the running service does not know about would leave every request
+    # unroutable, so fall back to the agent the app ships.
+    param(
+        [AllowEmptyString()][string]$Configured,
+        [AllowEmptyCollection()][string[]]$Available
+    )
+    $candidate = ([string]$Configured).Trim()
+    $known = @($Available | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) } | ForEach-Object { ([string]$_).Trim() })
+    if ($candidate -and ($known -contains $candidate)) { return $candidate }
+    return 'sloppy'
+}
+
+function Get-SlopAgentIdsFromConfigContent {
+    # Pure parse of the shared service config: only `agents` keys are real
+    # agents. Anything unreadable is an empty list, never a throw.
+    param([AllowEmptyString()][string]$Content)
+    if ([string]::IsNullOrWhiteSpace($Content)) { return @() }
+    try { $parsed = $Content | ConvertFrom-Json } catch { return @() }
+    if (-not $parsed.agents) { return @() }
+    return @($parsed.agents.PSObject.Properties.Name | Where-Object { $_ })
+}
+
 function Set-SlopConfigBrain {
     param(
         [Parameter(Mandatory)][hashtable]$Config,

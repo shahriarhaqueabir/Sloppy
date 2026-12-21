@@ -254,6 +254,7 @@ Assert-True ($src -match 'foreach \(\$shape in \$script:Shapes\) \{ \$shape\.Fil
 Assert-True ($src -match 'Update-SlopBallTakeover -Dt \$Dt') 'the ball takeover advances with the frame clock'
 Assert-True ($src -match 'Set-SlopBallSignal -Hex \$rawHex -Idle:\(\$Signal\.Color -eq ''idle''\)') 'a signal recolours the ball core'
 Assert-True ($src -match 'Update-SlopBallColour -Hex \$ballHex -Active \$ballActive') 'tricks and feels also take the ball neon'
+Assert-True ($src -match '\$ballHex = if \(\$sig\.Color -ne ''idle''\) \{ \[string\]\$SlopColors\[\$sig\.Color\] \} else \{ Get-SlopStateHueColor') 'the hue variant only colours the state hue, never a signal colour'
 Assert-True ($src -match "\`$script:BallTakeoverTarget = if \(\`$Signal\.Color -eq 'idle'\) \{ 0\.0 \} else \{ 1\.0 \}") 'idle releases the takeover'
 Assert-True ($src -match '\$script:ShadowScaleTransform\.ScaleX\s*=') 'shadow scale updates in place'
 Assert-True ($src -match '\$bodyClosed = \$script:Membrane\.IsClosed') 'collapsed state is sampled once per tick'

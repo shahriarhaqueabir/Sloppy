@@ -93,6 +93,17 @@ $xaml = @'
     <Style x:Key="SlopDotButton" TargetType="Button" BasedOn="{StaticResource SlopButton}">
       <Setter Property="BorderBrush" Value="#55FFFFFF"/>
     </Style>
+    <!-- Composer actions share one look and hit area; width comes from
+         content plus MinWidth, never a fixed number. -->
+    <Style x:Key="SlopComposerButton" TargetType="Button" BasedOn="{StaticResource SlopButton}">
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="MinWidth" Value="34"/>
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="Background" Value="#F2263348"/>
+      <Setter Property="Foreground" Value="#EAEAEA"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
   </Window.Resources>
   <Canvas x:Name="Stage">
     <!-- Expanded frame (hidden until click) -->
@@ -200,21 +211,21 @@ $xaml = @'
                        Foreground="#77EAEAEA" VerticalAlignment="Center" Margin="7,0,0,0"
                        IsHitTestVisible="False"/>
           </Grid>
-          <Button x:Name="MicBtn" Grid.Column="1" Content="🎤" Style="{StaticResource SlopButton}"
-                  Width="34" Height="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
-                  Cursor="Hand" FontSize="13" AutomationProperties.Name="Voice input"
+          <Button x:Name="MicBtn" Grid.Column="1" Content="🎤" Style="{StaticResource SlopComposerButton}"
+                  MinWidth="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
+                  AutomationProperties.Name="Voice input"
                   ToolTip="Record a short voice note (click to start/stop)"/>
-          <Button x:Name="StopBtn" Grid.Column="2" Content="■" Style="{StaticResource SlopButton}"
-                  Width="40" Height="34" Margin="6,0,0,0" Background="#7F1D1D" Foreground="White"
-                  Cursor="Hand" FontSize="11" Visibility="Collapsed"
+          <Button x:Name="StopBtn" Grid.Column="2" Content="■" Style="{StaticResource SlopComposerButton}"
+                  MinWidth="40" Margin="6,0,0,0" Background="#7F1D1D" Foreground="White"
+                  FontSize="11" Visibility="Collapsed"
                   AutomationProperties.Name="Stop request"/>
-          <Button x:Name="SendBtn" Grid.Column="3" Content="Send" Style="{StaticResource SlopButton}"
-                  Width="70" Height="34" Margin="6,0,0,0" Background="#3B82F6" Foreground="White"
-                  Cursor="Hand" FontWeight="SemiBold" FontSize="12"
+          <Button x:Name="SendBtn" Grid.Column="3" Content="Send" Style="{StaticResource SlopComposerButton}"
+                  MinWidth="56" Margin="6,0,0,0" Background="#3B82F6" Foreground="White"
+                  FontWeight="SemiBold" FontSize="12"
                   AutomationProperties.Name="Send message"/>
-          <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Style="{StaticResource SlopButton}"
-                  Width="34" Height="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
-                  Cursor="Hand" FontSize="13" AutomationProperties.Name="Stop speaking"
+          <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Style="{StaticResource SlopComposerButton}"
+                  MinWidth="34" Margin="6,0,0,0"
+                  AutomationProperties.Name="Stop speaking"
                   ToolTip="Stop speaking"/>
         </Grid>
       </Border>
@@ -1301,6 +1312,7 @@ function Update-SlopStateOverlay {
     $alpha = Get-SlopStateOverlayAlpha -State $State
     $driver = if ($ReducedMotion) { 0.5 } else { Get-SlopStateFill -State $State -Seconds $Seconds -Level $Level }
     $hue = if ($State.Hue -eq 'self') { $SlopColors['idle'] } else { Get-SlopDesignToken -Name "hue.$($State.Hue)" }
+    $hue = Get-SlopStateHueColor -Hue $hue -Variant $State.HueVariant
     $color = [System.Windows.Media.BrushConverter]::new().ConvertFromString($hue).Color
     $stops = $script:StateOverlayBrush.GradientStops
     # Attention overlays get a thin neutral backing under the tint so the
@@ -2292,6 +2304,9 @@ function Save-SlopBrain {
         Set-SlopDestinationStatus -Name Brain -Text ("Brain invalid: " + ($result.Errors -join '; ')) -Tone 'error'
         return $false
     }
+    # A saved agent id the service does not know about would break every
+    # Tier 2 request; resolve it against the live list before persisting.
+    $null = Sync-SlopAgentId -Config $result.Config
 
     try { Write-SlopConfig -Config $result.Config }
     catch {
@@ -2327,6 +2342,47 @@ function Update-SlopRouteBadgeFromConfig {
         RequiresDisclosure=[bool]$catalog[$kind].TermsRequired
     }
     Set-SlopRouteBadge -StreamPlan $badgePlan
+}
+
+function Get-SlopAvailableAgentIds {
+    # The shared OpenCode service owns agent discovery; ask it what exists
+    # instead of assuming the bundled config is what is loaded. A thread job
+    # bounds the call: a wedged CLI must never freeze the UI thread.
+    $job = $null
+    try {
+        $job = Start-ThreadJob -ScriptBlock { & opencode service get env OPENCODE_CONFIG_CONTENT 2>$null | Out-String }
+        if (-not ($job | Wait-Job -Timeout 5)) { return @() }
+        return @(Get-SlopAgentIdsFromConfigContent -Content ((Receive-Job $job | Out-String)))
+    } catch {
+        return @()
+    } finally {
+        if ($job) { Remove-Job $job -Force -ErrorAction SilentlyContinue }
+    }
+}
+
+function Sync-SlopAgentId {
+    # Tier 2 must talk through the `sloppy` agent. Resolve the configured id
+    # against the service's live agent list before any request, and again on
+    # Brain save, so a stale id never leaves the app unroutable.
+    param(
+        [hashtable]$Config = $script:SlopConfigResult.Config
+    )
+    if (-not $Config) { return 'sloppy' }
+    $available = @(Get-SlopAvailableAgentIds)
+    $configured = ([string]$Config.agentId).Trim()
+    $resolved = Resolve-SlopAgentId -Configured $configured -Available $available
+    $changed = $resolved -ne $configured
+    if ($changed) { $Config.agentId = $resolved }
+    if ($changed -or ($available.Count -gt 0 -and $available -notcontains 'sloppy')) {
+        if ($available.Count -gt 0 -and $available -notcontains 'sloppy') {
+            Add-SlopThoughtBubble -Text "The OpenCode service has no 'sloppy' agent - run tools/slop-control.ps1 -Action Start to refresh its config."
+        } elseif ($configured) {
+            Add-SlopThoughtBubble -Text "Agent '$configured' is not available; using 'sloppy'."
+        } else {
+            Add-SlopThoughtBubble -Text "No agent configured; using 'sloppy'."
+        }
+    }
+    return $resolved
 }
 
 function Update-SlopIdentityFromConfig {
@@ -3757,6 +3813,9 @@ $script:LocalModelProcess = $null
 $script:OpenCodeBaseUrl = Get-SlopEffectiveOpenCodeBaseUrl -Config $script:SlopConfigResult.Config
 Update-SlopIdentityFromConfig
 Sync-SlopRuntimeIdentity
+# Tier 2 talks through `sloppy`; a stale configured id is corrected before
+# the first request and reported in one line.
+$null = Sync-SlopAgentId
 
 # Show the configured route from the very first frame, not just after a send.
 Update-SlopRouteBadgeFromConfig
@@ -3889,7 +3948,7 @@ $script:MotionTimer.Add_Tick({
     # signal, a trick, a feel or an attention state - and the matte identity
     # base only when nothing is. The state hue is the colour of a performance.
     $ballActive = ($sig.Color -ne 'idle') -or [bool]$script:Motion.Trick -or [bool]$script:Motion.Feel -or ($state.Lane -eq 'attention')
-    $ballHex = if ($sig.Color -ne 'idle') { [string]$SlopColors[$sig.Color] } else { [string](Get-SlopDesignToken -Name "hue.$($state.Hue)") }
+    $ballHex = if ($sig.Color -ne 'idle') { [string]$SlopColors[$sig.Color] } else { Get-SlopStateHueColor -Hue ([string](Get-SlopDesignToken -Name "hue.$($state.Hue)")) -Variant $state.HueVariant }
     Update-SlopBallColour -Hex $ballHex -Active $ballActive
     $statePattern = Get-SlopStateOrbPattern -State $state -Seconds $script:StateSeconds
     $pattern = $statePattern

@@ -308,3 +308,31 @@ function Get-SlopNeonColor {
     $v = [Math]::Min(1.0, $hsv.V * 1.12 + 0.08)
     return Convert-SlopHsvToHex -H $hsv.H -S $s -V $v
 }
+
+function Get-SlopStateHueColor {
+    # HueVariant is catalog metadata; this turns it into an actual colour
+    # difference. Unknown variants are a no-op - state data must never throw.
+    param(
+        [Parameter(Mandatory)][string]$Hue,
+        [AllowNull()][string]$Variant
+    )
+    $name = if ($Variant) { $Variant.Trim().ToLowerInvariant() } else { '' }
+    if (-not $name) { return $Hue }
+    if ($name -eq 'bright') { return Get-SlopNeonColor -Hex $Hue }
+    $c = Convert-SlopHexToRgb -Hex $Hue
+    $hsv = Get-SlopHsv -R $c.R -G $c.G -B $c.B
+    $h = $hsv.H; $s = $hsv.S; $v = $hsv.V
+    switch ($name) {
+        'dim'         { $v *= 0.72 }
+        'desaturated' { $s *= 0.45; $v *= 0.95 }
+        'edge'        { $v = [Math]::Min(1.0, $v + 0.20); $s = [Math]::Min(1.0, $s + 0.15) }
+        'magenta'     {
+            $toward = (300.0 - $h + 540.0) % 360.0 - 180.0
+            $h = ($h + 30.0 * [Math]::Sign($toward) + 360.0) % 360.0
+            $s = [Math]::Min(1.0, $s + 0.20)
+        }
+        'drained'     { $s *= 0.35; $v *= 0.85 }
+        default       { return $Hue }
+    }
+    return Convert-SlopHsvToHex -H $h -S $s -V $v
+}

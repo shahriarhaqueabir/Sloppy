@@ -427,7 +427,8 @@ function Get-SlopChatWindowXaml {
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="Tile" CornerRadius="{StaticResource SlopRadiusControl}" Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                    Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -453,8 +454,9 @@ function Get-SlopChatWindowXaml {
       <Setter Property="Height" Value="24"/>
     </Style>
     <Style x:Key="SlopDeckTab" TargetType="Button" BasedOn="{StaticResource SlopToolbarTile}">
-      <Setter Property="Width" Value="96"/>
+      <Setter Property="MinWidth" Value="72"/>
       <Setter Property="Height" Value="26"/>
+      <Setter Property="Padding" Value="10,0"/>
       <Setter Property="Margin" Value="{StaticResource SlopMarginChip}"/>
       <!-- Same lift as the section cards, lighter: the strip sits above the page. -->
       <Setter Property="Effect">

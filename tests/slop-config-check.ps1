@@ -791,3 +791,30 @@ Describe 'Brain tier preview' {
         $preview.Profile | Should -Be $saved.Config.capabilityProfile
     }
 }
+
+Describe 'Agent id validation' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '../src/Slop.Config.ps1')
+    }
+    It 'keeps the configured agent when the service lists it' {
+        Resolve-SlopAgentId -Configured 'build' -Available @('build', 'sloppy') | Should -Be 'build'
+    }
+    It 'falls back to sloppy when the configured agent is not available' {
+        Resolve-SlopAgentId -Configured 'ghost' -Available @('build', 'sloppy') | Should -Be 'sloppy'
+    }
+    It 'falls back to sloppy when nothing is configured' {
+        Resolve-SlopAgentId -Configured '' -Available @('build', 'sloppy') | Should -Be 'sloppy'
+        Resolve-SlopAgentId -Configured '   ' -Available @('sloppy') | Should -Be 'sloppy'
+    }
+    It 'still returns sloppy when the service lists no agents' {
+        Resolve-SlopAgentId -Configured 'build' -Available @() | Should -Be 'sloppy'
+    }
+    It 'reads agent names from the service config content' {
+        (Get-SlopAgentIdsFromConfigContent -Content '{"agents":{"sloppy":{},"build":{}}}') -join ',' | Should -Be 'sloppy,build'
+        @(Get-SlopAgentIdsFromConfigContent -Content '{"agents":{}}').Count | Should -Be 0
+        @(Get-SlopAgentIdsFromConfigContent -Content '{}').Count | Should -Be 0
+        @(Get-SlopAgentIdsFromConfigContent -Content '').Count | Should -Be 0
+        @(Get-SlopAgentIdsFromConfigContent -Content 'not json').Count | Should -Be 0
+        @(Get-SlopAgentIdsFromConfigContent -Content '{"agents":{"sloppy":{}}}').Count | Should -Be 1
+    }
+}

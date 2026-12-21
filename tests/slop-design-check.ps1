@@ -107,6 +107,28 @@ Assert-True 'colour derivation is deterministic' {
 }
 Assert-True 'a bad hex is rejected' { try { Convert-SlopHexToRgb -Hex 'nope' | Out-Null; $false } catch { $true } }
 
+# Hue variants: the state catalog declares them, so each must produce a real,
+# stable colour - and leave the hue alone unless it is the magenta rotation.
+$variantBase = '#3B82F6'
+$variantBaseRgb = Convert-SlopHexToRgb -Hex $variantBase
+$variantBaseHsv = Get-SlopHsv -R $variantBaseRgb.R -G $variantBaseRgb.G -B $variantBaseRgb.B
+foreach ($variant in @('dim','desaturated','edge','magenta','drained','bright')) {
+    $variantHex = Get-SlopStateHueColor -Hue $variantBase -Variant $variant
+    Assert-True "hue variant '$variant' returns a hex colour" { $variantHex -match '^#[0-9A-Fa-f]{6}$' }
+    Assert-True "hue variant '$variant' changes the colour" { $variantHex -ne $variantBase }
+    Assert-True "hue variant '$variant' is deterministic" { (Get-SlopStateHueColor -Hue $variantBase -Variant $variant) -eq $variantHex }
+    $variantRgb = Convert-SlopHexToRgb -Hex $variantHex
+    $variantHsv = Get-SlopHsv -R $variantRgb.R -G $variantRgb.G -B $variantRgb.B
+    if ($variant -eq 'magenta') {
+        Assert-True "hue variant 'magenta' rotates the hue" { [Math]::Abs($variantHsv.H - $variantBaseHsv.H) -gt 2.0 }
+    } else {
+        Assert-True "hue variant '$variant' keeps its hue" { [Math]::Abs($variantHsv.H - $variantBaseHsv.H) -le 2.0 -or $variantBaseHsv.S -lt 0.05 }
+    }
+}
+Assert-True 'an unknown hue variant is a no-op' { (Get-SlopStateHueColor -Hue $variantBase -Variant 'sparkle') -eq $variantBase }
+Assert-True 'no hue variant is a no-op' { (Get-SlopStateHueColor -Hue $variantBase -Variant $null) -eq $variantBase }
+Assert-True 'a bad hex is rejected by the hue variant helper' { try { Get-SlopStateHueColor -Hue 'nope' -Variant 'dim' | Out-Null; $false } catch { $true } }
+
 Describe 'Slop design tokens' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name
