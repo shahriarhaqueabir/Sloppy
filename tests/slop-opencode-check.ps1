@@ -4,7 +4,11 @@ Import-Module Pester -MinimumVersion 6.0
 $module = Join-Path $PSScriptRoot '../src/Slop.OpenCode.ps1'
 $repoConfig = Join-Path $PSScriptRoot '../.opencode/opencode.jsonc'
 $mutedConfig = Join-Path $PSScriptRoot '../.opencode/opencode.jsonc.muted'
-$globalConfig = Join-Path $env:USERPROFILE '.config/opencode/opencode.jsonc'
+# Hermetic: the tripwire baseline is a temp fixture, never the developer's home config.
+$globalFixtureRoot = Join-Path ([IO.Path]::GetTempPath()) ('slop-oc-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $globalFixtureRoot -Force | Out-Null
+$globalConfig = Join-Path $globalFixtureRoot 'global-opencode.jsonc'
+[IO.File]::WriteAllText($globalConfig, '{ "permissions": [] }', [Text.UTF8Encoding]::new($false))
 if (Test-Path $module) { . $module }
 
 $script:SlopChecks = [System.Collections.Generic.List[object]]::new()
@@ -33,6 +37,7 @@ foreach ($t in @('session.text.delta','session.tool.input.started','session.step
 # --- config tripwire -----------------------------------------------------
 $cfg = Test-SlopOpenCodeConfig -RepoConfigPath $repoConfig -GlobalConfigPath $globalConfig
 Assert-True $cfg.Ok "config tripwire passes ($($cfg.Errors -join '; '))"
+Assert-True ((Get-Content $PSCommandPath -Raw) -notmatch 'USERPROFILE.*\.config/opencode/opencode\.jsonc') 'the suite never reads the home OpenCode config'
 $parsed = Get-Content $repoConfig -Raw | ConvertFrom-Json
 $agent = $parsed.agents.sloppy
 Assert-True ($agent.mode -eq 'primary') 'sloppy is a primary agent'
@@ -289,3 +294,5 @@ Describe 'Resolve-SlopOpenCodeServiceConfigPath' {
         } finally { $env:OPENCODE_PASSWORD = $saved }
     }
 }
+
+Remove-Item -LiteralPath $globalFixtureRoot -Recurse -Force -ErrorAction SilentlyContinue
