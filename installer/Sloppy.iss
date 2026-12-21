@@ -85,14 +85,25 @@ function SlopPowerShellVersionOk(const Exe: String): Boolean;
 var
   VersionMS, VersionLS: Cardinal;
   Major, Minor: Cardinal;
+  ResultCode: Integer;
 begin
   Result := False;
   if not FileExists(Exe) then Exit;
-  if not GetVersionNumbers(Exe, VersionMS, VersionLS) then Exit;
-  Major := VersionMS shr 16;
-  Minor := VersionMS and $FFFF;
-  { The app declares #requires 7.6; an older 7.x must not count as ready. }
-  Result := (Major > 7) or ((Major = 7) and (Minor >= 6));
+  { A Store-installed pwsh is an execution alias: FileExists is true but
+    GetVersionNumbers cannot read a version from it. Ask the binary itself
+    when the file metadata is unusable. }
+  if GetVersionNumbers(Exe, VersionMS, VersionLS) then
+  begin
+    Major := VersionMS shr 16;
+    Minor := VersionMS and $FFFF;
+    { The app declares #requires 7.6; an older 7.x must not count as ready. }
+    Result := (Major > 7) or ((Major = 7) and (Minor >= 6));
+    Exit;
+  end;
+  if Exec(Exe,
+          '-NoProfile -NonInteractive -Command "if ($PSVersionTable.PSVersion.Major -gt 7 -or ($PSVersionTable.PSVersion.Major -eq 7 -and $PSVersionTable.PSVersion.Minor -ge 6)) { exit 0 } else { exit 1 }"',
+          '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    Result := (ResultCode = 0);
 end;
 
 function LocateSlopPowerShell: String;

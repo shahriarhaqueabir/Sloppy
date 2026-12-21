@@ -231,4 +231,8 @@ Describe 'Slop installer contracts' {
         ($manifest.assets | Where-Object name -eq 'ggml-small.bin').url |
             Should -Match '^https://huggingface\.co/ggerganov/whisper\.cpp/'
     }
+    It 'detects a Store-installed pwsh by running it, not only by file version' {
+        $iss = Get-Content (Join-Path $root 'installer/Sloppy.iss') -Raw
+        $iss | Should -Match 'PSVersionTable\.PSVersion'
+    }
 }
