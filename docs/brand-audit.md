@@ -10,124 +10,124 @@ ratchet baseline, not approval of the listed copy or literals.
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 325 | token.literal | 8,0,0,0 | baselined | legacy literal; reduce surface by surface |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 342 | token.literal | 8,0,8,0 | baselined | legacy literal; reduce surface by surface |
 | Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 347 | token.literal | 0,4,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 510 | token.literal | 0,0,170,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 511 | copy.literal | Drag chat pane | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 516 | copy.literal | Sloppy chat | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 519 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 523 | copy.literal | Toggle control deck | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 524 | token.literal | 4,2 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 527 | copy.literal | Back to the ball | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 530 | copy.literal | Expanded chat | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 533 | copy.literal | Full screen | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 536 | copy.literal | Exit Sloppy | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 554 | copy.literal | Settings | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 561 | copy.literal | Customize | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 575 | copy.literal | Tools | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 582 | copy.literal | Control | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 589 | copy.literal | Exit | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 605 | copy.literal |   Tools &amp; Skills | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 606 | copy.literal | Switches apply immediately. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 608 | copy.literal | Workspace files | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 609 | copy.literal | Web access | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 611 | copy.literal | Can fetch web content; requests can reach beyond this PC. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 614 | copy.literal | Shell commands | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 616 | copy.literal | Can run shell commands that may change files on this PC. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 619 | copy.literal | Skills and plugins | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 620 | copy.literal | Subagents and tasks | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 621 | copy.literal | External folders | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 622 | copy.literal | System info tools | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 623 | copy.literal | Can read local system status: time, CPU, battery, ports, processes. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 633 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 639 | copy.literal |   Exit | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 640 | copy.literal | Exit stops Sloppy cleanly after one confirmation. In chat you can also say 'Sloppy, shutdown'. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 643 | copy.literal | Exit Sloppy | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 648 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 654 | copy.literal |   Control | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 655 | copy.literal | Every command and control, in one place - the same list /control shows in chat. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 664 | copy.literal | Settings | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 667 | copy.literal |   Voice | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 668 | copy.literal | Voice changes apply when you press Save. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 671 | copy.literal | Speak replies aloud (local voice, off by default) | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 683 | copy.literal | Speech voice | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 686 | copy.literal | Speech speed | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 690 | copy.literal | Language | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 693 | copy.literal | Max seconds | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 697 | copy.literal | Repair voice | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 699 | copy.literal | Whisper readiness: unknown | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 701 | copy.literal | Set up natural voices | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 710 | copy.literal |   Brain | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 711 | copy.literal | Effective route | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 713 | copy.literal | Brain tier | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 735 | copy.literal | Model (synced to model/modelName) | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 739 | copy.literal | OpenCode base URL | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 743 | copy.literal | OpenCode agent id | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 751 | copy.literal | Endpoint URL (custom, loopback only) | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 755 | copy.literal | Model | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 760 | copy.literal | Agent id | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 764 | copy.literal | Capability profile | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 776 | copy.literal | Save brain | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 785 | copy.literal |   Startup behaviour | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 786 | copy.literal | Autostart: Off | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 792 | copy.literal | Advanced / developer | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 794 | copy.literal | Log activity for debugging (data\activity.jsonl) | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 798 | copy.literal | Effective route and state appear here. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 805 | copy.literal | Save voice &amp; debug | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 813 | copy.literal |   About &amp; updates | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 814 | copy.literal | About and version | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 817 | copy.literal | Check for updates | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 819 | copy.literal | Releases | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 824 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 830 | copy.literal | Customize | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 831 | copy.literal | This is the only place your name, profile, colour, personality and persona text are edited. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 835 | copy.literal |   Who are you? | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 836 | copy.literal | What should I call you? | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 839 | copy.literal | How do you describe yourself? | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 842 | copy.literal | Pronouns | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 845 | copy.literal | A little about you | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 849 | copy.literal | What do you do? | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 852 | copy.literal | Time zone | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 855 | copy.literal | Languages | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 858 | copy.literal | Interests | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 861 | copy.literal | Anything else I should remember? | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 868 | copy.literal |   Who am I? | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 869 | copy.literal | My name | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 872 | copy.literal | Colour | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 879 | copy.literal | Voice | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 882 | copy.literal | Sample | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 886 | copy.literal | New | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 888 | copy.literal | Duplicate | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 890 | copy.literal | Edit | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 892 | copy.literal | Delete | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 896 | copy.literal | Label | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 899 | copy.literal | Tagline | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 902 | copy.literal | Voice | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 906 | copy.literal | 0/1200 | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 908 | copy.literal | Sample | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 912 | copy.literal | Save persona | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 915 | copy.literal | Cancel | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 924 | copy.literal |   Your additions | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 925 | copy.literal | Applied on top of the personality. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 929 | copy.literal | 0/1200 | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 935 | copy.literal |   Chat appearance | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 936 | copy.literal | Extra transparency for the chat surfaces. 0 keeps the readable default. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 945 | copy.literal | 0% | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 948 | copy.literal | Save appearance | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 955 | copy.literal | Save | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 961 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 970 | copy.literal |   Data location | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 971 | copy.literal | Config location (read-only) | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 972 | copy.literal | unavailable | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 978 | copy.literal |   Active data route | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 986 | copy.literal |   Deletion scopes | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 994 | copy.literal |   Deletion actions | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 995 | copy.literal | These actions cannot be undone. | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 997 | copy.literal | Clear conversation | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 999 | copy.literal | Delete OpenCode session | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1001 | copy.literal | Clear Sloppy local data | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1010 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1022 | token.literal | 12,6,12,6 | baselined | legacy literal; reduce surface by surface |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1045 | copy.literal | Send | baselined | static copy not mapped to canonical key |
-| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1047 | copy.literal | Stop | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 516 | token.literal | 0,0,170,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 517 | copy.literal | Drag chat pane | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 522 | copy.literal | Sloppy chat | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 525 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 529 | copy.literal | Toggle control deck | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 530 | token.literal | 4,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 533 | copy.literal | Back to the ball | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 536 | copy.literal | Expanded chat | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 539 | copy.literal | Full screen | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 542 | copy.literal | Exit Sloppy | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 560 | copy.literal | Settings | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 567 | copy.literal | Customize | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 581 | copy.literal | Tools | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 588 | copy.literal | Control | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 595 | copy.literal | Exit | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 611 | copy.literal |   Tools &amp; Skills | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 612 | copy.literal | Switches apply immediately. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 614 | copy.literal | Workspace files | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 615 | copy.literal | Web access | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 617 | copy.literal | Can fetch web content; requests can reach beyond this PC. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 620 | copy.literal | Shell commands | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 622 | copy.literal | Can run shell commands that may change files on this PC. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 625 | copy.literal | Skills and plugins | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 626 | copy.literal | Subagents and tasks | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 627 | copy.literal | External folders | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 628 | copy.literal | System info tools | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 629 | copy.literal | Can read local system status: time, CPU, battery, ports, processes. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 639 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 645 | copy.literal |   Exit | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 646 | copy.literal | Exit stops Sloppy cleanly after one confirmation. In chat you can also say 'Sloppy, shutdown'. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 649 | copy.literal | Exit Sloppy | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 654 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 660 | copy.literal |   Control | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 661 | copy.literal | Every command and control, in one place - the same list /control shows in chat. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 670 | copy.literal | Settings | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 673 | copy.literal |   Voice | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 674 | copy.literal | Voice changes apply when you press Save. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 677 | copy.literal | Speak replies aloud (local voice, off by default) | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 689 | copy.literal | Speech voice | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 692 | copy.literal | Speech speed | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 696 | copy.literal | Language | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 699 | copy.literal | Max seconds | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 703 | copy.literal | Repair voice | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 705 | copy.literal | Whisper readiness: unknown | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 707 | copy.literal | Set up natural voices | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 716 | copy.literal |   Brain | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 717 | copy.literal | Effective route | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 719 | copy.literal | Brain tier | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 741 | copy.literal | Model (synced to model/modelName) | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 745 | copy.literal | OpenCode base URL | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 749 | copy.literal | OpenCode agent id | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 757 | copy.literal | Endpoint URL (custom, loopback only) | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 761 | copy.literal | Model | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 766 | copy.literal | Agent id | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 770 | copy.literal | Capability profile | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 782 | copy.literal | Save brain | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 791 | copy.literal |   Startup behaviour | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 792 | copy.literal | Autostart: Off | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 798 | copy.literal | Advanced / developer | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 800 | copy.literal | Log activity for debugging (data\activity.jsonl) | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 804 | copy.literal | Effective route and state appear here. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 811 | copy.literal | Save voice &amp; debug | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 819 | copy.literal |   About &amp; updates | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 820 | copy.literal | About and version | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 823 | copy.literal | Check for updates | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 825 | copy.literal | Releases | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 830 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 836 | copy.literal | Customize | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 837 | copy.literal | This is the only place your name, profile, colour, personality and persona text are edited. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 841 | copy.literal |   Who are you? | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 842 | copy.literal | What should I call you? | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 845 | copy.literal | How do you describe yourself? | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 848 | copy.literal | Pronouns | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 851 | copy.literal | A little about you | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 855 | copy.literal | What do you do? | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 858 | copy.literal | Time zone | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 861 | copy.literal | Languages | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 864 | copy.literal | Interests | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 867 | copy.literal | Anything else I should remember? | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 874 | copy.literal |   Who am I? | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 875 | copy.literal | My name | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 878 | copy.literal | Colour | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 885 | copy.literal | Voice | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 888 | copy.literal | Sample | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 892 | copy.literal | New | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 894 | copy.literal | Duplicate | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 896 | copy.literal | Edit | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 898 | copy.literal | Delete | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 902 | copy.literal | Label | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 905 | copy.literal | Tagline | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 908 | copy.literal | Voice | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 912 | copy.literal | 0/1200 | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 914 | copy.literal | Sample | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 918 | copy.literal | Save persona | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 921 | copy.literal | Cancel | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 930 | copy.literal |   Your additions | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 931 | copy.literal | Applied on top of the personality. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 935 | copy.literal | 0/1200 | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 941 | copy.literal |   Chat appearance | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 942 | copy.literal | Extra transparency for the chat surfaces. 0 keeps the readable default. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 951 | copy.literal | 0% | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 954 | copy.literal | Save appearance | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 961 | copy.literal | Save | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 967 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 976 | copy.literal |   Data location | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 977 | copy.literal | Config location (read-only) | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 978 | copy.literal | unavailable | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 984 | copy.literal |   Active data route | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 992 | copy.literal |   Deletion scopes | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1000 | copy.literal |   Deletion actions | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1001 | copy.literal | These actions cannot be undone. | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1003 | copy.literal | Clear conversation | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1005 | copy.literal | Delete OpenCode session | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1007 | copy.literal | Clear Sloppy local data | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1016 | copy.literal | Back to chat | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1028 | token.literal | 12,6,12,6 | baselined | legacy literal; reduce surface by surface |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1051 | copy.literal | Send | baselined | static copy not mapped to canonical key |
+| Slop.ChatWindow | src/Slop.ChatWindow.ps1 | 1053 | copy.literal | Stop | baselined | static copy not mapped to canonical key |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 69 | token.literal | 4 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 98 | token.literal | 8 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 108 | token.literal | 8,0,0,0 | baselined | legacy literal; reduce surface by surface |

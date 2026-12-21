@@ -487,6 +487,12 @@ function Get-SlopChatWindowXaml {
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Padding" Value="8"/>
       <Setter Property="Margin" Value="0,0,0,8"/>
+      <!-- Soft lift so cards read as sections over the plate, not lines on it. -->
+      <Setter Property="Effect">
+        <Setter.Value>
+          <DropShadowEffect BlurRadius="14" ShadowDepth="3" Direction="270" Opacity="0.45" Color="#000000"/>
+        </Setter.Value>
+      </Setter>
     </Style>
   </Window.Resources>
   <Grid x:Name="ChatRoot">
@@ -627,7 +633,7 @@ function Get-SlopChatWindowXaml {
                     <StackPanel>
                       <TextBlock x:Name="DeckToolsStatusText" Text="" Style="{StaticResource SlopTextCaption}"
                                  Margin="{StaticResource SlopMarginLabel}" IsHitTestVisible="False"/>
-                      <TextBox x:Name="DeckToolsReadOnlyText" Visibility="Collapsed" Style="{StaticResource SlopInputReadOnly}" Height="150"/>
+                      <TextBox x:Name="DeckToolsReadOnlyText" Visibility="Collapsed" Style="{StaticResource SlopInputReadOnly}"/>
                     </StackPanel>
                   </Border>
                   <Button x:Name="ToolsBack" Content="Back to chat" HorizontalAlignment="Left"
@@ -850,11 +856,11 @@ function Get-SlopChatWindowXaml {
                           <TextBox x:Name="CustomizeOccupationBox" Style="{StaticResource SlopInput}" MaxLength="80"
                                    Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="What you do"/>
                           <TextBlock Text="Time zone" Style="{StaticResource SlopTextLabel}"/>
-                          <TextBox x:Name="CustomizeTimezoneBox" Style="{StaticResource SlopInput}" MaxLength="64"
-                                   Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your time zone"/>
+                          <ComboBox x:Name="CustomizeTimezoneCombo" Style="{StaticResource SlopRoundComboBox}" Width="220"
+                                    HorizontalAlignment="Left" Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your time zone"/>
                           <TextBlock Text="Languages" Style="{StaticResource SlopTextLabel}"/>
-                          <TextBox x:Name="CustomizeLanguagesBox" Style="{StaticResource SlopInput}" MaxLength="120"
-                                   Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your languages"/>
+                          <ComboBox x:Name="CustomizeLanguagesCombo" Style="{StaticResource SlopRoundComboBox}" Width="220" IsEditable="True"
+                                    HorizontalAlignment="Left" Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your languages"/>
                           <TextBlock Text="Interests" Style="{StaticResource SlopTextLabel}"/>
                           <TextBox x:Name="CustomizeInterestsBox" Style="{StaticResource SlopInput}" MaxLength="120"
                                    Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your interests"/>
