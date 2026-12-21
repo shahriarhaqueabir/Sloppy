@@ -78,6 +78,11 @@ Describe 'Slop control config precedence' {
 
     It 'leaves a user-supplied active config untouched' {
         Test-SlopShouldInstallFallbackConfig -CurrentConfig '{"agents":{}}' | Should -BeFalse
+        Test-SlopShouldInstallFallbackConfig -CurrentConfig '{"agents":{"mine":{},"sloppy":{}}}' | Should -BeFalse
+    }
+
+    It 'refreshes a stale config that holds only the sloppy agent' {
+        Test-SlopShouldInstallFallbackConfig -CurrentConfig '{"agents":{"sloppy":{"mode":"primary"}}}' | Should -BeTrue
     }
 
     It 'does not throw when the bundled fallback file is absent' {

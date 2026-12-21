@@ -94,7 +94,16 @@ function Test-SlopShouldInstallFallbackConfig {
     param([string]$CurrentConfig)
     # A user's active OpenCode config always wins. Only an empty service env
     # means "nothing set up", which is when the bundled minimal config is used.
-    return [string]::IsNullOrWhiteSpace($CurrentConfig)
+    if ([string]::IsNullOrWhiteSpace($CurrentConfig)) { return $true }
+    # Sloppy's own installed config is not a user config. When it holds only the
+    # sloppy agent, refresh it - otherwise the first installed version freezes
+    # forever and Tier 2 loses newer agent files (including the runtime identity).
+    try {
+        $parsed = $CurrentConfig | ConvertFrom-Json
+        $names = @($parsed.agents.PSObject.Properties.Name)
+        if ($names.Count -eq 1 -and $names[0] -eq 'sloppy') { return $true }
+    } catch { }
+    return $false
 }
 
 function Sync-SlopOpenCodeConfig {
@@ -110,6 +119,8 @@ function Sync-SlopOpenCodeConfig {
     # The service normalizes CRLF to LF when it returns an env value, so normalize
     # the bundled config the same way before writing it.
     $desired = ((Get-Content $configPath -Raw) -replace "`r`n", "`n").Trim()
+    # Already current: skip, because set env stops the service.
+    if ($current -eq $desired) { return $false }
 
     # `opencode service set env` STOPS the managed service (verified on v2.3.2:
     # status reports "stopped" immediately and 1.5s after the call). The caller
