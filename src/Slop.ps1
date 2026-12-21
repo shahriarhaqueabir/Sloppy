@@ -317,9 +317,8 @@ $PeaCanvas = $window.FindName('PeaCanvas')
 $GroundShadow = $window.FindName('GroundShadow')
 
 function Get-SlopWindowIconPath {
-    $iconPath = Join-Path $PSScriptRoot 'assets\sloppy.ico'
-    if (-not (Test-Path -LiteralPath $iconPath)) { $iconPath = Join-Path $PSScriptRoot '..\assets\sloppy.ico' }
-    return $iconPath
+    # The app root owns the one icon; there is no src\assets copy.
+    return (Join-Path $PSScriptRoot '..\assets\sloppy.ico')
 }
 
 function Set-SlopWindowIcon {
@@ -1756,9 +1755,13 @@ function Initialize-SlopTrayIcon {
         if (Test-Path -LiteralPath $iconPath) {
             $script:TrayIcon.Icon = [System.Drawing.Icon]::new($iconPath)
         } else {
+            Update-SlopDiagnosticLog -Message ("tray icon missing: {0}" -f $iconPath) -Level 'warn'
             $script:TrayIcon.Icon = [System.Drawing.SystemIcons]::Application
         }
-    } catch { $script:TrayIcon.Icon = [System.Drawing.SystemIcons]::Application }
+    } catch {
+        Update-SlopDiagnosticLog -Message ("tray icon load failed: {0}" -f $_.Exception.Message) -Level 'warn'
+        $script:TrayIcon.Icon = [System.Drawing.SystemIcons]::Application
+    }
     $menu = New-Object System.Windows.Forms.ContextMenuStrip
     $restore = $menu.Items.Add('Restore')
     $restore.Add_Click({ $window.Show(); $window.WindowState = 'Normal'; $window.Activate(); Update-SlopFaceRegion })
@@ -2799,6 +2802,7 @@ function Show-SlopDisclosure {
     )
     $script:SlopDisclosureDialog = [System.Windows.Window]::new()
     $dlg = $script:SlopDisclosureDialog
+    Set-SlopWindowIcon -Target $dlg
     $dlg.Title = 'Where your message goes'
     if ($window -and $window.IsVisible) {
         $dlg.Owner = $window

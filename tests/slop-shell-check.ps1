@@ -490,6 +490,9 @@ Assert-True ($src -match '__SLOPNOTE__') 'a CPU fallback note is surfaced in cha
 
 Assert-True ($src -match '\$e\.Exception\.ScriptStackTrace') 'dispatcher handler captures the script stack trace'
 Assert-True ($src -match 'Update-SlopDiagnosticLog[^\n]*\$stack') 'stack trace reaches the diagnostic log'
+Assert-True ((Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw) -match 'Set-SlopWindowIcon') 'the onboarding dialog carries the app icon'
+Assert-True ($src -match 'Initialize-SlopTrayIcon[\s\S]{0,700}Update-SlopDiagnosticLog') 'a failed tray icon load is logged, not silent'
+Assert-True ($src -notmatch "PSScriptRoot 'assets") 'the icon path never probes src\assets'
 
 Describe 'Slop shell / XAML static checks' {
     foreach ($check in $script:SlopChecks) {

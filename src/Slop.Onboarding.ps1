@@ -341,6 +341,7 @@ function Show-SlopOnboarding {
 </Window>
 '@
     $dlg = [System.Windows.Markup.XamlReader]::Parse($xaml)
+    if (Get-Command Set-SlopWindowIcon -ErrorAction SilentlyContinue) { Set-SlopWindowIcon -Target $dlg }
     # WPF refuses Owner when the owner window has not been shown yet. First run
     # opens the wizard before the shell window, so only attach when it is safe.
     if ($window -and $window.IsVisible) { $dlg.Owner = $window }
