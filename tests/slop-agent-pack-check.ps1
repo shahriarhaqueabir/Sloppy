@@ -51,7 +51,9 @@ Describe 'Sloppy identity assets' {
 
     It 'gives every ability card one short purpose' {
         foreach ($rel in @($script:identityFiles | Where-Object { $_ -like 'agent/abilities/*.md' })) {
-            $text = Get-Content -LiteralPath (Join-Path $script:root $rel) -Raw
+            # Normalize line endings: a CRLF checkout adds one char per line and
+            # the cap is about content, not the platform's newline.
+            $text = (Get-Content -LiteralPath (Join-Path $script:root $rel) -Raw) -replace "`r`n", "`n"
             $text.Length | Should -BeGreaterThan 80
             $text.Length | Should -BeLessThan 1600
         }
