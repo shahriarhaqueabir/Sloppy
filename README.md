@@ -1,47 +1,67 @@
 <p align="center">
   <img src="assets/sloppy.png" alt="Sloppy desktop companion" width="400">
   <br>
-  <img src="assets/Sloppy.gif" alt="Sloppy demo - animated desktop companion reacting to agent state" width="400">
+  <img src="assets/Sloppy.gif" alt="Sloppy reacting to agent state" width="400">
 </p>
 
 # Sloppy
 
 **A tiny desktop companion that makes your local coding agent visible - and easier to trust.**
 
-Sloppy sits on your desktop as a small animated creature. It changes colour, shape and motion with what your agent is actually doing (thinking, working, waiting for permission, stalled, done), and asks for your approval in plain sight instead of hiding it in a log. Its own brain can run entirely on your PC.
-
-## Download
-
-- **Installer (easiest):** [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/releases/latest) - pick a folder, done. No admin rights needed.
-- **One-liner:**
-
-  ```powershell
-  $installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main/install.ps1
-  & ([scriptblock]::Create($installer))
-  ```
-
-- **From source:** [clone and run](#from-source) - everything is in this repo.
+Sloppy sits on your desktop as a small animated creature. It changes colour, shape and motion with what your agent is actually doing - thinking, working, waiting for permission, stalled, done - asks for approval in plain sight, and can run its own brain entirely on your PC.
 
 [![Release](https://img.shields.io/github/v/release/shahriarhaqueabir/Sloppy)](https://github.com/shahriarhaqueabir/Sloppy/releases)
 [![CI](https://github.com/shahriarhaqueabir/Sloppy/actions/workflows/ci.yml/badge.svg)](https://github.com/shahriarhaqueabir/Sloppy/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-## What it is
+**[Download](#download)** · **[Features](#features)** · **[Two brains](#two-brains-one-sloppy)** · **[Security & privacy](#security--privacy)** · **[Run from source](#run-from-source)** · **[About](#about--contact)**
+
+## Download
+
+| | |
+|---|---|
+| **Installer (easiest)** | [SloppySetup.exe](https://github.com/shahriarhaqueabir/Sloppy/releases/latest) - pick a folder, done. No admin rights needed. |
+| **One-liner** | see below |
+| **From source** | [run from source](#run-from-source) |
+
+```powershell
+$installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main/install.ps1
+& ([scriptblock]::Create($installer))
+```
+
+The installers download the runtime and the two models (~4 GB) from official sources and verify their checksums.
+
+## Features
 
 - **A face for your agent.** One signal drives everything: colour, shape and motion always agree with what the agent is really doing.
-- **A chat surface you can trust.** Ask questions, approve or reject tool use (Allow once / Reject - never "always allow"), and see what happened.
-- **Yours to shape.** Rename it, recolour it, make your own voice personas, pick how it listens and speaks.
+- **A chat surface you can trust.** Ask, approve or reject tool use - Allow once / Reject, never "always allow".
+- **Yours to shape.** Rename it, recolour it, make your own voice personas, share a little profile, pick how it listens and speaks.
 - **Private by default.** No account, no telemetry. Tier 1 runs locally; nothing leaves your PC unless you choose a remote provider.
+- **Alive when idle.** A nine-action idle life, System Sense alerts (CPU, RAM, disk, battery, thermal, network, firewall), and gentle Companion nudges - both opt-in.
+- **Voice, locally.** Opt-in push-to-talk audio is transcribed locally with Whisper before any text is sent; spoken replies are optional.
+- **Memory that carries.** `/remember <thing>` keeps something long-term, and a compact memory digest rides into both tiers.
 
-## Install and first run
+## Two brains, one Sloppy
 
-1. Download `SloppySetup.exe` (or use the one-liner) and pick an install folder.
-2. Setup installs the app, the local runtime and the two models (~4 GB), and verifies their checksums.
-3. Launch from the Start Menu. The first run is a short conversation with Sloppy:
-   **welcome → about you → about me (name, personality, colour) → brain → voice → abilities → a quick tour.**
-4. Everything you choose is saved in `data\` - reopen onboarding any time from the tray.
+| | Tier 1 - built-in brain | Tier 2 - OpenCode |
+|---|---|---|
+| Runs | Bundled llama.cpp + **Gemma-4-E2B Q4_0** on loopback (`127.0.0.1:18080`) | Your existing OpenCode service on loopback (`127.0.0.1:28894` by default) |
+| Needs | Nothing - works offline | OpenCode CLI + a configured provider |
+| Touches | Read-only local tools, switchable | Whatever OpenCode offers, each gated by a permission card |
+| Data | Stays on this PC | Follows your OpenCode provider (a disclosure is shown first) |
 
-Uninstall from Apps & Features; your `data\` folder (name, personality, personas) is deliberately kept so a reinstall remembers you.
+Tier 1 is the ready default with a 16k context and a CPU fallback if the GPU build cannot start. Tier 2 is the opt-in upgrade, pinned to the app workspace. The deck's capability switches belong to **Tier 1** and are hidden on Tier 2, where OpenCode owns the harness and its permission model.
+
+## Security & privacy
+
+- **No account, no telemetry.** Sloppy never phones home; update checks happen only when you click.
+- **Loopback only.** The local brain and the OpenCode service are `127.0.0.1` services. Sloppy never stores your OpenCode password - it reads OpenCode's own service config.
+- **Remote only on request.** A remote provider gets a disclosure first, and you can decline.
+- **You approve tool use.** OpenCode enforces its permission model; Sloppy only ever replies `once` or `reject`.
+- **Tier 1 is structurally read-only.** There is no write, delete or exec tool; credential stores and network paths are refused.
+- **Verified assets.** Model weights come from official sources and are SHA-256 checked.
+
+Details: [architecture](docs/architecture.md) · [setup requirements](docs/setup-requirements.md) · [third-party notices](docs/third-party-notices.md)
 
 ## Requirements
 
@@ -53,28 +73,7 @@ Uninstall from Apps & Features; your `data\` folder (name, personality, personas
 | GPU | not required | NVIDIA (CUDA build used automatically) |
 | OpenCode | optional - only for Tier 2 | latest |
 
-Full inventory with failsafes: [docs/setup-requirements.md](docs/setup-requirements.md).
-
-## Two tiers, one app
-
-| | Tier 1 - built-in brain | Tier 2 - OpenCode |
-|---|---|---|
-| Runs | Bundled llama.cpp + **Gemma-4-E2B Q4_0** on loopback (`127.0.0.1:18080`) | Your existing OpenCode service on loopback (`127.0.0.1:28894` by default) |
-| Needs | Nothing - works offline | OpenCode CLI + a configured provider |
-| Touches | Read-only local tools, switchable | Whatever OpenCode offers, each gated by a permission card |
-| Data | Stays on this PC | Follows your OpenCode provider (a disclosure is shown first) |
-
-The deck's capability switches belong to **Tier 1** and are hidden on Tier 2, where OpenCode owns the harness and its permission model. Every Tier 2 action still passes through OpenCode's Allow once / Reject card.
-
-Voice input: opt-in push-to-talk audio is transcribed locally with Whisper before any text is sent. Spoken replies are optional (off by default).
-
-## Using it
-
-- **Tray:** System Sense, Companion, Edit personality, Change brain, Autostart, Exit.
-- **Control deck** (menu button in the chat): Settings · Customize · Privacy · Tools · Control · Exit.
-- **In chat:** `/control` lists every command; `/remember <thing>` keeps something in long-term memory; `Sloppy, shutdown` leaves cleanly.
-
-## From source
+## Run from source
 
 ```powershell
 git clone https://github.com/shahriarhaqueabir/Sloppy.git C:\Sloppy
@@ -84,14 +83,27 @@ pwsh -NoProfile -File tools\slop-fetch-assets.ps1 -InstallRoot C:\Sloppy -Manife
 pwsh -STA -NoProfile -File src\Slop.ps1
 ```
 
-Tests: `tests/Slop.Tests.ps1` (Pester 6). Details in [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/architecture.md](docs/architecture.md).
+Useful commands:
+
+```powershell
+pwsh -File tools\slop-control.ps1 -Action Start    # launch through the control script
+pwsh -File tools\slop-control.ps1 -Action Status   # is it running?
+pwsh -File tools\slop-preflight.ps1                # Tier 1 readiness report
+Invoke-Pester -Path tests                         # the full test suite
+```
+
+First run is a short conversation: welcome, about you, about me (name, personality, colour), brain, voice, abilities, a quick tour. Everything is saved in `data\`; reopen onboarding any time from the tray. `Sloppy, shutdown` (then yes) leaves cleanly.
 
 ## Status
 
-Working and in active development. Tier 1 is the ready default; Tier 2 is an opt-in upgrade (OpenCode 2.3.2+). The installer is not code-signed yet, so SmartScreen will warn. ARM64 and Windows Server are not supported.
+Working and in active development. Latest release: **v0.6.0 - the identity update** (persona library, profile and memory in both tiers, a 12-state presence model, Tier 2 workspace pinning, 16k context). Multi-language TTS/STT and automatic session memory are next. The installer is not code-signed yet, so SmartScreen will warn. ARM64 and Windows Server are not supported.
 
-## Links
+## About & contact
 
-[Releases](https://github.com/shahriarhaqueabir/Sloppy/releases) · [Architecture](docs/architecture.md) · [Setup requirements](docs/setup-requirements.md) · [Security notes](docs/security/) · [Third-party notices](docs/third-party-notices.md) · [Site](https://shahriarhaqueabir.github.io/Sloppy/)
+Built by [shahriarhaqueabir](https://github.com/shahriarhaqueabir). Landing page: [shahriarhaqueabir.github.io/Sloppy](https://shahriarhaqueabir.github.io/Sloppy/).
+
+Bugs and questions: [GitHub Issues](https://github.com/shahriarhaqueabir/Sloppy/issues). Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
 
 MIT - see [LICENSE](LICENSE).
