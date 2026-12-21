@@ -2477,7 +2477,7 @@ function Remove-SlopLocalData {
     # keeps starting itself after the user asked it to forget everything.
     Sync-SlopAutostart -Enabled $false
     $dir = Get-SlopUserDataPath
-    foreach ($name in @('config.json','persona.md')) {
+    foreach ($name in @('config.json','persona.md','profile.json')) {
         $path = Join-Path $dir $name
         if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
     }

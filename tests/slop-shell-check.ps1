@@ -339,6 +339,7 @@ Assert-True ($src -notmatch '\$BrainModelBox\.Text = if \(\[string\]::IsNullOrWh
 Assert-True ($src -notmatch 'Tier \(1=built-in, 2=OpenCode, 3=custom\)') 'no tier-3 label remains'
 Assert-True ($src -match 'Join-Path \(Split-Path \$PSScriptRoot -Parent\) ''run\.vbs''') 'autostart targets the VBS launcher'
 Assert-True ($src -match '(?s)function Remove-SlopLocalData.*?Sync-SlopAutostart -Enabled \$false') 'clearing local data removes the autostart entry'
+Assert-True ($src -match "(?s)function Remove-SlopLocalData.*?'profile\.json'") 'clearing local data removes your profile'
 Assert-True ($src -notmatch 'Tier 1: local capability toggles') 'tier status never claims inert toggles are active'
 Assert-True ($src -match 'OpenCode owns active permissions') 'saved toggles are labelled as a profile preview'
 
