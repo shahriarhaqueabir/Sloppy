@@ -1137,8 +1137,8 @@ function Get-ShapeTransform {
 
 # --- Ball colour takeover ---------------------------------------------------
 # The ball's fill is one shared radial gradient. The neon signal colour grows
-# from the centre while the matte base is pushed out to the rim; idle holds the
-# base alone. The rim keeps the base colour at every radius.
+# from the centre while the matte base is pushed out ahead of it; idle holds the
+# base alone and a full takeover leaves the ball entirely signal-coloured.
 $script:BallTakeover = 0.0
 $script:BallTakeoverTarget = 0.0
 $script:BallTakeoverInSeconds = 0.35
@@ -1187,8 +1187,10 @@ function Update-SlopBallTakeover {
     }
     $script:BallTakeover = $cur
     $stops = $script:BallBrush.GradientStops
-    # Keep a readable base ring (14% of the radius) once the signal has taken over.
-    $stops[1].Offset = [Math]::Max(0.0, $cur - 0.14)
+    # Hard radial edge: the neon signal owns everything inside the takeover
+    # radius and the base is pushed ahead of it. At full takeover there is no
+    # base left on the ball, so no clashing two-colour mix.
+    $stops[1].Offset = $cur
     $stops[2].Offset = $cur
 }
 
