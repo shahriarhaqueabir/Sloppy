@@ -16,6 +16,14 @@ function New-SlopFallbackOnboardingResult {
     return $result
 }
 
+function Set-SlopDialogResult {
+    # A click or a held Enter can arrive after the modal already closed;
+    # assigning DialogResult then throws. Only a visible dialog may resolve.
+    param($Dialog, [bool]$Value)
+    if ($null -eq $Dialog -or -not $Dialog.IsVisible) { return }
+    $Dialog.DialogResult = $Value
+}
+
 function Show-SlopOnboarding {
     param(
         [Parameter(Mandatory)][hashtable]$Config,
@@ -626,7 +634,7 @@ function Show-SlopOnboarding {
             if ($problem) { $ErrorText.Text = $problem; return }
             if ($script:SlopOnboardingScreen -eq 7) {
                 $script:SlopOnboardingResult = Get-SlopWizardConfig
-                $dlg.DialogResult = $true
+                Set-SlopDialogResult -Dialog $dlg -Value $true
                 return
             }
             Set-SlopWizardScreen -Number ($script:SlopOnboardingScreen + 1)
@@ -637,9 +645,9 @@ function Show-SlopOnboarding {
 
     $NextBtn.Add_Click({ param($s,$e) Move-SlopWizard -Delta 1 })
     $BackBtn.Add_Click({ param($s,$e) Move-SlopWizard -Delta -1 })
-    $CloseBtn.Add_Click({ param($s,$e) $script:SlopOnboardingResult = $null; $dlg.DialogResult = $false })
+    $CloseBtn.Add_Click({ param($s,$e) $script:SlopOnboardingResult = $null; Set-SlopDialogResult -Dialog $dlg -Value $false })
     $dlg.Add_KeyDown({ param($s,$e)
-        if ($e.Key -eq [System.Windows.Input.Key]::Escape) { $script:SlopOnboardingResult = $null; $dlg.DialogResult = $false; $e.Handled = $true; return }
+        if ($e.Key -eq [System.Windows.Input.Key]::Escape) { $script:SlopOnboardingResult = $null; Set-SlopDialogResult -Dialog $dlg -Value $false; $e.Handled = $true; return }
         if ($e.Key -eq [System.Windows.Input.Key]::Enter) {
             # Multiline instructions keep Enter as a newline; every other
             # control commits the current screen.

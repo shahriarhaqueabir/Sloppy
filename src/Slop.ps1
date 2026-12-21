@@ -2832,11 +2832,11 @@ function Show-SlopDisclosure {
     $continueBtn.Content = 'Continue'
     $continueBtn.MinWidth = 90
     $continueBtn.Margin = [System.Windows.Thickness]::new(0,0,8,0)
-    $continueBtn.Add_Click({ param($s,$e) $script:SlopDisclosureDialog.DialogResult = $true })
+    $continueBtn.Add_Click({ param($s,$e) Set-SlopDialogResult -Dialog $script:SlopDisclosureDialog -Value $true })
     $cancelBtn = [System.Windows.Controls.Button]::new()
     $cancelBtn.Content = 'Cancel'
     $cancelBtn.MinWidth = 90
-    $cancelBtn.Add_Click({ param($s,$e) $script:SlopDisclosureDialog.DialogResult = $false })
+    $cancelBtn.Add_Click({ param($s,$e) Set-SlopDialogResult -Dialog $script:SlopDisclosureDialog -Value $false })
     $buttons.Children.Add($cancelBtn) | Out-Null
     $buttons.Children.Add($continueBtn) | Out-Null
     $stack.Children.Add($buttons) | Out-Null

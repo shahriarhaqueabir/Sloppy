@@ -186,4 +186,19 @@ Describe 'Slop.Onboarding' {
         $src | Should -Match 'x:Name="WelcomeArt"'
         $src | Should -Match 'Start chatting'
     }
+    It 'guards DialogResult so a repeat click after close cannot throw' {
+        $open = [pscustomobject]@{ IsVisible = $true; DialogResult = $null }
+        Set-SlopDialogResult -Dialog $open -Value $true
+        $open.DialogResult | Should -BeTrue
+        $closed = [pscustomobject]@{ IsVisible = $false; DialogResult = $null }
+        { Set-SlopDialogResult -Dialog $closed -Value $true } | Should -Not -Throw
+        $closed.DialogResult | Should -BeNullOrEmpty
+        { Set-SlopDialogResult -Dialog $null -Value $true } | Should -Not -Throw
+    }
+    It 'never assigns DialogResult outside the guard' {
+        $onb = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw
+        $shell = Get-Content (Join-Path $PSScriptRoot '../src/Slop.ps1') -Raw
+        ([regex]::Matches($onb, '\.DialogResult\s*=')).Count | Should -Be 1
+        ([regex]::Matches($shell, '\.DialogResult\s*=')).Count | Should -Be 0
+    }
 }
