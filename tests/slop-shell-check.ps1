@@ -85,6 +85,10 @@ if ($m.Success) {
     Assert-True ($src -match 'function Save-SlopBrain') 'Brain has a save handler'
     Assert-True ($src -match 'Set-SlopConfigIdentity[\s\S]{0,80}\$script:SlopConfigResult\.Config') 'Customize validates through the pure identity helper'
     Assert-True ($src -match 'Set-SlopConfigBrain[\s\S]{0,80}\$script:SlopConfigResult\.Config') 'Brain validates through the pure brain helper'
+    Assert-True ($src -match 'function Find-SlopModelItem') 'model matching tolerates provider prefixes'
+    Assert-True ($src -match 'BrainModelBox\.Add_SelectionChanged') 'the model field mirrors the model dropdown'
+    $previewFn = [regex]::Match($src, 'function Update-SlopBrainTierPreview[\s\S]*?(?m)^\}').Value
+    Assert-True ($previewFn -notmatch 'SettingsModelBox') 'the tier preview never overwrites the model field'
     Assert-True ($src -match 'function Save-SlopSettings[\s\S]{0,2400}Set-SlopDestinationStatus -Name Settings -Text ''Settings saved\.''') 'Settings reports success on its own page'
     Assert-True ($src -notmatch "Add-SlopThoughtBubble -Text 'Settings saved\.'") 'Settings no longer reports into hidden chat'
     Assert-True ($src -match 'function Invoke-SlopDeletion[\s\S]{0,900}Set-SlopDestinationStatus -Name Privacy') 'deletion reports on the Privacy page'

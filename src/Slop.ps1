@@ -1964,6 +1964,21 @@ function Get-SlopTier2ModelList {
     return @(Get-SlopBrainModelOptions -Brain 'opencode')
 }
 
+function Find-SlopModelItem {
+    # The dropdown may hold canonical ids ('opencode/big-pickle') while the
+    # saved config holds a bare id ('big-pickle'), or the other way round.
+    # Match exactly first, then by the last path segment so a saved model is
+    # not silently replaced by the first item.
+    param([object[]]$Items, [AllowEmptyString()][string]$Wanted)
+    if ([string]::IsNullOrWhiteSpace($Wanted)) { return $null }
+    $exact = @($Items | Where-Object { [string]$_ -eq $Wanted })
+    if ($exact.Count) { return [string]$exact[0] }
+    $tail = $Wanted.Split('/')[-1]
+    $fuzzy = @($Items | Where-Object { ([string]$_).Split('/')[-1] -eq $tail })
+    if ($fuzzy.Count) { return [string]$fuzzy[0] }
+    return $null
+}
+
 function Update-SlopBrainCardFromConfig {
     # After a save the card must show what was saved, not a tier preview.
     if (-not $script:ChatWindow) { return }
@@ -1991,7 +2006,6 @@ function Update-SlopBrainTierPreview {
     if ($script:BrainEndpointBox) { $script:BrainEndpointBox.Text = $preview.Endpoint }
     if ($script:BrainAgentIdBox) { $script:BrainAgentIdBox.Text = $preview.AgentId }
     if ($script:BrainProfileCombo) { $script:BrainProfileCombo.SelectedItem = $preview.Profile }
-    if ($script:SettingsModelBox) { $script:SettingsModelBox.Text = $preview.Model }
     if ($script:SettingsRouteText) {
         $script:SettingsRouteText.Text = if ($preview.Brain -eq 'opencode') { Get-SlopCopy -Key 'route.opencode' } else { Get-SlopCopy -Key 'route.local' }
     }
@@ -2332,10 +2346,12 @@ function Initialize-SlopDestinationPanels {
     $BrainProviderBox.Text = [string]$cfg.provider
     $BrainEndpointBox.Text = [string]$cfg.endpointUrl
     $modelItems = @($BrainModelBox.Items)
-    $selectedModel = [string]$cfg.model
-    if ($modelItems -notcontains $selectedModel) { $selectedModel = [string]$cfg.modelName }
-    if ($modelItems -contains $selectedModel) { $BrainModelBox.Text = $selectedModel }
+    $selectedModel = Find-SlopModelItem -Items $modelItems -Wanted ([string]$cfg.model)
+    if (-not $selectedModel) { $selectedModel = Find-SlopModelItem -Items $modelItems -Wanted ([string]$cfg.modelName) }
+    if ($selectedModel) { $BrainModelBox.Text = $selectedModel }
     elseif ($modelItems.Count -gt 0) { $BrainModelBox.SelectedIndex = 0 }
+    # The read-only field mirrors the dropdown, never a tier default.
+    if ($script:SettingsModelBox) { $script:SettingsModelBox.Text = [string]$BrainModelBox.Text }
     $BrainAgentIdBox.Text = [string]$cfg.agentId
 
     $terms = if ($cfg.termsUrl) { [string]$cfg.termsUrl } else { '' }
@@ -3284,6 +3300,14 @@ $script:CustomizePersonaBox.Add_TextChanged({
     }
 })
 $Target.FindName('BrainSaveButton').Add_Click({ param($s,$e) Save-SlopBrain | Out-Null })
+$script:BrainModelBox.Add_SelectionChanged({
+    param($s,$e)
+    # The "Model (synced to model/modelName)" field is a mirror of the pick,
+    # so it must never show a tier default while a different model is selected.
+    if ($script:SettingsModelBox -and $null -ne $script:BrainModelBox.SelectedItem) {
+        $script:SettingsModelBox.Text = [string]$script:BrainModelBox.SelectedItem
+    }
+})
 $Target.FindName('BrainTypeCombo').Add_SelectionChanged({
     param($s,$e)
     $brain = [string]$script:BrainTypeCombo.SelectedItem
