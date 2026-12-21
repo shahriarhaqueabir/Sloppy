@@ -195,10 +195,16 @@ Describe 'Slop.Onboarding' {
         $closed.DialogResult | Should -BeNullOrEmpty
         { Set-SlopDialogResult -Dialog $null -Value $true } | Should -Not -Throw
     }
-    It 'never assigns DialogResult outside the guard' {
-        $onb = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw
+    It 'never assigns DialogResult outside the guard' {        $onb = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw
         $shell = Get-Content (Join-Path $PSScriptRoot '../src/Slop.ps1') -Raw
         ([regex]::Matches($onb, '\.DialogResult\s*=')).Count | Should -Be 1
         ([regex]::Matches($shell, '\.DialogResult\s*=')).Count | Should -Be 0
+    }
+    It 'offers timezone and language choices as dropdowns, not free text' {
+        $src = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Onboarding.ps1') -Raw
+        $src | Should -Match '<ComboBox x:Name="ProfileTimezoneBox"'
+        $src | Should -Match '<ComboBox x:Name="ProfileLanguagesBox"'
+        $src | Should -Match 'Get-SlopProfileLanguageChoices'
+        $src | Should -Match 'GetSystemTimeZones'
     }
 }

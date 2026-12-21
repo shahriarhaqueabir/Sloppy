@@ -266,6 +266,11 @@ function Invoke-SlopWhisperTranscription {
         $psi.CreateNoWindow = $true
         $psi.RedirectStandardOutput = $true
         $psi.RedirectStandardError = $true
+        # whisper-cli writes UTF-8. Without this, .NET decodes redirected output
+        # with the console's OEM code page and non-ASCII text (Bangla, German,
+        # emoji) arrives as mojibake.
+        $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
+        $psi.StandardErrorEncoding = [Text.Encoding]::UTF8
         $process = [System.Diagnostics.Process]::new()
         $process.StartInfo = $psi
         if (-not $process.Start()) {

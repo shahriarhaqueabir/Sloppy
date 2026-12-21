@@ -82,6 +82,27 @@ exit /b 3
         $result.Text | Should -Be 'hello from whisper second line'
     }
 
+    It 'keeps non-ASCII whisper output intact (UTF-8)' {
+        $emit = Join-Path $script:Root 'runtime\whisper\emit-utf8.ps1'
+        [IO.File]::WriteAllText($emit, "[Console]::OutputEncoding = [Text.Encoding]::UTF8`nWrite-Output 'বাংলা'`n", [Text.UTF8Encoding]::new($false))
+        $utf8Cli = Join-Path $script:Root 'runtime\whisper\whisper-utf8.cmd'
+        Set-Content -LiteralPath $utf8Cli -Encoding ascii -Value @'
+@echo off
+pwsh -NoProfile -File "%~dp0emit-utf8.ps1"
+'@
+        $utf8Paths = Get-SlopWhisperPaths -InstallRoot $script:Root `
+            -CliFile 'runtime\whisper\whisper-utf8.cmd' `
+            -ModelFile 'runtime\whisper\models\ggml-small.bin'
+        # The app runs with an OEM console code page; the child writes UTF-8.
+        $previous = [Console]::OutputEncoding
+        try {
+            [Console]::OutputEncoding = [Text.Encoding]::GetEncoding(437)
+            $r = Invoke-SlopWhisperTranscription -Paths $utf8Paths -WavPath $script:Wav -Language 'auto' -TimeoutSeconds 30
+        } finally { [Console]::OutputEncoding = $previous }
+        $r.Ok | Should -BeTrue
+        $r.Text | Should -Be 'বাংলা'
+    }
+
     It 'reports an integrity failure without throwing' {
         $hash = (Get-FileHash -LiteralPath $script:Model -Algorithm SHA256).Hash.ToLowerInvariant()
         (Test-SlopWhisperIntegrity -Paths $script:Paths -ExpectedSha256 $hash).Ok | Should -BeTrue

@@ -196,13 +196,11 @@ function Show-SlopOnboarding {
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
                      Padding="6,3" VerticalContentAlignment="Center" AutomationProperties.Name="What you do"/>
             <TextBlock Text="Time zone" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
-            <TextBox x:Name="ProfileTimezoneBox" Height="27" FontSize="11" MaxLength="64"
-                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="6,3" VerticalContentAlignment="Center" AutomationProperties.Name="Time zone"/>
+            <ComboBox x:Name="ProfileTimezoneBox" Style="{StaticResource SlopCombo}" Height="27" FontSize="11"
+                      AutomationProperties.Name="Time zone"/>
             <TextBlock Text="Languages" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
-            <TextBox x:Name="ProfileLanguagesBox" Height="27" FontSize="11" MaxLength="120"
-                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="6,3" VerticalContentAlignment="Center" AutomationProperties.Name="Languages"/>
+            <ComboBox x:Name="ProfileLanguagesBox" Style="{StaticResource SlopCombo}" Height="27" FontSize="11"
+                      AutomationProperties.Name="Languages"/>
             <TextBlock Text="Interests" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
             <TextBox x:Name="ProfileInterestsBox" Height="27" FontSize="11" MaxLength="120"
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
@@ -402,8 +400,22 @@ function Show-SlopOnboarding {
     $ProfilePronounsBox.Text = [string]$userProfile.pronouns
     $ProfileBioBox.Text = [string]$userProfile.bio
     $ProfileOccupationBox.Text = [string]$userProfile.occupation
-    $ProfileTimezoneBox.Text = if ($userProfile.timezone) { [string]$userProfile.timezone } else { [TimeZoneInfo]::Local.Id }
-    $ProfileLanguagesBox.Text = [string]$userProfile.languages
+    # Dropdowns: system time zones, and the same language suggestions the deck uses.
+    foreach ($zone in @([TimeZoneInfo]::GetSystemTimeZones() | ForEach-Object { [string]$_.Id } | Sort-Object)) {
+        $ProfileTimezoneBox.Items.Add($zone) | Out-Null
+    }
+    $savedTimezone = [string]$userProfile.timezone
+    if ([string]::IsNullOrWhiteSpace($savedTimezone)) { $savedTimezone = [TimeZoneInfo]::Local.Id }
+    if (-not $ProfileTimezoneBox.Items.Contains($savedTimezone)) { $ProfileTimezoneBox.Items.Add($savedTimezone) | Out-Null }
+    $ProfileTimezoneBox.SelectedItem = $savedTimezone
+    foreach ($language in @(Get-SlopProfileLanguageChoices)) { $ProfileLanguagesBox.Items.Add($language) | Out-Null }
+    $savedLanguages = [string]$userProfile.languages
+    if (-not [string]::IsNullOrWhiteSpace($savedLanguages) -and -not $ProfileLanguagesBox.Items.Contains($savedLanguages)) {
+        # A saved multi-language value is preserved even though the wizard picks one.
+        $ProfileLanguagesBox.Items.Add($savedLanguages) | Out-Null
+    }
+    if ([string]::IsNullOrWhiteSpace($savedLanguages)) { $ProfileLanguagesBox.SelectedIndex = 0 }
+    else { $ProfileLanguagesBox.SelectedItem = $savedLanguages }
     $ProfileInterestsBox.Text = [string]$userProfile.interests
     $ProfileNotesBox.Text = [string]$userProfile.notes
     # A handler cannot close over a local, so the pronouns field is published.
