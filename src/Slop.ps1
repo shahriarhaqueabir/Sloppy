@@ -1111,11 +1111,14 @@ function Animate-BrushTo {
 
 function Set-SlopVisualFromSignal {
     param([Parameter(Mandatory)][hashtable]$Signal)
-    $new = [System.Windows.Media.BrushConverter]::new().ConvertFromString($SlopColors[$Signal.Color]).Color
+    # States are neon; only the identity base keeps its matte value.
+    $rawHex = [string]$SlopColors[$Signal.Color]
+    $hex = if ($Signal.Color -eq 'idle') { $rawHex } else { Get-SlopNeonColor -Hex $rawHex }
+    $new = [System.Windows.Media.BrushConverter]::new().ConvertFromString($hex).Color
     foreach ($b in $script:ColorBrushes) { Animate-BrushTo -Brush $b -Color $new }
     # The ball: the neon signal grows from the centre over the matte base. Idle
     # means no signal, so the base holds the whole ball.
-    Set-SlopBallSignal -Hex $SlopColors[$Signal.Color] -Idle:($Signal.Color -eq 'idle')
+    Set-SlopBallSignal -Hex $rawHex -Idle:($Signal.Color -eq 'idle')
     $script:BallTakeoverTarget = if ($Signal.Color -eq 'idle') { 0.0 } else { 1.0 }
     if ($script:HighlightBrush) {
         $highlightColor = [System.Windows.Media.Color]::FromArgb(0x55, $new.R, $new.G, $new.B)
@@ -1215,6 +1218,20 @@ function Update-SlopBallTakeover {
     # base left on the ball, so no clashing two-colour mix.
     $stops[1].Offset = $cur
     $stops[2].Offset = $cur
+}
+
+$script:BallLastHex = ''
+$script:BallLastActive = $null
+function Update-SlopBallColour {
+    # One solid neon colour whenever anything is happening (signal, trick, feel,
+    # attention state); the matte identity base is only for true idle.
+    param([Parameter(Mandatory)][string]$Hex, [bool]$Active)
+    if (-not $script:BallBrush) { return }
+    if ($Hex -eq $script:BallLastHex -and $Active -eq $script:BallLastActive) { return }
+    $script:BallLastHex = $Hex
+    $script:BallLastActive = $Active
+    Set-SlopBallSignal -Hex $Hex -Idle:(-not $Active)
+    $script:BallTakeoverTarget = if ($Active) { 1.0 } else { 0.0 }
 }
 
 function Initialize-MotionVisuals {
@@ -3866,6 +3883,12 @@ $script:MotionTimer.Add_Tick({
     # Each state owns its clock: entering a state restarts its fill, its orb
     # slices and the one-shot attention fill instead of inheriting uptime.
     if ($state.Id -ne $script:StateId) { $script:StateId = $state.Id; $script:StateSeconds = 0.0 }
+    # The ball is one solid neon colour whenever anything is happening - a
+    # signal, a trick, a feel or an attention state - and the matte identity
+    # base only when nothing is. The state hue is the colour of a performance.
+    $ballActive = ($sig.Color -ne 'idle') -or [bool]$script:Motion.Trick -or [bool]$script:Motion.Feel -or ($state.Lane -eq 'attention')
+    $ballHex = if ($sig.Color -ne 'idle') { [string]$SlopColors[$sig.Color] } else { [string](Get-SlopDesignToken -Name "hue.$($state.Hue)") }
+    Update-SlopBallColour -Hex $ballHex -Active $ballActive
     $statePattern = Get-SlopStateOrbPattern -State $state -Seconds $script:StateSeconds
     $pattern = $statePattern
     if ($null -eq $pattern) { $pattern = Get-SlopIdleFacePattern -Seconds $script:IdleSeconds }
