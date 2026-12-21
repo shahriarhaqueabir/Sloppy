@@ -91,7 +91,7 @@ Describe 'Slop.LocalModel' {
         $paths = Get-SlopRuntimePaths -InstallRoot $script:TestRoot
         $args = @(New-SlopLlamaArguments -Paths $paths -ContextSize 99999)
         $idx = [array]::IndexOf($args, '--ctx-size')
-        $args[$idx + 1] | Should -Be '8192'
+        $args[$idx + 1] | Should -Be '16384'
     }
 
     It 'grants the local brain a 2048 token generation budget' {

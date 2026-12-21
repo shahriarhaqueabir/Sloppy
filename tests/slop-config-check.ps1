@@ -53,7 +53,7 @@ Describe 'Slop.Config' {
         $cfg = New-SlopDefaultConfig
         $cfg.localModelName | Should -Be 'Gemma-4-E2B Q4_0'
         $cfg.localModelFile | Should -Match 'gemma-4-E2B_q4_0-it\.gguf$'
-        $cfg.localContextSize | Should -Be 8192
+        $cfg.localContextSize | Should -Be 16384
     }
 
     It 'carries no vision or projector hook in config' {

@@ -99,9 +99,9 @@ public static class SlopBrainJob {
 function Get-SlopAllowedContextSizes { return @($script:SlopAllowedContextSizes) }
 
 function Resolve-SlopLocalContextSize {
-    param([int]$ContextSize = 8192)
+    param([int]$ContextSize = 16384)
     if ($script:SlopAllowedContextSizes -contains [int]$ContextSize) { return [int]$ContextSize }
-    return 8192
+    return 16384
 }
 
 function Get-SlopBundledModelName { return 'Gemma-4-E2B Q4_0' }

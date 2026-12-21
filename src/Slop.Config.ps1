@@ -201,7 +201,7 @@ function New-SlopDefaultConfig {
         # there is no vision/projector hook. Voice resolves through Slop.Audio.ps1.
         localModelName    = 'Gemma-4-E2B Q4_0'
         localModelFile    = 'runtime\models\gemma-4-E2B_q4_0-it.gguf'
-        localContextSize  = 8192
+        localContextSize  = 16384
 
         # Tier 1 voice input, opt-in and local only.
         voiceEnabled      = $false
