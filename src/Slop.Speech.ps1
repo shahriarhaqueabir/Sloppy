@@ -246,10 +246,12 @@ function Close-SlopSpeech {
 }
 
 function Stop-SlopSpeech {
-    # Hush: silence now and stay silent for the rest of this reply, however many
-    # sentences are still streaming in.
-    param([object]$Synthesizer = $null)
-    $script:SlopSpeechSuppressed = $true
+    # Cancel whatever is speaking now. -Hold additionally keeps the rest of
+    # this reply silent - Hush wants that, a new message taking the floor
+    # does not, so holding is a caller decision, not a side effect of stop.
+    [CmdletBinding()]
+    param([object]$Synthesizer = $null, [switch]$Hold)
+    if ($Hold) { $script:SlopSpeechSuppressed = $true }
     if ($null -eq $Synthesizer) { $Synthesizer = $script:SlopSpeechSynthesizer }
     if ($null -eq $Synthesizer) { return }
     try { $Synthesizer.Stop() } catch { }

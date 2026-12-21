@@ -92,7 +92,7 @@ if ($m.Success) {
     Assert-True ($null -ne $w.FindName('HushBtn')) 'pet composer has a hush button'
     Assert-True ($null -ne $cw.FindName('HushBtn')) 'chat composer has a hush button'
     Assert-True ($src -match 'HushBtn''\)\.Add_Click\(\$script:SlopHushAction') 'hush button is wired'
-    Assert-True ($src -match '\$script:SlopHushAction = \{\s*Stop-SlopSpeech\s*\}') 'hush stops speech'
+    Assert-True ($src -match '\$script:SlopHushAction = \{\s*Stop-SlopSpeech -Hold\s*\}') 'hush stops speech and holds the silence'
     Assert-True ($src -match 'function Update-SlopIdentityFromConfig') 'identity refresh has a reusable helper'
     Assert-True ($src -match 'Get-SlopEffectiveOpenCodeBaseUrl[\s\S]{0,400}Update-SlopIdentityFromConfig') 'identity refresh is called at startup'
     Assert-True ($src -match 'function Save-SlopCustomize') 'Customize has a save handler'

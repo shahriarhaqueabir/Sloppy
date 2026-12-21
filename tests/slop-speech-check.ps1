@@ -177,9 +177,16 @@ Describe 'speech playback' {
         Start-SlopSpeech -Text 'Hello there' -Rate 3 -Synthesizer $fake | Out-Null
         $fake.Rate | Should -Be 3
     }
-    It 'stops a running utterance and holds the silence' {
+    It 'stops a running utterance without muting the next reply' {
         $fake = New-FakeSynth
         Stop-SlopSpeech -Synthesizer $fake
+        $fake.Stopped | Should -BeTrue
+        # A new message takes the floor: it must still be able to speak.
+        Start-SlopSpeech -Text 'next sentence' -Synthesizer $fake | Should -BeTrue
+    }
+    It 'holds the silence for the rest of the reply when hush asks' {
+        $fake = New-FakeSynth
+        Stop-SlopSpeech -Hold -Synthesizer $fake
         $fake.Stopped | Should -BeTrue
         # A streaming reply keeps sending sentences: none may speak after Hush.
         Start-SlopSpeech -Text 'next sentence' -Synthesizer $fake | Should -BeFalse

@@ -3670,7 +3670,7 @@ $script:MicCapTimer.Add_Tick({
 })
 
 $script:SlopHushAction = {
-    Stop-SlopSpeech
+    Stop-SlopSpeech -Hold
 }
 
 $script:SlopMicAction = {
