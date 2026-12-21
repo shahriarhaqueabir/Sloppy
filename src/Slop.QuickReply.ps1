@@ -4,17 +4,9 @@
 # through the real tools instead - a canned phrase there would be a lie.
 $ErrorActionPreference = 'Stop'
 
-$script:SlopQuickReplyIdentity = 'Sloppy! Small kawaii creature. Part pet, part helper. Me live on your desktop, not in cloud. nya~'
-$script:SlopQuickReplySpecs = 'Sloppy is a Windows desktop companion: PowerShell + WPF front end, a local brain on your own machine by default, OpenCode when you connect it, local Whisper for voice. No cloud. No telemetry.'
-
 $script:SlopQuickReplyText = @{
-    'who are you'          = $script:SlopQuickReplyIdentity
-    'what are you'         = $script:SlopQuickReplyIdentity
-    'what can you do'      = 'Sloppy can chat, look around your computer when you allow it, do tricks, keep little memories local, and hand big jobs to OpenCode. You set what Sloppy can touch in Settings.'
     'what are you good at' = 'Little things: chat, quick looks at files, tricks, company. Big jobs go to OpenCode.'
     'list your commands'   = 'Try /help for the fun ones and /control for everything: tricks, orb patterns, feelings, chat buttons and the phrases I understand.'
-    'show me your specs'   = $script:SlopQuickReplySpecs
-    'what are your specs'  = $script:SlopQuickReplySpecs
 }
 
 $script:SlopQuickReplyTricks = @{
@@ -23,10 +15,43 @@ $script:SlopQuickReplyTricks = @{
     'show me a trick' = 'dance'
 }
 
+function Get-SlopQuickReplyAnswer {
+    # Answers that depend on the machine read the live config (identity,
+    # personality, tier, model, tool switches) so Sloppy states what is true
+    # right now instead of repeating a slogan that may be stale.
+    param(
+        [Parameter(Mandatory)][string]$Key,
+        [hashtable]$Config = @{},
+        [string]$ModelName = ''
+    )
+    $name = if (-not [string]::IsNullOrWhiteSpace([string]$Config.name)) { [string]$Config.name } else { 'Sloppy' }
+    $personality = if (-not [string]::IsNullOrWhiteSpace([string]$Config.personality)) { [string]$Config.personality } else { 'calm' }
+    $brain = if (-not [string]::IsNullOrWhiteSpace([string]$Config.brain)) { [string]$Config.brain } else { 'builtin' }
+    switch ($Key) {
+        'who are you' {
+            return "$name - your desktop companion. Small kawaii creature, real personality (currently '$personality'), living on this PC, not in the cloud."
+        }
+        'what can you do' {
+            $toggles = if ($Config.capabilityToggles -is [hashtable]) { $Config.capabilityToggles } else { @{} }
+            $enabled = if (Get-Command Get-SlopTier1EnabledTools -ErrorAction SilentlyContinue) { @(Get-SlopTier1EnabledTools -Toggles $toggles) } else { @() }
+            $toolText = if ($enabled.Count) { $enabled -join ', ' } else { 'no computer tools' }
+            $modelText = if (-not [string]::IsNullOrWhiteSpace($ModelName)) { " ($ModelName)" } else { '' }
+            return "Right now: chat and tricks always; computer tools: $toolText; brain: $brain$modelText. You set what I can touch in Settings."
+        }
+        'what are you good at' { return 'Little things: chat, quick looks at files when allowed, tricks, company. Big jobs go to OpenCode.' }
+        'list your commands' { return 'Try /help for the fun ones and /control for everything: tricks, orb patterns, feelings, chat buttons and the phrases I understand.' }
+        'show me your specs' {
+            $modelText = if (-not [string]::IsNullOrWhiteSpace($ModelName)) { " Brain now: $brain ($ModelName)." } else { " Brain now: $brain." }
+            return 'Sloppy is a Windows desktop companion: PowerShell + WPF front end, a local brain on your own machine by default, OpenCode when you connect it, local Whisper for voice. No cloud. No telemetry.' + $modelText
+        }
+    }
+    return $null
+}
+
 function Resolve-SlopQuickReply {
     # Tight matching on purpose: only a whole normalized phrase hits, so a real
     # question still reaches the model.
-    param([AllowEmptyString()][string]$Text)
+    param([AllowEmptyString()][string]$Text, [hashtable]$Config = @{})
     $key = ([string]$Text).Trim().ToLowerInvariant()
     $key = $key -replace '^hey\s+', ''
     $key = $key -replace '^sloppy[,!\s]+', ''
@@ -35,9 +60,16 @@ function Resolve-SlopQuickReply {
     if ($script:SlopQuickReplyTricks.ContainsKey($key)) {
         return @{ Kind = 'trick'; Trick = [string]$script:SlopQuickReplyTricks[$key] }
     }
+    if ($key -eq 'what are you') { $key = 'who are you' }
+    if ($key -eq 'what are your specs') { $key = 'show me your specs' }
     if ($script:SlopQuickReplyText.ContainsKey($key)) {
         return @{ Kind = 'text'; Text = [string]$script:SlopQuickReplyText[$key] }
     }
+    $model = if ([string]$Config.brain -eq 'builtin') { [string]$Config.localModelName }
+        elseif (-not [string]::IsNullOrWhiteSpace([string]$Config.model)) { [string]$Config.model }
+        else { [string]$Config.modelName }
+    $answer = Get-SlopQuickReplyAnswer -Key $key -Config $Config -ModelName $model
+    if ($null -ne $answer) { return @{ Kind = 'text'; Text = $answer } }
     return $null
 }
 

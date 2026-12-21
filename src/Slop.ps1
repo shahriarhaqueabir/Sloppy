@@ -1115,7 +1115,7 @@ function Set-SlopVisualFromSignal {
     foreach ($b in $script:ColorBrushes) { Animate-BrushTo -Brush $b -Color $new }
     # The ball: the neon signal grows from the centre over the matte base. Idle
     # means no signal, so the base holds the whole ball.
-    Set-SlopBallSignal -Hex $SlopColors[$Signal.Color]
+    Set-SlopBallSignal -Hex $SlopColors[$Signal.Color] -Idle:($Signal.Color -eq 'idle')
     $script:BallTakeoverTarget = if ($Signal.Color -eq 'idle') { 0.0 } else { 1.0 }
     if ($script:HighlightBrush) {
         $highlightColor = [System.Windows.Media.Color]::FromArgb(0x55, $new.R, $new.G, $new.B)
@@ -1183,12 +1183,17 @@ function Set-SlopBallBase {
 }
 
 function Set-SlopBallSignal {
-    param([Parameter(Mandatory)][string]$Hex)
+    param([Parameter(Mandatory)][string]$Hex, [switch]$Idle)
     if (-not $script:BallBrush) { return }
     $neon = Get-SlopNeonColor -Hex $Hex
     $stops = $script:BallBrush.GradientStops
     $stops[0].Color = [System.Windows.Media.BrushConverter]::new().ConvertFromString($neon).Color
     $stops[1].Color = $stops[0].Color
+    # The gradient's last stop paints the corners of the square/triangle/rect
+    # shapes. While a signal owns the ball that must be the signal colour too,
+    # or the corners show a clashing base (blue box around a yellow ball).
+    # Idle hands the rim back to the base.
+    $stops[3].Color = if ($Idle) { $stops[2].Color } else { $stops[0].Color }
 }
 
 function Update-SlopBallTakeover {
@@ -1228,7 +1233,7 @@ function Initialize-MotionVisuals {
     # keeps the flat solid brushes the signal animation recolours.
     $ballBrush = Initialize-SlopBallBrush
     Set-SlopBallBase -Hex $SlopColors['idle']
-    Set-SlopBallSignal -Hex $SlopColors['idle']
+    Set-SlopBallSignal -Hex $SlopColors['idle'] -Idle
     foreach ($shape in $script:Shapes) { $shape.Fill = $ballBrush }
     $StatusDot.Fill = [System.Windows.Media.SolidColorBrush]::new($initial)
     $script:ColorBrushes += $StatusDot.Fill
@@ -3302,7 +3307,7 @@ $script:SlopSendAction = {
     # Static quick replies: only facts that cannot change with the user or the
     # machine (identity, capabilities, specs, command pointers). Anything about
     # their files, settings or system must fall through to the real tools.
-    $quick = Resolve-SlopQuickReply -Text $text
+    $quick = Resolve-SlopQuickReply -Text $text -Config $script:SlopConfigResult.Config
     if ($quick) {
         if ($quick.Kind -eq 'trick') {
             if ($script:ReducedMotion) {

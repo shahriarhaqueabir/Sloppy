@@ -698,6 +698,29 @@ Describe 'Slop version and update check' {
 
 Describe 'Slop quick replies' {    BeforeAll {
         . (Join-Path $PSScriptRoot '../src/Slop.QuickReply.ps1')
+        . (Join-Path $PSScriptRoot '../src/Slop.Tools.ps1')
+    }
+
+    It 'states the live identity instead of a fixed slogan' {
+        $reply = Resolve-SlopQuickReply -Text 'who are you' -Config @{ name = 'Mochi'; personality = 'playful' }
+        $reply.Text | Should -Match 'Mochi'
+        $reply.Text | Should -Match 'playful'
+        $reply.Text | Should -Not -Match 'nya'
+        (Resolve-SlopQuickReply -Text 'what are you' -Config @{ name = 'Mochi' }).Text | Should -Match 'Mochi'
+    }
+
+    It 'reports the tools the switches actually enable' {
+        $on = Resolve-SlopQuickReply -Text 'what can you do' -Config @{ capabilityToggles = @{ workspaceFiles = $true; systemTools = $true } }
+        $on.Text | Should -Match 'read_file'
+        $on.Text | Should -Match 'system_info'
+        $off = Resolve-SlopQuickReply -Text 'what can you do' -Config @{ capabilityToggles = @{ workspaceFiles = $false; systemTools = $false } }
+        $off.Text | Should -Match 'no computer tools'
+    }
+
+    It 'names the brain and model that are configured' {
+        $reply = Resolve-SlopQuickReply -Text 'show me your specs' -Config @{ brain = 'opencode'; model = 'opencode/big-pickle' }
+        $reply.Text | Should -Match 'opencode'
+        $reply.Text | Should -Match 'big-pickle'
     }
 
     It 'answers static questions about itself' {
