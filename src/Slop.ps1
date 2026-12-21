@@ -74,9 +74,6 @@ $xaml = @'
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
       <Style.Triggers>
-        <Trigger Property="IsKeyboardFocused" Value="True">
-          <Setter Property="BorderBrush" Value="#3B82F6"/>
-        </Trigger>
         <Trigger Property="IsMouseOver" Value="True">
           <Setter Property="BorderBrush" Value="#77FFFFFF"/>
           <Setter Property="Opacity" Value="0.92"/>
@@ -85,7 +82,16 @@ $xaml = @'
           <Setter Property="BorderBrush" Value="#DDFFFFFF"/>
           <Setter Property="Opacity" Value="0.72"/>
         </Trigger>
+        <!-- Last so keyboard focus wins over hover and press on the border. -->
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter Property="BorderBrush" Value="#3B82F6"/>
+        </Trigger>
       </Style.Triggers>
+    </Style>
+    <!-- Header dots: the resting border lives here, not on each button, so
+         the SlopButton triggers above can still change it on hover and focus. -->
+    <Style x:Key="SlopDotButton" TargetType="Button" BasedOn="{StaticResource SlopButton}">
+      <Setter Property="BorderBrush" Value="#55FFFFFF"/>
     </Style>
   </Window.Resources>
   <Canvas x:Name="Stage">
@@ -127,9 +133,10 @@ $xaml = @'
                  IsHitTestVisible="False"/>
       <TextBlock Text="Sloppy" Foreground="#EAEAEA" FontWeight="Bold" FontSize="13"
                  VerticalAlignment="Center" Margin="98,0,0,0" IsHitTestVisible="False"/>
-      <!-- Always-visible disclosure: the real route, never just a tier label. -->
+      <!-- Always-visible disclosure: the real route, never just a tier label.
+           Right margin keeps the ellipsis clear of the dot tray at MinWidth. -->
       <TextBlock x:Name="RouteBadge" Grid.Row="0" HorizontalAlignment="Left"
-                 VerticalAlignment="Center" Margin="162,0,0,0" MaxWidth="206"
+                 VerticalAlignment="Center" Margin="162,0,112,0" MaxWidth="206"
                  TextTrimming="CharacterEllipsis" FontSize="9" Foreground="#B8B8C0"
                  Text="Local · bundled · Gemma-4-E2B Q4_0"
                  AutomationProperties.Name="Local · bundled · Gemma-4-E2B Q4_0" IsHitTestVisible="False"/>
@@ -140,20 +147,20 @@ $xaml = @'
               CornerRadius="10" Opacity="0.6" SnapsToDevicePixels="True">
         <StackPanel Orientation="Horizontal">
           <Button x:Name="ControlDeckButton" Width="18" Height="18" Margin="0,0,4,0"
-                  Style="{StaticResource SlopButton}" Background="#33BFDBFE"
-                  BorderThickness="1" BorderBrush="#55FFFFFF" Cursor="Hand" FontSize="9" FontWeight="Bold"
+                  Style="{StaticResource SlopDotButton}" Background="#33BFDBFE"
+                  Cursor="Hand" FontSize="9" FontWeight="Bold"
                   Content="☰" ToolTip="Open control deck" AutomationProperties.Name="Open control deck"/>
           <Button x:Name="SettingsDot" Width="18" Height="18" Margin="0,0,4,0"
-                  Style="{StaticResource SlopButton}" Background="#33BFDBFE"
-                  BorderThickness="1" BorderBrush="#55FFFFFF" Cursor="Hand" FontSize="9" FontWeight="Bold"
+                  Style="{StaticResource SlopDotButton}" Background="#33BFDBFE"
+                  Cursor="Hand" FontSize="9" FontWeight="Bold"
                   Content="□" ToolTip="Open chat window" AutomationProperties.Name="Open chat window"/>
           <Button x:Name="PinDot" Width="18" Height="18" Margin="0,0,4,0"
-                  Style="{StaticResource SlopButton}" Background="#33BFDBFE"
-                  BorderThickness="1" BorderBrush="#55FFFFFF" Cursor="Hand" FontSize="9" FontWeight="Bold"
+                  Style="{StaticResource SlopDotButton}" Background="#33BFDBFE"
+                  Cursor="Hand" FontSize="9" FontWeight="Bold"
                   Content="_" ToolTip="Minimize to blob" AutomationProperties.Name="Collapse to compact Sloppy"/>
           <Button x:Name="CloseDot" Width="18" Height="18"
-                  Style="{StaticResource SlopButton}" Background="#33BFDBFE"
-                  BorderThickness="1" BorderBrush="#55FFFFFF" Cursor="Hand" FontSize="9" FontWeight="Bold"
+                  Style="{StaticResource SlopDotButton}" Background="#33BFDBFE"
+                  Cursor="Hand" FontSize="9" FontWeight="Bold"
                   Content="X" ToolTip="Exit Sloppy" AutomationProperties.Name="Exit Sloppy"/>
         </StackPanel>
       </Border>
@@ -163,13 +170,11 @@ $xaml = @'
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
           </Grid.RowDefinitions>
-          <!-- Chat and the four quiet destinations share one cell. Only one is visible. -->
+          <!-- Chat fills the middle cell of the body; only one view is visible. -->
           <Grid Grid.Row="1">
             <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto" Margin="12">
               <StackPanel x:Name="ChatStack"/>
             </ScrollViewer>
-
-
           </Grid>
         </Grid>
       </Border>
@@ -189,6 +194,7 @@ $xaml = @'
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#33FFFFFF"
                      CaretBrush="#EAEAEA" Padding="6,4" AcceptsReturn="False"
                      VerticalContentAlignment="Center"
+                     AutomationProperties.Name="Message"
                      ToolTip="Type a message, then press Enter to send"/>
             <TextBlock x:Name="InputPlaceholder" Text="Ask something…" FontSize="12"
                        Foreground="#77EAEAEA" VerticalAlignment="Center" Margin="7,0,0,0"
@@ -196,16 +202,20 @@ $xaml = @'
           </Grid>
           <Button x:Name="MicBtn" Grid.Column="1" Content="🎤" Style="{StaticResource SlopButton}"
                   Width="28" Height="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
-                  Cursor="Hand" FontSize="13" ToolTip="Record a short voice note (click to start/stop)"/>
+                  Cursor="Hand" FontSize="13" AutomationProperties.Name="Voice input"
+                  ToolTip="Record a short voice note (click to start/stop)"/>
           <Button x:Name="StopBtn" Grid.Column="2" Content="■" Style="{StaticResource SlopButton}"
                   Width="40" Height="34" Margin="6,0,0,0" Background="#7F1D1D" Foreground="White"
-                  Cursor="Hand" FontSize="11" Visibility="Collapsed"/>
+                  Cursor="Hand" FontSize="11" Visibility="Collapsed"
+                  AutomationProperties.Name="Stop request"/>
           <Button x:Name="SendBtn" Grid.Column="3" Content="Send" Style="{StaticResource SlopButton}"
                   Width="64" Height="34" Margin="6,0,0,0" Background="#3B82F6" Foreground="White"
-                  Cursor="Hand" FontWeight="SemiBold" FontSize="12"/>
+                  Cursor="Hand" FontWeight="SemiBold" FontSize="12"
+                  AutomationProperties.Name="Send message"/>
           <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Style="{StaticResource SlopButton}"
                   Width="28" Height="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
-                  Cursor="Hand" FontSize="13" ToolTip="Stop speaking"/>
+                  Cursor="Hand" FontSize="13" AutomationProperties.Name="Stop speaking"
+                  ToolTip="Stop speaking"/>
         </Grid>
       </Border>
     </Grid>

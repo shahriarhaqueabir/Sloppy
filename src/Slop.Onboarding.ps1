@@ -30,14 +30,35 @@ function Show-SlopOnboarding {
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
   <Window.Resources>
     <ControlTemplate x:Key="SlopSwatchButton" TargetType="Button">
-      <Border CornerRadius="15" Background="{TemplateBinding Background}"
+      <Border x:Name="SwatchSurface" CornerRadius="15" Background="{TemplateBinding Background}"
               BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter TargetName="SwatchSurface" Property="BorderBrush" Value="#99FFFFFF"/>
+        </Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter TargetName="SwatchSurface" Property="BorderBrush" Value="#3B82F6"/>
+        </Trigger>
+      </ControlTemplate.Triggers>
     </ControlTemplate>
     <Style x:Key="SlopButton" TargetType="Button">
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="BorderBrush" Value="#77FFFFFF"/>
+        </Trigger>
+        <Trigger Property="IsPressed" Value="True">
+          <Setter Property="BorderBrush" Value="#DDFFFFFF"/>
+          <Setter Property="Opacity" Value="0.72"/>
+        </Trigger>
+        <!-- Last so keyboard focus wins over hover and press on the border. -->
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter Property="BorderBrush" Value="#3B82F6"/>
+        </Trigger>
+      </Style.Triggers>
     </Style>
     <Style x:Key="SlopComboItem" TargetType="ComboBoxItem">
       <Setter Property="Foreground" Value="#EAEAEA"/>
@@ -64,7 +85,8 @@ function Show-SlopOnboarding {
     </Style>
     <Style x:Key="SlopCombo" TargetType="ComboBox">
       <!-- Dark field and popup so the dropdown never renders as a white box
-           with inherited light text; same template as the chat window. -->
+           with inherited light text. Compact copy of the chat window's
+           SlopRoundComboBox field: this dialog opens before that window exists. -->
       <Setter Property="Background" Value="#1E293B"/>
       <Setter Property="Foreground" Value="#EAEAEA"/>
       <Setter Property="BorderBrush" Value="#44FFFFFF"/>
@@ -131,7 +153,7 @@ function Show-SlopOnboarding {
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
       <TextBlock x:Name="StepTitle" Foreground="#EAEAEA" FontWeight="Bold" FontSize="15"
-                 Margin="2,0,0,10" Text="1 of 4 · What should I call you?"/>
+                 Margin="2,0,0,10" Text="1 of 7 - Hello there"/>
       <Grid Grid.Row="1">
         <StackPanel x:Name="Screen1" VerticalAlignment="Center">
           <Image x:Name="WelcomeArt" Width="96" Height="96" Margin="0,0,0,10" Opacity="0.92"
@@ -148,37 +170,39 @@ function Show-SlopOnboarding {
             <TextBlock Text="What should I call you?" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
             <TextBox x:Name="ProfileNameBox" Height="30" FontSize="12" MaxLength="40"
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="7,4" VerticalContentAlignment="Center"/>
+                     Padding="7,4" VerticalContentAlignment="Center" AutomationProperties.Name="Your name"/>
             <TextBlock Text="How do you describe yourself?" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
-            <ComboBox x:Name="ProfileGenderCombo" Style="{StaticResource SlopCombo}" Height="27" FontSize="11" Margin="0,0,0,4"/>
+            <ComboBox x:Name="ProfileGenderCombo" Style="{StaticResource SlopCombo}" Height="27" FontSize="11" Margin="0,0,0,4"
+                      AutomationProperties.Name="How you describe yourself"/>
             <TextBlock Text="Pronouns" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
             <TextBox x:Name="ProfilePronounsBox" Height="27" FontSize="11" MaxLength="20"
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="6,3" VerticalContentAlignment="Center"/>
+                     Padding="6,3" VerticalContentAlignment="Center" AutomationProperties.Name="Pronouns"/>
             <TextBlock Text="A little about you (optional)" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
             <TextBox x:Name="ProfileBioBox" Height="54" FontSize="11" MaxLength="500" AcceptsReturn="True"
                      TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF" Padding="6,4"/>
+                     Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF" Padding="6,4"
+                     AutomationProperties.Name="About you"/>
             <TextBlock Text="What do you do?" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
             <TextBox x:Name="ProfileOccupationBox" Height="27" FontSize="11" MaxLength="80"
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="6,3" VerticalContentAlignment="Center"/>
+                     Padding="6,3" VerticalContentAlignment="Center" AutomationProperties.Name="What you do"/>
             <TextBlock Text="Time zone" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
             <TextBox x:Name="ProfileTimezoneBox" Height="27" FontSize="11" MaxLength="64"
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="6,3" VerticalContentAlignment="Center"/>
+                     Padding="6,3" VerticalContentAlignment="Center" AutomationProperties.Name="Time zone"/>
             <TextBlock Text="Languages" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
             <TextBox x:Name="ProfileLanguagesBox" Height="27" FontSize="11" MaxLength="120"
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="6,3" VerticalContentAlignment="Center"/>
+                     Padding="6,3" VerticalContentAlignment="Center" AutomationProperties.Name="Languages"/>
             <TextBlock Text="Interests" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
             <TextBox x:Name="ProfileInterestsBox" Height="27" FontSize="11" MaxLength="120"
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="6,3" VerticalContentAlignment="Center"/>
+                     Padding="6,3" VerticalContentAlignment="Center" AutomationProperties.Name="Interests"/>
             <TextBlock Text="Anything else I should remember?" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
             <TextBox x:Name="ProfileNotesBox" Height="27" FontSize="11" MaxLength="300"
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="6,3" VerticalContentAlignment="Center"/>
+                     Padding="6,3" VerticalContentAlignment="Center" AutomationProperties.Name="Anything else to remember"/>
           </StackPanel>
         </ScrollViewer>
         <ScrollViewer x:Name="Screen3" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
@@ -188,16 +212,17 @@ function Show-SlopOnboarding {
             <TextBlock Text="My name" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
             <TextBox x:Name="NameBox" Height="30" FontSize="12" MaxLength="40"
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="7,4" VerticalContentAlignment="Center"/>
+                     Padding="7,4" VerticalContentAlignment="Center" AutomationProperties.Name="Sloppy's name"/>
             <TextBlock Text="My voice" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
             <StackPanel x:Name="PresetList"/>
             <TextBlock x:Name="SampleLine" Foreground="#D6D6E0" FontSize="11" FontStyle="Italic"
                        TextWrapping="Wrap" MinHeight="34" Margin="10,6,0,8"/>
             <TextBlock Text="Anything you want to add to my personality?" Foreground="#B8B8C0" FontSize="11" Margin="0,0,0,2"/>
-            <TextBox x:Name="CustomBox" Height="56" FontSize="11" AcceptsReturn="True"
+            <TextBox x:Name="CustomBox" Height="56" FontSize="11" AcceptsReturn="True" MaxLength="1200"
                      TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                      Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                     Padding="7,5" ToolTip="Anything else I should remember?"/>
+                     Padding="7,5" ToolTip="Anything else I should remember?"
+                     AutomationProperties.Name="Personality additions"/>
             <TextBlock Text="My colour" Foreground="#B8B8C0" FontSize="11" Margin="0,10,0,2"/>
             <WrapPanel x:Name="SwatchStrip" HorizontalAlignment="Left"/>
             <Ellipse x:Name="PreviewPea" Width="26" Height="26" Margin="0,10,0,0"
@@ -228,23 +253,28 @@ function Show-SlopOnboarding {
                   <TextBox x:Name="EndpointBox" Height="28" FontSize="11" MaxLength="200"
                            Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
                            Padding="6,3" VerticalContentAlignment="Center"
+                           AutomationProperties.Name="Endpoint URL"
                            ToolTip="Local http URL, for example http://127.0.0.1:11434"/>
                   <TextBox x:Name="ModelBox" Height="28" FontSize="11" MaxLength="120" Margin="0,6,0,0"
                            Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                           Padding="6,3" VerticalContentAlignment="Center" ToolTip="Model name"/>
+                           Padding="6,3" VerticalContentAlignment="Center" ToolTip="Model name"
+                           AutomationProperties.Name="Model name"/>
                 </StackPanel>
                 <StackPanel x:Name="OpenCodeRow" Visibility="Collapsed" Margin="0,0,0,8">
                   <TextBox x:Name="ProviderBox" Height="27" FontSize="11" MaxLength="80"
                            Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                           Padding="6,3" VerticalContentAlignment="Center" ToolTip="Provider, for example Ollama"/>
+                           Padding="6,3" VerticalContentAlignment="Center" ToolTip="Provider, for example Ollama"
+                           AutomationProperties.Name="Provider"/>
                   <TextBox x:Name="RouteModelBox" Height="27" FontSize="11" MaxLength="120" Margin="0,5,0,0"
                            Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                           Padding="6,3" VerticalContentAlignment="Center" ToolTip="Model"/>
+                           Padding="6,3" VerticalContentAlignment="Center" ToolTip="Model"
+                           AutomationProperties.Name="Model"/>
                   <TextBox x:Name="AgentBox" Height="27" FontSize="11" MaxLength="80" Margin="0,5,0,0"
                            Background="#18FFFFFF" Foreground="#EAEAEA" BorderBrush="#44FFFFFF"
-                           Padding="6,3" VerticalContentAlignment="Center" ToolTip="OpenCode agent id"/>
+                           Padding="6,3" VerticalContentAlignment="Center" ToolTip="OpenCode agent id"
+                           AutomationProperties.Name="Agent id"/>
                   <ComboBox x:Name="ProfileCombo" Style="{StaticResource SlopCombo}" Height="27" FontSize="11" Margin="0,5,0,0"
-                            ToolTip="Capability profile"/>
+                            ToolTip="Capability profile" AutomationProperties.Name="Capability profile"/>
                   <TextBlock x:Name="EffectiveModelText" Foreground="#B8B8C0" FontSize="11"
                              Margin="0,5,0,0" TextWrapping="Wrap"/>
                   <Button x:Name="TermsButton" Content="Read the data route and provider terms"
@@ -263,7 +293,7 @@ function Show-SlopOnboarding {
             <CheckBox x:Name="VoiceEnabledCheck" Foreground="#B8B8C0" FontSize="11" Margin="0,2,0,4"
                       Content="Enable voice input (local transcription, off by default)"/>
             <ComboBox x:Name="VoiceLanguageCombo" Style="{StaticResource SlopCombo}" Height="26" FontSize="11" Width="120"
-                      HorizontalAlignment="Left" ToolTip="Whisper language"/>
+                      HorizontalAlignment="Left" ToolTip="Whisper language" AutomationProperties.Name="Whisper language"/>
             <TextBlock x:Name="VoiceReadyText" Foreground="#93A4BD" FontSize="11" TextWrapping="Wrap"
                        Margin="0,5,0,0" Text="Whisper readiness: checking"/>
           </StackPanel>
@@ -271,7 +301,7 @@ function Show-SlopOnboarding {
         <ScrollViewer x:Name="Screen6" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="0,0,8,0">
             <TextBlock Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"
-                       Text="What may I touch? Everything starts off - switch on only what you want me to reach."/>
+                       Text="What may I touch? Switch on only what you want me to reach."/>
             <StackPanel x:Name="AbilitiesList"/>
           </StackPanel>
         </ScrollViewer>
@@ -613,7 +643,8 @@ function Show-SlopOnboarding {
         if ($e.Key -eq [System.Windows.Input.Key]::Enter) {
             # Multiline instructions keep Enter as a newline; every other
             # control commits the current screen.
-            if ([System.Windows.Input.Keyboard]::FocusedElement -eq $CustomBox) { return }
+            $focused = [System.Windows.Input.Keyboard]::FocusedElement
+            if ($focused -eq $CustomBox -or $focused -eq $ProfileBioBox) { return }
             Move-SlopWizard -Delta 1
             $e.Handled = $true
         }
