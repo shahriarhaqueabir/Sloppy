@@ -15,6 +15,7 @@ function Invoke-SlopAdapter {
         [string]$AgentId = 'sloppy',
         [string]$ProviderId,
         [string]$Model,
+        [string]$WorkspaceDirectory = '',
         [Parameter(Mandatory)][System.Collections.Concurrent.ConcurrentQueue[string]]$Queue,
         [Parameter(Mandatory)][System.Threading.CancellationToken]$Token
     )
@@ -49,6 +50,18 @@ function Invoke-SlopAdapter {
             if (-not $sessionId) { $Queue.Enqueue('__ERR__OpenCode session create returned no id'); return }
             $Queue.Enqueue("__OCSESSION__$sessionId")
             $resp.Dispose(); $resp = $null
+            # The service defaults a session to its own process directory (often
+            # the user's home). Pin the app's workspace so project config and the
+            # file scope match what Sloppy actually is.
+            if (-not [string]::IsNullOrWhiteSpace($WorkspaceDirectory)) {
+                $moveBody = @{ directory = $WorkspaceDirectory } | ConvertTo-Json -Depth 4 -Compress
+                $req = [Net.Http.HttpRequestMessage]::new('POST', "$BaseUrl/api/session/$([uri]::EscapeDataString($sessionId))/move")
+                $req.Content = [Net.Http.StringContent]::new($moveBody, [Text.Encoding]::UTF8, 'application/json')
+                foreach ($h in $Auth.GetEnumerator()) { $req.Headers.TryAddWithoutValidation($h.Key, $h.Value) | Out-Null }
+                $resp = $client.SendAsync($req, $Token).GetAwaiter().GetResult()
+                if (-not $resp.IsSuccessStatusCode) { $Queue.Enqueue('__ERR__OpenCode session move failed'); return }
+                $resp.Dispose(); $resp = $null
+            }
         }
 
         # 2. pin the dedicated agent — fail closed if the switch does not succeed

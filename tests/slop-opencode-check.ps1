@@ -43,6 +43,9 @@ $agent = $parsed.agents.sloppy
 Assert-True ($agent.mode -eq 'primary') 'sloppy is a primary agent'
 Assert-True ($agent.system -match '\{file:\.\./agent/SLOPPY\.md\}') 'fallback config loads Sloppy identity from the app root'
 Assert-True ($agent.system -match '\{file:\.\./agent/BRAND\.md\}') 'fallback config loads Sloppy brand voice from the app root'
+$adapterSrc = Get-Content (Join-Path $PSScriptRoot '../src/Slop.Adapter.OpenCode.ps1') -Raw
+Assert-True ($adapterSrc -match '/move') 'the adapter moves the session to the app workspace'
+Assert-True ($adapterSrc -match 'WorkspaceDirectory') 'the adapter reads the workspace directory'
 Assert-True ($agent.system -notmatch 'jes-e-(personality|index)\.md') 'fallback config does not inherit Jes-E identity files'
 Assert-True ($agent.system -match 'Sloppy') 'fallback config still names Sloppy'
 Assert-True ($agent.system -match '\{file:\.\./data/runtime-identity\.md\}') 'fallback config loads the runtime identity layer'

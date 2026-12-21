@@ -237,6 +237,15 @@ Describe 'Tier 2 route plan (thin front)' {
             $body.text | Should -Be 'hi there'
         } finally { $env:OPENCODE_PASSWORD = $saved }
     }
+    It 'hands the app workspace to the adapter so the session can be moved there' {
+        $saved = $env:OPENCODE_PASSWORD; $env:OPENCODE_PASSWORD = 'plan-test'
+        try {
+            $root = Join-Path $PSScriptRoot '..'
+            $plan = Get-SlopRoutePlan -Config $ocCfg -UserText 'hi' `
+                -ScriptRootPath (Join-Path $PSScriptRoot '../src') -RepoRootPath $root
+            $plan.AdapterArgs.WorkspaceDirectory | Should -Be ([IO.Path]::GetFullPath($root))
+        } finally { $env:OPENCODE_PASSWORD = $saved }
+    }
     It 'route and adapter sources no longer reference the evidence gate' {
         $raw = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../src/Slop.Route.ps1') -Raw
         $raw | Should -Not -Match 'Test-SlopEffectivePermissions'

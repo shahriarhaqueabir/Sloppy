@@ -181,127 +181,125 @@ ratchet baseline, not approval of the listed copy or literals.
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 198 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 198 | copy.literal | Time zone | baselined | static copy not mapped to canonical key |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 199 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 200 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 201 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 201 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 201 | copy.literal | Languages | baselined | static copy not mapped to canonical key |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 202 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 202 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 202 | copy.literal | Languages | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 203 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 204 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 206 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 206 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 206 | copy.literal | Interests | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 207 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 208 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 210 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 210 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 210 | copy.literal | Anything else I should remember? | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 211 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 212 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 217 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 204 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 204 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 204 | copy.literal | Interests | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 205 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 206 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 208 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 208 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 208 | copy.literal | Anything else I should remember? | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 209 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 210 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 215 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 216 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 216 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 217 | copy.literal | Now me. What should I be called, how should I sound, and what should I look like? | baselined | static copy not mapped to canonical key |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 218 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 218 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 219 | copy.literal | Now me. What should I be called, how should I sound, and what should I look like? | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 220 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 220 | token.literal | 0,0,0,2 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 220 | copy.literal | My name | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 221 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 222 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 218 | token.literal | 0,0,0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 218 | copy.literal | My name | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 219 | token.literal | 12 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 220 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 222 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 222 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 222 | copy.literal | My voice | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 224 | token.literal | #D6D6E0 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 224 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 224 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 224 | copy.literal | My voice | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 226 | token.literal | #D6D6E0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 225 | token.literal | 10,6,0,8 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 226 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 227 | token.literal | 10,6,0,8 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 228 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 228 | token.literal | 0,0,0,2 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 228 | copy.literal | Anything you want to add to my personality? | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 229 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 231 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 232 | copy.literal | Anything else I should remember? | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 234 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 234 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 234 | copy.literal | My colour | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 241 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 242 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 242 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 243 | copy.literal | Choose where answers come from. Built-in works offline; OpenCode uses the service you set up. For a custom endpoint, open Advanced setup. Nothing leaves this PC until you opt in. | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 245 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 245 | token.literal | 0,2 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 246 | copy.literal | Built-in — works offline (recommended) | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 248 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 248 | token.literal | 0,2 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 249 | copy.literal | Custom — local OpenAI-compatible endpoint | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 251 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 251 | token.literal | 0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 226 | token.literal | 0,0,0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 226 | copy.literal | Anything you want to add to my personality? | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 227 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 229 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 230 | copy.literal | Anything else I should remember? | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 232 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 232 | token.literal | 0,10,0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 232 | copy.literal | My colour | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 239 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 240 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 240 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 241 | copy.literal | Choose where answers come from. Built-in works offline; OpenCode uses the service you set up. For a custom endpoint, open Advanced setup. Nothing leaves this PC until you opt in. | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 243 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 243 | token.literal | 0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 244 | copy.literal | Built-in — works offline (recommended) | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 246 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 246 | token.literal | 0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 247 | copy.literal | Custom — local OpenAI-compatible endpoint | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 249 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 249 | token.literal | 0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 252 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 252 | token.literal | 0,2 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 254 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 254 | token.literal | 0,2 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 254 | token.literal | 0,8,0,4 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 254 | copy.literal | Advanced setup | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 255 | token.literal | 12,4,0,4 | baselined | legacy literal; reduce surface by surface |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 256 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 256 | token.literal | 0,8,0,4 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 256 | copy.literal | Advanced setup | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 257 | token.literal | 12,4,0,4 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 258 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 259 | token.literal | 0,0,0,6 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 260 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 261 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 262 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 265 | copy.literal | Local http URL, for example http://127.0.0.1:11434 | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 266 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 266 | token.literal | 0,6,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 267 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 268 | copy.literal | Model name | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 271 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 272 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 273 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 276 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 276 | token.literal | 0,5,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 277 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 278 | copy.literal | Model | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 280 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 280 | token.literal | 0,5,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 281 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 282 | copy.literal | OpenCode agent id | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 257 | token.literal | 0,0,0,6 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 258 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 259 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 260 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 263 | copy.literal | Local http URL, for example http://127.0.0.1:11434 | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 264 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 264 | token.literal | 0,6,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 265 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 266 | copy.literal | Model name | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 269 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 270 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 271 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 274 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 274 | token.literal | 0,5,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 275 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 276 | copy.literal | Model | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 278 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 278 | token.literal | 0,5,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 279 | token.literal | #44FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 280 | copy.literal | OpenCode agent id | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 282 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 282 | token.literal | 0,5,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 283 | copy.literal | Capability profile | baselined | static copy not mapped to canonical key |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 284 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 284 | token.literal | 0,5,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 285 | copy.literal | Capability profile | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 286 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 287 | token.literal | 0,5,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 289 | token.literal | #22FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 290 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 291 | token.literal | 0,8,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 298 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 285 | token.literal | 0,5,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 287 | token.literal | #22FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 288 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 289 | token.literal | 0,8,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 296 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 297 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 297 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 298 | copy.literal | How should I listen? Voice input is transcribed on this PC and off by default. You can pick my spoken voice later in Settings. | baselined | static copy not mapped to canonical key |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 299 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 299 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 300 | copy.literal | How should I listen? Voice input is transcribed on this PC and off by default. You can pick my spoken voice later in Settings. | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 299 | token.literal | 0,2,0,4 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 300 | copy.literal | Enable voice input (local transcription, off by default) | baselined | static copy not mapped to canonical key |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 301 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 301 | token.literal | 0,2,0,4 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 302 | copy.literal | Enable voice input (local transcription, off by default) | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 302 | copy.literal | Whisper language | baselined | static copy not mapped to canonical key |
 | Slop.Onboarding | src/Slop.Onboarding.ps1 | 303 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 304 | copy.literal | Whisper language | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 305 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 306 | token.literal | 0,5,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 306 | copy.literal | Whisper readiness: checking | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 310 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 311 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 311 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 312 | copy.literal | What may I touch? Switch on only what you want me to reach. | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 317 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 318 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 318 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 318 | copy.literal | That is me. Here is the fast tour. | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 319 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 324 | token.literal | 0,12,0,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 325 | type.floor | 10 | baselined | font size below type.floor token |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 328 | copy.literal | Cancel | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 329 | token.literal | #22FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 329 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 330 | token.literal | 0,0,6,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 331 | copy.literal | Back | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 332 | token.literal | #22FFFFFF | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 332 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 333 | token.literal | 0,0,6,0 | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 334 | copy.literal | Next | baselined | static copy not mapped to canonical key |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 335 | token.literal | White | baselined | legacy literal; reduce surface by surface |
-| Slop.Onboarding | src/Slop.Onboarding.ps1 | 335 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 304 | token.literal | 0,5,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 304 | copy.literal | Whisper readiness: checking | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 308 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 309 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 309 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 310 | copy.literal | What may I touch? Switch on only what you want me to reach. | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 315 | token.literal | 0,0,8,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 316 | token.literal | 14 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 316 | token.literal | 0,0,0,8 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 316 | copy.literal | That is me. Here is the fast tour. | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 317 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 322 | token.literal | 0,12,0,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 323 | type.floor | 10 | baselined | font size below type.floor token |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 326 | copy.literal | Cancel | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 327 | token.literal | #22FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 327 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 328 | token.literal | 0,0,6,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 329 | copy.literal | Back | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 330 | token.literal | #22FFFFFF | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 330 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 331 | token.literal | 0,0,6,0 | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 332 | copy.literal | Next | baselined | static copy not mapped to canonical key |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 333 | token.literal | White | baselined | legacy literal; reduce surface by surface |
+| Slop.Onboarding | src/Slop.Onboarding.ps1 | 333 | token.literal | 11 | baselined | legacy literal; reduce surface by surface |
 | Slop | src/Slop.ps1 | 150 | token.literal | 162,0,112,0 | baselined | legacy literal; reduce surface by surface |
 | Slop | src/Slop.ps1 | 151 | type.floor | 9 | baselined | font size below type.floor token |
 | Slop | src/Slop.ps1 | 152 | copy.literal | Local · bundled · Gemma-4-E2B Q4_0 | baselined | static copy not mapped to canonical key |
@@ -361,10 +359,10 @@ ratchet baseline, not approval of the listed copy or literals.
 
 ## Summary
 
-- Total findings: 351
-- By surface: Slop=56, Slop.ChatWindow=121, Slop.Onboarding=174
-- By rule: copy.literal=163, token.literal=182, type.floor=6
-- Accepted baseline: 351 entries (see `tests/slop-brand-baseline.json`).
+- Total findings: 349
+- By surface: Slop=56, Slop.ChatWindow=121, Slop.Onboarding=172
+- By rule: copy.literal=163, token.literal=180, type.floor=6
+- Accepted baseline: 349 entries (see `tests/slop-brand-baseline.json`).
 - Hard failures: 0
 
 ## Rule exceptions

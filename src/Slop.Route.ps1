@@ -126,6 +126,7 @@ function Get-SlopRoutePlan {
                 EventTypes=@(Get-SlopOpenCodeEventTypes); TimeoutSeconds=300
                 SessionId=$Config.openCodeSessionId; AgentId=[string]$Config.agentId
                 ProviderId=$provider; Model=$model
+                WorkspaceDirectory=[IO.Path]::GetFullPath($RepoRootPath)
             }
             Badge=(Get-SlopRouteBadge -Kind $kind -Provider $provider -Model $model)
             RouteKind=$kind

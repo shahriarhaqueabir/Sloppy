@@ -1568,16 +1568,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 200,
-    "Rule": "token.literal",
-    "Value": "#44FFFFFF",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 202,
+    "Line": 201,
     "Rule": "copy.literal",
     "Value": "Languages",
     "Severity": "baselined",
@@ -1586,7 +1577,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 202,
+    "Line": 201,
     "Rule": "token.literal",
     "Value": "0,10,0,2",
     "Severity": "baselined",
@@ -1595,7 +1586,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 202,
+    "Line": 201,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -1604,7 +1595,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 203,
+    "Line": 202,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -1614,15 +1605,6 @@
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
     "Line": 204,
-    "Rule": "token.literal",
-    "Value": "#44FFFFFF",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 206,
     "Rule": "copy.literal",
     "Value": "Interests",
     "Severity": "baselined",
@@ -1631,7 +1613,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 206,
+    "Line": 204,
     "Rule": "token.literal",
     "Value": "0,10,0,2",
     "Severity": "baselined",
@@ -1640,25 +1622,25 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
+    "Line": 204,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 205,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
     "Line": 206,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 207,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 208,
     "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
@@ -1667,7 +1649,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 210,
+    "Line": 208,
     "Rule": "copy.literal",
     "Value": "Anything else I should remember?",
     "Severity": "baselined",
@@ -1676,7 +1658,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 210,
+    "Line": 208,
     "Rule": "token.literal",
     "Value": "0,10,0,2",
     "Severity": "baselined",
@@ -1685,25 +1667,25 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
+    "Line": 208,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 209,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
     "Line": 210,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 211,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 212,
     "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
@@ -1712,7 +1694,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 217,
+    "Line": 215,
     "Rule": "token.literal",
     "Value": "0,0,8,0",
     "Severity": "baselined",
@@ -1721,9 +1703,45 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 218,
+    "Line": 216,
     "Rule": "token.literal",
     "Value": "0,0,0,8",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 216,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 217,
+    "Rule": "copy.literal",
+    "Value": "Now me. What should I be called, how should I sound, and what should I look like?",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 218,
+    "Rule": "copy.literal",
+    "Value": "My name",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 218,
+    "Rule": "token.literal",
+    "Value": "0,0,0,2",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -1740,42 +1758,6 @@
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
     "Line": 219,
-    "Rule": "copy.literal",
-    "Value": "Now me. What should I be called, how should I sound, and what should I look like?",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 220,
-    "Rule": "copy.literal",
-    "Value": "My name",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 220,
-    "Rule": "token.literal",
-    "Value": "0,0,0,2",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 220,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 221,
     "Rule": "token.literal",
     "Value": "12",
     "Severity": "baselined",
@@ -1784,7 +1766,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 222,
+    "Line": 220,
     "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
@@ -1793,7 +1775,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 224,
+    "Line": 222,
     "Rule": "copy.literal",
     "Value": "My voice",
     "Severity": "baselined",
@@ -1802,9 +1784,27 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 224,
+    "Line": 222,
     "Rule": "token.literal",
     "Value": "0,10,0,2",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 222,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 224,
+    "Rule": "token.literal",
+    "Value": "#D6D6E0",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -1820,9 +1820,27 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
+    "Line": 225,
+    "Rule": "token.literal",
+    "Value": "10,6,0,8",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 226,
+    "Rule": "copy.literal",
+    "Value": "Anything you want to add to my personality?",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
     "Line": 226,
     "Rule": "token.literal",
-    "Value": "#D6D6E0",
+    "Value": "0,0,0,2",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -1840,33 +1858,6 @@
     "File": "src/Slop.Onboarding.ps1",
     "Line": 227,
     "Rule": "token.literal",
-    "Value": "10,6,0,8",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 228,
-    "Rule": "copy.literal",
-    "Value": "Anything you want to add to my personality?",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 228,
-    "Rule": "token.literal",
-    "Value": "0,0,0,2",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 228,
-    "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
@@ -1876,15 +1867,6 @@
     "File": "src/Slop.Onboarding.ps1",
     "Line": 229,
     "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 231,
-    "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
@@ -1892,7 +1874,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 232,
+    "Line": 230,
     "Rule": "copy.literal",
     "Value": "Anything else I should remember?",
     "Severity": "baselined",
@@ -1901,7 +1883,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 234,
+    "Line": 232,
     "Rule": "copy.literal",
     "Value": "My colour",
     "Severity": "baselined",
@@ -1910,7 +1892,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 234,
+    "Line": 232,
     "Rule": "token.literal",
     "Value": "0,10,0,2",
     "Severity": "baselined",
@@ -1919,7 +1901,34 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 234,
+    "Line": 232,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 239,
+    "Rule": "token.literal",
+    "Value": "0,0,8,0",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 240,
+    "Rule": "token.literal",
+    "Value": "0,0,0,8",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 240,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -1929,33 +1938,6 @@
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
     "Line": 241,
-    "Rule": "token.literal",
-    "Value": "0,0,8,0",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 242,
-    "Rule": "token.literal",
-    "Value": "0,0,0,8",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 242,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 243,
     "Rule": "copy.literal",
     "Value": "Choose where answers come from. Built-in works offline; OpenCode uses the service you set up. For a custom endpoint, open Advanced setup. Nothing leaves this PC until you opt in.",
     "Severity": "baselined",
@@ -1964,7 +1946,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 245,
+    "Line": 243,
     "Rule": "token.literal",
     "Value": "0,2",
     "Severity": "baselined",
@@ -1973,7 +1955,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 245,
+    "Line": 243,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -1982,7 +1964,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 246,
+    "Line": 244,
     "Rule": "copy.literal",
     "Value": "Built-in — works offline (recommended)",
     "Severity": "baselined",
@@ -1991,7 +1973,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 248,
+    "Line": 246,
     "Rule": "token.literal",
     "Value": "0,2",
     "Severity": "baselined",
@@ -2000,7 +1982,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 248,
+    "Line": 246,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2009,7 +1991,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 249,
+    "Line": 247,
     "Rule": "copy.literal",
     "Value": "Custom — local OpenAI-compatible endpoint",
     "Severity": "baselined",
@@ -2018,7 +2000,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 251,
+    "Line": 249,
     "Rule": "token.literal",
     "Value": "0,2",
     "Severity": "baselined",
@@ -2027,7 +2009,25 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 251,
+    "Line": 249,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 252,
+    "Rule": "token.literal",
+    "Value": "0,2",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 252,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2037,24 +2037,6 @@
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
     "Line": 254,
-    "Rule": "token.literal",
-    "Value": "0,2",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 254,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 256,
     "Rule": "copy.literal",
     "Value": "Advanced setup",
     "Severity": "baselined",
@@ -2063,9 +2045,27 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 256,
+    "Line": 254,
     "Rule": "token.literal",
     "Value": "0,8,0,4",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 254,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 255,
+    "Rule": "token.literal",
+    "Value": "12,4,0,4",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2083,7 +2083,7 @@
     "File": "src/Slop.Onboarding.ps1",
     "Line": 257,
     "Rule": "token.literal",
-    "Value": "12,4,0,4",
+    "Value": "0,0,0,6",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2092,7 +2092,7 @@
     "File": "src/Slop.Onboarding.ps1",
     "Line": 258,
     "Rule": "token.literal",
-    "Value": "11",
+    "Value": "0,0,0,8",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2101,7 +2101,7 @@
     "File": "src/Slop.Onboarding.ps1",
     "Line": 259,
     "Rule": "token.literal",
-    "Value": "0,0,0,6",
+    "Value": "11",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2110,24 +2110,6 @@
     "File": "src/Slop.Onboarding.ps1",
     "Line": 260,
     "Rule": "token.literal",
-    "Value": "0,0,0,8",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 261,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 262,
-    "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
@@ -2135,7 +2117,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 265,
+    "Line": 263,
     "Rule": "copy.literal",
     "Value": "Local http URL, for example http://127.0.0.1:11434",
     "Severity": "baselined",
@@ -2144,7 +2126,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 266,
+    "Line": 264,
     "Rule": "token.literal",
     "Value": "0,6,0,0",
     "Severity": "baselined",
@@ -2153,7 +2135,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 266,
+    "Line": 264,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2162,7 +2144,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 267,
+    "Line": 265,
     "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
@@ -2171,7 +2153,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 268,
+    "Line": 266,
     "Rule": "copy.literal",
     "Value": "Model name",
     "Severity": "baselined",
@@ -2180,7 +2162,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 271,
+    "Line": 269,
     "Rule": "token.literal",
     "Value": "0,0,0,8",
     "Severity": "baselined",
@@ -2189,7 +2171,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 272,
+    "Line": 270,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2198,7 +2180,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 273,
+    "Line": 271,
     "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
@@ -2207,7 +2189,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 276,
+    "Line": 274,
     "Rule": "token.literal",
     "Value": "0,5,0,0",
     "Severity": "baselined",
@@ -2216,7 +2198,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 276,
+    "Line": 274,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2225,7 +2207,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 277,
+    "Line": 275,
     "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
@@ -2234,7 +2216,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 278,
+    "Line": 276,
     "Rule": "copy.literal",
     "Value": "Model",
     "Severity": "baselined",
@@ -2243,7 +2225,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 280,
+    "Line": 278,
     "Rule": "token.literal",
     "Value": "0,5,0,0",
     "Severity": "baselined",
@@ -2252,7 +2234,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 280,
+    "Line": 278,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2261,7 +2243,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 281,
+    "Line": 279,
     "Rule": "token.literal",
     "Value": "#44FFFFFF",
     "Severity": "baselined",
@@ -2270,7 +2252,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 282,
+    "Line": 280,
     "Rule": "copy.literal",
     "Value": "OpenCode agent id",
     "Severity": "baselined",
@@ -2279,11 +2261,29 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 284,
+    "Line": 282,
     "Rule": "token.literal",
     "Value": "0,5,0,0",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 282,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 283,
+    "Rule": "copy.literal",
+    "Value": "Capability profile",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
   },
   {
     "Surface": "Slop.Onboarding",
@@ -2298,24 +2298,6 @@
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
     "Line": 285,
-    "Rule": "copy.literal",
-    "Value": "Capability profile",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 286,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 287,
     "Rule": "token.literal",
     "Value": "0,5,0,0",
     "Severity": "baselined",
@@ -2324,7 +2306,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 289,
+    "Line": 287,
     "Rule": "token.literal",
     "Value": "#22FFFFFF",
     "Severity": "baselined",
@@ -2333,7 +2315,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 290,
+    "Line": 288,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2342,7 +2324,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 291,
+    "Line": 289,
     "Rule": "token.literal",
     "Value": "0,8,0,0",
     "Severity": "baselined",
@@ -2351,7 +2333,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 298,
+    "Line": 296,
     "Rule": "token.literal",
     "Value": "0,0,8,0",
     "Severity": "baselined",
@@ -2360,9 +2342,36 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 299,
+    "Line": 297,
     "Rule": "token.literal",
     "Value": "0,0,0,8",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 297,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 298,
+    "Rule": "copy.literal",
+    "Value": "How should I listen? Voice input is transcribed on this PC and off by default. You can pick my spoken voice later in Settings.",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 299,
+    "Rule": "token.literal",
+    "Value": "0,2,0,4",
     "Severity": "baselined",
     "Reason": "legacy literal; reduce surface by surface"
   },
@@ -2380,18 +2389,9 @@
     "File": "src/Slop.Onboarding.ps1",
     "Line": 300,
     "Rule": "copy.literal",
-    "Value": "How should I listen? Voice input is transcribed on this PC and off by default. You can pick my spoken voice later in Settings.",
+    "Value": "Enable voice input (local transcription, off by default)",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 301,
-    "Rule": "token.literal",
-    "Value": "0,2,0,4",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
   },
   {
     "Surface": "Slop.Onboarding",
@@ -2407,7 +2407,7 @@
     "File": "src/Slop.Onboarding.ps1",
     "Line": 302,
     "Rule": "copy.literal",
-    "Value": "Enable voice input (local transcription, off by default)",
+    "Value": "Whisper language",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
   },
@@ -2425,24 +2425,6 @@
     "File": "src/Slop.Onboarding.ps1",
     "Line": 304,
     "Rule": "copy.literal",
-    "Value": "Whisper language",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 305,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 306,
-    "Rule": "copy.literal",
     "Value": "Whisper readiness: checking",
     "Severity": "baselined",
     "Reason": "static copy not mapped to canonical key"
@@ -2450,7 +2432,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 306,
+    "Line": 304,
     "Rule": "token.literal",
     "Value": "0,5,0,0",
     "Severity": "baselined",
@@ -2459,7 +2441,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 310,
+    "Line": 308,
     "Rule": "token.literal",
     "Value": "0,0,8,0",
     "Severity": "baselined",
@@ -2468,7 +2450,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 311,
+    "Line": 309,
     "Rule": "token.literal",
     "Value": "0,0,0,8",
     "Severity": "baselined",
@@ -2477,7 +2459,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 311,
+    "Line": 309,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2486,7 +2468,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 312,
+    "Line": 310,
     "Rule": "copy.literal",
     "Value": "What may I touch? Switch on only what you want me to reach.",
     "Severity": "baselined",
@@ -2495,7 +2477,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 317,
+    "Line": 315,
     "Rule": "token.literal",
     "Value": "0,0,8,0",
     "Severity": "baselined",
@@ -2504,7 +2486,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 318,
+    "Line": 316,
     "Rule": "copy.literal",
     "Value": "That is me. Here is the fast tour.",
     "Severity": "baselined",
@@ -2513,7 +2495,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 318,
+    "Line": 316,
     "Rule": "token.literal",
     "Value": "0,0,0,8",
     "Severity": "baselined",
@@ -2522,7 +2504,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 318,
+    "Line": 316,
     "Rule": "token.literal",
     "Value": "14",
     "Severity": "baselined",
@@ -2531,7 +2513,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 319,
+    "Line": 317,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2540,7 +2522,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 324,
+    "Line": 322,
     "Rule": "token.literal",
     "Value": "0,12,0,0",
     "Severity": "baselined",
@@ -2549,7 +2531,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 325,
+    "Line": 323,
     "Rule": "type.floor",
     "Value": "10",
     "Severity": "baselined",
@@ -2558,7 +2540,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 328,
+    "Line": 326,
     "Rule": "copy.literal",
     "Value": "Cancel",
     "Severity": "baselined",
@@ -2567,7 +2549,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 329,
+    "Line": 327,
     "Rule": "token.literal",
     "Value": "#22FFFFFF",
     "Severity": "baselined",
@@ -2576,7 +2558,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 329,
+    "Line": 327,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2585,7 +2567,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 330,
+    "Line": 328,
     "Rule": "token.literal",
     "Value": "0,0,6,0",
     "Severity": "baselined",
@@ -2594,7 +2576,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 331,
+    "Line": 329,
     "Rule": "copy.literal",
     "Value": "Back",
     "Severity": "baselined",
@@ -2603,7 +2585,7 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
-    "Line": 332,
+    "Line": 330,
     "Rule": "token.literal",
     "Value": "#22FFFFFF",
     "Severity": "baselined",
@@ -2612,7 +2594,34 @@
   {
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
+    "Line": 330,
+    "Rule": "token.literal",
+    "Value": "11",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 331,
+    "Rule": "token.literal",
+    "Value": "0,0,6,0",
+    "Severity": "baselined",
+    "Reason": "legacy literal; reduce surface by surface"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
     "Line": 332,
+    "Rule": "copy.literal",
+    "Value": "Next",
+    "Severity": "baselined",
+    "Reason": "static copy not mapped to canonical key"
+  },
+  {
+    "Surface": "Slop.Onboarding",
+    "File": "src/Slop.Onboarding.ps1",
+    "Line": 333,
     "Rule": "token.literal",
     "Value": "11",
     "Severity": "baselined",
@@ -2622,33 +2631,6 @@
     "Surface": "Slop.Onboarding",
     "File": "src/Slop.Onboarding.ps1",
     "Line": 333,
-    "Rule": "token.literal",
-    "Value": "0,0,6,0",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 334,
-    "Rule": "copy.literal",
-    "Value": "Next",
-    "Severity": "baselined",
-    "Reason": "static copy not mapped to canonical key"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 335,
-    "Rule": "token.literal",
-    "Value": "11",
-    "Severity": "baselined",
-    "Reason": "legacy literal; reduce surface by surface"
-  },
-  {
-    "Surface": "Slop.Onboarding",
-    "File": "src/Slop.Onboarding.ps1",
-    "Line": 335,
     "Rule": "token.literal",
     "Value": "White",
     "Severity": "baselined",

@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 function Get-SlopOpenCodeCompatContract {
     return @{
         MinimumVersion  = '2.3.2'
-        VerifiedVersion = '2.4.2'
+        VerifiedVersion = '2.6.6'
         RequiredRoutes = @(
             @{ Method='GET';    Path='/api/config' }
             @{ Method='GET';    Path='/api/agent' }
@@ -15,6 +15,7 @@ function Get-SlopOpenCodeCompatContract {
             @{ Method='POST';   Path='/api/session' }
             @{ Method='POST';   Path='/api/session/{id}/agent' }
             @{ Method='POST';   Path='/api/session/{id}/model' }
+            @{ Method='POST';   Path='/api/session/{id}/move' }
             @{ Method='POST';   Path='/api/session/{id}/prompt' }
             @{ Method='POST';   Path='/api/session/{id}/interrupt' }
             @{ Method='POST';   Path='/api/session/{id}/permission/{permissionID}/reply' }

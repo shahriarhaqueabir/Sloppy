@@ -6,7 +6,7 @@ Describe 'Slop.OpenCodeCompat' {
     It 'declares a supported version floor and records the newest verified release' {
         $contract = Get-SlopOpenCodeCompatContract
         $contract.MinimumVersion | Should -Be '2.3.2'
-        $contract.VerifiedVersion | Should -Be '2.4.2'
+        $contract.VerifiedVersion | Should -Be '2.6.6'
         Test-SlopVersionAtLeast -Version $contract.VerifiedVersion -Minimum $contract.MinimumVersion | Should -BeTrue
     }
     It 'declares every route the Tier 2 bridge actually calls' {
@@ -15,6 +15,7 @@ Describe 'Slop.OpenCodeCompat' {
         $paths | Should -Contain 'POST /api/session/{id}/agent'
         $paths | Should -Contain 'DELETE /api/session/{id}'
         $paths | Should -Contain 'POST /api/session/{id}/permission/{permissionID}/reply'
+        $paths | Should -Contain 'POST /api/session/{id}/move'
         $paths | Should -Contain 'GET /api/event?types=...'
     }
     It 'fails closed below the supported minimum' {
