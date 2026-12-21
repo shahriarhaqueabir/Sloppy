@@ -285,12 +285,13 @@ function Convert-SlopHsvToHex {
 }
 
 function Get-SlopMatteColor {
-    # Base family: pull toward the colour's own luminance and darken. Hue is
-    # untouched, so a lime base still reads as lime - just muted.
+    # Base family: a light desaturation only. The identity swatch must stay
+    # bright - it is what the user picked - while the neon signal family does
+    # the shouting. Hue is untouched, so a lime base still reads as lime.
     param(
         [Parameter(Mandatory)][string]$Hex,
-        [double]$Desaturate = 0.45,
-        [double]$Darken = 0.82
+        [double]$Desaturate = 0.12,
+        [double]$Darken = 1.0
     )
     $c = Convert-SlopHexToRgb -Hex $Hex
     $lum = 0.2126 * $c.R + 0.7152 * $c.G + 0.0722 * $c.B

@@ -94,12 +94,12 @@ foreach ($hex in $swatches) {
     }
     Assert-True "neon '$hex' keeps its hue" { [Math]::Abs($neonHsv.H - $hsv.H) -le 2.0 -or $hsv.S -lt 0.05 }
 }
-Assert-True 'the signal family is brighter than the base family' {
+Assert-True 'the signal family is more saturated than the base family' {
     $base = Convert-SlopHexToRgb -Hex (Get-SlopMatteColor -Hex '#A3E635')
     $neon = Convert-SlopHexToRgb -Hex (Get-SlopNeonColor -Hex '#22C55E')
     $b = Get-SlopHsv -R $base.R -G $base.G -B $base.B
     $n = Get-SlopHsv -R $neon.R -G $neon.G -B $neon.B
-    ($n.V - $b.V) -gt 0.15
+    ($n.S - $b.S) -gt 0.15
 }
 Assert-True 'colour derivation is deterministic' {
     (Get-SlopMatteColor -Hex '#A3E635') -eq (Get-SlopMatteColor -Hex '#A3E635') -and
