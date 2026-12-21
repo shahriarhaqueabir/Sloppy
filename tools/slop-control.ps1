@@ -106,6 +106,26 @@ function Test-SlopShouldInstallFallbackConfig {
     return $false
 }
 
+function Expand-SlopOpenCodeConfigFileReferences {
+    # {file:...} tokens resolve against the service's working directory, not the
+    # config file's folder, when the config arrives through OPENCODE_CONFIG_CONTENT
+    # (verified in the OpenCode source: ConfigVariable.substitute uses
+    # location.directory for virtual sources). The template's ../ paths only work
+    # by accident then, so expand each token to an absolute path before install.
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Text,
+        [Parameter(Mandatory)][string]$BasePath
+    )
+    $expanded = [regex]::Replace($Text, '\{file:([^}]+)\}', {
+        param($match)
+        $relative = $match.Groups[1].Value
+        $full = [IO.Path]::GetFullPath((Join-Path $BasePath $relative))
+        # Forward slashes: a JSON string cannot carry raw backslashes.
+        return ($full -replace '\\', '/')
+    })
+    return $expanded
+}
+
 function Sync-SlopOpenCodeConfig {
     # OpenCode's shared service owns agent discovery. Never overwrite a config
     # the user already has active. If none exists, install the bundled minimal
@@ -117,8 +137,11 @@ function Sync-SlopOpenCodeConfig {
     if (-not (Test-Path $configPath)) { return $false }
 
     # The service normalizes CRLF to LF when it returns an env value, so normalize
-    # the bundled config the same way before writing it.
-    $desired = ((Get-Content $configPath -Raw) -replace "`r`n", "`n").Trim()
+    # the bundled config the same way before writing it, and expand the {file:...}
+    # references against the template's own folder so they resolve wherever the
+    # service runs from.
+    $template = (Get-Content $configPath -Raw) -replace "`r`n", "`n"
+    $desired = (Expand-SlopOpenCodeConfigFileReferences -Text $template -BasePath (Split-Path $configPath -Parent)).Trim()
     # Already current: skip, because set env stops the service.
     if ($current -eq $desired) { return $false }
 

@@ -85,6 +85,15 @@ Describe 'Slop control config precedence' {
         Test-SlopShouldInstallFallbackConfig -CurrentConfig '{"agents":{"sloppy":{"mode":"primary"}}}' | Should -BeTrue
     }
 
+    It 'expands file references to absolute forward-slash paths' {
+        $text = '{"system":"{file:../agent/SLOPPY.md} and {file:../data/runtime-identity.md}"}'
+        $expanded = Expand-SlopOpenCodeConfigFileReferences -Text $text -BasePath (Join-Path $env:TEMP 'repo/.opencode') 2>$null
+        $expanded | Should -Not -Match '\{file:'
+        $expanded | Should -Not -Match '\\\\'
+        $expanded | Should -Match '/agent/SLOPPY\.md'
+        $expanded | Should -Match '/data/runtime-identity\.md'
+    }
+
     It 'does not throw when the bundled fallback file is absent' {
         $script:ControlSource | Should -Match 'if \(-not \(Test-Path \$configPath\)\) \{ return \$false \}'
     }
