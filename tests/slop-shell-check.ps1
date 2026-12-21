@@ -37,10 +37,17 @@ if ($m.Success) {
     foreach ($name in @(
         'SettingsStatusText','CustomizeStatusText','BrainStatusText','PrivacyStatusText',
         'CustomizeNameBox','CustomizeColourCombo','PersonaListBox','CustomizePersonaBox','CustomizeSaveButton',
+        'CustomizeProfileNameBox','CustomizePronounsBox','CustomizeBioBox','CustomizeOccupationBox',
+        'CustomizeTimezoneBox','CustomizeLanguagesBox','CustomizeInterestsBox','CustomizeNotesBox',
         'BrainTypeCombo','BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo','BrainSaveButton'
     )) {
         Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
     }
+    # Customize splits into a section about the user and one about Sloppy,
+    # each with its own icon (person / ball).
+    $customizeXaml = [regex]::Match((Get-SlopChatWindowXaml), 'x:Name="CustomizePanel"[\s\S]*?x:Name="PrivacyPanel"').Value
+    Assert-True ($customizeXaml -match '&#xE77B;[\s\S]{0,200}Who are you\?') 'Customize has a Who are you? section with the person icon'
+    Assert-True ($customizeXaml -match '&#xE91F;[\s\S]{0,200}Who am I\?') 'Customize has a Who am I? section with the ball icon'
     foreach ($id in @('DeleteConversationButton','DeleteSessionButton','DeleteLocalDataButton')) {
         $el = $cw.FindName($id)
         Assert-True ($null -ne $el) "deletion button $id exists"
@@ -84,6 +91,7 @@ if ($m.Success) {
     Assert-True ($src -match 'function Save-SlopCustomize') 'Customize has a save handler'
     Assert-True ($src -match 'function Save-SlopBrain') 'Brain has a save handler'
     Assert-True ($src -match 'Set-SlopConfigIdentity[\s\S]{0,80}\$script:SlopConfigResult\.Config') 'Customize validates through the pure identity helper'
+    Assert-True ($src -match 'Write-SlopProfile -Profile \$profile') 'Customize saves the user profile with its own save'
     Assert-True ($src -match 'Set-SlopConfigBrain[\s\S]{0,80}\$script:SlopConfigResult\.Config') 'Brain validates through the pure brain helper'
     Assert-True ($src -match 'function Find-SlopModelItem') 'model matching tolerates provider prefixes'
     Assert-True ($src -match 'BrainModelBox\.Add_SelectionChanged') 'the model field mirrors the model dropdown'

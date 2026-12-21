@@ -828,22 +828,47 @@ function Get-SlopChatWindowXaml {
                 <StackPanel x:Name="CustomizePanel" Visibility="Collapsed" Style="{StaticResource SlopDeckSection}">
                     <StackPanel Style="{StaticResource SlopDeckPage}">
                       <TextBlock Text="Customize" Style="{StaticResource SlopTextPageTitle}"/>
-                      <TextBlock Text="This is the only place your name, colour, personality and persona text are edited."
+                      <TextBlock Text="This is the only place your name, profile, colour, personality and persona text are edited."
                                  Style="{StaticResource SlopTextCaption}" Margin="{StaticResource SlopMarginStack}"/>
                       <Border Style="{StaticResource SlopBentoCard}">
                         <StackPanel>
-                          <TextBlock Style="{StaticResource SlopTextHeading}"><Run Text="&#xE77B;" FontFamily="{StaticResource SlopIconFont}"/><Run Text="  Who you are"/></TextBlock>
-                          <TextBlock Text="Name" Style="{StaticResource SlopTextLabel}"/>
-                          <TextBox x:Name="CustomizeNameBox" Style="{StaticResource SlopInput}" Margin="{StaticResource SlopMarginStack}"
-                                   AutomationProperties.Name="Your name"/>
-                          <TextBlock Text="Colour" Style="{StaticResource SlopTextLabel}"/>
-                          <ComboBox x:Name="CustomizeColourCombo" Style="{StaticResource SlopRoundComboBox}" Width="180"
-                                    HorizontalAlignment="Left" AutomationProperties.Name="Your colour"/>
+                          <TextBlock Style="{StaticResource SlopTextHeading}"><Run Text="&#xE77B;" FontFamily="{StaticResource SlopIconFont}"/><Run Text="  Who are you?"/></TextBlock>
+                          <TextBlock Text="What should I call you?" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="CustomizeProfileNameBox" Style="{StaticResource SlopInput}" MaxLength="40"
+                                   Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your name"/>
+                          <TextBlock Text="Pronouns" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="CustomizePronounsBox" Style="{StaticResource SlopInput}" MaxLength="20"
+                                   Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your pronouns"/>
+                          <TextBlock Text="A little about you" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="CustomizeBioBox" Style="{StaticResource SlopInput}" MaxLength="500" Height="54"
+                                   AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                   Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="About you"/>
+                          <TextBlock Text="What do you do?" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="CustomizeOccupationBox" Style="{StaticResource SlopInput}" MaxLength="80"
+                                   Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="What you do"/>
+                          <TextBlock Text="Time zone" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="CustomizeTimezoneBox" Style="{StaticResource SlopInput}" MaxLength="64"
+                                   Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your time zone"/>
+                          <TextBlock Text="Languages" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="CustomizeLanguagesBox" Style="{StaticResource SlopInput}" MaxLength="120"
+                                   Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your languages"/>
+                          <TextBlock Text="Interests" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="CustomizeInterestsBox" Style="{StaticResource SlopInput}" MaxLength="120"
+                                   Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your interests"/>
+                          <TextBlock Text="Anything else I should remember?" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="CustomizeNotesBox" Style="{StaticResource SlopInput}" MaxLength="300"
+                                   Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Anything else to remember"/>
                         </StackPanel>
                       </Border>
                       <Border Style="{StaticResource SlopBentoCard}">
                         <StackPanel>
-                          <TextBlock Style="{StaticResource SlopTextHeading}"><Run Text="&#xE790;" FontFamily="{StaticResource SlopIconFont}"/><Run Text="  Personality"/></TextBlock>
+                          <TextBlock Style="{StaticResource SlopTextHeading}"><Run Text="&#xE91F;" FontFamily="{StaticResource SlopIconFont}"/><Run Text="  Who am I?"/></TextBlock>
+                          <TextBlock Text="My name" Style="{StaticResource SlopTextLabel}"/>
+                          <TextBox x:Name="CustomizeNameBox" Style="{StaticResource SlopInput}" Margin="{StaticResource SlopMarginLabel}"
+                                   AutomationProperties.Name="Sloppy's name"/>
+                          <TextBlock Text="Colour" Style="{StaticResource SlopTextLabel}"/>
+                          <ComboBox x:Name="CustomizeColourCombo" Style="{StaticResource SlopRoundComboBox}" Width="180"
+                                    HorizontalAlignment="Left" Margin="{StaticResource SlopMarginLabel}" AutomationProperties.Name="Your colour"/>
                           <ListBox x:Name="PersonaListBox" Height="110" Background="{StaticResource SlopBrushPanel}"
                                    Foreground="{StaticResource SlopBrushTextPrimary}" BorderBrush="{StaticResource SlopBrushBorderSubtle}"
                                    BorderThickness="1" Margin="{StaticResource SlopMarginStack}" DisplayMemberPath="Display"

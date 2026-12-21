@@ -617,6 +617,14 @@ function Use-SlopChatControls {
     $script:SetupVoicesButton = $Target.FindName('SetupVoicesButton')
     $script:CustomizeNameBox = $Target.FindName('CustomizeNameBox')
     $script:CustomizeColourCombo = $Target.FindName('CustomizeColourCombo')
+    $script:CustomizeProfileNameBox = $Target.FindName('CustomizeProfileNameBox')
+    $script:CustomizePronounsBox = $Target.FindName('CustomizePronounsBox')
+    $script:CustomizeBioBox = $Target.FindName('CustomizeBioBox')
+    $script:CustomizeOccupationBox = $Target.FindName('CustomizeOccupationBox')
+    $script:CustomizeTimezoneBox = $Target.FindName('CustomizeTimezoneBox')
+    $script:CustomizeLanguagesBox = $Target.FindName('CustomizeLanguagesBox')
+    $script:CustomizeInterestsBox = $Target.FindName('CustomizeInterestsBox')
+    $script:CustomizeNotesBox = $Target.FindName('CustomizeNotesBox')
     $script:PersonaListBox = $Target.FindName('PersonaListBox')
     $script:PersonaPreviewVoiceText = $Target.FindName('PersonaPreviewVoiceText')
     $script:PersonaPreviewSampleText = $Target.FindName('PersonaPreviewSampleText')
@@ -680,6 +688,14 @@ function Restore-SlopMainChatControls {
     $script:SetupVoicesButton = $null
     $script:CustomizeNameBox = $null
     $script:CustomizeColourCombo = $null
+    $script:CustomizeProfileNameBox = $null
+    $script:CustomizePronounsBox = $null
+    $script:CustomizeBioBox = $null
+    $script:CustomizeOccupationBox = $null
+    $script:CustomizeTimezoneBox = $null
+    $script:CustomizeLanguagesBox = $null
+    $script:CustomizeInterestsBox = $null
+    $script:CustomizeNotesBox = $null
     $script:PersonaListBox = $null
     $script:PersonaPreviewVoiceText = $null
     $script:PersonaPreviewSampleText = $null
@@ -2189,9 +2205,30 @@ function Save-SlopCustomize {
         Set-SlopDestinationStatus -Name Customize -Text ("Customize invalid: " + ($overlay.Errors -join '; ')) -Tone 'error'
         return $false
     }
+    # Your profile rides along with the same save. An empty name means "not
+    # set up yet" - skip the write rather than fail the whole save.
+    $profile = Read-SlopProfile
+    $profileFields = @(
+        @($script:CustomizeProfileNameBox, 'displayName'), @($script:CustomizePronounsBox, 'pronouns'),
+        @($script:CustomizeBioBox, 'bio'), @($script:CustomizeOccupationBox, 'occupation'),
+        @($script:CustomizeTimezoneBox, 'timezone'), @($script:CustomizeLanguagesBox, 'languages'),
+        @($script:CustomizeInterestsBox, 'interests'), @($script:CustomizeNotesBox, 'notes')
+    )
+    foreach ($pair in $profileFields) {
+        if ($pair[0]) { $profile[$pair[1]] = ([string]$pair[0].Text).Trim() }
+    }
+    $writeProfile = -not [string]::IsNullOrWhiteSpace([string]$profile.displayName)
+    if ($writeProfile) {
+        $profileCheck = Test-SlopProfile -Profile $profile
+        if (-not $profileCheck.Ok) {
+            Set-SlopDestinationStatus -Name Customize -Text ("Customize invalid: " + ($profileCheck.Errors -join '; ')) -Tone 'error'
+            return $false
+        }
+    }
     try {
         Write-SlopPersona -Text $personaText
         Write-SlopConfig -Config $result.Config
+        if ($writeProfile) { Write-SlopProfile -Profile $profile }
     }
     catch {
         Set-SlopDestinationStatus -Name Customize -Text "Could not save your changes: $($_.Exception.Message) Try again." -Tone 'error'
@@ -2331,6 +2368,16 @@ function Initialize-SlopDestinationPanels {
 
     Set-SlopComboItems -Combo $CustomizeColourCombo -Items @( (Get-SlopIdentityColors).Keys | Sort-Object ) -Selected ([string]$cfg.color)
     $CustomizeNameBox.Text = [string]$cfg.name
+    $userProfile = Read-SlopProfile
+    $profileFields = @(
+        @($script:CustomizeProfileNameBox, 'displayName'), @($script:CustomizePronounsBox, 'pronouns'),
+        @($script:CustomizeBioBox, 'bio'), @($script:CustomizeOccupationBox, 'occupation'),
+        @($script:CustomizeTimezoneBox, 'timezone'), @($script:CustomizeLanguagesBox, 'languages'),
+        @($script:CustomizeInterestsBox, 'interests'), @($script:CustomizeNotesBox, 'notes')
+    )
+    foreach ($pair in $profileFields) {
+        if ($pair[0]) { $pair[0].Text = [string]$userProfile[$pair[1]] }
+    }
     $CustomizePersonaBox.Text = Read-SlopUserPersona
     Update-SlopPersonaSurface
 
