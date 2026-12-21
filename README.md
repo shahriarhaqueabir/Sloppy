@@ -38,7 +38,7 @@ Sloppy sits on your desktop as a small animated creature. It changes colour, sha
 1. Download `SloppySetup.exe` (or use the one-liner) and pick an install folder.
 2. Setup installs the app, the local runtime and the two models (~4 GB), and verifies their checksums.
 3. Launch from the Start Menu. The first run is a short conversation with Sloppy:
-   **welcome → about you → about me (name, voice, colour) → brain → voice → abilities → a quick tour.**
+   **welcome → about you → about me (name, personality, colour) → brain → voice → abilities → a quick tour.**
 4. Everything you choose is saved in `data\` - reopen onboarding any time from the tray.
 
 Uninstall from Apps & Features; your `data\` folder (name, personality, personas) is deliberately kept so a reinstall remembers you.
