@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sloppy - a kawaii desk buddy for Windows</title>
-  <meta name="description" content="Sloppy is a small, kawaii companion that lives on your desktop: part pet, part helper, with a brain that runs on your own machine.">
+  <title>Sloppy - a desktop companion that makes your agent visible</title>
+  <meta name="description" content="Sloppy is a tiny desktop companion for your local coding agent: it shows what the agent is doing, asks before tool use, and runs its own brain entirely on your PC.">
   <meta name="theme-color" content="#070B16">
-  <meta property="og:title" content="Sloppy - a kawaii desk buddy for Windows">
-  <meta property="og:description" content="Part pet, part helper. It blinks, stretches, hops around, and chats with a local brain.">
+  <meta property="og:title" content="Sloppy - a desktop companion that makes your agent visible">
+  <meta property="og:description" content="Two brains - a built-in local one or your OpenCode service - with every tool call in plain sight.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/sloppy.ico">
   <link rel="stylesheet" href="styles.css">
@@ -27,10 +27,11 @@
       <span>Sloppy</span>
     </a>
     <nav class="site-nav" aria-label="Sections">
-      <a href="#features">What it does</a>
+      <a href="#features">Features</a>
       <a href="#dial">The dial</a>
-      <a href="#install">Install</a>
-      <a href="#screenshots">Screenshots</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#install">Download</a>
+      <a href="#about">About</a>
     </nav>
     <a class="btn btn-small btn-primary" href="https://github.com/shahriarhaqueabir/Sloppy">GitHub</a>
   </header>
@@ -39,17 +40,18 @@
     <!-- Hero -->
     <section class="hero" id="top">
       <div class="hero-copy">
-        <p class="eyebrow">A desk buddy for Windows</p>
+        <p class="eyebrow">A desktop companion for Windows</p>
         <h1>Meet <span class="grad">Sloppy</span>.</h1>
         <p class="lede">
-          A small, kawaii companion that lives on your desktop - part pet, part helper.
-          It blinks, stretches, hops around, and chats with a brain that runs on your own machine.
+          A tiny companion that makes your local coding agent visible - and easier to trust.
+          It changes colour, shape and motion with what the agent is actually doing, asks for
+          approval in plain sight, and can run its own brain entirely on your PC.
         </p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/shahriarhaqueabir/Sloppy/releases">Get Sloppy</a>
+          <a class="btn btn-primary" href="https://github.com/shahriarhaqueabir/Sloppy/releases/latest">Download Sloppy</a>
           <a class="btn btn-ghost" href="https://github.com/shahriarhaqueabir/Sloppy">See the code</a>
         </div>
-        <p class="fineprint">Windows 10/11 &middot; PowerShell 7.6+ &middot; free and open source</p>
+        <p class="fineprint">Windows 10/11 &middot; PowerShell 7.6+ &middot; free and open source &middot; latest v0.6.0</p>
       </div>
       <div class="hero-art">
         <div class="orb-field" aria-hidden="true">
@@ -69,22 +71,37 @@
     <!-- Features -->
     <section class="section" id="features">
       <h2>Small on purpose.</h2>
-      <p class="section-lede">Not another giant chat window. A buddy-sized brain in a buddy-sized body.</p>
+      <p class="section-lede">Not another giant chat window. A buddy-sized companion in front of a real agent.</p>
       <div class="cards">
         <article class="card">
           <span class="card-dot" style="--c:var(--indigo)" aria-hidden="true"></span>
-          <h3>Lives on your desktop</h3>
-          <p>No window to open. Sloppy is just there - blinking, stretching, wandering a few inches and coming back. Like a cat in the room.</p>
+          <h3>A face for your agent</h3>
+          <p>One signal drives everything: colour, shape and motion always agree with what the agent is really doing - thinking, working, waiting, stalled, done.</p>
         </article>
         <article class="card">
           <span class="card-dot" style="--c:var(--cyan)" aria-hidden="true"></span>
-          <h3>Talk to it</h3>
-          <p>It has a chat box inside. Ask about your files, your machine, or nothing in particular. The brain runs locally on your PC.</p>
+          <h3>You approve tool use</h3>
+          <p>Every OpenCode tool call surfaces as a card. You answer Allow once or Reject - never "always allow".</p>
         </article>
         <article class="card">
           <span class="card-dot" style="--c:var(--mint)" aria-hidden="true"></span>
-          <h3>Make it yours</h3>
-          <p>Name it, colour it, pick a personality, and decide exactly what it is allowed to touch.</p>
+          <h3>Two brains, one Sloppy</h3>
+          <p>A built-in brain that works offline with Gemma-4-E2B, or your own OpenCode service when you want the full harness.</p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--amber, #F59E0B)" aria-hidden="true"></span>
+          <h3>Alive when idle</h3>
+          <p>A nine-action idle life, System Sense alerts for CPU, RAM, disk, battery, thermal, network and firewall - opt-in - and gentle Companion nudges.</p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--rose, #FB7185)" aria-hidden="true"></span>
+          <h3>Yours to shape</h3>
+          <p>Rename it, recolour it, build your own voice personas, share a little profile, and pick how it listens and speaks.</p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--violet, #A78BFA)" aria-hidden="true"></span>
+          <h3>Memory that carries</h3>
+          <p><code>/remember &lt;thing&gt;</code> keeps something long-term; a compact memory digest travels into both tiers.</p>
         </article>
       </div>
     </section>
@@ -104,20 +121,23 @@
       </div>
     </section>
 
-    <!-- Local-first -->
-    <section class="section" id="local">
+    <!-- Security & privacy -->
+    <section class="section" id="privacy">
       <div class="panel">
         <h2>Your files stay yours.</h2>
         <p>
-          Sloppy's brain runs on your machine. Nothing leaves your PC unless you point it at something online.
-          The built-in brain is read-only by design - no write, delete or shell tools at all - and every
-          folder it can see is one you turned on.
+          No account, no telemetry. Tier 1 runs entirely on this PC, and nothing leaves unless you
+          choose a remote provider - after a disclosure you can decline. The local brain and the
+          OpenCode service are loopback-only, and Sloppy never stores your OpenCode password.
+          The built-in brain is read-only by design - no write, delete or shell tools at all - and
+          every folder it can see is one you turned on.
         </p>
         <ul class="chips" aria-label="Privacy facts">
-          <li>Local brain</li>
-          <li>Read-only tools</li>
-          <li>You choose the folders</li>
-          <li>No telemetry</li>
+          <li>No account, no telemetry</li>
+          <li>Loopback only</li>
+          <li>Allow once / Reject</li>
+          <li>Read-only Tier 1</li>
+          <li>SHA-256 verified assets</li>
         </ul>
       </div>
     </section>
@@ -125,7 +145,7 @@
     <!-- Install -->
     <section class="section" id="install">
       <h2>Get it on your desktop.</h2>
-      <p class="section-lede">One command in PowerShell 7.6+, or grab the setup from the releases page.</p>
+      <p class="section-lede">v0.6.0 - the identity update. One command in PowerShell 7.6+, or grab the setup from the releases page.</p>
       <div class="terminal">
         <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span></div>
         <pre><code id="install-code">$installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main/install.ps1
@@ -133,8 +153,8 @@
         <button id="copy-install" class="copy-btn" type="button">Copy</button>
       </div>
       <p class="fineprint">
-        Needs Windows and PowerShell 7.6+. Setup downloads and verifies the brain (~4 GB) -
-        no GPU required. Prefer a double-click? Use <a href="https://github.com/shahriarhaqueabir/Sloppy/releases">SloppySetup.exe</a>.
+        Needs Windows and PowerShell 7.6+. Setup downloads and verifies the runtime and the two models (~4 GB) -
+        no GPU required. Prefer a double-click? Use <a href="https://github.com/shahriarhaqueabir/Sloppy/releases/latest">SloppySetup.exe</a>.
       </p>
     </section>
 
@@ -160,14 +180,37 @@
         </figure>
       </div>
     </section>
+
+    <!-- About -->
+    <section class="section" id="about">
+      <div class="panel">
+        <h2>About Sloppy.</h2>
+        <p>
+          Sloppy is a desktop companion for Windows that puts a face on a local coding agent.
+          It is written in PowerShell and WPF, ships under the MIT license, and is built by
+          <a href="https://github.com/shahriarhaqueabir">shahriarhaqueabir</a>.
+        </p>
+        <ul class="chips" aria-label="Project facts">
+          <li>MIT license</li>
+          <li>Windows 10/11</li>
+          <li>PowerShell 7.6+</li>
+          <li>v0.6.0</li>
+        </ul>
+        <p>
+          Bugs, questions or ideas: <a href="https://github.com/shahriarhaqueabir/Sloppy/issues">GitHub Issues</a>.
+          Code and docs: <a href="https://github.com/shahriarhaqueabir/Sloppy">github.com/shahriarhaqueabir/Sloppy</a>.
+        </p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <p>Made with PowerShell and WPF. Sloppy is free and open source.</p>
+    <p>Made with PowerShell and WPF. Sloppy is free and open source under the MIT license.</p>
     <nav aria-label="Links">
       <a href="https://github.com/shahriarhaqueabir/Sloppy">GitHub</a>
       <a href="https://github.com/shahriarhaqueabir/Sloppy/releases">Releases</a>
       <a href="https://github.com/shahriarhaqueabir/Sloppy/issues">Issues</a>
+      <a href="https://github.com/shahriarhaqueabir/Sloppy/blob/main/LICENSE">License</a>
       <a href="sbom.html">SBOM</a>
     </nav>
   </footer>
@@ -178,8 +221,8 @@
       var caption = document.getElementById('dial-caption');
       var captions = [
         'Pure vibes: hops, faces, touches nothing.',
-        'Chat, read files, search - read-only, and only where you point it.',
-        'A full co-worker: real work, real tools, real permissions.'
+        'Tier 1: chat, read-only file and system tools - only where you point it.',
+        'Tier 2: your OpenCode harness - real tools, each gated by a permission card.'
       ];
       if (dial && caption) {
         dial.addEventListener('input', function () {
