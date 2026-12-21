@@ -76,6 +76,37 @@ Assert-True 'onboarding dropdowns get the dark combo style' {
     ([regex]::Matches($onboardingSource, 'x:Name="\w+Combo"[^>]*StaticResource SlopCombo')).Count -ge 2
 }
 
+# Two colour families: the identity base is matte, the signal colours are neon.
+$swatches = @('#6366F1','#A3E635','#EC4899','#3B82F6','#EF4444','#22C55E','#F59E0B','#94A3B8')
+foreach ($hex in $swatches) {
+    $rgb = Convert-SlopHexToRgb -Hex $hex
+    $hsv = Get-SlopHsv -R $rgb.R -G $rgb.G -B $rgb.B
+    $matteRgb = Convert-SlopHexToRgb -Hex (Get-SlopMatteColor -Hex $hex)
+    $matteHsv = Get-SlopHsv -R $matteRgb.R -G $matteRgb.G -B $matteRgb.B
+    $neonRgb = Convert-SlopHexToRgb -Hex (Get-SlopNeonColor -Hex $hex)
+    $neonHsv = Get-SlopHsv -R $neonRgb.R -G $neonRgb.G -B $neonRgb.B
+    Assert-True "matte '$hex' is no brighter or more saturated than the base" {
+        $matteHsv.V -le ($hsv.V + 0.001) -and $matteHsv.S -le ($hsv.S + 0.001)
+    }
+    Assert-True "matte '$hex' keeps its hue" { [Math]::Abs($matteHsv.H - $hsv.H) -le 2.0 -or $hsv.S -lt 0.05 }
+    Assert-True "neon '$hex' is at least as saturated and bright" {
+        $neonHsv.S -ge ($hsv.S - 0.001) -and $neonHsv.V -ge ($hsv.V - 0.001)
+    }
+    Assert-True "neon '$hex' keeps its hue" { [Math]::Abs($neonHsv.H - $hsv.H) -le 2.0 -or $hsv.S -lt 0.05 }
+}
+Assert-True 'the signal family is brighter than the base family' {
+    $base = Convert-SlopHexToRgb -Hex (Get-SlopMatteColor -Hex '#A3E635')
+    $neon = Convert-SlopHexToRgb -Hex (Get-SlopNeonColor -Hex '#22C55E')
+    $b = Get-SlopHsv -R $base.R -G $base.G -B $base.B
+    $n = Get-SlopHsv -R $neon.R -G $neon.G -B $neon.B
+    ($n.V - $b.V) -gt 0.15
+}
+Assert-True 'colour derivation is deterministic' {
+    (Get-SlopMatteColor -Hex '#A3E635') -eq (Get-SlopMatteColor -Hex '#A3E635') -and
+    (Get-SlopNeonColor -Hex '#EF4444') -eq (Get-SlopNeonColor -Hex '#EF4444')
+}
+Assert-True 'a bad hex is rejected' { try { Convert-SlopHexToRgb -Hex 'nope' | Out-Null; $false } catch { $true } }
+
 Describe 'Slop design tokens' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name

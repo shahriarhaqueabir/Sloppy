@@ -1095,6 +1095,10 @@ function Set-SlopVisualFromSignal {
     param([Parameter(Mandatory)][hashtable]$Signal)
     $new = [System.Windows.Media.BrushConverter]::new().ConvertFromString($SlopColors[$Signal.Color]).Color
     foreach ($b in $script:ColorBrushes) { Animate-BrushTo -Brush $b -Color $new }
+    # The ball: the neon signal grows from the centre over the matte base. Idle
+    # means no signal, so the base holds the whole ball.
+    Set-SlopBallSignal -Hex $SlopColors[$Signal.Color]
+    $script:BallTakeoverTarget = if ($Signal.Color -eq 'idle') { 0.0 } else { 1.0 }
     if ($script:HighlightBrush) {
         $highlightColor = [System.Windows.Media.Color]::FromArgb(0x55, $new.R, $new.G, $new.B)
         Animate-BrushTo -Brush $script:HighlightBrush -Color $highlightColor
@@ -1131,6 +1135,63 @@ function Get-ShapeTransform {
     return $g
 }
 
+# --- Ball colour takeover ---------------------------------------------------
+# The ball's fill is one shared radial gradient. The neon signal colour grows
+# from the centre while the matte base is pushed out to the rim; idle holds the
+# base alone. The rim keeps the base colour at every radius.
+$script:BallTakeover = 0.0
+$script:BallTakeoverTarget = 0.0
+$script:BallTakeoverInSeconds = 0.35
+$script:BallTakeoverOutSeconds = 0.6
+$script:BallBrush = $null
+
+function Initialize-SlopBallBrush {
+    $brush = [System.Windows.Media.RadialGradientBrush]::new()
+    # Four stops: neon core, neon edge, base at the takeover radius, base rim.
+    foreach ($offset in @(0.0, 0.0, 0.0, 1.0)) {
+        $brush.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.Colors]::Transparent, $offset))
+    }
+    $script:BallBrush = $brush
+    return $brush
+}
+
+function Set-SlopBallBase {
+    param([Parameter(Mandatory)][string]$Hex)
+    if (-not $script:BallBrush) { return }
+    $matte = Get-SlopMatteColor -Hex $Hex
+    $stops = $script:BallBrush.GradientStops
+    $stops[2].Color = [System.Windows.Media.BrushConverter]::new().ConvertFromString($matte).Color
+    $stops[3].Color = $stops[2].Color
+}
+
+function Set-SlopBallSignal {
+    param([Parameter(Mandatory)][string]$Hex)
+    if (-not $script:BallBrush) { return }
+    $neon = Get-SlopNeonColor -Hex $Hex
+    $stops = $script:BallBrush.GradientStops
+    $stops[0].Color = [System.Windows.Media.BrushConverter]::new().ConvertFromString($neon).Color
+    $stops[1].Color = $stops[0].Color
+}
+
+function Update-SlopBallTakeover {
+    param([double]$Dt)
+    if (-not $script:BallBrush) { return }
+    $target = [double]$script:BallTakeoverTarget
+    $cur = [double]$script:BallTakeover
+    if ($script:ReducedMotion) {
+        $cur = $target
+    } elseif ($target -gt $cur) {
+        $cur = [Math]::Min($target, $cur + $Dt / $script:BallTakeoverInSeconds)
+    } elseif ($target -lt $cur) {
+        $cur = [Math]::Max($target, $cur - $Dt / $script:BallTakeoverOutSeconds)
+    }
+    $script:BallTakeover = $cur
+    $stops = $script:BallBrush.GradientStops
+    # Keep a readable base ring (14% of the radius) once the signal has taken over.
+    $stops[1].Offset = [Math]::Max(0.0, $cur - 0.14)
+    $stops[2].Offset = $cur
+}
+
 function Initialize-MotionVisuals {
     $GroundShadow.RenderTransformOrigin = [System.Windows.Point]::new(0.5,0.5)
     $GroundShadow.RenderTransform = [System.Windows.Media.ScaleTransform]::new(1,1)
@@ -1143,10 +1204,12 @@ function Initialize-MotionVisuals {
 
     $initial = [System.Windows.Media.BrushConverter]::new().ConvertFromString($SlopColors['idle']).Color
     $script:ColorBrushes = @()
-    foreach ($shape in $script:Shapes) {
-        $shape.Fill = [System.Windows.Media.SolidColorBrush]::new($initial)
-        $script:ColorBrushes += $shape.Fill
-    }
+    # The ball owns its own radial brush (base rim, neon core); everything else
+    # keeps the flat solid brushes the signal animation recolours.
+    $ballBrush = Initialize-SlopBallBrush
+    Set-SlopBallBase -Hex $SlopColors['idle']
+    Set-SlopBallSignal -Hex $SlopColors['idle']
+    foreach ($shape in $script:Shapes) { $shape.Fill = $ballBrush }
     $StatusDot.Fill = [System.Windows.Media.SolidColorBrush]::new($initial)
     $script:ColorBrushes += $StatusDot.Fill
     $BodyPath.Stroke = [System.Windows.Media.SolidColorBrush]::new($initial)
@@ -1239,6 +1302,7 @@ function Apply-SlopMotion {
     $m = $script:Motion
     $changed = Sync-SlopSignal -State $script:Motion
     if ($changed) { Set-SlopVisualFromSignal -Signal $changed }
+    Update-SlopBallTakeover -Dt $Dt
     # The gain multiplies a deviation from rest, so an authored 0 (the /pop
     # vanish) would land at a negative scale and mirror the shape instead of
     # hiding it. Floor the rendered scale at 0.
@@ -2190,6 +2254,7 @@ function Update-SlopIdentityFromConfig {
     # from this palette entry, so a saved swatch shows immediately. Active
     # signals (thinking, working, error) still override it until they clear.
     $SlopColors['idle'] = $identity
+    Set-SlopBallBase -Hex $identity
     if ($script:ColorBrushes) {
         $sig = Get-SlopSignal -State $script:Motion
         if ($sig.Color -eq 'idle') { Set-SlopVisualFromSignal -Signal $sig }
@@ -3004,7 +3069,13 @@ $script:SlopSendAction = {
             Add-Bubble -Text ("Unknown signal '$debugKind'. Try: " + ($validKinds -join ', ')) -IsUser $false
             return
         }
-        Set-SlopSignalEvent -State $script:Motion -Id "debug:$debugKind" -Kind $debugKind
+        # Forced debug signals are sticky: thinking/working/tool have no default
+        # duration, so a non-sticky event would expire the same tick and never
+        # show. Replacing the previous debug event keeps one state at a time.
+        foreach ($id in @($script:Motion.Signal.Events.Keys | Where-Object { $_ -like 'debug:*' })) {
+            Clear-SlopSignalEvent -State $script:Motion -Id $id | Out-Null
+        }
+        Set-SlopSignalEvent -State $script:Motion -Id "debug:$debugKind" -Kind $debugKind -Sticky
         Add-Bubble -Text "*debug signal: $debugKind*" -IsUser $false
         return
     }

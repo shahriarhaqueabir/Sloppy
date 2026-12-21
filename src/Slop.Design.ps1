@@ -230,3 +230,80 @@ function Get-SlopStyleRole {
         MinSize = if ($role.PSObject.Properties.Name -contains 'MinSize') { $role.MinSize } else { $null }
     }
 }
+
+# --- Colour derivation -----------------------------------------------------
+# Two families, deliberately far apart: the identity base is matte (muted,
+# dark), the signal colours are neon (saturated, bright). The ball renders the
+# base as its rim and the signal as the centre that grows outward.
+
+function Convert-SlopHexToRgb {
+    param([Parameter(Mandatory)][string]$Hex)
+    $h = $Hex.Trim().TrimStart('#')
+    if ($h.Length -ne 6 -or $h -notmatch '^[0-9A-Fa-f]{6}$') { throw "not a hex colour: $Hex" }
+    return @{
+        R = [Convert]::ToInt32($h.Substring(0, 2), 16)
+        G = [Convert]::ToInt32($h.Substring(2, 2), 16)
+        B = [Convert]::ToInt32($h.Substring(4, 2), 16)
+    }
+}
+
+function Convert-SlopRgbToHex {
+    param([double]$R, [double]$G, [double]$B)
+    $clamp = { param($v) [int][Math]::Max(0.0, [Math]::Min(255.0, [Math]::Round($v))) }
+    return '#{0:X2}{1:X2}{2:X2}' -f (& $clamp $R), (& $clamp $G), (& $clamp $B)
+}
+
+function Get-SlopHsv {
+    param([int]$R, [int]$G, [int]$B)
+    $max = [Math]::Max($R, [Math]::Max($G, $B)) / 255.0
+    $min = [Math]::Min($R, [Math]::Min($G, $B)) / 255.0
+    $d = $max - $min
+    $h = 0.0
+    if ($d -gt 0.0) {
+        if ($max -eq ($R / 255.0)) { $h = 60.0 * (((($G - $B) / 255.0) / $d) % 6.0) }
+        elseif ($max -eq ($G / 255.0)) { $h = 60.0 * (((($B - $R) / 255.0) / $d) + 2.0) }
+        else { $h = 60.0 * (((($R - $G) / 255.0) / $d) + 4.0) }
+    }
+    if ($h -lt 0.0) { $h += 360.0 }
+    return @{ H = $h; S = if ($max -gt 0.0) { $d / $max } else { 0.0 }; V = $max }
+}
+
+function Convert-SlopHsvToHex {
+    param([double]$H, [double]$S, [double]$V)
+    $h = (($H % 360.0) + 360.0) % 360.0
+    $c = $V * $S
+    $x = $c * (1.0 - [Math]::Abs((($h / 60.0) % 2.0) - 1.0))
+    $m = $V - $c
+    $r = 0.0; $g = 0.0; $b = 0.0
+    if ($h -lt 60.0) { $r = $c; $g = $x }
+    elseif ($h -lt 120.0) { $r = $x; $g = $c }
+    elseif ($h -lt 180.0) { $g = $c; $b = $x }
+    elseif ($h -lt 240.0) { $g = $x; $b = $c }
+    elseif ($h -lt 300.0) { $r = $x; $b = $c }
+    else { $r = $c; $b = $x }
+    return Convert-SlopRgbToHex -R (($r + $m) * 255.0) -G (($g + $m) * 255.0) -B (($b + $m) * 255.0)
+}
+
+function Get-SlopMatteColor {
+    # Base family: pull toward the colour's own luminance and darken. Hue is
+    # untouched, so a lime base still reads as lime - just muted.
+    param(
+        [Parameter(Mandatory)][string]$Hex,
+        [double]$Desaturate = 0.45,
+        [double]$Darken = 0.82
+    )
+    $c = Convert-SlopHexToRgb -Hex $Hex
+    $lum = 0.2126 * $c.R + 0.7152 * $c.G + 0.0722 * $c.B
+    $mix = { param($v) ($v * (1.0 - $Desaturate) + $lum * $Desaturate) * $Darken }
+    return Convert-SlopRgbToHex -R (& $mix $c.R) -G (& $mix $c.G) -B (& $mix $c.B)
+}
+
+function Get-SlopNeonColor {
+    # Signal family: push saturation and value up so a signal reads at a glance.
+    param([Parameter(Mandatory)][string]$Hex)
+    $c = Convert-SlopHexToRgb -Hex $Hex
+    $hsv = Get-SlopHsv -R $c.R -G $c.G -B $c.B
+    $s = [Math]::Min(1.0, $hsv.S * 1.20 + 0.18)
+    $v = [Math]::Min(1.0, $hsv.V * 1.12 + 0.08)
+    return Convert-SlopHsvToHex -H $hsv.H -S $s -V $v
+}

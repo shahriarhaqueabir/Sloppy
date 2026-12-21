@@ -164,7 +164,7 @@ $shakeState = New-SlopMotionState
 $shakeState.NextHopIn = 1000.0
 Set-SlopMotionMood -State $shakeState -Mood 'error'
 $shakePeak = 0.0
-for ($i = 0; $i -lt 60; $i++) {
+for ($i = 0; $i -lt 120; $i++) {
     Update-SlopMotionState -State $shakeState -Dt (1.0 / 120.0)
     $shakePeak = [Math]::Max($shakePeak, [Math]::Abs($shakeState.Lean.Value))
 }

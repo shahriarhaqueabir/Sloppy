@@ -140,6 +140,7 @@ function New-SlopMotionState {
         HeldKind    = $null  # current held signal kind (approval, stalled, ...)
         HeldTime    = 0.0    # how long that kind has been showing
         NextCriticalPulse = 0.0  # absolute HeldTime for the next critical re-arm
+        MoodTime    = 0.0    # local clock since the mood changed (deterministic shake phase)
         FaceSpeed   = 1.0
         Feel        = $null   # active emotional/cognitive state, see Resolve-SlopFeelCommand
         FeelTime    = 0.0
@@ -174,6 +175,7 @@ function Set-SlopMotionMood {
         [ValidateSet('idle','thinking','success','error')][string]$Mood
     )
     $State.Mood = $Mood
+    $State.MoodTime = 0.0
     if ($Mood -in @('success','error')) {
         $State.MoodPulse.Value = 1.0
         $State.MoodPulse.Velocity = 0.0
@@ -952,6 +954,7 @@ function Update-SlopMotionState {
     )
 
     Update-SlopSignal -State $State -Dt $Dt
+    $State.MoodTime += $Dt
 
     $allSprings = @(
         $State.Squash, $State.Lean, $State.Puff, $State.Wobble,
@@ -1116,9 +1119,11 @@ function Update-SlopMotionState {
         # A 42 rad/s target is filtered away by the Lean spring (k=90, c=9.5):
         # it rendered as ~0.4 deg instead of the authored 7. Apply the shake
         # directly, like the spin trick's angle, so the alarm actually reads.
+        # The phase runs on the mood's own clock, not wall time: the shake
+        # starts at a zero crossing and every take looks the same.
         # A running trick owns the lean (Update-SlopTrickState runs later).
         if (-not $State.Trick) {
-            $State.Lean.Value = 7.0 * $State.MoodPulse.Value * [Math]::Sin($t * 42.0)
+            $State.Lean.Value = 7.0 * $State.MoodPulse.Value * [Math]::Sin($State.MoodTime * 42.0)
             $State.Lean.Velocity = 0.0
             $State.Lean.Target = $State.Lean.Value
         }
