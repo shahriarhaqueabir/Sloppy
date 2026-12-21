@@ -3,6 +3,10 @@
 $ErrorActionPreference = 'Stop'
 
 $script:SlopSpeechSynthesizer = $null
+# Hush must hold: a streaming reply speaks sentence by sentence, so stopping the
+# queue alone lets the next sentence start talking again. This stays set until
+# the next message is sent.
+$script:SlopSpeechSuppressed = $false
 
 function Get-SlopSpeakableText {
     # Reply text is markdown with emoji; speech should read the words, not the
@@ -213,6 +217,7 @@ function Start-SlopSpeech {
     )
     $clean = Get-SlopSpeakableText -Text $Text
     if ([string]::IsNullOrWhiteSpace($clean)) { return $false }
+    if ($script:SlopSpeechSuppressed) { return $false }
     if ($null -eq $Synthesizer) { $Synthesizer = Get-SlopSpeechSynthesizer }
     if ($null -ne $Rate -and [int]$Synthesizer.Rate -ne [int]$Rate) {
         try { $Synthesizer.Rate = [int]$Rate } catch { }
@@ -241,8 +246,12 @@ function Close-SlopSpeech {
 }
 
 function Stop-SlopSpeech {
+    # Hush: silence now and stay silent for the rest of this reply, however many
+    # sentences are still streaming in.
     param([object]$Synthesizer = $null)
+    $script:SlopSpeechSuppressed = $true
     if ($null -eq $Synthesizer) { $Synthesizer = $script:SlopSpeechSynthesizer }
     if ($null -eq $Synthesizer) { return }
     try { $Synthesizer.Stop() } catch { }
+    try { $Synthesizer.SpeakAsyncCancelAll() } catch { }
 }

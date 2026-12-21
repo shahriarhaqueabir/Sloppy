@@ -456,6 +456,12 @@ function Get-SlopChatWindowXaml {
       <Setter Property="Width" Value="96"/>
       <Setter Property="Height" Value="26"/>
       <Setter Property="Margin" Value="{StaticResource SlopMarginChip}"/>
+      <!-- Same lift as the section cards, lighter: the strip sits above the page. -->
+      <Setter Property="Effect">
+        <Setter.Value>
+          <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.35" Color="#000000"/>
+        </Setter.Value>
+      </Setter>
     </Style>
     <Style x:Key="SlopComposerButton" TargetType="Button" BasedOn="{StaticResource SlopButton}">
       <Setter Property="Height" Value="28"/>
@@ -1046,14 +1052,14 @@ function Get-SlopChatWindowXaml {
                    AutomationProperties.Name="Message"/>
           <TextBlock x:Name="InputPlaceholder" Grid.Column="0" Text="Say something..."
                      Style="{StaticResource SlopTextPlaceholder}"/>
-          <Button x:Name="MicBtn" Grid.Column="1" Content="🎤" Width="34" Style="{StaticResource SlopComposerButton}"
+          <Button x:Name="MicBtn" Grid.Column="1" Content="🎤" Width="40" Style="{StaticResource SlopComposerButton}"
                   Margin="{StaticResource SlopMarginGap}" AutomationProperties.Name="Voice input"/>
-          <Button x:Name="SendBtn" Grid.Column="2" Content="Send" Width="46" Style="{StaticResource SlopComposerButton}"
+          <Button x:Name="SendBtn" Grid.Column="2" Content="Send" Width="52" Style="{StaticResource SlopComposerButton}"
                   Margin="{StaticResource SlopMarginGap}" AutomationProperties.Name="Send message"/>
-          <Button x:Name="StopBtn" Grid.Column="3" Content="Stop" Width="46" Visibility="Collapsed"
+          <Button x:Name="StopBtn" Grid.Column="3" Content="Stop" Width="52" Visibility="Collapsed"
                   Style="{StaticResource SlopComposerButton}" Margin="{StaticResource SlopMarginGap}"
                   AutomationProperties.Name="Stop request"/>
-          <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Width="34" Style="{StaticResource SlopComposerButton}"
+          <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Width="40" Style="{StaticResource SlopComposerButton}"
                   Margin="{StaticResource SlopMarginGap}" AutomationProperties.Name="Stop speaking"/>
         </Grid>
       </StackPanel>

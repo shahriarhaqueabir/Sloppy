@@ -159,6 +159,7 @@ Describe 'natural voice setup plan' {
 }
 
 Describe 'speech playback' {
+    BeforeEach { $script:SlopSpeechSuppressed = $false }
     It 'does not speak blank text' {
         $fake = New-FakeSynth
         Start-SlopSpeech -Text '  ' -Synthesizer $fake | Should -BeFalse
@@ -176,10 +177,12 @@ Describe 'speech playback' {
         Start-SlopSpeech -Text 'Hello there' -Rate 3 -Synthesizer $fake | Out-Null
         $fake.Rate | Should -Be 3
     }
-    It 'stops a running utterance' {
+    It 'stops a running utterance and holds the silence' {
         $fake = New-FakeSynth
         Stop-SlopSpeech -Synthesizer $fake
         $fake.Stopped | Should -BeTrue
+        # A streaming reply keeps sending sentences: none may speak after Hush.
+        Start-SlopSpeech -Text 'next sentence' -Synthesizer $fake | Should -BeFalse
     }
     It 'applies the configured voice and leaves the selection alone when unset' {
         $fake = New-FakeSynth

@@ -201,7 +201,7 @@ $xaml = @'
                        IsHitTestVisible="False"/>
           </Grid>
           <Button x:Name="MicBtn" Grid.Column="1" Content="🎤" Style="{StaticResource SlopButton}"
-                  Width="28" Height="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
+                  Width="34" Height="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
                   Cursor="Hand" FontSize="13" AutomationProperties.Name="Voice input"
                   ToolTip="Record a short voice note (click to start/stop)"/>
           <Button x:Name="StopBtn" Grid.Column="2" Content="■" Style="{StaticResource SlopButton}"
@@ -209,11 +209,11 @@ $xaml = @'
                   Cursor="Hand" FontSize="11" Visibility="Collapsed"
                   AutomationProperties.Name="Stop request"/>
           <Button x:Name="SendBtn" Grid.Column="3" Content="Send" Style="{StaticResource SlopButton}"
-                  Width="64" Height="34" Margin="6,0,0,0" Background="#3B82F6" Foreground="White"
+                  Width="70" Height="34" Margin="6,0,0,0" Background="#3B82F6" Foreground="White"
                   Cursor="Hand" FontWeight="SemiBold" FontSize="12"
                   AutomationProperties.Name="Send message"/>
           <Button x:Name="HushBtn" Grid.Column="4" Content="🔇" Style="{StaticResource SlopButton}"
-                  Width="28" Height="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
+                  Width="34" Height="34" Margin="6,0,0,0" Background="Transparent" Foreground="#AAA"
                   Cursor="Hand" FontSize="13" AutomationProperties.Name="Stop speaking"
                   ToolTip="Stop speaking"/>
         </Grid>
@@ -3156,6 +3156,8 @@ $script:SlopSendAction = {
     $text = $script:InputBox.Text.Trim()
     if ([string]::IsNullOrWhiteSpace($text)) { return }
     $script:InputBox.Text = ''
+    # A new message un-mutes speech: Hush silences the reply it was pressed in.
+    $script:SlopSpeechSuppressed = $false
     if (Invoke-SlopShutdownRequest -Text $text) { return }
     # Reminders are a local text command, so they work on both tiers and never
     # reach the brain. Anything unparsed falls through untouched.
