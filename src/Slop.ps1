@@ -622,8 +622,8 @@ function Use-SlopChatControls {
     $script:CustomizePronounsBox = $Target.FindName('CustomizePronounsBox')
     $script:CustomizeBioBox = $Target.FindName('CustomizeBioBox')
     $script:CustomizeOccupationBox = $Target.FindName('CustomizeOccupationBox')
-    $script:CustomizeTimezoneBox = $Target.FindName('CustomizeTimezoneBox')
-    $script:CustomizeLanguagesBox = $Target.FindName('CustomizeLanguagesBox')
+    $script:CustomizeTimezoneCombo = $Target.FindName('CustomizeTimezoneCombo')
+    $script:CustomizeLanguagesCombo = $Target.FindName('CustomizeLanguagesCombo')
     $script:CustomizeInterestsBox = $Target.FindName('CustomizeInterestsBox')
     $script:CustomizeNotesBox = $Target.FindName('CustomizeNotesBox')
     $script:PersonaListBox = $Target.FindName('PersonaListBox')
@@ -694,8 +694,8 @@ function Restore-SlopMainChatControls {
     $script:CustomizePronounsBox = $null
     $script:CustomizeBioBox = $null
     $script:CustomizeOccupationBox = $null
-    $script:CustomizeTimezoneBox = $null
-    $script:CustomizeLanguagesBox = $null
+    $script:CustomizeTimezoneCombo = $null
+    $script:CustomizeLanguagesCombo = $null
     $script:CustomizeInterestsBox = $null
     $script:CustomizeNotesBox = $null
     $script:PersonaListBox = $null
@@ -2213,7 +2213,6 @@ function Save-SlopCustomize {
     $profileFields = @(
         @($script:CustomizeProfileNameBox, 'displayName'), @($script:CustomizePronounsBox, 'pronouns'),
         @($script:CustomizeBioBox, 'bio'), @($script:CustomizeOccupationBox, 'occupation'),
-        @($script:CustomizeTimezoneBox, 'timezone'), @($script:CustomizeLanguagesBox, 'languages'),
         @($script:CustomizeInterestsBox, 'interests'), @($script:CustomizeNotesBox, 'notes')
     )
     foreach ($pair in $profileFields) {
@@ -2221,6 +2220,12 @@ function Save-SlopCustomize {
     }
     if ($script:CustomizeGenderCombo -and -not [string]::IsNullOrWhiteSpace([string]$script:CustomizeGenderCombo.Text)) {
         $profile.gender = [string]$script:CustomizeGenderCombo.Text
+    }
+    if ($script:CustomizeTimezoneCombo -and -not [string]::IsNullOrWhiteSpace([string]$script:CustomizeTimezoneCombo.Text)) {
+        $profile.timezone = ([string]$script:CustomizeTimezoneCombo.Text).Trim()
+    }
+    if ($script:CustomizeLanguagesCombo) {
+        $profile.languages = ([string]$script:CustomizeLanguagesCombo.Text).Trim()
     }
     $writeProfile = -not [string]::IsNullOrWhiteSpace([string]$profile.displayName)
     if ($writeProfile) {
@@ -2377,10 +2382,19 @@ function Initialize-SlopDestinationPanels {
     if ($script:CustomizeGenderCombo) {
         Set-SlopComboItems -Combo $script:CustomizeGenderCombo -Items @($script:SlopProfileGenders) -Selected ([string]$userProfile.gender)
     }
+    if ($script:CustomizeTimezoneCombo) {
+        $zones = @([TimeZoneInfo]::GetSystemTimeZones() | ForEach-Object { [string]$_.Id } | Sort-Object)
+        $savedTz = [string]$userProfile.timezone
+        if ([string]::IsNullOrWhiteSpace($savedTz)) { $savedTz = [TimeZoneInfo]::Local.Id }
+        elseif ($zones -notcontains $savedTz) { $zones = @($savedTz) + $zones }
+        Set-SlopComboItems -Combo $script:CustomizeTimezoneCombo -Items $zones -Selected $savedTz
+    }
+    if ($script:CustomizeLanguagesCombo) {
+        Set-SlopComboItems -Combo $script:CustomizeLanguagesCombo -Items @(Get-SlopProfileLanguageChoices) -Selected ([string]$userProfile.languages)
+    }
     $profileFields = @(
         @($script:CustomizeProfileNameBox, 'displayName'), @($script:CustomizePronounsBox, 'pronouns'),
         @($script:CustomizeBioBox, 'bio'), @($script:CustomizeOccupationBox, 'occupation'),
-        @($script:CustomizeTimezoneBox, 'timezone'), @($script:CustomizeLanguagesBox, 'languages'),
         @($script:CustomizeInterestsBox, 'interests'), @($script:CustomizeNotesBox, 'notes')
     )
     foreach ($pair in $profileFields) {

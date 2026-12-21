@@ -30,6 +30,17 @@ function Get-SlopProfileFieldMax {
     return @{ displayName = 40; pronouns = 20; bio = 500; occupation = 80; timezone = 64; languages = 120; interests = 120; notes = 300 }
 }
 
+function Get-SlopProfileLanguageChoices {
+    # Suggestions for the editable Languages picker. The profile field can hold
+    # several languages, so this list is a starting point, never a restriction.
+    return @(
+        'English', 'Bangla', 'Hindi', 'Urdu', 'Arabic', 'Spanish', 'French',
+        'German', 'Portuguese', 'Italian', 'Dutch', 'Russian', 'Turkish',
+        'Polish', 'Indonesian', 'Vietnamese', 'Thai', 'Japanese', 'Korean',
+        'Mandarin Chinese'
+    )
+}
+
 function Test-SlopProfile {
     # Shape and safety only: never reads the file, so the read path can use it
     # while it is still building defaults.

@@ -38,7 +38,7 @@ if ($m.Success) {
         'SettingsStatusText','CustomizeStatusText','BrainStatusText','PrivacyStatusText',
         'CustomizeNameBox','CustomizeColourCombo','PersonaListBox','CustomizePersonaBox','CustomizeSaveButton',
         'CustomizeProfileNameBox','CustomizeGenderCombo','CustomizePronounsBox','CustomizeBioBox','CustomizeOccupationBox',
-        'CustomizeTimezoneBox','CustomizeLanguagesBox','CustomizeInterestsBox','CustomizeNotesBox',
+        'CustomizeTimezoneCombo','CustomizeLanguagesCombo','CustomizeInterestsBox','CustomizeNotesBox',
         'BrainTypeCombo','BrainProviderBox','BrainEndpointBox','BrainModelBox','BrainAgentIdBox','BrainProfileCombo','BrainSaveButton'
     )) {
         Assert-True ($null -ne $cw.FindName($name)) "chat XAML element $name exists"
@@ -48,6 +48,13 @@ if ($m.Success) {
     $customizeXaml = [regex]::Match((Get-SlopChatWindowXaml), 'x:Name="CustomizePanel"[\s\S]*?x:Name="PrivacyPanel"').Value
     Assert-True ($customizeXaml -match '&#xE77B;[\s\S]{0,200}Who are you\?') 'Customize has a Who are you? section with the person icon'
     Assert-True ($customizeXaml -match '&#xE91F;[\s\S]{0,200}Who am I\?') 'Customize has a Who am I? section with the ball icon'
+    $langCombo = $cw.FindName('CustomizeLanguagesCombo')
+    Assert-True ($langCombo -is [System.Windows.Controls.ComboBox] -and $langCombo.IsEditable) 'languages is an editable picker'
+    if ($langCombo) {
+        $langCombo.Text = 'English, Bangla'
+        Assert-True ($langCombo.Text -eq 'English, Bangla') 'the languages picker keeps free text'
+    }
+    Assert-True ($cw.FindName('CustomizeTimezoneCombo') -is [System.Windows.Controls.ComboBox]) 'time zone is a picker'
     foreach ($id in @('DeleteConversationButton','DeleteSessionButton','DeleteLocalDataButton')) {
         $el = $cw.FindName($id)
         Assert-True ($null -ne $el) "deletion button $id exists"
