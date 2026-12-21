@@ -300,6 +300,38 @@ function Register-SlopBrainJob {
     return $null
 }
 
+function Get-SlopCpuServerFallback {
+    # A CUDA build that cannot start (old driver, broken GPU runtime) must not
+    # take the local brain down with it. Return the CPU twin once; a CPU set
+    # returns nothing, so a retry can never loop.
+    param([Parameter(Mandatory)][hashtable]$Paths)
+    if ([string]$Paths.ServerExe -notmatch 'cuda') { return $null }
+    $cpuExe = Join-Path ([string]$Paths.InstallRoot) 'runtime\llama-b12676-bin-win-cpu-x64\llama-server.exe'
+    if (-not (Test-Path -LiteralPath $cpuExe)) { return $null }
+    # Compare resolved paths, not just the name: an install root that itself
+    # contains "cuda" must not turn the CPU retry into a loop.
+    if ([IO.Path]::GetFullPath([string]$Paths.ServerExe) -eq [IO.Path]::GetFullPath($cpuExe)) { return $null }
+    $fallback = @{} + $Paths
+    $fallback.ServerExe = $cpuExe
+    return $fallback
+}
+
+function Get-SlopCpuRetryResult {
+    # One bounded CPU retry after a GPU runtime failure; $null when there is
+    # nothing to retry. The note is only attached when the retry succeeds.
+    param(
+        [Parameter(Mandatory)][hashtable]$Paths,
+        [int]$ContextSize = 8192,
+        [int]$WaitSeconds = 90,
+        [string]$Note
+    )
+    $cpuPaths = Get-SlopCpuServerFallback -Paths $Paths
+    if (-not $cpuPaths) { return $null }
+    $retry = Start-SlopLocalModel -Paths $cpuPaths -ContextSize $ContextSize -WaitSeconds $WaitSeconds
+    if ($retry.Ok) { $retry.Note = $Note }
+    return $retry
+}
+
 function Start-SlopLocalModel {
     # This readiness loop may wait up to 90 seconds. Call it from a worker, never
     # from the WPF dispatcher thread.
@@ -333,12 +365,20 @@ function Start-SlopLocalModel {
     $startInfo.CreateNoWindow = $true
     foreach ($arg in $llamaArgs) { [void]$startInfo.ArgumentList.Add([string]$arg) }
     try { $proc = [Diagnostics.Process]::Start($startInfo) }
-    catch { return @{ Ok = $false; Reason = 'the built-in brain could not be started; check the installed runtime and try again'; Process = $null } }
+    catch {
+        $retry = Get-SlopCpuRetryResult -Paths $Paths -ContextSize $ContextSize -WaitSeconds $WaitSeconds `
+            -Note 'The GPU runtime could not start, so the built-in brain is running on the CPU build.'
+        if ($retry -and $retry.Ok) { return $retry }
+        return @{ Ok = $false; Reason = 'the built-in brain could not be started; check the installed runtime and try again'; Process = $null }
+    }
     # Tie the brain's lifetime to this process before anything can fail.
     Register-SlopBrainJob -Process $proc | Out-Null
     $deadline = [DateTime]::UtcNow.AddSeconds($WaitSeconds)
     while ([DateTime]::UtcNow -lt $deadline) {
         if ($proc.HasExited) {
+            $retry = Get-SlopCpuRetryResult -Paths $Paths -ContextSize $ContextSize -WaitSeconds $WaitSeconds `
+                -Note 'The GPU runtime stopped during startup, so the built-in brain is running on the CPU build.'
+            if ($retry -and $retry.Ok) { return $retry }
             return @{ Ok = $false; Reason = 'the built-in brain stopped while starting; close other apps to free memory and try again'; Process = $null }
         }
         if ((Test-SlopOwnedModelProcess -Paths $Paths -Process $proc)) {

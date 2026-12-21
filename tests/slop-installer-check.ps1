@@ -130,6 +130,15 @@ Describe 'Slop installer contracts' {
         $cmd | Should -Match 'wscript "%~dp0run\.vbs"'
     }
 
+    It 'ships the Windows Script Host fallback launcher' {
+        $iss = Get-Content (Join-Path $root 'installer/Sloppy.iss') -Raw
+        $iss | Should -Match 'Source: "\.\.\\run-ps\.cmd"; DestDir: "\{app\}"'
+        $runPs = Get-Content (Join-Path $root 'run-ps.cmd') -Raw
+        $runPs | Should -Match 'pwsh'
+        $runPs | Should -Match 'src\\Slop\.ps1'
+        $runPs | Should -Match 'ExecutionPolicy Bypass'
+    }
+
     It 'bootstraps with Windows PowerShell when pwsh is absent' {
         $cmd = Get-Content (Join-Path $root 'install.cmd') -Raw
         $cmd | Should -Match 'where pwsh'

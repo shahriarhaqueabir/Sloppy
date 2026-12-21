@@ -445,6 +445,15 @@ Assert-True ($src -match "-notin @\('error','critical','approval'\)") 'transient
 Assert-True ($src -match '\$SlopColors\[''idle''\]\s*=\s*\$identity') 'identity colour feeds the idle signal colour'
 Assert-True ($src -match '\$sig = Get-SlopSignal -State \$script:Motion[\s\S]{0,120}Set-SlopVisualFromSignal -Signal \$sig') 'saving a colour re-applies the idle visual'
 
+# Launcher resilience: the console is hidden, so a missing prerequisite must
+# surface as a message box, never as a silent exit.
+$vbs = Get-Content (Join-Path $PSScriptRoot '../run.vbs') -Raw
+Assert-True ($vbs -match 'On Error Resume Next') 'headless launcher survives a missing pwsh'
+Assert-True ($vbs -match 'MsgBox') 'headless launcher shows a visible message when pwsh is missing'
+Assert-True ($src -match '(?s)try \{\s*Add-Type -AssemblyName PresentationFramework[\s\S]{0,1500}?catch \{[\s\S]{0,1500}?WScript\.Shell[\s\S]{0,600}?exit 1') 'a missing WPF/.NET Desktop Runtime fails with a visible message'
+Assert-True ($src -match 'Microsoft\.DotNet\.DesktopRuntime\.\$dotnetMajor') 'the boot message names the Desktop Runtime matching pwsh'
+Assert-True ($src -match '__SLOPNOTE__') 'a CPU fallback note is surfaced in chat'
+
 Describe 'Slop shell / XAML static checks' {
     foreach ($check in $script:SlopChecks) {
         $name = $check.Name

@@ -181,6 +181,33 @@ Describe 'Slop.LocalModel' {
         finally { $env:SLOP_TEST_INSTALL_ROOT = $previous }
     }
 
+    It 'offers the CPU build once when the CUDA build cannot start' {
+        $paths = Get-SlopRuntimePaths -InstallRoot $script:TestRoot
+        New-Item -ItemType Directory -Path (Split-Path -Parent $paths.ServerExe) -Force | Out-Null
+        Set-Content -LiteralPath $paths.ServerExe -Value 'x' -NoNewline
+        # No CPU build present: nothing to fall back to.
+        Get-SlopCpuServerFallback -Paths $paths | Should -BeNull
+        $cpuExe = Join-Path $script:TestRoot 'runtime\llama-b12676-bin-win-cpu-x64\llama-server.exe'
+        New-Item -ItemType Directory -Path (Split-Path -Parent $cpuExe) -Force | Out-Null
+        Set-Content -LiteralPath $cpuExe -Value 'x' -NoNewline
+        $fallback = Get-SlopCpuServerFallback -Paths $paths
+        $fallback.ServerExe | Should -Be $cpuExe
+        $fallback.Port | Should -Be $paths.Port
+        $fallback.ModelFile | Should -Be $paths.ModelFile
+        # A CPU set never falls back again: the retry is bounded to one.
+        Get-SlopCpuServerFallback -Paths $fallback | Should -BeNull
+    }
+
+    It 'retries the local brain on the CPU build after a GPU runtime failure' {
+        $src = Get-Content (Join-Path $PSScriptRoot '../src/Slop.LocalModel.ps1') -Raw
+        $body = [regex]::Match($src, 'function Start-SlopLocalModel\s*\{(?<body>[\s\S]*?)\n\}').Groups['body'].Value
+        $body | Should -Not -Be ''
+        $body | Should -Match 'Get-SlopCpuRetryResult -Paths \$Paths'
+        # Bounded: the helper only offers a fallback from a CUDA pick.
+        $helper = [regex]::Match($src, 'function Get-SlopCpuServerFallback\s*\{(?<body>[\s\S]*?)\n\}').Groups['body'].Value
+        $helper | Should -Match "notmatch 'cuda'"
+    }
+
     It 'adopts a verified brain already holding the loopback port' {
         $paths = Get-SlopRuntimePaths -InstallRoot $script:TestRoot
         $connections = @([pscustomobject]@{ OwningProcess = 4242; LocalAddress = '127.0.0.1' })

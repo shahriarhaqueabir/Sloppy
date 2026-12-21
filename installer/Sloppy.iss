@@ -47,6 +47,7 @@ Source: "..\runtime\llama-b12676-bin-win-cuda-13.5-x64\*"; DestDir: "{app}\runti
 Source: "..\runtime\whisper\*"; DestDir: "{app}\runtime\whisper"; Excludes: "models\ggml-small.bin"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\run.cmd"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\run.vbs"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\run-ps.cmd"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
