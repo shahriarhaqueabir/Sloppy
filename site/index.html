@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sloppy - a desktop companion that makes your agent visible</title>
-  <meta name="description" content="Sloppy is a tiny desktop companion for your local coding agent: it shows what the agent is doing, asks before tool use, and runs its own brain entirely on your PC.">
+  <title>Sloppy - a tiny desktop companion with a brain of its own</title>
+  <meta name="description" content="Sloppy is a tiny desktop companion with an LLM brain that runs on your PC - and it can connect to and run your OpenCode sessions too.">
   <meta name="theme-color" content="#070B16">
-  <meta property="og:title" content="Sloppy - a desktop companion that makes your agent visible">
-  <meta property="og:description" content="Two brains - a built-in local one or your OpenCode service - with every tool call in plain sight.">
+  <meta property="og:title" content="Sloppy - a tiny desktop companion with a brain of its own">
+  <meta property="og:description" content="A companion with its own local brain, and a safe window into your OpenCode sessions.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/sloppy.ico">
   <link rel="stylesheet" href="styles.css">
@@ -43,9 +43,9 @@
         <p class="eyebrow">A desktop companion for Windows</p>
         <h1>Meet <span class="grad">Sloppy</span>.</h1>
         <p class="lede">
-          A tiny companion that makes your local coding agent visible - and easier to trust.
-          It changes colour, shape and motion with what the agent is actually doing, asks for
-          approval in plain sight, and can run its own brain entirely on your PC.
+          A tiny desktop companion with an LLM brain of its own - it chats, reads the files you
+          point it at, remembers, listens and speaks, all on your PC. And when you run OpenCode,
+          it connects to your local service and runs real sessions, with every tool call in plain sight.
         </p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/shahriarhaqueabir/Sloppy/releases/latest">Download Sloppy</a>
@@ -74,16 +74,6 @@
       <p class="section-lede">Not another giant chat window. A buddy-sized companion in front of a real agent.</p>
       <div class="cards">
         <article class="card">
-          <span class="card-dot" style="--c:var(--indigo)" aria-hidden="true"></span>
-          <h3>A face for your agent</h3>
-          <p>One signal drives everything: colour, shape and motion always agree with what the agent is really doing - thinking, working, waiting, stalled, done.</p>
-        </article>
-        <article class="card">
-          <span class="card-dot" style="--c:var(--cyan)" aria-hidden="true"></span>
-          <h3>You approve tool use</h3>
-          <p>Every OpenCode tool call surfaces as a card. You answer Allow once or Reject - never "always allow".</p>
-        </article>
-        <article class="card">
           <span class="card-dot" style="--c:var(--mint)" aria-hidden="true"></span>
           <h3>Two brains, one Sloppy</h3>
           <p>A built-in brain that works offline with Gemma-4-E2B, or your own OpenCode service when you want the full harness.</p>
@@ -94,14 +84,24 @@
           <p>A nine-action idle life, System Sense alerts for CPU, RAM, disk, battery, thermal, network and firewall - opt-in - and gentle Companion nudges.</p>
         </article>
         <article class="card">
+          <span class="card-dot" style="--c:var(--violet, #A78BFA)" aria-hidden="true"></span>
+          <h3>Memory that carries</h3>
+          <p><code>/remember &lt;thing&gt;</code> keeps something long-term; a compact memory digest travels into both tiers.</p>
+        </article>
+        <article class="card">
           <span class="card-dot" style="--c:var(--rose, #FB7185)" aria-hidden="true"></span>
           <h3>Yours to shape</h3>
           <p>Rename it, recolour it, build your own voice personas, share a little profile, and pick how it listens and speaks.</p>
         </article>
         <article class="card">
-          <span class="card-dot" style="--c:var(--violet, #A78BFA)" aria-hidden="true"></span>
-          <h3>Memory that carries</h3>
-          <p><code>/remember &lt;thing&gt;</code> keeps something long-term; a compact memory digest travels into both tiers.</p>
+          <span class="card-dot" style="--c:var(--indigo)" aria-hidden="true"></span>
+          <h3>A face for your agent</h3>
+          <p>With OpenCode connected, colour, shape and motion always agree with what the agent is really doing - thinking, working, waiting, stalled, done.</p>
+        </article>
+        <article class="card">
+          <span class="card-dot" style="--c:var(--cyan)" aria-hidden="true"></span>
+          <h3>You approve tool use</h3>
+          <p>Every OpenCode tool call surfaces as a card. You answer Allow once or Reject - never "always allow".</p>
         </article>
       </div>
     </section>

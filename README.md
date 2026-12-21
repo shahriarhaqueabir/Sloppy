@@ -6,9 +6,9 @@
 
 # Sloppy
 
-**A tiny desktop companion that makes your local coding agent visible - and easier to trust.**
+**A tiny desktop companion with an LLM brain of its own - and it can connect to and run your OpenCode sessions too.**
 
-Sloppy sits on your desktop as a small animated creature. It changes colour, shape and motion with what your agent is actually doing - thinking, working, waiting for permission, stalled, done - asks for approval in plain sight, and can run its own brain entirely on your PC.
+Sloppy sits on your desktop as a small animated creature that thinks locally: it chats, searches and reads the files you point it at, checks your machine, remembers things, and speaks and listens. When you run OpenCode, it connects to your local service and drives real sessions - with every tool call shown as a card you answer Allow once or Reject.
 
 [![Release](https://img.shields.io/github/v/release/shahriarhaqueabir/Sloppy)](https://github.com/shahriarhaqueabir/Sloppy/releases)
 [![CI](https://github.com/shahriarhaqueabir/Sloppy/actions/workflows/ci.yml/badge.svg)](https://github.com/shahriarhaqueabir/Sloppy/actions/workflows/ci.yml)
@@ -33,13 +33,13 @@ The installers download the runtime and the two models (~4 GB) from official sou
 
 ## Features
 
-- **A face for your agent.** One signal drives everything: colour, shape and motion always agree with what the agent is really doing.
-- **A chat surface you can trust.** Ask, approve or reject tool use - Allow once / Reject, never "always allow".
-- **Yours to shape.** Rename it, recolour it, make your own voice personas, share a little profile, pick how it listens and speaks.
-- **Private by default.** No account, no telemetry. Tier 1 runs locally; nothing leaves your PC unless you choose a remote provider.
-- **Alive when idle.** A nine-action idle life, System Sense alerts (CPU, RAM, disk, battery, thermal, network, firewall), and gentle Companion nudges - both opt-in.
+- **A companion first.** A nine-action idle life, System Sense alerts (CPU, RAM, disk, battery, thermal, network, firewall) and gentle Companion nudges - both opt-in.
 - **Voice, locally.** Opt-in push-to-talk audio is transcribed locally with Whisper before any text is sent; spoken replies are optional.
 - **Memory that carries.** `/remember <thing>` keeps something long-term, and a compact memory digest rides into both tiers.
+- **Yours to shape.** Rename it, recolour it, make your own voice personas, share a little profile, pick how it listens and speaks.
+- **Private by default.** No account, no telemetry. Tier 1 runs locally; nothing leaves your PC unless you choose a remote provider.
+- **A face for your agent.** When OpenCode is connected, one signal drives everything: colour, shape and motion always agree with what the agent is really doing.
+- **You approve tool use.** OpenCode tool calls become cards: Allow once or Reject - never "always allow".
 
 ## Two brains, one Sloppy
 
