@@ -1,7 +1,6 @@
 <p align="center">
   <img src="assets/sloppy.png" alt="Sloppy desktop companion" width="400">
-  <br>
-  <a href="assets/sloppy.mp4">Watch the demo (MP4)</a>
+</p>
 </p>
 
 # Sloppy
@@ -51,6 +50,13 @@ The installers download the runtime and the two models (~4 GB) from official sou
 | Data | Stays on this PC | Follows your OpenCode provider (a disclosure is shown first) |
 
 Tier 1 is the ready default with a 16k context and a CPU fallback if the GPU build cannot start. Tier 2 is the opt-in upgrade, pinned to the app workspace. The deck's capability switches belong to **Tier 1** and are hidden on Tier 2, where OpenCode owns the harness and its permission model.
+
+## Demos
+
+<p align="center">
+  <img src="assets/sloppy-demo-1.gif" alt="Sloppy demo 1" width="320">
+  <img src="assets/sloppy-demo-2.gif" alt="Sloppy demo 2" width="320">
+</p>
 
 ## Looks
 

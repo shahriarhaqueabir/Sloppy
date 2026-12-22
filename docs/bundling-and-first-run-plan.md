@@ -18,7 +18,7 @@ The installer/first-run flow must check prerequisites, explain what is needed, i
 | `runtime/models/gemma-4-E2B_q4_0-it.gguf` | ~3.3 GB | Tier 1 local text | Downloaded from Google's official HF repo; SHA-verified. |
 | `runtime/models/gemma-4-E2B-it-mmproj.gguf` | - | Future multimodal image/audio | Optional, not bundled; no download until multimodal is live-verified. |
 | `runtime/llama-b12676-bin-win-cuda-13.5-x64/` | ~0.27 GB | Tier 1 local runtime | **Download selected backend only**; trim unused CLI tools. |
-| `assets/Sloppy.gif` | small | Optional | Showcase/demo asset; keep out of installer payload unless intentionally needed. |
+| `assets/sloppy-demo-1.gif`, `assets/sloppy-demo-2.gif` | small | Optional | Showcase/demo assets; keep out of installer payload unless intentionally needed. |
 | `src/`, required `.opencode` fallback, runtime assets | <1 MB | Yes | **Bundle**. |
 | `tests/`, `docs/`, `.tours/`, dev tools | small | No | **Exclude** from end-user installer. |
 
