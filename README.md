@@ -52,6 +52,14 @@ The installers download the runtime and the two models (~4 GB) from official sou
 
 Tier 1 is the ready default with a 16k context and a CPU fallback if the GPU build cannot start. Tier 2 is the opt-in upgrade, pinned to the app workspace. The deck's capability switches belong to **Tier 1** and are hidden on Tier 2, where OpenCode owns the harness and its permission model.
 
+## Looks
+
+<p align="center">
+  <img src="assets/sloppy-green.png" alt="Sloppy in green" width="200">
+  <img src="assets/sloppy-plum.png" alt="Sloppy in plum" width="200">
+  <img src="assets/sloppy-jump.png" alt="Sloppy mid-jump" width="200">
+</p>
+
 ## Security & privacy
 
 - **No account, no telemetry.** Sloppy never phones home; update checks happen only when you click.
