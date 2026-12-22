@@ -416,8 +416,8 @@ Assert-True ($architecture -match 'selectable only') 'architecture documents sel
 Assert-True ($readme -match 'Sloppy, shutdown') 'README documents the shutdown phrase'
 Assert-True ($architecture -match 'fills the work area') 'architecture describes Full as filling the work area'
 Assert-True ($readme -match '<img src="assets/sloppy\.png"[^>]*width="400"') 'README hero includes the still PNG'
-Assert-True ($readme -match '<img src="assets/Sloppy\.gif"[^>]*width="400"') 'README hero keeps the animated GIF'
-Assert-True ($readme -match 'sloppy\.png[\s\S]{0,200}Sloppy\.gif') 'README hero stacks the PNG above the GIF'
+Assert-True ($readme -match '<a href="assets/sloppy\.mp4">') 'README hero links the demo video'
+Assert-True ($readme -match 'sloppy\.png[\s\S]{0,240}sloppy\.mp4') 'README hero stacks the PNG above the demo link'
 
 # Full mode hides the pet window. A modal ShowDialog main loop returns as soon
 # as that window is hidden, ending the script and killing the whole app.

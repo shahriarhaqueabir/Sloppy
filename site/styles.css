@@ -565,3 +565,5 @@ h1 {
 .defs dt { color: var(--muted); }
 .defs dd { margin: 0; }
 @media (max-width: 560px) { .defs { grid-template-columns: 1fr; } }
+
+.shot video { display: block; width: 100%; height: auto; }

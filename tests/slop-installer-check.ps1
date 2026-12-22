@@ -222,7 +222,7 @@ Describe 'Slop installer contracts' {
         Test-SlopSetupChecksum -SetupPath (Join-Path $TestDrive 'missing.exe') -SumsText "$good  SloppySetup.exe" | Should -BeFalse
     }
     It 'keeps the site copies of the icon assets identical to the app root' {
-        foreach ($asset in 'sloppy.ico', 'sloppy.png', 'Sloppy.gif', 'sloppy-green.png', 'sloppy-plum.png', 'sloppy-jump.png') {
+        foreach ($asset in 'sloppy.ico', 'sloppy.png', 'Sloppy.gif', 'sloppy-green.png', 'sloppy-plum.png', 'sloppy-jump.png', 'sloppy.mp4') {
             (Get-FileHash (Join-Path $root "assets/$asset")).Hash |
                 Should -Be (Get-FileHash (Join-Path $root "site/assets/$asset")).Hash
         }

@@ -1,7 +1,7 @@
 <p align="center">
   <img src="assets/sloppy.png" alt="Sloppy desktop companion" width="400">
   <br>
-  <img src="assets/Sloppy.gif" alt="Sloppy reacting to agent state" width="400">
+  <a href="assets/sloppy.mp4">Watch the demo (MP4)</a>
 </p>
 
 # Sloppy
