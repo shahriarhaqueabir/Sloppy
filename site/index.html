@@ -31,6 +31,7 @@
       <a href="#dial">The dial</a>
       <a href="#privacy">Privacy</a>
       <a href="#install">Download</a>
+      <a href="tutorial.html">Tutorial</a>
       <a href="#about">About</a>
     </nav>
     <a class="btn btn-small btn-primary" href="https://github.com/shahriarhaqueabir/Sloppy">GitHub</a>
@@ -164,6 +165,56 @@
       </p>
     </section>
 
+    <!-- First two minutes -->
+    <section class="section" id="first-run">
+      <h2>Your first two minutes.</h2>
+      <p class="section-lede">From download to your first answer - no terminal knowledge needed.</p>
+      <div class="panel">
+        <ol class="steps">
+          <li><strong>Install.</strong> Run <a href="https://github.com/shahriarhaqueabir/Sloppy/releases/latest">SloppySetup.exe</a>, pick a folder, done. No admin rights.</li>
+          <li><strong>Say hello.</strong> On first launch a short conversation asks what to call you, what to call Sloppy, how it should sound, and what it may touch. Every answer is saved and re-editable later.</li>
+          <li><strong>Chat.</strong> Type in the box at the bottom - or hold the mic button and speak. Enter sends, Stop cancels, Hush silences the reply.</li>
+          <li><strong>Open the deck.</strong> The menu button in chat opens Settings, Customize, Privacy, Tools, Control and Exit. That is the whole control surface.</li>
+        </ol>
+        <p>Want the long version? <a href="tutorial.html">Read the tutorial</a>.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <h2>Questions people actually ask.</h2>
+      <div class="panel faq">
+        <details>
+          <summary>Does it need internet?</summary>
+          <p>Not to chat - the built-in brain runs on your PC. The installer downloads the runtime and models once (~4 GB), and you only go online if you choose a remote provider or ask OpenCode to do web work.</p>
+        </details>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Sloppy is free and open source (MIT). If you connect OpenCode, the models you pick there may cost money depending on your provider.</p>
+        </details>
+        <details>
+          <summary>Will it read my files without asking?</summary>
+          <p>Tier 1 only sees folders you switch on in Tools, and its tools are read-only - no write, delete or shell. Tier 2 goes through OpenCode's permission cards, which you answer Allow once or Reject.</p>
+        </details>
+        <details>
+          <summary>What are the two brains?</summary>
+          <p>Tier 1 is Sloppy's own brain, bundled and offline. Tier 2 is your OpenCode service - the full agent harness with its own tools. Same creature either way; you pick in the Brain card.</p>
+        </details>
+        <details>
+          <summary>Do I need a GPU?</summary>
+          <p>No. It runs on the CPU, and an NVIDIA GPU is used automatically when the CUDA build can start.</p>
+        </details>
+        <details>
+          <summary>Where does my data go?</summary>
+          <p>Into the app's <code>data</code> folder: config, your profile, personas and memory. There is no account and no telemetry. Deleting local data from Privacy wipes it.</p>
+        </details>
+        <details>
+          <summary>Do I need OpenCode?</summary>
+          <p>No - it is optional, only if you want the Tier 2 experience with a real coding harness.</p>
+        </details>
+      </div>
+    </section>
+
     <!-- Screenshots -->
     <section class="section" id="screenshots">
       <h2>Say hi.</h2>
@@ -173,6 +224,12 @@
           <img src="assets/Sloppy.gif" alt="Sloppy animating on the desktop" loading="lazy">
           <figcaption>Sloppy being Sloppy.</figcaption>
         </figure>
+        <!-- Hawk: drop captures in site/assets/ and add one figure per shot:
+        <figure class="shot">
+          <img src="assets/chat.png" alt="The Sloppy chat window" loading="lazy">
+          <figcaption>The chat window.</figcaption>
+        </figure>
+        -->
       </div>
     </section>
 
@@ -205,6 +262,7 @@
       <a href="https://github.com/shahriarhaqueabir/Sloppy">GitHub</a>
       <a href="https://github.com/shahriarhaqueabir/Sloppy/releases">Releases</a>
       <a href="https://github.com/shahriarhaqueabir/Sloppy/issues">Issues</a>
+      <a href="tutorial.html">Tutorial</a>
       <a href="https://github.com/shahriarhaqueabir/Sloppy/blob/main/LICENSE">License</a>
       <a href="sbom.html">SBOM</a>
     </nav>

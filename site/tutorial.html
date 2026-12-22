@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sloppy tutorial - setup, talking to it, the deck and the two brains</title>
+  <meta name="description" content="A short tutorial for Sloppy: how to install it, what the first-run conversation asks, how to chat, what the control deck does and which brain to pick.">
+  <meta name="theme-color" content="#070B16">
+  <link rel="icon" href="assets/sloppy.ico">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="backdrop" aria-hidden="true">
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+    <div class="dot-field"></div>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="assets/brain.svg" alt="" width="22" height="22">
+      <span>Sloppy</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#privacy">Privacy</a>
+      <a href="index.html#install">Download</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="#top">Tutorial</a>
+    </nav>
+    <a class="btn btn-small btn-primary" href="https://github.com/shahriarhaqueabir/Sloppy">GitHub</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" style="grid-template-columns: 1fr">
+      <div class="hero-copy">
+        <p class="eyebrow">Tutorial</p>
+        <h1>Getting to know <span class="grad">Sloppy</span>.</h1>
+        <p class="lede">
+          Ten minutes, start to finish: install it, answer the first-run questions,
+          chat, open the deck, and know which brain you are talking to.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="setup">
+      <h2>1. Getting set up.</h2>
+      <div class="panel">
+        <p>You need Windows 10 (22H2) or 11 on x64, and PowerShell 7.6+ with the matching .NET Desktop Runtime.
+           No GPU is required; an NVIDIA card is used automatically when it can be.</p>
+        <ol class="steps">
+          <li>Download <a href="https://github.com/shahriarhaqueabir/Sloppy/releases/latest">SloppySetup.exe</a> and run it. Pick any folder - no admin rights needed.</li>
+          <li>The setup fetches the runtime and the two models (~4 GB) from official sources and checks their checksums.</li>
+          <li>Launch <strong>Sloppy</strong> from the Start Menu.</li>
+        </ol>
+        <p>Prefer the terminal? The same installer, one line:</p>
+        <div class="terminal">
+          <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <pre><code>$installer = irm https://raw.githubusercontent.com/shahriarhaqueabir/Sloppy/main/install.ps1
+&amp; ([scriptblock]::Create($installer))</code></pre>
+        </div>
+        <p class="fineprint">The installer is not code-signed yet, so Windows SmartScreen may warn:
+           choose <em>More info</em> then <em>Run anyway</em>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="first-run">
+      <h2>2. The first-run conversation.</h2>
+      <div class="panel">
+        <p>The first launch is a seven-screen chat, not a settings form. You can go Back at any point,
+           and everything can be reopened later from the tray (<em>Edit personality</em>).</p>
+        <ol class="steps">
+          <li><strong>Welcome</strong> - who Sloppy is.</li>
+          <li><strong>About you</strong> - your name, how you describe yourself, pronouns, a short bio,
+              occupation, time zone and languages (both pickers), interests, anything to remember.</li>
+          <li><strong>About me</strong> - Sloppy's name, its voice preset with a live sample, extra personality notes, and its colour.</li>
+          <li><strong>Where answers come from</strong> - the built-in brain (offline, recommended) or OpenCode if you run it.</li>
+          <li><strong>How it listens</strong> - voice input on or off, the Whisper language, and whether the local voice runtime is ready.</li>
+          <li><strong>What it may touch</strong> - the capability switches: workspace files, external folders, system info, and (only where they exist) web, shell, skills and subagents.</li>
+          <li><strong>Tutorial</strong> - the quick tour, then <em>Start chatting</em>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="talking">
+      <h2>3. Talking to it.</h2>
+      <div class="panel">
+        <p>Type in the box at the bottom and press Enter. The buttons beside it:</p>
+        <dl class="defs">
+          <dt>Mic</dt><dd>Hold to record, release to send. Audio is transcribed on your PC with Whisper - it never leaves the machine.</dd>
+          <dt>Send</dt><dd>Sends the typed text (Enter does the same).</dd>
+          <dt>Stop</dt><dd>Cancels the reply in flight; the partial answer is kept and labelled cancelled.</dd>
+          <dt>Hush</dt><dd>Stops the spoken reply. It stays quiet until you send again.</dd>
+        </dl>
+        <p>Some things are handled by the app itself, before the model:</p>
+        <dl class="defs">
+          <dt><code>/help</code>, <code>/control</code></dt><dd>List every command.</dd>
+          <dt><code>/remember &lt;thing&gt;</code></dt><dd>Keep something in long-term memory.</dd>
+          <dt><code>/color</code>, <code>/color &lt;name&gt;</code></dt><dd>List or change Sloppy's identity colour.</dd>
+          <dt><code>/dance</code>, <code>/wave</code>, <code>/trick &lt;name&gt;</code>, <code>/heart</code></dt><dd>Make Sloppy do something - animations only run from slash commands, never from prose.</dd>
+          <dt><code>/feel &lt;emotion&gt;</code></dt><dd>Show a state on its face.</dd>
+          <dt><code>Sloppy, shutdown</code></dt><dd>Leave cleanly (it asks you to confirm with <em>yes</em>).</dd>
+        </dl>
+        <p>Short factual questions (who are you, what can you do, what are your specs) are answered instantly by the app;
+           everything else goes to the brain.</p>
+      </div>
+    </section>
+
+    <section class="section" id="deck">
+      <h2>4. The control deck.</h2>
+      <div class="panel">
+        <p>The menu button in the chat opens the deck - the one place for every setting:</p>
+        <dl class="defs">
+          <dt>Settings</dt><dd>Voice input, spoken replies, voice and speed, and the Brain card (which tier, which model).</dd>
+          <dt>Customize</dt><dd>Who are you? (your profile) and Who am I? (Sloppy's name, colour, persona library). Personas can be created, duplicated, edited and deleted here.</dd>
+          <dt>Privacy</dt><dd>Where your data lives, what deletion does per scope, and the route disclosure.</dd>
+          <dt>Tools &amp; Skills</dt><dd>On Tier 1, the switches that gate the built-in tools. On Tier 2 it shows what OpenCode owns, read-only.</dd>
+          <dt>Control</dt><dd>The command catalog, same as <code>/control</code>.</dd>
+          <dt>Exit</dt><dd>Leave Sloppy (asks first).</dd>
+        </dl>
+        <p>The tray menu has the rest: System Sense, Companion, Edit personality, Change brain, Autostart, Exit.</p>
+      </div>
+    </section>
+
+    <section class="section" id="brains">
+      <h2>5. The two brains.</h2>
+      <div class="panel">
+        <p>Same creature, different engine - switch in <em>Settings → Brain</em>:</p>
+        <dl class="defs">
+          <dt>Tier 1 - built-in</dt><dd>Bundled llama.cpp + Gemma-4-E2B on your PC. Works offline, 16k context, read-only local tools. Nothing leaves the machine.</dd>
+          <dt>Tier 2 - OpenCode</dt><dd>Your OpenCode service. The full harness: real tools, MCP servers, web search - each tool call gated by a permission card you answer Allow once or Reject.</dd>
+        </dl>
+        <p>If OpenCode is not running, Tier 1 still works. The deck's capability switches apply to Tier 1 only; OpenCode owns its own permission model on Tier 2.</p>
+      </div>
+    </section>
+
+    <section class="section" id="data">
+      <h2>6. Where things live.</h2>
+      <div class="panel">
+        <p>Everything is under the folder you installed to:</p>
+        <dl class="defs">
+          <dt>data\config.json</dt><dd>Your settings (versioned; invalid values fall back to safe defaults).</dd>
+          <dt>data\profile.json</dt><dd>What Sloppy knows about you.</dd>
+          <dt>data\personas.json, data\persona.md</dt><dd>Your custom voices and your personality overlay.</dd>
+          <dt>.memory\</dt><dd>Sloppy's long-term memory: state, index and topic files.</dd>
+          <dt>data\error.log</dt><dd>Diagnostics - if something misbehaves, this is the file to share.</dd>
+          <dt>runtime\models\</dt><dd>The local model and the Whisper model.</dd>
+        </dl>
+        <p>Uninstalling keeps <code>data\</code> on purpose so a reinstall remembers you. Remove it yourself (or use Privacy → Delete local data) to forget everything.</p>
+      </div>
+    </section>
+
+    <section class="section" id="trouble">
+      <h2>7. When something goes wrong.</h2>
+      <div class="panel faq">
+        <details>
+          <summary>Windows warns about the installer</summary>
+          <p>It is unsigned. Choose More info → Run anyway, or use the PowerShell one-liner above.</p>
+        </details>
+        <details>
+          <summary>The mic records nothing</summary>
+          <p>Usually the Windows microphone is muted or at zero level. Settings shows a Whisper readiness line; the preflight tool (<code>tools\slop-preflight.ps1</code>) reports a muted capture device by name.</p>
+        </details>
+        <details>
+          <summary>Tier 2 says the OpenCode credential is unavailable</summary>
+          <p>The OpenCode service is not running or has no service config. Start it (for example <code>tools\slop-control.ps1 -Action Start</code> from a source checkout), or point Settings at your service config.</p>
+        </details>
+        <details>
+          <summary>The first answer takes a while</summary>
+          <p>The local model has to load into memory before the first token. The creature shows a thinking state meanwhile - later answers are much faster.</p>
+        </details>
+        <details>
+          <summary>Something else looks broken</summary>
+          <p>Check <code>data\error.log</code>, then open an issue with what you did, what you saw and the log lines.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made with PowerShell and WPF. Sloppy is free and open source under the MIT license.</p>
+    <nav aria-label="Links">
+      <a href="https://github.com/shahriarhaqueabir/Sloppy">GitHub</a>
+      <a href="https://github.com/shahriarhaqueabir/Sloppy/releases">Releases</a>
+      <a href="https://github.com/shahriarhaqueabir/Sloppy/issues">Issues</a>
+      <a href="https://github.com/shahriarhaqueabir/Sloppy/blob/main/LICENSE">License</a>
+      <a href="sbom.html">SBOM</a>
+    </nav>
+  </footer>
+</body>
+</html>

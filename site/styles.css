@@ -546,3 +546,22 @@ h1 {
   .sprite, .orb-field i { animation: none; }
   .btn, .card { transition: none; }
 }
+
+/* FAQ and tutorial additions */
+.panel a { color: var(--cyan); }
+.steps { margin: 0; padding-left: 22px; }
+.steps li { margin: 10px 0; }
+.steps li::marker { color: var(--indigo); font-weight: 700; }
+.faq details {
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 10px 0;
+  background: var(--glass);
+}
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq details[open] summary { margin-bottom: 8px; }
+.defs { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 12px 0 0; }
+.defs dt { color: var(--muted); }
+.defs dd { margin: 0; }
+@media (max-width: 560px) { .defs { grid-template-columns: 1fr; } }
