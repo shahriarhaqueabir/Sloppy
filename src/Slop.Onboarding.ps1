@@ -307,7 +307,7 @@ function Show-SlopOnboarding {
           <StackPanel Margin="0,0,8,0">
             <TextBlock Text="That is me. Here is the fast tour." Foreground="#EAEAEA" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
             <TextBlock x:Name="TutorialText" Foreground="#B8B8C0" FontSize="11" TextWrapping="Wrap"
-                       Text="Talk to me in ordinary words - I answer, and I use real tools when a question is about your machine.&#10;The mic transcribes locally; Send, Stop and Hush sit beside the box.&#10;The menu button in the chat opens my deck: Settings, Customize, Privacy, Tools, Control, Exit.&#10;In Customize you can make your own voice personas; in Settings you pick my spoken voice.&#10;I remember: say /remember &lt;something&gt; and I keep it in long-term memory.&#10;&quot;Sloppy, shutdown&quot; (then yes) leaves cleanly."/>
+                       Text="Talk to me in ordinary words - I answer, and I use real tools when a question is about your machine.&#10;Ask me to find a file, read it, summarise it or check this PC - with OpenCode connected I can do bigger jobs, each with your permission.&#10;The mic transcribes locally; Send, Stop and Hush sit beside the box.&#10;The menu button in the chat opens my deck: Settings, Customize, Privacy, Tools, Control, Exit.&#10;In Customize you can make your own voice personas; in Settings you pick my spoken voice.&#10;I remember: say /remember &lt;something&gt; and I keep it in long-term memory.&#10;&quot;Sloppy, shutdown&quot; (then yes) leaves cleanly."/>
           </StackPanel>
         </ScrollViewer>
       </Grid>

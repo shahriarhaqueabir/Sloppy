@@ -5,7 +5,7 @@
 $ErrorActionPreference = 'Stop'
 
 $script:SlopQuickReplyText = @{
-    'what are you good at' = 'Little things: chat, quick looks at files, tricks, company. Big jobs go to OpenCode.'
+    'what are you good at' = 'Finding and reading files you ask about, checking this PC, remembering things, chatting and tricks. With OpenCode connected: bigger jobs - editing files, running commands and searching the web - each with your permission.'
     'list your commands'   = 'Try /help for the fun ones and /control for everything: tricks, orb patterns, feelings, chat buttons and the phrases I understand.'
 }
 
@@ -34,11 +34,17 @@ function Get-SlopQuickReplyAnswer {
         'what can you do' {
             $toggles = if ($Config.capabilityToggles -is [hashtable]) { $Config.capabilityToggles } else { @{} }
             $enabled = if (Get-Command Get-SlopTier1EnabledTools -ErrorAction SilentlyContinue) { @(Get-SlopTier1EnabledTools -Toggles $toggles) } else { @() }
-            $toolText = if ($enabled.Count) { $enabled -join ', ' } else { 'no computer tools' }
+            # Plain words, not tool ids: the switches are the only thing a person set.
+            $switches = if (Get-Command Get-SlopTier1ToolSwitches -ErrorAction SilentlyContinue) { Get-SlopTier1ToolSwitches } else { @{} }
+            $plain = @()
+            if (@($switches.FileTools | Where-Object { $enabled -contains $_ }).Count) { $plain += 'find and read files' }
+            if (@($switches.MemoryTools | Where-Object { $enabled -contains $_ }).Count) { $plain += 'read my memory' }
+            if (@($switches.SystemTools | Where-Object { $enabled -contains $_ }).Count) { $plain += 'check this machine' }
+            $toolText = if ($plain.Count) { $plain -join ', ' } else { 'no computer tools' }
             $modelText = if (-not [string]::IsNullOrWhiteSpace($ModelName)) { " ($ModelName)" } else { '' }
-            return "Right now: chat and tricks always; computer tools: $toolText; brain: $brain$modelText. You set what I can touch in Settings."
+            return "Right now: chat and tricks always; computer: $toolText; brain: $brain$modelText. You set what I can touch in Settings."
         }
-        'what are you good at' { return 'Little things: chat, quick looks at files when allowed, tricks, company. Big jobs go to OpenCode.' }
+        'what are you good at' { return 'On this PC: finding and reading files you ask about, checking the machine, remembering, chatting and tricks. With OpenCode: bigger jobs - edits, commands, web search - each with your permission.' }
         'list your commands' { return 'Try /help for the fun ones and /control for everything: tricks, orb patterns, feelings, chat buttons and the phrases I understand.' }
         'show me your specs' {
             $modelText = if (-not [string]::IsNullOrWhiteSpace($ModelName)) { " Brain now: $brain ($ModelName)." } else { " Brain now: $brain." }
@@ -107,6 +113,11 @@ function Get-SlopCommandCatalogText {
         'What I am for:'
         '  Ask me in plain words. I use the real tool and tell you what I found - I never guess.'
         '  Try: "what time is it", "check the battery", "what is running", "where is report.pdf in D:\Docs", "read C:\notes.txt".'
+        ''
+        'What I can do for you:'
+        '  On this PC: find files, search inside them, read a file (or a slice), check time/battery/ports/processes, remember things.'
+        '  Read out: I can summarise a file or go through it start to end; spoken replies are optional.'
+        '  With OpenCode connected: edit files, run commands, search the web and give you links - each one needs your OK first.'
         ''
         'The chat window:'
         '  Top buttons: the circle shows just me, the chat line opens the chat, the square fills the screen, X exits.'

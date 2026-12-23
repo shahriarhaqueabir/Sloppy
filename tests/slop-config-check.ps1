@@ -711,8 +711,9 @@ Describe 'Slop quick replies' {    BeforeAll {
 
     It 'reports the tools the switches actually enable' {
         $on = Resolve-SlopQuickReply -Text 'what can you do' -Config @{ capabilityToggles = @{ workspaceFiles = $true; systemTools = $true } }
-        $on.Text | Should -Match 'read_file'
-        $on.Text | Should -Match 'system_info'
+        $on.Text | Should -Match 'find and read files'
+        $on.Text | Should -Match 'check this machine'
+        $on.Text | Should -Not -Match 'read_file'
         $off = Resolve-SlopQuickReply -Text 'what can you do' -Config @{ capabilityToggles = @{ workspaceFiles = $false; systemTools = $false } }
         $off.Text | Should -Match 'no computer tools'
     }

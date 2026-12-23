@@ -40,6 +40,15 @@ The installers download the runtime and the two models (~4 GB) from official sou
 - **A face for your agent.** When OpenCode is connected, one signal drives everything: colour, shape and motion always agree with what the agent is really doing.
 - **You approve tool use.** OpenCode tool calls become cards: Allow once or Reject - never "always allow".
 
+## What it can do
+
+- **Look around your PC** - find files by name, search inside them, list folders, read a file (or a slice of a long one), and check the machine: time, battery, ports, processes.
+- **Read, summarise, or read it out** - ask for a summary, or have it go through a file from start to end; spoken replies are opt-in.
+- **Remember** - `/remember` keeps a fact across chats, and its memory digest follows it into both tiers.
+- **Do bigger jobs through OpenCode** - edit files, run commands, search the web and hand you links. Each of those arrives as a card you answer **Allow once** or **Reject**.
+
+The built-in brain can only look and read - it has no write, delete or shell tool at all. Changing anything on your PC happens only through OpenCode, with your permission each time.
+
 ## Two brains, one Sloppy
 
 | | Tier 1 - built-in brain | Tier 2 - OpenCode |
